@@ -20,7 +20,7 @@ export class SqliteBackend {
   constructor(path) { this.kind = 'sqlite'; this.path = path; }
   async init() {
     this.db = new DatabaseSync(this.path);
-    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;');
+    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON; PRAGMA busy_timeout = 15000;');
     this.db.exec(SCHEMA);
     const q = (sql) => this.db.prepare(sql);
     this.s = {
@@ -43,8 +43,28 @@ export class SqliteBackend {
     return this;
   }
   _tx(fn) {
+    if (this.inLock) { fn(); return; } // bereits in der Schreibtransaktion des Sperrabschnitts
     this.db.exec('BEGIN');
     try { fn(); this.db.exec('COMMIT'); } catch (e) { this.db.exec('ROLLBACK'); throw e; }
+  }
+  /**
+   * Exklusiver Schreibabschnitt über Prozessgrenzen: BEGIN IMMEDIATE hält die Schreibsperre der Datei bis zum Ende;
+   * andere Prozesse warten (busy_timeout). Fehler ⇒ ROLLBACK des ganzen Abschnitts. In einem Prozess: Warteschlange.
+   */
+  withWriteLock(fn) {
+    const run = async () => {
+      this.db.exec('BEGIN IMMEDIATE');
+      this.inLock = true;
+      try {
+        const out = await fn(); this.inLock = false; this.db.exec('COMMIT');
+        if (this.pendingCompact) { this.pendingCompact = false; await this.compact(); }
+        return out;
+      }
+      catch (e) { this.inLock = false; try { this.db.exec('ROLLBACK'); } catch { /* bereits beendet */ } throw e; }
+    };
+    const p = (this._lock || Promise.resolve()).then(run, run);
+    this._lock = p.catch(() => {});
+    return p;
   }
   async getMeta(k) { const r = this.s.getMeta.get(k); return r ? JSON.parse(r.v) : undefined; }
   async setMeta(k, v) { this.s.setMeta.run(k, JSON.stringify(v)); }
@@ -81,6 +101,9 @@ export class SqliteBackend {
   async getLog(limit = 100) { return this.s.getLog.all(limit).map((r) => JSON.parse(r.json)).reverse(); }
   async clear() { this.db.exec('DELETE FROM meta; DELETE FROM hands; DELETE FROM hand_players; DELETE FROM profiles; DELETE FROM hypotheses; DELETE FROM log;'); }
   /** Physisch verdichten: freigegebene Seiten überschreiben (secure_delete), WAL leeren, Datei neu aufbauen. */
-  async compact() { this.db.exec('PRAGMA wal_checkpoint(TRUNCATE); VACUUM; PRAGMA wal_checkpoint(TRUNCATE);'); }
+  async compact() {
+    if (this.inLock) { this.pendingCompact = true; return; } // VACUUM nicht innerhalb einer Transaktion: nach COMMIT
+    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE); VACUUM; PRAGMA wal_checkpoint(TRUNCATE);');
+  }
   async close() { if (this.db) { this.db.close(); this.db = null; } }
 }

@@ -1,0 +1,60 @@
+// Modul G – PAI als Spieler in der eigenen Simulation (für die strategische Validierung).
+// Der Agent sieht nur seine Simulator-Sicht (eigene Karten + öffentliche Informationen) und lernt Gegner
+// ausschließlich aus abgeschlossenen Händen (öffentliche Sicht ohne Oracle), synchron im Arbeitsspeicher.
+
+import { decide } from './engine.js';
+import { fromSimView } from './view.js';
+import { extractHand } from '../memory/extract.js';
+import { newProfile, applyObservation } from '../memory/profile.js';
+import { publicView } from '../data/hand.js';
+
+export class PaiAgent {
+  /**
+   * @param {{mode?:'base'|'adaptive'|'robust', samples?:number, seed?:number|string, ns?:string, selfId?:string, ml?:object}} o
+   */
+  constructor(o = {}) {
+    this.mode = o.mode || 'robust';
+    this.samples = o.samples ?? 800;
+    this.seed = o.seed ?? 1;
+    this.ns = o.ns || 'sim';
+    this.selfId = o.selfId || null;
+    this.ml = o.ml || null;
+    this.profiles = new Map();
+    this.decisions = 0;
+    this.invalid = 0;
+    this.ms = [];
+    this.adapted = 0;
+    this.log = o.log ? [] : null;
+  }
+
+  act(v) {
+    this.decisions++;
+    const view = fromSimView(v, this.ns);
+    let r;
+    try {
+      r = decide(view, { mode: this.mode, profiles: this.profiles, samples: this.samples, seed: `${this.seed}:${v.ts}:${v.actions.length}`, ml: this.ml });
+    } catch (e) {
+      this.invalid++;
+      return v.legal.canCheck ? { type: 'check' } : { type: 'fold' };
+    }
+    this.ms.push(r.ms);
+    if (r.adaptation && r.adaptation.applied) this.adapted++;
+    const chosen = r.options.find((o) => o.type === r.action.type && (o.to ?? null) === (r.action.to ?? null));
+    if (this.log) this.log.push({ ts: v.ts, idx: v.actions.length, street: v.street, action: r.action.type, label: r.best.label, toCall: v.legal.toCall, pot: v.legal.pot,
+      foldProb: chosen && chosen.foldProb != null ? chosen.foldProb : null,
+      live: v.players.filter((p) => !p.folded && p.seat !== v.seat).map((p) => p.seat), adapted: r.adaptation.applied, benefit: r.adaptation.benefit });
+    return { type: r.action.type, to: r.action.to ?? undefined };
+  }
+
+  /** Lernt aus einer abgeschlossenen Hand (nur öffentliche Sicht). */
+  observe(hand) {
+    if (this.ml && this.ml.observe) this.ml.observe(hand, this.selfId ? `${this.ns}/${this.selfId}` : null);
+    const h = publicView(hand);
+    for (const o of extractHand(h).values()) {
+      if (this.selfId && o.key === `${this.ns}/${this.selfId}`) continue;
+      let p = this.profiles.get(o.key);
+      if (!p) this.profiles.set(o.key, (p = newProfile(o.key, this.ns, o.key.slice(this.ns.length + 1))));
+      applyObservation(p, o, h);
+    }
+  }
+}

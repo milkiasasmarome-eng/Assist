@@ -126,6 +126,8 @@ export function validateHand(h, { allowTombstones = false } = {}) {
       const maxWin = skeleton.pots.filter((p) => p.eligible.includes(s.seat)).reduce((a, p) => a + p.amount, 0);
       if (c < own || c - own > maxWin) return fail(`Auszahlung an Platz ${s.seat} liegt außerhalb der berechtigten Pots`);
     }
+    // Gibt es eine Rangfolge der lebenden Spieler (mit Gleichständen), die genau diese Auszahlung ergibt? (Prüfbefund P2-M1)
+    if (!payoutRealizable(st, skeleton, live, r.collected, rake, h.seats)) return fail('Auszahlung lässt sich keiner möglichen Gewinnerverteilung der Pots zuordnen');
     if (h.board.length === 5) {
       const cards = new Map(h.shown.map((x) => [x.seat, x.cards]));
       if (h.heroCards != null) cards.set(h.hero, h.heroCards);
@@ -146,6 +148,45 @@ export function validateHand(h, { allowTombstones = false } = {}) {
     }
   }
   return { ok: true, errors };
+}
+
+/**
+ * Sucht eine mit einer Rangfolge verträgliche Gewinnerkette über die (geschachtelten) Pots und prüft, ob
+ * st.settle für diese Rangfolge genau die gemeldete Auszahlung liefert (ohne Rake) bzw. ob die Abweichung genau
+ * dem Rake entspricht und niemand mehr erhält als ihm zusteht (mit Rake).
+ * Verträglichkeit: Pots nach Berechtigtenkreis absteigend; enthält Pot j einen Gewinner von Pot j−1, sind seine
+ * Gewinner genau diese; sonst beliebige nichtleere Teilmenge seiner Berechtigten (dann niedriger eingestuft).
+ */
+function payoutRealizable(st, skeleton, live, collected, rake, seats) {
+  const pots = skeleton.pots;
+  const want = new Map(seats.map((s) => [s.seat, collected[s.seat] ?? 0]));
+  const subsets = (arr) => { const out = []; for (let m = 1; m < 1 << arr.length; m++) out.push(arr.filter((_, i) => m & (1 << i))); return out; };
+  const chain = [];
+  let budget = 200000; // Schutz gegen Pathologien (höchstens 9 Spieler)
+  const leaf = () => {
+    const BIG = 1000;
+    const score = new Map(live.map((s) => [s, 0]));
+    chain.forEach((W, j) => { for (const s of W) if (score.get(s) === 0) score.set(s, BIG - j); });
+    const got = st.settle(score).collected;
+    if (rake === 0) return seats.every((s) => (got[s.seat] ?? 0) === want.get(s.seat));
+    let diff = 0;
+    for (const s of seats) { const d = (got[s.seat] ?? 0) - want.get(s.seat); if (d < 0) return false; diff += d; }
+    return diff === rake;
+  };
+  const dfs = (j) => {
+    if (--budget < 0) return true; // nicht entscheidbar ⇒ nicht ablehnen (Einzelgrenzen sind bereits geprüft)
+    if (j === pots.length) return leaf();
+    const E = pots[j].eligible;
+    const prev = j > 0 ? chain[j - 1].filter((s) => E.includes(s)) : [];
+    const options = prev.length ? [prev] : subsets(E);
+    for (const W of options) {
+      chain.push(W);
+      if (dfs(j + 1)) return true;
+      chain.pop();
+    }
+    return false;
+  };
+  return dfs(0);
 }
 
 /**

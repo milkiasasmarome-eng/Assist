@@ -7,6 +7,12 @@ export class MemoryBackend {
     this.profiles = new Map(); this.hyps = new Map(); this.log = [];
   }
   async init() { return this; }
+  /** Exklusiver Schreibabschnitt für alle Instanzen auf diesem Speicher-Objekt. */
+  withWriteLock(fn) {
+    const p = (this._lock || Promise.resolve()).then(fn, fn);
+    this._lock = p.catch(() => {});
+    return p;
+  }
   async getMeta(k) { return this.meta.has(k) ? structuredClone(this.meta.get(k)) : undefined; }
   async setMeta(k, v) { this.meta.set(k, structuredClone(v)); }
   async putHands(recs) {

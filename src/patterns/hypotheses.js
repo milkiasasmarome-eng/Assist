@@ -14,8 +14,8 @@
 // Alle Beobachtungen bleiben erhalten; ältere verlieren an Einfluss nur über diese Regeln, nicht durch Löschen.
 
 import { extractHand } from '../memory/extract.js';
-import { wilson, binomialUpper, binomialLower, bernoulliChangePoint } from '../math/statistics.js';
-import { strengthBucket, situationOf, fisherExact } from './miner.js';
+import { wilson, binomialUpper, binomialLower, bernoulliChangePoint, fisherOneSided } from '../math/statistics.js';
+import { strengthBucket, situationOf } from './miner.js';
 import { changeThreshold } from './change.js';
 
 export const HYP_DEFAULTS = { planN: 30, alpha: 0.025, changeMinSegment: 20, changeMinEffect: 0.1 };
@@ -114,27 +114,27 @@ export function evaluateHypothesis(hyp, hands, { now = Date.now(), cfg = HYP_DEF
 
   const ready = holdIn.length >= h.plan.n && (h.comparison === 'fixed' || holdOut.length >= h.plan.n);
   if (!h.decision && ready) {
-    // Feste Stichprobenumfänge: die jeweils ersten n Holdout-Fälle im und außerhalb des Kontexts
-    const win = holdIn.slice(0, h.plan.n);
-    const until = Math.max(win[win.length - 1].ts, h.comparison === 'fixed' ? 0 : holdOut[h.plan.n - 1].ts);
-    const k = win.reduce((a, x) => a + x.outcome, 0), n = win.length;
+    // Zeitlich ausgerichtete Fenster (Prüfbefund P2-M2): Entscheidungszeitpunkt T = erster Zeitpunkt, an dem beide
+    // Gruppen mindestens n Fälle haben; verglichen werden ALLE Fälle beider Gruppen im selben Zeitraum (createdAt, T].
+    // Bei "fixed": die ersten n Fälle im Kontext.
     const g = h.direction === 'greater';
-    let pSupport, pOpposite, compare = null;
+    let pSupport, pOpposite, compare = null, k, n, until;
     if (h.comparison === 'fixed') {
+      const win = holdIn.slice(0, h.plan.n);
+      until = win[win.length - 1].ts;
+      k = win.reduce((a, x) => a + x.outcome, 0); n = win.length;
       pSupport = g ? binomialUpper(k, n, h.base) : binomialLower(k, n, h.base);
       pOpposite = g ? binomialLower(k, n, h.base) : binomialUpper(k, n, h.base);
       compare = { base: h.base };
     } else {
-      const outWin = holdOut.slice(0, h.plan.n);
+      until = Math.max(holdIn[h.plan.n - 1].ts, holdOut[h.plan.n - 1].ts);
+      const win = holdIn.filter((x) => x.ts <= until), outWin = holdOut.filter((x) => x.ts <= until);
+      k = win.reduce((a, x) => a + x.outcome, 0); n = win.length;
       const k2 = outWin.reduce((a, x) => a + x.outcome, 0), n2 = outWin.length;
-      {
-        // einseitig: halber zweiseitiger Fisher-p-Wert in der beobachteten Richtung, sonst 1
-        const p2 = fisherExact(k, n - k, k2, n2 - k2);
-        const diff = k / n - k2 / n2;
-        pSupport = (g ? diff > 0 : diff < 0) ? p2 / 2 : 1;
-        pOpposite = (g ? diff < 0 : diff > 0) ? p2 / 2 : 1;
-        compare = { outside: summarize(k2, n2) };
-      }
+      // einseitiger exakter Test (hypergeometrischer Rand), auch bei ungleichen Gruppengrößen gültig
+      pSupport = fisherOneSided(k, n, k2, n2, g);
+      pOpposite = fisherOneSided(k, n, k2, n2, !g);
+      compare = { outside: summarize(k2, n2) };
     }
     if (compare) {
       const status = pSupport <= h.plan.alpha ? 'gestützt' : pOpposite <= h.plan.alpha ? 'widerlegt' : 'nicht bestätigt';

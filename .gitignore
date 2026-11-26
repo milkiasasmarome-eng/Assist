@@ -2,3 +2,8 @@ node_modules/
 *.sqlite
 *.sqlite-journal
 tests/results/tmp/
+*.sqlite-wal
+*.sqlite-shm
+*.db
+__pycache__/
+*.pyc

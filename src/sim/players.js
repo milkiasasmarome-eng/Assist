@@ -117,7 +117,7 @@ export class ParamAgent {
 
   postflop(v) {
     const P = this.p.post, L = v.legal, r = this.rng;
-    const f = handFeatures(v.hole, v.board);
+    const f = handFeatures(v.hole, v.board, { legacyBoardStraights: true }); // bewusst unverändert (Reproduzierbarkeit der Simulation)
     let s;
     if (f.category >= CATEGORY.STRAIGHT || f.pairType === 'set' || (f.category >= CATEGORY.TWO_PAIR && f.pairType === 'two-pair-both')) s = 'strong';
     else if (f.category >= CATEGORY.TWO_PAIR && f.pairType !== 'none') s = 'strong';

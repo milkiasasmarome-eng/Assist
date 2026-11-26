@@ -14,6 +14,17 @@ export class IndexedDbBackend {
   constructor(name = 'poker-adaptive-intelligence', idbFactory = globalThis.indexedDB, keyRange = globalThis.IDBKeyRange) {
     this.kind = 'indexeddb'; this.name = name; this.idb = idbFactory; this.KR = keyRange;
   }
+  /**
+   * Exklusiver Schreibabschnitt: Web Locks API (über alle Tabs derselben Herkunft), sonst Warteschlange in diesem Tab.
+   * Sperrname je Datenbank.
+   */
+  withWriteLock(fn) {
+    const locks = globalThis.navigator && globalThis.navigator.locks;
+    if (locks && typeof locks.request === 'function') return locks.request(`pai-memory:${this.name}`, { mode: 'exclusive' }, () => fn());
+    const p = (this._lock || Promise.resolve()).then(fn, fn);
+    this._lock = p.catch(() => {});
+    return p;
+  }
   async init() {
     if (!this.idb) throw new Error('IndexedDB nicht verfügbar');
     const open = this.idb.open(this.name, 1);

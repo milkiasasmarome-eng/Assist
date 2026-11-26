@@ -14,6 +14,12 @@ import { wilson, reliability, betaPosterior } from '../math/statistics.js';
 export const PROFILE_VERSION = 1;
 export const DEFAULTS = { halfLifeHands: 300, halfLifeDays: 30, sessionGapMs: 4 * 3600 * 1000, priorStrength: 10, maxLines: 400 };
 
+/** Zähler je Schlüssel ohne Prototyp-Fallen ("__proto__", "constructor"; Prüfbefund P2-N11). */
+function bump(obj, k) {
+  const v = Object.hasOwn(obj, k) ? obj[k] + 1 : 1;
+  Object.defineProperty(obj, k, { value: v, enumerable: true, writable: true, configurable: true });
+}
+
 export function newProfile(key, ns, playerId) {
   return {
     v: PROFILE_VERSION, key, ns, playerId, names: {}, self: false,
@@ -36,9 +42,8 @@ export function applyObservation(p, obs, hand, cfg = DEFAULTS) {
   p.lastHand = hand.id;
   p.hands++;
   p.decisions += obs.events.length;
-  p.names[obs.name] = (p.names[obs.name] || 0) + 1;
-  const src = `${hand.source.ns}:${hand.source.origin}`;
-  p.sources[src] = (p.sources[src] || 0) + 1;
+  bump(p.names, obs.name);
+  bump(p.sources, `${hand.source.ns}:${hand.source.origin}`);
   if (hand.hero === obs.seat) p.self = true;
   const lam = Math.pow(0.5, 1 / cfg.halfLifeHands);
   const tau = cfg.halfLifeDays * 86400000;

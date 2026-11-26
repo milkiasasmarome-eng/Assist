@@ -85,10 +85,9 @@ export function normalQuantile(p) {
   return x - u / (1 + (x * u) / 2);
 }
 
-/** Komplementäre Fehlerfunktion über die unvollständige Gammafunktion: erfc(x) = 1 − sign(x)·P(1/2, x²). */
+/** Komplementäre Fehlerfunktion: erfc(x ≥ 0) = Q(1/2, x²) ohne Auslöschung (Prüfbefund P2-N8), erfc(−x) = 2 − erfc(x). */
 export function erfc(x) {
-  const p = gammaP(0.5, x * x);
-  return x >= 0 ? 1 - p : 1 + p;
+  return x >= 0 ? gammaQ(0.5, x * x) : 2 - gammaQ(0.5, x * x);
 }
 
 /** Verteilungsfunktion der Standardnormalverteilung; linker Rand direkt über Q(1/2, x²/2) ohne Auslöschung. */
@@ -182,6 +181,24 @@ export function binomialTwoSided(x, n, p) {
 }
 
 /** Benjamini-Hochberg: q-Werte zu p-Werten (gleiche Reihenfolge). */
+/**
+ * Einseitiger exakter Test (hypergeometrischer Rand, Fisher einseitig): Gruppe A hat k Erfolge unter n,
+ * Gruppe B k2 unter n2. upper = true: P(X ≥ k), sonst P(X ≤ k), X ~ Hypergeom(N = n + n2, K = k + k2, n).
+ * Gültig auch bei ungleichen Gruppengrößen (anders als der halbe zweiseitige Fisher-Wert).
+ */
+export function fisherOneSided(k, n, k2, n2, upper = true) {
+  const N = n + n2, K = k + k2;
+  const lnC = (a, b) => lnGamma(a + 1) - lnGamma(b + 1) - lnGamma(a - b + 1);
+  const lo = Math.max(0, K - n2), hi = Math.min(K, n);
+  const denom = lnC(N, n);
+  let p = 0;
+  for (let x = lo; x <= hi; x++) {
+    if (upper ? x < k : x > k) continue;
+    p += Math.exp(lnC(K, x) + lnC(N - K, n - x) - denom);
+  }
+  return Math.min(1, p);
+}
+
 export function benjaminiHochberg(pvals) {
   const m = pvals.length;
   const order = pvals.map((p, i) => [p, i]).sort((a, b) => a[0] - b[0]);
