@@ -203,4 +203,6 @@ if (VARIANTS.includes('pai-robust-ml') && VARIANTS.includes('pai-robust')) out.p
 out.seconds = +((Date.now() - t0) / 1000).toFixed(1);
 const json = JSON.stringify(out, null, 1);
 if (outFile) writeFileSync(outFile, json);
+// Rohwerte je Hand (für das Zusammenführen paralleler Läufe mit tools/strategy-merge.js)
+if (outFile) writeFileSync(outFile.replace(/\.json$/, '') + '.raw.json', JSON.stringify(raw));
 console.log(json);
