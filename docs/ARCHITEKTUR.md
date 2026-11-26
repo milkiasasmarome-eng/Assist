@@ -132,7 +132,7 @@ Vollständige Parameter stehen als JSDoc in den Quelldateien.
 
 ## 7. Technische Leistungsgrenzen (gemessen, siehe Testprotokoll)
 
-- Exakte Heads-up-Equity preflop: Median ≈ 0,16 s; 3-Wege preflop exakt ≈ 0,1–0,2 s; Range gegen Range preflop nur Monte Carlo.
+- Exakte Heads-up-Equity preflop: Median ≈ 0,15 s; 3-Wege preflop exakt ≈ 0,1–0,2 s; Range gegen Range preflop nur Monte Carlo.
 - Monte Carlo 10.000 Durchgänge: Median ≈ 4 ms.
-- Aufnahme: ≈ 0,32 ms je Hand (SQLite, inkl. Prüfung und Prüfsumme); Profilabruf aus SQLite ≈ 0,3 ms.
+- Aufnahme: ≈ 0,53 ms je Hand (SQLite, inkl. vollständiger Prüfung und Prüfsumme); Profilabruf aus SQLite ≈ 0,3 ms.
 - Speicherbedarf: ≈ 3,7 MB je 1.000 Hände in SQLite (unkomprimiertes JSON) – für Millionen Hände ist Kompression vorgesehen ([Später](SPAETER.md)).

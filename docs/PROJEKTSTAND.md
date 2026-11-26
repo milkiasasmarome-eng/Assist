@@ -18,7 +18,8 @@ E1 reines JavaScript ohne Laufzeitabhängigkeiten · E2 Rohdaten unveränderlich
 2. Module A, C, D, E, I, J, K implementiert und getestet; Modul G teilweise.
 3. Referenzabgleich mit eval7, phevaluator, treys, scipy; Querprüfung der Regeln gegen die PokerTrainer-Engine (3.000 Hände).
 4. Lasttest 5.000 Profile / 100.000 Hände.
-5. Unabhängige Prüfung durch einen getrennten Prüfagenten (Ergebnis in QUALITAET.md).
+5. Unabhängige Prüfung durch einen getrennten Prüfagenten; alle Befunde bearbeitet (QUALITAET.md).
+7. Gewichtete Qualitätsmatrix ≈ 5,4/10 (fehlende Module), keine Freigabe.
 6. Dokumentation je Modul (20 Punkte), Architektur, Datenbankschema, Testprotokoll, Lernprotokoll.
 
 ## Entwicklungszyklen
@@ -27,7 +28,7 @@ E1 reines JavaScript ohne Laufzeitabhängigkeiten · E2 Rohdaten unveränderlich
 |---|---|---|
 | 1 | Bau und Erstprüfung je Modul | 7 Fehler gefunden und behoben (L-01 bis L-06, L-08, L-09) |
 | 2 | Langläufer und Nullmodelle | L-07 (Mehrfachtests) gefunden und behoben; G1 ohne Entscheidungsvorteil (L-10) |
-| 3 | Unabhängige Prüfung, Korrekturen, vollständiger Neulauf aller Tests | siehe QUALITAET.md |
+| 3 | Unabhängige Prüfung (20 Befunde), Korrekturen mit Regressionstests, Kriterien ergänzt, vollständiger Neulauf aller Tests | alle 20 Befunde bearbeitet; L-11 bis L-18; Schlusslauf: 57 Unit-Tests, 7 Referenzprüfungen, 10 Langläufer bestanden bzw. ausgewertet |
 
 ## Offene Punkte
 

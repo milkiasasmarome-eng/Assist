@@ -52,35 +52,39 @@ export class OpponentMemory {
 
   /**
    * Nimmt Hände auf: prüfen, Oracle entfernen, Dubletten erkennen, Profile fortschreiben.
+   * Reihenfolge innerhalb und zwischen Lieferungen: (Zeitstempel, ID). Kommt eine Hand vor der zuletzt
+   * angewandten Hand eines Spielers, wird dessen Profil chronologisch neu berechnet.
    * @returns {Promise<{added:number, duplicates:number, conflicts:{id:string}[], rejected:{id:any,error:string}[], rebuilt:string[]}>}
    */
-  async ingest(hands, { validate = true } = {}) {
+  async ingest(hands, { validate = true, allowTombstones = false } = {}) {
+    // Nach einem Schreibfehler in diesem Prozess zuerst aus Rohdaten heilen (Prüfbefund M-4)
+    if (this.dirty) { await this.rebuild(); await this.b.setMeta('needsRebuild', false); this.dirty = false; }
     const res = { added: 0, duplicates: 0, conflicts: [], rejected: [], rebuilt: [] };
-    const sorted = [...hands].sort((a, b) => (a.ts ?? 0) - (b.ts ?? 0));
+    const sorted = [...hands].sort(byTsId);
     const recs = [];
     const touched = new Map();
     const needRebuild = new Set();
-    const seenIds = new Set();
+    const seen = new Map();
     const pop = structuredClone(this.population);
     for (const raw of sorted) {
       const h = publicView(raw);
       if (validate) {
-        const v = validateHand(h);
+        const v = validateHand(h, { allowTombstones });
         if (!v.ok) { res.rejected.push({ id: raw && raw.id, error: v.errors.join('; ') }); continue; }
       }
       const json = canonical(h);
-      const hash = await sha256(json);
-      if (seenIds.has(h.id) || (await this.b.hasHand(h.id))) {
-        const old = seenIds.has(h.id) ? recs.find((r) => r.id === h.id) : await this.b.getHand(h.id);
-        if (old && old.hash === hash) res.duplicates++;
+      const hash = await contentHash(h);
+      if (seen.has(h.id) || (await this.b.hasHand(h.id))) {
+        const oldHash = seen.has(h.id) ? seen.get(h.id) : (await this.b.getHand(h.id)).hash;
+        if (oldHash === hash) res.duplicates++;
         else res.conflicts.push({ id: h.id });
         continue;
       }
-      seenIds.add(h.id);
+      seen.set(h.id, hash);
       const obs = extractHand(h);
       const players = [];
       for (const o of obs.values()) {
-        if (o.key.split('/')[1].startsWith(TOMBSTONE)) continue;
+        if (isTombstone(o.key)) continue;
         players.push(o.key);
         // Arbeitskopien: Cache und Populationswerte werden erst nach erfolgreichem Schreiben ersetzt
         let p = touched.get(o.key);
@@ -91,7 +95,7 @@ export class OpponentMemory {
           touched.set(o.key, p);
         }
         addPopulation(pop, o.stats);
-        if (p.lastSeen !== null && h.ts < p.lastSeen) { needRebuild.add(o.key); continue; }
+        if (p.lastSeen !== null && byTsId(h, { ts: p.lastSeen, id: p.lastHand ?? '' }) < 0) { needRebuild.add(o.key); continue; }
         applyObservation(p, o, h, this.cfg);
       }
       recs.push({ id: h.id, ts: h.ts, hash, json, players });
@@ -99,11 +103,16 @@ export class OpponentMemory {
     }
     // Absturzsicherheit: Kennzeichen vor dem Schreiben; bleibt es stehen, rechnet open() alles aus den Rohdaten neu.
     if (recs.length) {
-      await this.b.setMeta('needsRebuild', true);
-      await this.b.putHands(recs);
-      if (touched.size) await this.b.putProfiles([...touched.values()]);
-      await this.b.setMeta('population', pop);
-      await this.b.setMeta('needsRebuild', false);
+      try {
+        await this.b.setMeta('needsRebuild', true);
+        await this.b.putHands(recs);
+        if (touched.size) await this.b.putProfiles([...touched.values()]);
+        await this.b.setMeta('population', pop);
+        await this.b.setMeta('needsRebuild', false);
+      } catch (e) {
+        this.dirty = true;
+        throw e;
+      }
       for (const [k, p] of touched) this.cache.set(k, p);
       this.population = pop;
     }
@@ -161,7 +170,7 @@ export class OpponentMemory {
     for (const id of ids) {
       const h = JSON.parse((await this.b.getHand(id)).json);
       for (const o of extractHand(h).values()) {
-        if (o.key.split('/')[1].startsWith(TOMBSTONE)) continue;
+        if (isTombstone(o.key)) continue;
         let p = profiles.get(o.key);
         if (!p) profiles.set(o.key, (p = newProfile(o.key, h.source.ns, o.key.slice(h.source.ns.length + 1))));
         applyObservation(p, o, h, this.cfg);
@@ -179,61 +188,84 @@ export class OpponentMemory {
   }
 
   /**
-   * Integritätsprüfung: Prüfsumme jeder Hand, Schema-Gültigkeit und Übereinstimmung der Profile mit einer
-   * Neuberechnung aus den Rohdaten.
+   * Integritätsprüfung: Prüfsumme und Gültigkeit jeder Hand, vollständiger Vergleich jedes Profils mit einer
+   * Neuberechnung aus den Rohdaten, fehlende Profile, Spieler-Index und Populationswerte.
    */
   async verify({ profiles = true } = {}) {
-    const report = { hands: 0, hashErrors: [], invalid: [], profileMismatches: [] };
+    const report = { hands: 0, hashErrors: [], invalid: [], profileMismatches: [], missingProfiles: [], indexErrors: [], populationMismatch: false };
     const ids = await this.b.allHandIds();
     const rebuilt = new Map();
+    const handsOfKey = new Map();
+    const pop = {};
     for (const id of ids) {
       const r = await this.b.getHand(id);
       report.hands++;
-      if ((await sha256(r.json)) !== r.hash) { report.hashErrors.push(id); continue; }
-      const h = JSON.parse(r.json);
-      const v = validateHand(h);
+      let h;
+      try { h = JSON.parse(r.json); } catch { report.hashErrors.push(id); continue; }
+      if ((await contentHash(h)) !== r.hash || canonical(h) !== r.json) { report.hashErrors.push(id); continue; }
+      const v = validateHand(h, { allowTombstones: true });
       if (!v.ok) { report.invalid.push({ id, error: v.errors[0] }); continue; }
       if (profiles) for (const o of extractHand(h).values()) {
-        if (o.key.split('/')[1].startsWith(TOMBSTONE)) continue;
+        if (isTombstone(o.key)) continue;
         let p = rebuilt.get(o.key);
         if (!p) rebuilt.set(o.key, (p = newProfile(o.key, h.source.ns, o.key.slice(h.source.ns.length + 1))));
         applyObservation(p, o, h, this.cfg);
+        addPopulation(pop, o.stats);
+        (handsOfKey.get(o.key) || handsOfKey.set(o.key, []).get(o.key)).push(id);
       }
     }
     if (profiles) {
-      for (const p of await this.b.allProfiles()) {
-        const q = rebuilt.get(p.key);
-        if (!q || canonical(q.stats) !== canonical(p.stats) || q.hands !== p.hands) report.profileMismatches.push(p.key);
+      const stored = new Map((await this.b.allProfiles()).map((p) => [p.key, p]));
+      for (const [k, p] of stored) {
+        const q = rebuilt.get(k);
+        if (!q || canonical(q) !== canonical(p)) report.profileMismatches.push(k);
       }
+      for (const k of rebuilt.keys()) if (!stored.has(k)) report.missingProfiles.push(k);
+      for (const [k, list] of handsOfKey) {
+        const idx = await this.b.handIdsOf(k);
+        if (idx.length !== list.length || idx.some((x, i) => x !== list[i])) report.indexErrors.push(k);
+      }
+      report.populationMismatch = canonical(pop) !== canonical((await this.b.getMeta('population')) || {});
     }
-    report.ok = !report.hashErrors.length && !report.invalid.length && !report.profileMismatches.length;
+    report.ok = !report.hashErrors.length && !report.invalid.length && !report.profileMismatches.length && !report.missingProfiles.length && !report.indexErrors.length && !report.populationMismatch;
     return report;
   }
 
   /**
-   * Gezielte Löschung eines Spielers: Profil, Hypothesen und Index entfernen; in den Rohdaten wird der
-   * Spieler je Hand durch ein zufälliges, nicht verknüpfbares Kennzeichen ersetzt (Hände anderer Spieler bleiben gültig).
+   * Gezielte Löschung eines Spielers. Profil, Hypothesen und Index werden entfernt.
+   * mode "pseudonymize" (Standard): In den Rohdaten wird der Spieler je Hand durch ein zufälliges Kennzeichen
+   *   ersetzt; die Hände bleiben für die Kennzahlen der anderen Spieler erhalten. Achtung: Über Platz, Stack-Verlauf
+   *   und Zeit lassen sich diese Hände wieder zu einer Kette verbinden – das ist eine Pseudonymisierung, keine Anonymisierung.
+   * mode "remove-hands": Alle Hände mit diesem Spieler werden gelöscht (Kennzahlen anderer Spieler ändern sich).
+   * Danach wird der Speicher verdichtet (SQLite: secure_delete, Checkpoint, VACUUM). Ältere Sicherungsdateien
+   * enthalten den Spieler weiterhin und müssen gesondert gelöscht werden.
    */
-  async deletePlayer(key) {
+  async deletePlayer(key, { mode = 'pseudonymize' } = {}) {
+    if (!['pseudonymize', 'remove-hands'].includes(mode)) throw new Error(`Unbekannter Löschmodus ${mode}`);
     const ids = await this.b.handIdsOf(key);
     const playerId = key.slice(key.indexOf('/') + 1);
     for (const id of ids) {
+      if (mode === 'remove-hands') { await this.b.deleteHand(id); continue; }
       const h = JSON.parse((await this.b.getHand(id)).json);
       const tomb = TOMBSTONE + randomId();
       for (const s of h.seats) if (s.player === playerId) { s.player = tomb; s.name = ''; }
       const json = canonical(h);
       const players = h.seats.filter((s) => !s.player.startsWith(TOMBSTONE)).map((s) => `${h.source.ns}/${s.player}`);
-      await this.b.replaceHand({ id, ts: h.ts, hash: await sha256(json), json, players });
+      await this.b.replaceHand({ id, ts: h.ts, hash: await contentHash(h), json, players });
     }
     for (const hyp of await this.b.hypothesesOf(key)) await this.b.deleteHypothesis(hyp.id);
     await this.b.deleteProfile(key);
     this.cache.delete(key);
-    await this.rebuild(); // Populationswerte ohne den Spieler
-    await this.b.appendLog({ ts: Date.now(), kind: 'delete-player', hands: ids.length });
-    return { hands: ids.length };
+    await this.rebuild(); // Populationswerte (und bei remove-hands die Profile anderer Spieler) neu
+    await this.b.appendLog({ ts: Date.now(), kind: 'delete-player', mode, hands: ids.length });
+    if (this.b.compact) await this.b.compact();
+    return { hands: ids.length, mode };
   }
 
-  /** Vollständige Sicherung (Rohdaten + Hypothesen + Meta) mit Prüfsumme. Profile sind ableitbar und nicht enthalten. */
+  /**
+   * Vollständige Sicherung (Rohdaten + Hypothesen) mit Prüfsumme. Profile sind ableitbar und nicht enthalten.
+   * raw: Rohform {id, ts, hash, json} (vor Migrationen, ohne erneute Prüfung wiederherstellbar).
+   */
   async exportBackup({ raw = false } = {}) {
     const ids = await this.b.allHandIds();
     const hands = [];
@@ -241,28 +273,79 @@ export class OpponentMemory {
       const r = await this.b.getHand(id);
       hands.push(raw ? { id: r.id, ts: r.ts, hash: r.hash, json: r.json } : { hash: r.hash, hand: JSON.parse(r.json) });
     }
-    const payload = { storeVersion: (await this.b.getMeta('storeVersion')) ?? 0, profileVersion: PROFILE_VERSION, hands, hypotheses: await this.b.allHypotheses() };
+    const payload = { storeVersion: (await this.b.getMeta('storeVersion')) ?? 0, profileVersion: PROFILE_VERSION, raw, hands, hypotheses: await this.b.allHypotheses() };
     return { format: 'PAI-Backup', version: 1, app: VERSION, exported: new Date().toISOString(), checksum: await sha256(canonical(payload)), payload };
   }
 
-  /** Stellt eine Sicherung in einen LEEREN Speicher wieder her. Prüft Gesamt- und Einzelprüfsummen. */
+  /**
+   * Stellt eine Sicherung in einen LEEREN Speicher wieder her. Erst wird alles geprüft (Gesamt- und
+   * Einzelprüfsummen, doppelte IDs, Gültigkeit), dann geschrieben; bei einem Fehler wird der Speicher geleert.
+   * Rohform (Sicherung vor Migration): Hände werden unverändert geschrieben, Speicherversion übernommen;
+   * stimmt sie nicht mit dieser Software überein, ist ein erneutes Öffnen nötig (Migration, Neuberechnung).
+   */
   async importBackup(json) {
     if (!json || json.format !== 'PAI-Backup' || json.version !== 1) throw new Error('Keine PAI-Sicherung (Version 1)');
     if ((await sha256(canonical(json.payload))) !== json.checksum) throw new Error('Prüfsumme der Sicherung stimmt nicht');
     if ((await this.b.countHands()) > 0) throw new Error('Wiederherstellung nur in einen leeren Speicher');
-    const hands = [];
-    for (const x of json.payload.hands) {
-      if ((await sha256(canonical(x.hand))) !== x.hash) throw new Error(`Prüfsumme der Hand ${x.hand && x.hand.id} stimmt nicht`);
-      hands.push(x.hand);
+    const entries = json.payload.hands || [];
+    const ids = new Set();
+    const prepared = [];
+    for (const x of entries) {
+      const hand = x.hand ?? (typeof x.json === 'string' ? JSON.parse(x.json) : null);
+      if (!hand) throw new Error('Unbekannter Handeintrag in der Sicherung');
+      if ((await contentHash(hand)) !== x.hash) throw new Error(`Prüfsumme der Hand ${hand.id} stimmt nicht`);
+      if (ids.has(hand.id)) throw new Error(`Hand ${hand.id} doppelt in der Sicherung`);
+      ids.add(hand.id);
+      if (!x.json) {
+        const v = validateHand(hand, { allowTombstones: true });
+        if (!v.ok) throw new Error(`Hand ${hand.id} ungültig: ${v.errors[0]}`);
+      }
+      prepared.push({ hand, raw: !!x.json });
     }
-    const r = await this.ingest(hands);
-    if (r.rejected.length || r.conflicts.length) throw new Error(`Wiederherstellung unvollständig: ${r.rejected.length} abgelehnt, ${r.conflicts.length} Konflikte`);
-    await this.b.putHypotheses(json.payload.hypotheses || []);
-    return { hands: r.added };
+    try {
+      const rawMode = prepared.some((p) => p.raw);
+      if (rawMode) {
+        const recs = prepared.map(({ hand }) => ({ id: hand.id, ts: hand.ts, hash: x_hash(entries, hand.id), json: canonical(hand),
+          players: hand.seats.filter((s) => !s.player.startsWith(TOMBSTONE)).map((s) => `${hand.source.ns}/${s.player}`) }));
+        await this.b.putHands(recs);
+        await this.b.setMeta('storeVersion', json.payload.storeVersion);
+        await this.b.setMeta('needsRebuild', true);
+        const reopenRequired = json.payload.storeVersion !== SCHEMA.store;
+        if (!reopenRequired) { await this.rebuild(); await this.b.setMeta('needsRebuild', false); }
+        await this.b.putHypotheses(json.payload.hypotheses || []);
+        return { hands: recs.length, reopenRequired };
+      }
+      const r = await this.ingest(prepared.map((p) => p.hand), { allowTombstones: true });
+      if (r.rejected.length || r.conflicts.length) throw new Error(`Wiederherstellung unvollständig: ${r.rejected.length} abgelehnt, ${r.conflicts.length} Konflikte`);
+      await this.b.putHypotheses(json.payload.hypotheses || []);
+      return { hands: r.added, reopenRequired: false };
+    } catch (e) {
+      await this.b.clear();
+      this.cache = new Map();
+      this.population = {};
+      throw e;
+    }
   }
 
   async close() { await this.b.close(); }
 }
+
+/** Reihenfolge (Zeitstempel, ID) – identisch in Ingest, Neuberechnung und Speicher-Backends. */
+export function byTsId(a, b) {
+  return a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+/**
+ * Inhalts-Prüfsumme einer Hand: SHA-256 über kanonisches JSON OHNE Import-Metadaten (Datei, Importzeit,
+ * App-Version). Derselbe Inhalt aus einer erneut importierten Sicherung ist damit eine Dublette, kein Konflikt.
+ */
+export async function contentHash(h) {
+  const { file, importedAt, app, ...src } = h.source || {};
+  return sha256(canonical({ ...h, source: src }));
+}
+
+const isTombstone = (key) => key.slice(key.indexOf('/') + 1).startsWith(TOMBSTONE);
+const x_hash = (entries, id) => entries.find((x) => (x.hand ? x.hand.id : JSON.parse(x.json).id) === id).hash;
 
 function addPopulation(pop, stats) {
   for (const k of STAT_KEYS) {

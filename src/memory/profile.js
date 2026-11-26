@@ -17,7 +17,7 @@ export const DEFAULTS = { halfLifeHands: 300, halfLifeDays: 30, sessionGapMs: 4 
 export function newProfile(key, ns, playerId) {
   return {
     v: PROFILE_VERSION, key, ns, playerId, names: {}, self: false,
-    firstSeen: null, lastSeen: null, hands: 0, decisions: 0, sessions: 0, sessionStart: null,
+    firstSeen: null, lastSeen: null, lastHand: null, hands: 0, decisions: 0, sessions: 0, sessionStart: null,
     sources: {}, stats: {}, recent: {}, timed: {}, session: {},
     sizing: {}, lines: {}, linesOverflow: 0, shown: [], net: 0,
   };
@@ -33,6 +33,7 @@ export function applyObservation(p, obs, hand, cfg = DEFAULTS) {
   }
   if (p.firstSeen === null) p.firstSeen = ts;
   p.lastSeen = ts;
+  p.lastHand = hand.id;
   p.hands++;
   p.decisions += obs.events.length;
   p.names[obs.name] = (p.names[obs.name] || 0) + 1;
@@ -93,7 +94,7 @@ export function viewProfile(p, population = {}, o = {}) {
       entry.ci95 = n > 0 ? pick(wilson(x, n), 'lo', 'hi') : null;
       entry.reliability = reliability(x, n).level;
       const post = o.detail ? betaPosterior(x, n, prior, cfg.priorStrength) : null;
-      entry.smoothed = (x + prior * cfg.priorStrength) / (n + prior * cfg.priorStrength);
+      entry.smoothed = (x + prior * cfg.priorStrength) / (n + cfg.priorStrength); // Mittel der Beta-Posterior (a = m·s + x, b = (1−m)·s + n − x)
       if (post) entry.credible95 = { lo: post.lo, hi: post.hi };
       entry.prior = prior;
       entry.recent = R ? { rate: R[1] * fR > 0 ? R[0] / R[1] : null, effN: R[1] * fR } : null;

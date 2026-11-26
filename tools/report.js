@@ -39,7 +39,7 @@ p();
 const names = {
   C2: '7-Karten-Vollenumeration (133.784.560 Hände)', C11: 'Performance Equity', A1: 'Simulator-Invarianten (≥ 100.000 Hände, 6er und 9er mit Ante)',
   D2: 'Kennzahlen gegen Simulator-Wahrheit (20.000 gegen 200.000 Hände)', D11: 'Skalierung: 5.000 Profile, 100.000 Hände (SQLite)',
-  E3: 'Strategiewechsel-Erkennung (20 Wechsler, 20 stationär)', E4: 'Automatische Mustersuche (eingebautes Muster vs. Zufallsspieler)', G1: 'Basismodell vs. adaptives Modell gegen bekannte Wahrheit',
+  E3: 'Strategiewechsel-Erkennung (20 Wechsler, 200 stationär)', E4: 'Automatische Mustersuche (84 Musterspieler, 84 Zufallsspieler)', E6: 'Nullsimulation der Hypothesenprüfung (400 Läufe)', AX: 'Regel-Querprüfung gegen die PokerTrainer-Engine (3.000 Hände)', G1: 'Basismodell vs. adaptives Modell gegen bekannte Wahrheit',
 };
 for (const [k, r] of Object.entries(long)) {
   p(`### ${k} – ${names[k] || k}`);

@@ -78,7 +78,7 @@ test('E1: Limp-Referenzszenario – Schritte 1 bis 8', async () => {
     assert.equal(hyp.formation.n, 100);
     assert.equal(hyp.formation.rate, 0.85);
     assert.ok(hyp.formation.ci95.lo > 0.76 && hyp.formation.ci95.hi < 0.91);
-    assert.equal(hyp.status, 'offen'); // noch keine Daten nach der Entstehung
+    assert.match(hyp.status, /^offen \(0\/30\)$/); // noch keine Daten nach der Entstehung
     await m.b.putHypotheses([hyp]);
 
     // 4. Dauerhaft gespeichert (Neustart)
@@ -104,6 +104,8 @@ test('E1: Limp-Referenzszenario – Schritte 1 bis 8', async () => {
     assert.deepEqual([hyp.formation.k, hyp.formation.n], [85, 100]);
     assert.deepEqual([hyp.holdout.k, hyp.holdout.n], [34, 40]);
     assert.equal(hyp.status, 'gestützt');
+    assert.equal(hyp.decision.n, 30); // genau einmal entschieden, auf dem vorab festgelegten Umfang
+    assert.ok(hyp.decision.pSupport < 0.025);
     await m.b.putHypotheses([hyp]);
 
     // 7. Korrektur bei widersprechenden Beobachtungen: ab Tag 10 raist der Gegner jede starke Hand
@@ -180,7 +182,7 @@ test('E5: Hypothesen werden nur mit Daten nach ihrer Entstehung bestätigt', asy
   const mk = (createdAt) => evaluateHypothesis(createHypothesis({ player: 'sim/ref', kind: 'line-given-holding', spec: { classes: STRONG, line: 'limp' }, description: '', createdAt, base: 0.05 }), hands);
   const atEnd = mk(hands.at(-1).ts);
   assert.equal(atEnd.holdout.n, 0);
-  assert.equal(atEnd.status, 'offen');
+  assert.match(atEnd.status, /^offen/);
   const mid = mk(hands[29].ts);
   assert.deepEqual([mid.formation.n, mid.holdout.n], [30, 30]);
   assert.equal(mid.status, 'gestützt');
@@ -207,4 +209,20 @@ test('Mustersuche: findet ein eingebautes Limp-Muster über aufgedeckte Hände o
   assert.ok(f, `nicht gefunden; Funde: ${r.findings.map((x) => x.description).join(' | ')}`);
   assert.ok(f.q < 0.01);
   assert.match(f.description, /Selection Bias möglich/);
+});
+
+test('Prüfbefunde K-1/M-8: Entscheidung fällt genau einmal auf dem geplanten Umfang und wird nicht neu berechnet', async () => {
+  const rng = new Rng('freeze');
+  const sched = schedule(120, 102, 9);
+  const hands = sched.map((limp, i) => refHand(i, { limp, ts: T0 + i * 60000, rng }));
+  let hyp = createHypothesis({ player: 'sim/ref', kind: 'line-given-holding', spec: { classes: STRONG, line: 'limp' }, description: '', createdAt: hands[39].ts, base: 0.05, planN: 30 });
+  hyp = evaluateHypothesis(hyp, hands.slice(0, 60)); // 20 Holdout-Fälle
+  assert.match(hyp.status, /^offen \(20\/30\)$/);
+  assert.equal(hyp.decision, null);
+  hyp = evaluateHypothesis(hyp, hands.slice(0, 80));
+  const d = hyp.decision;
+  assert.equal(d.n, 30);
+  hyp = evaluateHypothesis(hyp, hands);
+  assert.deepEqual(hyp.decision, d); // eingefroren
+  assert.throws(() => createHypothesis({ player: 'x', kind: 'line-given-holding', spec: { classes: STRONG, line: 'limp' }, description: '', createdAt: 0 }), /vorab festgelegten Wert/);
 });

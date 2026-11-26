@@ -1,11 +1,17 @@
 {
- "date": "2026-11-26 21:21",
+ "date": "2026-11-26 22:28",
  "checks": [
   {
    "id": "C9",
    "name": "Statistische Funktionen gegen scipy (je 300 Zufallsfälle)",
    "passed": true,
-   "detail": "betaInc 1.5e-13, betaQuantile 2.0e-14, normalQuantile 4.3e-09, normalCdf 1.9e-15, wilson 4.4e-16, binomialUpper 1.2e-13, binomialLower 9.3e-14"
+   "detail": "betaInc 1.5e-13, betaQuantile 2.0e-14, normalQuantile 1.9e-14, normalCdf 1.9e-15, wilson 1.1e-16, binomialUpper 1.2e-13, binomialLower 8.2e-14"
+  },
+  {
+   "id": "C9b",
+   "name": "Randbereiche: relativer Fehler gegen scipy",
+   "passed": true,
+   "detail": "binomialLower 1.1e-12, binomialUpper 2.9e-13, normalCdf 4.2e-15, normalQuantile 4.8e-11"
   },
   {
    "id": "C4",
@@ -27,9 +33,9 @@
   },
   {
    "id": "C3a",
-   "name": "Ordnung gegen phevaluator (1.000.000 Hände. ≙ alle Paarvergleiche)",
+   "name": "Ordnung gegen phevaluator (1.000.000 Hände; ≙ alle Paarvergleiche)",
    "passed": true,
-   "detail": "0 Ordnungsverletzungen zwischen 4798 Rangklassen, 1.8 s"
+   "detail": "0 Ordnungsverletzungen zwischen 4798 Rangklassen, 1.9 s"
   },
   {
    "id": "C3b",
@@ -38,6 +44,6 @@
    "detail": "0 Ordnungsverletzungen zwischen 4715 Rangklassen"
   }
  ],
- "seconds": 25.7,
+ "seconds": 24.9,
  "passed": true
 }

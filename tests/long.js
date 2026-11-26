@@ -67,6 +67,6 @@ for (const [name, fn] of Object.entries(sections)) {
   r.env = env;
   r.wallSeconds = +((now() - t) / 1000).toFixed(1);
   all[name] = r;
-  console.log(r.passed ? 'bestanden' : 'NICHT bestanden', JSON.stringify(r).slice(0, 400));
+  console.log(r.passed === null ? 'Auswertung' : r.passed ? 'bestanden' : 'NICHT bestanden', JSON.stringify(r).slice(0, 400));
   writeFileSync(RESULT, JSON.stringify(all, null, 1));
 }

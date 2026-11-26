@@ -91,11 +91,29 @@ export function erfc(x) {
   return x >= 0 ? 1 - p : 1 + p;
 }
 
-/** Verteilungsfunktion der Standardnormalverteilung über die unvollständige Gammafunktion. */
+/** Verteilungsfunktion der Standardnormalverteilung; linker Rand direkt über Q(1/2, x²/2) ohne Auslöschung. */
 export function normalCdf(x) {
-  // Φ(x) = 0.5 * (1 + sign(x) * P(1/2, x²/2)); P über Reihe/Kettenbruch
-  const p = gammaP(0.5, (x * x) / 2);
-  return x >= 0 ? 0.5 * (1 + p) : 0.5 * (1 - p);
+  const q = gammaQ(0.5, (x * x) / 2);
+  return x >= 0 ? 1 - 0.5 * q : 0.5 * q;
+}
+
+/** Regularisierte obere unvollständige Gammafunktion Q(a, x) = 1 − P(a, x), für große x ohne Auslöschung. */
+export function gammaQ(a, x) {
+  if (x <= 0) return 1;
+  if (x < a + 1) return 1 - gammaP(a, x);
+  const gln = lnGamma(a);
+  let b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d;
+  for (let i = 1; i < 10000; i++) {
+    const an = -i * (i - a);
+    b += 2;
+    d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 1e-16) break;
+  }
+  return Math.exp(-x + a * Math.log(x) - gln) * h;
 }
 
 /** Regularisierte untere unvollständige Gammafunktion P(a, x). */
@@ -124,6 +142,7 @@ export function gammaP(a, x) {
 /** Wilson-Intervall für einen Anteil x/n. */
 export function wilson(x, n, level = 0.95) {
   if (n <= 0) return { lo: 0, hi: 1, center: NaN };
+  if (!(x >= 0 && x <= n)) throw new RangeError(`wilson: 0 ≤ x ≤ n verletzt (x = ${x}, n = ${n})`);
   const z = normalQuantile(1 - (1 - level) / 2);
   const p = x / n, z2 = z * z;
   const den = 1 + z2 / n;
@@ -135,6 +154,8 @@ export function wilson(x, n, level = 0.95) {
 
 /** Bayes-Glättung mit Beta-Prior (Mittel m, Stärke s Pseudo-Gelegenheiten). */
 export function betaPosterior(x, n, priorMean = 0.5, priorStrength = 2, level = 0.95) {
+  if (!(x >= 0 && x <= n)) throw new RangeError(`betaPosterior: 0 ≤ x ≤ n verletzt (x = ${x}, n = ${n})`);
+  if (!(priorMean > 0 && priorMean < 1) || !(priorStrength > 0)) throw new RangeError('betaPosterior: 0 < Prior-Mittel < 1 und Prior-Stärke > 0 erforderlich');
   const a = priorMean * priorStrength + x;
   const b = (1 - priorMean) * priorStrength + (n - x);
   const tail = (1 - level) / 2;
@@ -148,11 +169,11 @@ export function binomialUpper(x, n, p) {
   return betaInc(p, x, n - x + 1);
 }
 
-/** Einseitiger exakter Binomialtest P(X ≤ x | n, p). */
+/** Einseitiger exakter Binomialtest P(X ≤ x | n, p) = I_{1−p}(n − x, x + 1) (Symmetrie statt Differenz). */
 export function binomialLower(x, n, p) {
   if (x >= n) return 1;
   if (x < 0) return 0;
-  return 1 - betaInc(p, x + 1, n - x);
+  return betaInc(1 - p, n - x, x + 1);
 }
 
 /** Zweiseitiger exakter Binomialtest (Verdopplung des kleineren Rands, begrenzt auf 1). */

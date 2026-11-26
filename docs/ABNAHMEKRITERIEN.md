@@ -63,3 +63,19 @@ Festgelegt am 26.11.2026 **vor** der Implementierung. Ein Kriterium gilt nur als
 ## Bewertung
 
 Punkte je Modul werden aus dem Anteil bestandener Kriterien berechnet (kritische Kriterien doppelt gewichtet). Module ohne ausgeführte Tests erhalten 0 Punkte, nicht „offen“. Die Gesamtbewertung nutzt die Gewichte der Qualitätsmatrix; Module, die noch nicht gebaut sind, gehen mit 0 ein.
+
+## Ergänzungen nach der unabhängigen Prüfung (26.11.2026, vor dem Abschlusslauf)
+
+Die Prüfung (Befunde siehe [QUALITAET.md](QUALITAET.md)) zeigte, dass einige Kriterien zu schwach formuliert waren. Ergänzt bzw. verschärft:
+
+| ID | Kriterium | Grenzwert | Typ |
+|---|---|---|---|
+| C9b | Randbereiche der Statistikfunktionen, relativer Fehler gegen scipy | ≤ 1e-7 | – |
+| A6 | Auszahlungsprüfung: Pot an Gefoldete, falsche Rückgabe, falsche Felder (Befunde H-1, N-2) | werden abgelehnt | K |
+| A7 | TDA-Regel 49-A (kumulierte kurze All-ins) und kurzer Big Blind heads-up (M-1, N-1) | handgerechnete Fälle exakt | K |
+| D12 | `verify()` erkennt fehlende und in beliebigen Feldern abweichende Profile, Index und Population (M-5) | ja | K |
+| D13 | Löschung physisch: Name und Schlüssel nicht mehr in der SQLite-Datei (H-3) | 0 Treffer | K |
+| E3 (verschärft) | Fehlalarme bei ≥ 200 stationären Spielern unter wechselnden Tischen | obere 95-%-Grenze ≤ 5 % | – |
+| E6 | Nullsimulation der Hypothesenprüfung inkl. wiederholter Auswertung (K-1, M-8) | „gestützt" obere 95-%-Grenze ≤ 5 % (Soll ≤ 2,5 %) | K |
+
+E4 wurde zusätzlich mit der Verschärfung „obere 95-%-Grenze der Fehlfundrate ≤ 5 %" gemessen und hat sie **nicht** erfüllt (siehe QUALITAET.md). Das vorab festgelegte Kriterium (Punktschätzer ≤ 5 %) bleibt maßgeblich, ergänzt um „nicht signifikant über 5 %".

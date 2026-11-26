@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { IDBFactory } from 'fake-indexeddb';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { scriptHand } from '../helpers.js';
 import { extractHand } from '../../src/memory/extract.js';
 import { OpponentMemory } from '../../src/memory/memory.js';
@@ -168,11 +168,11 @@ test('D4: SQLite – Profil nach Prozessneustart identisch', async () => {
 
 test('D4: IndexedDB – Profil nach Schließen und erneutem Öffnen identisch', async () => {
   const factory = new IDBFactory();
-  const m = await OpponentMemory.open(new IndexedDbBackend('pai-test', factory));
+  const m = await OpponentMemory.open(new IndexedDbBackend('pai-test', factory, IDBKeyRange));
   await m.ingest(simHands(150, 6));
   const before = canonical(await m.profile('sim/s2'));
   await m.close();
-  const m2 = await OpponentMemory.open(new IndexedDbBackend('pai-test', factory));
+  const m2 = await OpponentMemory.open(new IndexedDbBackend('pai-test', factory, IDBKeyRange));
   assert.equal(canonical(await m2.profile('sim/s2')), before);
   assert.equal((await m2.verify()).ok, true);
   await m2.close();
@@ -270,4 +270,125 @@ test('Absturz mitten im Schreiben: Cache bleibt konsistent, beim nächsten Öffn
   const ref = await OpponentMemory.open(new MemoryBackend());
   await ref.ingest(hands);
   assert.equal(canonical((await m2.rawProfile('sim/s1')).stats), canonical((await ref.rawProfile('sim/s1')).stats));
+});
+
+// ---------------------------------------------------------------------------
+// Regressionstests zu den Befunden der unabhängigen Prüfung (docs/QUALITAET.md)
+import { readFileSync, existsSync } from 'node:fs';
+import { fromPokerTrainerBackup } from '../../src/data/adapters/pokertrainer.js';
+import { viewProfile, newProfile } from '../../src/memory/profile.js';
+
+test('Prüfbefund H-2: Bayes-Glättung – n = 0 ergibt den Prior, Wert liegt im Glaubwürdigkeitsintervall', async () => {
+  const p = newProfile('x/y', 'x', 'y');
+  p.stats.vpip = [0, 1]; p.stats.threeBet = [3, 30];
+  const v = viewProfile(p, { vpip: [25, 100], threeBet: [6, 100], rfi: [20, 100] }, { detail: true });
+  assert.ok(Math.abs(v.stats.vpip.smoothed - (0 + 0.25 * 10) / (1 + 10)) < 1e-12);
+  assert.ok(Math.abs(v.stats.threeBet.smoothed - (3 + 0.06 * 10) / 40) < 1e-12);
+  assert.ok(Math.abs(v.stats.rfi.smoothed - 0.2) < 1e-12);
+  for (const k of ['vpip', 'threeBet', 'rfi']) assert.ok(v.stats[k].smoothed >= v.stats[k].credible95.lo && v.stats[k].smoothed <= v.stats[k].credible95.hi);
+});
+
+test('Prüfbefund M-2: Raise-Gelegenheiten nur, wenn ein Raise erlaubt ist; Turn-C-Bet nur nach gecallter Flop-C-Bet', () => {
+  // Heads-up: BTN schiebt alles, BB kann nicht raisen ⇒ keine 3-Bet-Gelegenheit, aber Fold to Steal zählt
+  const h = scriptHand({ players: ['a', 'b'], stacks: [1000, 5000], script: [['raise', 1000], ['fold']] });
+  const st = Object.fromEntries([...extractHand(h).values()].map((o) => [o.key.split('/')[1], o.stats]));
+  assert.equal(st.b.threeBet, undefined);
+  assert.deepEqual(st.b.foldToSteal, [1, 1]);
+  // C-Bet, Check-Raise, Call, dann Bet am Turn: keine Turn-C-Bet (Aggressor des Flops war der Check-Raiser)
+  const h2 = scriptHand({ players: ['a', 'b'], script: [['raise', 250], ['call'], ['next'], ['check'], ['bet', 200], ['raise', 800], ['call'], ['next'], ['check'], ['bet', 1000], ['fold']], board: ['Kc', '7d', '2h', '9s'] });
+  const s2 = Object.fromEntries([...extractHand(h2).values()].map((o) => [o.key.split('/')[1], o.stats]));
+  assert.deepEqual(s2.a.cbetFlop, [1, 1]);
+  assert.equal(s2.a.cbetTurn, undefined);
+  assert.equal(s2.b.foldToCbetTurn, undefined);
+});
+
+test('Prüfbefund M-3: erneuter Import derselben PokerTrainer-Sicherung ergibt Dubletten, keine Konflikte', async () => {
+  const j = JSON.parse(readFileSync(new URL('../fixtures/pokertrainer-sicherung.json', import.meta.url), 'utf8'));
+  const m = await OpponentMemory.open(new MemoryBackend());
+  assert.equal((await m.ingest(fromPokerTrainerBackup(j, { file: 'a.json', importedAt: 1 }).hands)).added, 15);
+  const r = await m.ingest(fromPokerTrainerBackup(j, { file: 'b.json', importedAt: 2 }).hands);
+  assert.deepEqual([r.added, r.duplicates, r.conflicts.length], [0, 15, 0]);
+});
+
+test('Prüfbefund M-4: nach Schreibfehler heilt der nächste Import im selben Prozess', async () => {
+  const b = new MemoryBackend();
+  const m = await OpponentMemory.open(b);
+  const hands = simHands(120, 41);
+  await m.ingest(hands.slice(0, 40));
+  const orig = b.putProfiles.bind(b);
+  b.putProfiles = async () => { throw new Error('Schreibfehler'); };
+  await assert.rejects(m.ingest(hands.slice(40, 80)), /Schreibfehler/);
+  b.putProfiles = orig;
+  await m.ingest(hands.slice(80));
+  const v = await m.verify();
+  assert.equal(v.ok, true, JSON.stringify(v).slice(0, 300));
+});
+
+test('Prüfbefund M-5: verify erkennt fehlende und in Nebenfeldern manipulierte Profile', async () => {
+  const b = new MemoryBackend();
+  const m = await OpponentMemory.open(b);
+  await m.ingest(simHands(150, 42));
+  b.profiles.delete('sim/s1');
+  const p = b.profiles.get('sim/s2'); p.net += 12345;
+  const v = await m.verify();
+  assert.deepEqual(v.missingProfiles, ['sim/s1']);
+  assert.deepEqual(v.profileMismatches, ['sim/s2']);
+  assert.equal(v.ok, false);
+});
+
+test('Prüfbefund M-6/H-3: Löschmodus "remove-hands" und physische Löschung in der SQLite-Datei', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pai-del-'));
+  const file = join(dir, 'del.sqlite');
+  try {
+    const hands = generate({ seed: 43, players: [...Array(4)].map((_, i) => ({ id: `z${i}`, name: `Zielperson${i}x`, type: 'tag' })), hands: 60, tableSize: 4, fixedTable: ['z0', 'z1', 'z2', 'z3'] }).hands;
+    const m = await OpponentMemory.open(new SqliteBackend(file));
+    await m.ingest(hands);
+    await m.deletePlayer('sim/z1');
+    await m.close();
+    const bytes = readFileSync(file).toString('latin1') + (existsSync(file + '-wal') ? readFileSync(file + '-wal').toString('latin1') : '');
+    assert.equal(bytes.includes('Zielperson1x'), false, 'Name im Klartext in der Datei');
+    assert.equal(bytes.includes('sim/z1'), false, 'Schlüssel im Klartext in der Datei');
+    const m2 = await OpponentMemory.open(new MemoryBackend());
+    await m2.ingest(hands);
+    const r = await m2.deletePlayer('sim/z2', { mode: 'remove-hands' });
+    assert.equal(r.hands, 60);
+    assert.equal(await m2.b.countHands(), 0); // z2 saß in jeder Hand
+    assert.equal((await m2.verify()).ok, true);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Prüfbefund M-7/N-4: Sicherung vor Migration ist wiederherstellbar; fehlerhafte Wiederherstellung hinterlässt leeren Speicher', async () => {
+  const m = await OpponentMemory.open(new MemoryBackend());
+  await m.ingest(simHands(80, 44));
+  const raw = await m.exportBackup({ raw: true });
+  const m2 = await OpponentMemory.open(new MemoryBackend());
+  const r = await m2.importBackup(JSON.parse(JSON.stringify(raw)));
+  assert.equal(r.hands, 80);
+  assert.equal((await m2.verify()).ok, true);
+  for (const p of await m.players()) assert.equal(canonical(await m2.profile(p.key)), canonical(await m.profile(p.key)));
+  // Doppelte ID in der Sicherung (Prüfsumme neu berechnet) ⇒ Abbruch vor dem Schreiben, Speicher leer
+  const bad = await m.exportBackup();
+  bad.payload.hands.push(bad.payload.hands[0]);
+  const { sha256 } = await import('../../src/core/hash.js');
+  bad.checksum = await sha256(canonical(bad.payload));
+  const m3 = await OpponentMemory.open(new MemoryBackend());
+  await assert.rejects(m3.importBackup(bad), /doppelt/);
+  assert.equal(await m3.b.countHands(), 0);
+});
+
+test('Prüfbefund N-3: Spieler-IDs mit reserviertem Präfix werden beim Import abgelehnt', async () => {
+  const m = await OpponentMemory.open(new MemoryBackend());
+  const h = scriptHand({ players: ['deleted-x', 'bob', 'carl'], script: [['fold'], ['fold']] });
+  const r = await m.ingest([h]);
+  assert.equal(r.rejected.length, 1);
+  assert.match(r.rejected[0].error, /reserviertem Präfix/);
+});
+
+test('Prüfbefund N-7: gleiche Zeitstempel – Ingest und Neuberechnung ergeben identische Profile', async () => {
+  const hands = simHands(200, 45).map((h) => ({ ...h, ts: Date.UTC(2026, 0, 1) })); // alle gleich
+  const m = await OpponentMemory.open(new MemoryBackend());
+  await m.ingest([...hands].reverse().slice(0, 100));
+  await m.ingest([...hands].reverse().slice(100));
+  const v = await m.verify();
+  assert.equal(v.ok, true, JSON.stringify(v).slice(0, 300));
 });

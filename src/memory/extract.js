@@ -17,25 +17,25 @@ export const STAT_DEFS = [
   { key: 'limpCall', label: 'Limp-Call', group: 'preflop', kind: 'rate', def: 'Nach eigenem Limp gegen einen Raise gecallt. Gelegenheit: erste Entscheidung nach eigenem Limp gegen Raise.' },
   { key: 'limpFold', label: 'Limp-Fold', group: 'preflop', kind: 'rate', def: 'Nach eigenem Limp gegen einen Raise gefoldet.' },
   { key: 'limpRaise', label: 'Limp-Raise', group: 'preflop', kind: 'rate', def: 'Nach eigenem Limp gegen einen Raise re-raist.' },
-  { key: 'threeBet', label: '3-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen genau einen Raise. Gelegenheit: erste Entscheidung gegen den ersten Raise (nicht der Raiser selbst).' },
-  { key: 'fourBet', label: '4-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen eine 3-Bet (nicht der 3-Bettor selbst).' },
-  { key: 'fiveBet', label: '5-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen eine 4-Bet (nicht der 4-Bettor selbst).' },
+  { key: 'threeBet', label: '3-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen genau einen Raise. Gelegenheit: erste Entscheidung gegen den ersten Raise (nicht der Raiser selbst), nur wenn ein Raise erlaubt ist. Ein Limp-Reraise zählt bewusst mit (Zählung nach Raise-Nummer).' },
+  { key: 'fourBet', label: '4-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen eine 3-Bet (nicht der 3-Bettor selbst), nur wenn ein Raise erlaubt ist.' },
+  { key: 'fiveBet', label: '5-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen eine 4-Bet (nicht der 4-Bettor selbst), nur wenn ein Raise erlaubt ist.' },
   { key: 'foldTo3Bet', label: 'Fold to 3-Bet', group: 'preflop', kind: 'rate', def: 'Eröffner foldet gegen eine 3-Bet.' },
   { key: 'foldTo4Bet', label: 'Fold to 4-Bet', group: 'preflop', kind: 'rate', def: '3-Bettor foldet gegen eine 4-Bet.' },
-  { key: 'squeeze', label: 'Squeeze', group: 'preflop', kind: 'rate', def: '3-Bet, nachdem der erste Raise mindestens einen Caller hatte.' },
+  { key: 'squeeze', label: 'Squeeze', group: 'preflop', kind: 'rate', def: '3-Bet, nachdem der erste Raise mindestens einen Caller hatte (nur wenn ein Raise erlaubt ist).' },
   { key: 'ats', label: 'Attempt to Steal', group: 'preflop', kind: 'rate', def: 'Raise in ungeöffneten Pot aus CO, BTN oder SB.' },
   { key: 'foldToSteal', label: 'Fold to Steal', group: 'preflop', kind: 'rate', def: 'SB/BB folden gegen einen Steal-Versuch ohne Caller davor.' },
   { key: 'blindDefense', label: 'Blind Defense', group: 'preflop', kind: 'rate', def: 'SB/BB callen oder raisen gegen einen Steal-Versuch ohne Caller davor.' },
   { key: 'af', label: 'Aggression Factor', group: 'postflop', kind: 'ratio', def: 'Postflop (Bets + Raises) / Calls. Gespeichert als [Bets+Raises, Calls].' },
   { key: 'afq', label: 'Aggression Frequency', group: 'postflop', kind: 'rate', def: 'Postflop (Bets + Raises) / (Bets + Raises + Calls + Folds), Definition wie PokerTracker 4 (Checks zählen nicht).' },
   { key: 'cbetFlop', label: 'Flop C-Bet', group: 'postflop', kind: 'rate', def: 'Preflop-Aggressor setzt auf dem Flop, wenn vor ihm niemand gesetzt hat.' },
-  { key: 'cbetTurn', label: 'Turn C-Bet', group: 'postflop', kind: 'rate', def: 'Nach Flop-C-Bet erneut Bet am Turn, wenn vor ihm niemand gesetzt hat.' },
-  { key: 'cbetRiver', label: 'River C-Bet', group: 'postflop', kind: 'rate', def: 'Nach C-Bets auf Flop und Turn erneut Bet am River.' },
+  { key: 'cbetTurn', label: 'Turn C-Bet', group: 'postflop', kind: 'rate', def: 'Nach Flop-C-Bet, die nur gecallt wurde (Preflop-Aggressor blieb letzter Aggressor des Flops), erneut Bet am Turn, wenn vor ihm niemand gesetzt hat.' },
+  { key: 'cbetRiver', label: 'River C-Bet', group: 'postflop', kind: 'rate', def: 'Nach C-Bets auf Flop und Turn, die jeweils nur gecallt wurden, erneut Bet am River.' },
   { key: 'delayedCbet', label: 'Delayed C-Bet', group: 'postflop', kind: 'rate', def: 'Preflop-Aggressor, Flop von allen gecheckt, Bet am Turn, wenn vor ihm niemand gesetzt hat.' },
   { key: 'foldToCbetFlop', label: 'Fold to Flop C-Bet', group: 'postflop', kind: 'rate', def: 'Fold gegen die Flop-C-Bet des Preflop-Aggressors (noch kein Raise davor).' },
   { key: 'foldToCbetTurn', label: 'Fold to Turn C-Bet', group: 'postflop', kind: 'rate', def: 'Fold gegen die Turn-C-Bet.' },
   { key: 'foldToCbetRiver', label: 'Fold to River C-Bet', group: 'postflop', kind: 'rate', def: 'Fold gegen die River-C-Bet.' },
-  { key: 'checkRaise', label: 'Check-Raise', group: 'postflop', kind: 'rate', def: 'Raise nach eigenem Check auf derselben Straße. Gelegenheit: Bet nach eigenem Check (einmal je Straße).' },
+  { key: 'checkRaise', label: 'Check-Raise', group: 'postflop', kind: 'rate', def: 'Raise nach eigenem Check auf derselben Straße. Gelegenheit: Bet nach eigenem Check (einmal je Straße), nur wenn ein Raise erlaubt ist.' },
   { key: 'checkRaiseFlop', label: 'Check-Raise Flop', group: 'postflop', kind: 'rate', def: 'Wie Check-Raise, nur Flop.' },
   { key: 'donkFlop', label: 'Donk Bet Flop', group: 'postflop', kind: 'rate', def: 'Bet auf dem Flop vor dem Preflop-Aggressor, der noch im Pot ist und noch nicht gehandelt hat.' },
   { key: 'doubleBarrel', label: 'Double Barrel', group: 'postflop', kind: 'rate', def: 'Letzter Aggressor des Flops setzt am Turn erneut (unabhängig von Preflop-Aggression).' },
@@ -122,8 +122,10 @@ export function extractHand(h) {
       }
       if (P.raises === 1 && p !== P.opener && !f.faced2) {
         f.faced2 = true;
-        inc(p, 'threeBet', t === 'raise');
-        if (P.callersOfOpen > 0) inc(p, 'squeeze', t === 'raise');
+        if (L.canRaise) {
+          inc(p, 'threeBet', t === 'raise');
+          if (P.callersOfOpen > 0) inc(p, 'squeeze', t === 'raise');
+        }
         if (P.stealOpen && P.callersOfOpen === 0 && (o.pos === 'SB' || o.pos === 'BB')) {
           inc(p, 'foldToSteal', t === 'fold');
           inc(p, 'blindDefense', t === 'call' || t === 'raise');
@@ -131,12 +133,12 @@ export function extractHand(h) {
       }
       if (P.raises === 2 && p !== P.threeBettor && !f.faced3) {
         f.faced3 = true;
-        inc(p, 'fourBet', t === 'raise');
+        if (L.canRaise) inc(p, 'fourBet', t === 'raise');
         if (p === P.opener) inc(p, 'foldTo3Bet', t === 'fold');
       }
       if (P.raises >= 3 && p !== P.fourBettor && !f.faced4) {
         f.faced4 = true;
-        if (P.raises === 3) inc(p, 'fiveBet', t === 'raise');
+        if (P.raises === 3 && L.canRaise) inc(p, 'fiveBet', t === 'raise');
         if (p === P.threeBettor && P.raises === 3) inc(p, 'foldTo4Bet', t === 'fold');
       }
       // Größen
@@ -165,14 +167,14 @@ export function extractHand(h) {
       const pfa = P.lastRaiser;
       const facing = L.toCall > 0;
       if (s === 1 && p === pfa && first && SS.bets === 0) { inc(p, 'cbetFlop', t === 'bet'); if (t === 'bet') { flopCbet = true; SS.cbetActive = true; } }
-      if (s === 2 && p === pfa && flopCbet && first && SS.bets === 0) { inc(p, 'cbetTurn', t === 'bet'); if (t === 'bet') { turnCbet = true; SS.cbetActive = true; } }
-      if (s === 3 && p === pfa && turnCbet && first && SS.bets === 0) { inc(p, 'cbetRiver', t === 'bet'); if (t === 'bet') SS.cbetActive = true; }
+      if (s === 2 && p === pfa && flopCbet && S[1].lastAgg === pfa && first && SS.bets === 0) { inc(p, 'cbetTurn', t === 'bet'); if (t === 'bet') { turnCbet = true; SS.cbetActive = true; } }
+      if (s === 3 && p === pfa && turnCbet && S[2].lastAgg === pfa && first && SS.bets === 0) { inc(p, 'cbetRiver', t === 'bet'); if (t === 'bet') SS.cbetActive = true; }
       if (s === 2 && p === pfa && S[1].bets === 0 && S[1].decided.size > 0 && first && SS.bets === 0) inc(p, 'delayedCbet', t === 'bet');
       if (SS.cbetActive && SS.bets === 1 && p !== pfa && !SS.facedCbet.has(p)) {
         SS.facedCbet.add(p);
         inc(p, ['', 'foldToCbetFlop', 'foldToCbetTurn', 'foldToCbetRiver'][s], t === 'fold');
       }
-      if (SS.checked.has(p) && facing && !SS.crOpp.has(p)) {
+      if (SS.checked.has(p) && facing && !SS.crOpp.has(p) && L.canRaise) {
         SS.crOpp.add(p);
         inc(p, 'checkRaise', t === 'raise');
         if (s === 1) inc(p, 'checkRaiseFlop', t === 'raise');

@@ -20,7 +20,7 @@ export class SqliteBackend {
   constructor(path) { this.kind = 'sqlite'; this.path = path; }
   async init() {
     this.db = new DatabaseSync(this.path);
-    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;');
+    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;');
     this.db.exec(SCHEMA);
     const q = (sql) => this.db.prepare(sql);
     this.s = {
@@ -80,5 +80,7 @@ export class SqliteBackend {
   async appendLog(e) { this.s.log.run(JSON.stringify(e)); }
   async getLog(limit = 100) { return this.s.getLog.all(limit).map((r) => JSON.parse(r.json)).reverse(); }
   async clear() { this.db.exec('DELETE FROM meta; DELETE FROM hands; DELETE FROM hand_players; DELETE FROM profiles; DELETE FROM hypotheses; DELETE FROM log;'); }
+  /** Physisch verdichten: freigegebene Seiten überschreiben (secure_delete), WAL leeren, Datei neu aufbauen. */
+  async compact() { this.db.exec('PRAGMA wal_checkpoint(TRUNCATE); VACUUM; PRAGMA wal_checkpoint(TRUNCATE);'); }
   async close() { if (this.db) { this.db.close(); this.db = null; } }
 }

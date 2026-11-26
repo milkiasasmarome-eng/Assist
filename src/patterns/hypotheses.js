@@ -1,13 +1,24 @@
-// Verhaltenshypothesen mit Beleglage. Eine Hypothese wird aus Daten bis zum Entstehungszeitpunkt gebildet
-// ("Formation"); bestätigt oder widerlegt wird sie nur mit Daten DANACH ("Holdout") – so wird
-// Datenbaggerei vermieden. Alle Beobachtungen bleiben erhalten; ältere verlieren über die Holdout-Logik
-// und die Statusregeln an Einfluss, ohne gelöscht zu werden.
+// Verhaltenshypothesen mit Beleglage.
+//
+// Statistisches Verfahren (nach unabhängiger Prüfung, Befunde K-1 und M-8):
+//  - Formation: Daten bis createdAt. Sie bilden die Hypothese und werden NIE zur Bestätigung verwendet.
+//  - Holdout: Daten nach createdAt. Die Entscheidung fällt GENAU EINMAL, sobald der vorab festgelegte
+//    Holdout-Umfang plan.n erreicht ist (keine wiederholte Prüfung ⇒ kein "optional stopping").
+//  - Vergleich "holdout-contrast" (Standard für Funde der Mustersuche): im Kontext gegen außerhalb des Kontexts,
+//    beide nur aus dem Holdout-Fenster, einseitiger exakter Fisher-Test, α = 0,025. Eine aus der Formation
+//    geschätzte Basis wird nicht verwendet (sie ist durch die Auswahl der Hypothese verzerrt).
+//  - Vergleich "fixed": gegen einen VORAB festgelegten externen Wert (z. B. Modellannahme), einseitiger exakter
+//    Binomialtest, α = 0,025.
+//  - "verändert": Bruchpunkt in der zeitlich geordneten Folge der bekannten Fälle (Bernoulli-GLR, kalibrierte
+//    Schwelle). Das ist ein Überwachungssignal mit Fehlalarmrate ≈ 0,5 % je Prüfung, kein Test der Hypothese.
+// Alle Beobachtungen bleiben erhalten; ältere verlieren an Einfluss nur über diese Regeln, nicht durch Löschen.
 
 import { extractHand } from '../memory/extract.js';
-import { wilson, betaPosterior } from '../math/statistics.js';
-import { strengthBucket, situationOf } from './miner.js';
+import { wilson, binomialUpper, binomialLower, bernoulliChangePoint } from '../math/statistics.js';
+import { strengthBucket, situationOf, fisherExact } from './miner.js';
+import { changeThreshold } from './change.js';
 
-export const HYP_DEFAULTS = { minHoldout: 10 };
+export const HYP_DEFAULTS = { planN: 30, alpha: 0.025, changeMinSegment: 20, changeMinEffect: 0.1 };
 let counter = 0;
 
 /**
@@ -16,37 +27,41 @@ let counter = 0;
  * @param {'action-in-context'|'holding-given-line'|'line-given-holding'} o.kind
  * @param {object} o.spec
  * @param {string} o.description
- * @param {number} o.createdAt  Zeitstempel: Daten bis einschließlich hierhin bilden die Hypothese
- * @param {number} o.base       Vergleichswert (z. B. Rate außerhalb des Kontexts)
+ * @param {number} o.createdAt   Daten bis einschließlich hierhin bilden die Hypothese
  * @param {'greater'|'less'} [o.direction]
+ * @param {'holdout-contrast'|'fixed'} [o.comparison]
+ * @param {number} [o.base]      bei "fixed": vorab festgelegter Vergleichswert; sonst nur beschreibend
+ * @param {number} [o.planN]     Holdout-Umfang (bekannte Fälle im Kontext), Standard 30
  */
 export function createHypothesis(o) {
+  const comparison = o.comparison || (o.kind === 'line-given-holding' ? 'fixed' : 'holdout-contrast');
+  if (comparison === 'fixed' && !(o.base > 0 && o.base < 1)) throw new Error('Vergleich "fixed" braucht einen vorab festgelegten Wert 0 < base < 1');
   return {
     id: o.id || `hyp-${o.player}-${o.kind}-${Date.now().toString(36)}-${(counter++).toString(36)}`,
     player: o.player, kind: o.kind, spec: o.spec, description: o.description,
-    createdAt: o.createdAt, base: o.base, direction: o.direction || 'greater',
-    status: 'offen', lastChecked: null, formation: null, holdout: null, unknown: 0, relevant: 0, history: [],
+    createdAt: o.createdAt, direction: o.direction || 'greater', comparison, base: comparison === 'fixed' ? o.base : null,
+    formationBase: comparison === 'fixed' ? null : o.base ?? null,
+    plan: { n: o.planN ?? HYP_DEFAULTS.planN, alpha: HYP_DEFAULTS.alpha },
+    decision: null, change: null, status: 'offen', lastChecked: null, formation: null, holdout: null, unknown: 0, relevant: 0, history: [],
     note: 'Statistische Korrelation aus Beobachtungen, kein Kausalnachweis.',
   };
 }
 
-/** Ordnet eine Hand der Hypothese zu: Liste von {outcome: 1|0|null} (null = unbekannt). */
-function outcomesForHand(hyp, h) {
+/** Fälle einer Hand: [{group: 'in'|'out'|null, outcome: 1|0|null}] (outcome null = Karten unbekannt). */
+function casesForHand(hyp, h) {
   const o = [...extractHand(h).values()].find((x) => x.key === hyp.player);
   if (!o) return [];
   const preLine = o.line.split('/')[0];
   const s = hyp.spec;
   if (hyp.kind === 'line-given-holding') {
-    // Relevant sind nur Hände, deren Karten bekannt wurden und in der Klassenliste liegen
-    if (!o.shown) return [{ outcome: null }];
-    if (!s.classes.includes(o.shown.cls)) return [];
-    return [{ outcome: lineMatches(preLine, s.line) ? 1 : 0 }];
+    if (!o.shown) return [{ group: null, outcome: null }];
+    return [{ group: s.classes.includes(o.shown.cls) ? 'in' : 'out', outcome: lineMatches(preLine, s.line) ? 1 : 0 }];
   }
   if (hyp.kind === 'holding-given-line') {
-    if (!lineMatches(preLine, s.line)) return [];
-    if (!o.shown) return [{ outcome: null }];
+    const inLine = lineMatches(preLine, s.line);
+    if (!o.shown) return inLine ? [{ group: 'in', outcome: null }] : [];
     const hit = s.classes ? s.classes.includes(o.shown.cls) : strengthBucket(o.shown.cls) === s.bucket;
-    return [{ outcome: hit ? 1 : 0 }];
+    return [{ group: inLine ? 'in' : 'out', outcome: hit ? 1 : 0 }];
   }
   if (hyp.kind === 'action-in-context') {
     const out = [];
@@ -54,8 +69,7 @@ function outcomesForHand(hyp, h) {
     for (const e of o.events) {
       if (situationOf(e) !== s.sit) continue;
       const ev = { ...e, nOppB: e.nOpp >= 3 ? '3+' : String(e.nOpp), limpersB: e.st === 0 ? (e.limpers >= 2 ? '2+' : String(e.limpers)) : undefined, isPFA: e.st > 0 ? String(e.isPFA) : undefined, ip: e.st > 0 ? String(e.ip) : undefined };
-      if (!conds.every(([f, v]) => String(ev[f]) === v)) continue;
-      out.push({ outcome: e.action === s.action ? 1 : 0 });
+      out.push({ group: conds.every(([f, v]) => String(ev[f]) === v) ? 'in' : 'out', outcome: e.action === s.action ? 1 : 0 });
     }
     return out;
   }
@@ -63,56 +77,81 @@ function outcomesForHand(hyp, h) {
 }
 
 function lineMatches(preLine, spec) {
-  // spec "c" = erste freiwillige Preflop-Aktion war Call (Limp); "c*" = beginnt mit c; exakte Linie sonst
+  // "limp" = erste freiwillige Preflop-Aktion war Call; "c*" = beginnt mit c; sonst exakte Linie
   if (spec.endsWith('*')) return preLine.startsWith(spec.slice(0, -1));
   if (spec === 'limp') return preLine.startsWith('c');
   return preLine === spec;
 }
 
+const summarize = (k, n) => (n ? { k, n, rate: k / n, ci95: wilson(k, n) } : { k: 0, n: 0, rate: null, ci95: null });
+
 /**
- * Bewertet eine Hypothese neu anhand aller Hände des Spielers (chronologisch).
- * @returns {object} aktualisierte Hypothese (neues Objekt)
+ * Bewertet eine Hypothese anhand aller Hände des Spielers (chronologisch). Gibt ein neues Objekt zurück.
+ * Eine einmal getroffene Entscheidung (decision) wird übernommen und nicht neu berechnet.
  */
 export function evaluateHypothesis(hyp, hands, { now = Date.now(), cfg = HYP_DEFAULTS } = {}) {
   const h = structuredClone(hyp);
-  const F = { k: 0, n: 0 }, H = { k: 0, n: 0 };
+  const F = { in: [0, 0], out: [0, 0] }, H = { in: [0, 0], out: [0, 0] };
+  const inSeq = [];
+  const holdIn = [], holdOut = [];
   let unknown = 0, relevant = 0;
-  const seqHoldout = [];
   for (const hand of hands) {
-    for (const x of outcomesForHand(h, hand)) {
-      relevant++;
-      if (x.outcome === null) { unknown++; continue; }
+    for (const c of casesForHand(h, hand)) {
+      if (c.group !== 'out') relevant++;
+      if (c.outcome === null) { unknown++; continue; }
       const T = hand.ts <= h.createdAt ? F : H;
-      T.n++; T.k += x.outcome;
-      if (T === H) seqHoldout.push(x.outcome);
+      T[c.group][0] += c.outcome; T[c.group][1]++;
+      if (c.group === 'in') inSeq.push(c.outcome);
+      if (T === H) (c.group === 'in' ? holdIn : holdOut).push({ ts: hand.ts, outcome: c.outcome });
     }
   }
-  const summarize = (T) => (T.n ? { k: T.k, n: T.n, rate: T.k / T.n, ci95: wilson(T.k, T.n), posterior: pickPost(betaPosterior(T.k, T.n, 0.5, 2)) } : { k: 0, n: 0, rate: null, ci95: null });
-  h.formation = summarize(F);
-  h.holdout = summarize(H);
+  h.formation = { ...summarize(...F.in), outside: summarize(...F.out) };
+  h.holdout = { ...summarize(...H.in), outside: summarize(...H.out) };
   h.unknown = unknown;
   h.relevant = relevant;
   h.knownShare = relevant ? (relevant - unknown) / relevant : 0;
   h.selectionBias = unknown > 0 ? `Nur ${relevant - unknown} von ${relevant} relevanten Fällen haben bekannte Karten; Aussagen über die übrigen ${unknown} Fälle sind nicht belegt.` : null;
-  // Status
-  const ho = h.holdout, fo = h.formation;
-  let status = 'offen';
-  if (ho.n >= cfg.minHoldout) {
+
+  const ready = holdIn.length >= h.plan.n && (h.comparison === 'fixed' || holdOut.length >= h.plan.n);
+  if (!h.decision && ready) {
+    // Feste Stichprobenumfänge: die jeweils ersten n Holdout-Fälle im und außerhalb des Kontexts
+    const win = holdIn.slice(0, h.plan.n);
+    const until = Math.max(win[win.length - 1].ts, h.comparison === 'fixed' ? 0 : holdOut[h.plan.n - 1].ts);
+    const k = win.reduce((a, x) => a + x.outcome, 0), n = win.length;
     const g = h.direction === 'greater';
-    if (g ? ho.ci95.lo > h.base : ho.ci95.hi < h.base) status = 'gestützt';
-    else if (g ? ho.ci95.hi < h.base : ho.ci95.lo > h.base) status = 'widerlegt';
-    else status = 'unklar';
-    if (fo.n >= cfg.minHoldout && (ho.ci95.hi < fo.ci95.lo || ho.ci95.lo > fo.ci95.hi)) status = status === 'widerlegt' ? 'widerlegt (verändert)' : 'verändert';
+    let pSupport, pOpposite, compare = null;
+    if (h.comparison === 'fixed') {
+      pSupport = g ? binomialUpper(k, n, h.base) : binomialLower(k, n, h.base);
+      pOpposite = g ? binomialLower(k, n, h.base) : binomialUpper(k, n, h.base);
+      compare = { base: h.base };
+    } else {
+      const outWin = holdOut.slice(0, h.plan.n);
+      const k2 = outWin.reduce((a, x) => a + x.outcome, 0), n2 = outWin.length;
+      {
+        // einseitig: halber zweiseitiger Fisher-p-Wert in der beobachteten Richtung, sonst 1
+        const p2 = fisherExact(k, n - k, k2, n2 - k2);
+        const diff = k / n - k2 / n2;
+        pSupport = (g ? diff > 0 : diff < 0) ? p2 / 2 : 1;
+        pOpposite = (g ? diff < 0 : diff > 0) ? p2 / 2 : 1;
+        compare = { outside: summarize(k2, n2) };
+      }
+    }
+    if (compare) {
+      const status = pSupport <= h.plan.alpha ? 'gestützt' : pOpposite <= h.plan.alpha ? 'widerlegt' : 'nicht bestätigt';
+      h.decision = { status, k, n, pSupport, pOpposite, ...compare, decidedAt: now, windowEnd: until };
+    }
   }
-  h.status = status;
+  const cp = bernoulliChangePoint(inSeq, cfg.changeMinSegment);
+  h.change = cp && cp.k > 0 && cp.stat > changeThreshold(inSeq.length) && Math.abs(cp.p2 - cp.p1) >= cfg.changeMinEffect
+    ? { index: cp.k, before: cp.p1, after: cp.p2, llr2: cp.stat } : null;
+  const need = h.comparison === 'fixed' ? `${Math.min(holdIn.length, h.plan.n)}/${h.plan.n}` : `${Math.min(holdIn.length, h.plan.n)}/${h.plan.n} im, ${Math.min(holdOut.length, h.plan.n)}/${h.plan.n} außerhalb`;
+  h.status = h.change ? 'verändert' : h.decision ? h.decision.status : `offen (${need})`;
   h.lastChecked = now;
-  h.history.push({ ts: now, formation: { k: fo.k, n: fo.n }, holdout: { k: ho.k, n: ho.n }, unknown, status });
+  h.history.push({ ts: now, formation: { k: h.formation.k, n: h.formation.n }, holdout: { k: h.holdout.k, n: h.holdout.n }, unknown, status: h.status });
   return h;
 }
 
-const pickPost = (p) => ({ mean: p.mean, lo: p.lo, hi: p.hi });
-
-/** Hypothese aus einem Fund der Mustersuche. */
-export function hypothesisFromFinding(player, f, createdAt) {
-  return createHypothesis({ player, kind: f.kind, spec: f.spec, description: f.description, createdAt, base: f.base, direction: f.rate >= f.base ? 'greater' : 'less' });
+/** Hypothese aus einem Fund der Mustersuche (Vergleich im Holdout: Kontext gegen Rest). */
+export function hypothesisFromFinding(player, f, createdAt, planN) {
+  return createHypothesis({ player, kind: f.kind, spec: f.spec, description: f.description, createdAt, base: f.base, comparison: 'holdout-contrast', direction: f.rate >= f.base ? 'greater' : 'less', planN });
 }

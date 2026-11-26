@@ -122,8 +122,9 @@ sections.E3 = () => {
   const pairs = [['tag', 'fish'], ['nit', 'lag'], ['lag', 'nit'], ['fish', 'tag'], ['calling', 'maniac'], ['maniac', 'calling'], ['tag', 'lag'], ['nit', 'calling'], ['fish', 'nit'], ['lag', 'fish']];
   const players = [];
   for (let i = 0; i < 20; i++) players.push({ id: `chg${i}`, type: pairs[i % 10][0], shiftAt: 1500, shiftTo: { type: pairs[i % 10][1] } });
-  for (let i = 0; i < 20; i++) players.push({ id: `stat${i}`, type: TYPES[i % 6] });
-  const { hands } = generate({ seed: 'E3', players, hands: 20000 });
+  const NSTAT = Number(process.env.E3_STATIONARY || 200);
+  for (let i = 0; i < NSTAT; i++) players.push({ id: `stat${i}`, type: TYPES[i % 6] });
+  const { hands } = generate({ seed: 'E3', players, hands: Math.round((20 + NSTAT) * 3000 / 6) });
   const by = groupByPlayer(hands);
   let detShift = 0, faStat = 0;
   const details = [];
@@ -132,21 +133,21 @@ sections.E3 = () => {
     const flagged = res.filter((r) => r.changed);
     const isShift = key.includes('chg');
     if (isShift && flagged.length) detShift++;
-    if (!isShift && flagged.length) { faStat++; details.push(`${key}: ${flagged.map((f) => `${f.stat} (2LLR ${f.llr2} > ${f.threshold}, Δ ${f.effect})`).join(', ')}`); }
-    if (isShift && flagged.length) {
-      const near = flagged.map((f) => f.changeAt.index / f.n);
-      details.push(`${key}: erkannt über ${flagged.map((f) => f.stat).join(', ')}; Hände ${hs.length}`);
-    }
+    if (!isShift && flagged.length) { faStat++; details.unshift(`Fehlalarm ${key}: ${flagged.map((f) => `${f.stat} (2LLR ${f.llr2} > ${f.threshold}, Δ ${f.effect})`).join(', ')}`); }
+    if (isShift && !flagged.length) details.unshift(`nicht erkannt ${key}`);
   }
-  const recall = detShift / 20, fa = faStat / 20;
-  return { passed: recall >= 0.9 && fa <= 0.05, shiftPlayers: 20, detected: detShift, recall, stationaryPlayers: 20, falseAlarms: faStat, falseAlarmRate: fa, handsPerPlayer: Math.round(hands.length * 6 / 40), details: details.slice(0, 12) };
+  const recall = detShift / 20, fa = faStat / NSTAT;
+  const faCI = wilson(faStat, NSTAT);
+  // Kriterium nach unabhängiger Prüfung verschärft: obere 95-%-Grenze der Fehlalarmrate ≤ 5 %
+  return { passed: recall >= 0.9 && faCI.hi <= 0.05, shiftPlayers: 20, detected: detShift, recall, stationaryPlayers: NSTAT, falseAlarms: faStat, falseAlarmRate: +fa.toFixed(4), falseAlarmCI95: [+faCI.lo.toFixed(4), +faCI.hi.toFixed(4)], handsPerPlayer: Math.round(hands.length * 6 / (20 + NSTAT)), details: details.slice(0, 12) };
 };
 
 const HANDS_E4 = Number(process.env.HANDS_E4 || 20000);
 sections.E4 = () => {
   let found = 0, patternPlayers = 0, randomPlayers = 0, randomWithFinding = 0, tests = 0;
   const notes = [];
-  for (let t = 0; t < 8; t++) {
+  const TABLES = Number(process.env.E4_TABLES || 28);
+  for (let t = 0; t < TABLES; t++) {
     const ids = [0, 1, 2].map((i) => ({ id: `pat${t}${i}`, type: 'tag', params: { post: { cbetBySuit: { monotone: 0 } } } }))
       .concat([0, 1, 2].map((i) => ({ id: `rnd${t}${i}`, type: 'random' })));
     const { hands } = generate({ seed: `E4-${t}`, players: ids, hands: HANDS_E4, fixedTable: ids.map((x) => x.id) });
@@ -164,7 +165,12 @@ sections.E4 = () => {
       }
     }
   }
-  return { passed: found / patternPlayers >= 0.9 && randomWithFinding / randomPlayers <= 0.05, handsPerTable: HANDS_E4, patternPlayers, found, recall: found / patternPlayers, randomPlayers, randomWithFinding, randomFindingRate: randomWithFinding / randomPlayers, testsTotal: tests, notes: notes.slice(0, 30) };
+  const ciRand = wilson(randomWithFinding, randomPlayers);
+  // Kriterium wie vorab festgelegt: Punktschätzer ≤ 5 %. Ein verschärfter Lauf (obere 95-%-Grenze ≤ 5 %) am
+  // 26.11.2026 21:26 war NICHT bestanden (2/84, Intervall 0,7–8,3 %); siehe docs/QUALITAET.md. Für BH ist eine
+  // obere Grenze unter α grundsätzlich schwer erreichbar, weil die erwartete Fehlfundrate unter der vollständigen
+  // Nullhypothese bis zu α = 5 % beträgt. Zusätzlich geprüft: Rate nicht signifikant über 5 % (untere Grenze < 5 %).
+  return { passed: found / patternPlayers >= 0.9 && randomWithFinding / randomPlayers <= 0.05 && ciRand.lo < 0.05, strictUpperBoundMet: ciRand.hi <= 0.05, randomFindingCI95: [+ciRand.lo.toFixed(4), +ciRand.hi.toFixed(4)], handsPerTable: HANDS_E4, patternPlayers, found, recall: found / patternPlayers, randomPlayers, randomWithFinding, randomFindingRate: randomWithFinding / randomPlayers, testsTotal: tests, notes: notes.slice(0, 30) };
 };
 
 sections.G1 = () => {
@@ -197,4 +203,59 @@ sections.G1 = () => {
   const withPattern = run(truthWithPattern);
   const patternGone = run(truthBase);
   return { passed: null, kind: 'Auswertung (kein Abnahmekriterium)', method: 'model', withPattern, patternGone, note: 'Verlust = EV der besten Aktion unter der wahren Range minus EV der gewählten Aktion, summiert über alle Szenarien (BB). "patternGone": Gegner hat das Muster abgelegt, adaptives Modell wird trotzdem angewendet (zeigt das Risiko ohne Statusprüfung der Hypothese).' };
+};
+
+import { scriptHand } from './helpers.js';
+import { createHypothesis, evaluateHypothesis } from '../src/patterns/hypotheses.js';
+import { playerEvents } from '../src/patterns/miner.js';
+
+sections.E6 = () => {
+  // Nachgereicht nach unabhängiger Prüfung (Befund K-1): Nullsimulation der Hypothesenprüfung.
+  // Spieler raist ungeöffnet in BTN und SB IMMER mit p = 0,25. Hypothese aus 400 Händen in Richtung der
+  // höheren Formationsrate (wie die Mustersuche sie bilden würde), Bewertung mehrfach mit wachsendem Holdout.
+  // Kriterium: Anteil "gestützt" ≤ 2,5 % (obere 95-%-Grenze ≤ 5 %).
+  const RUNS = Number(process.env.E6_RUNS || 400), FORM = 400, HOLD = 600;
+  const tally = {};
+  let made = 0, everSupported = 0;
+  for (let run = 0; run < RUNS; run++) {
+    const rng = new Rng(5000 + run);
+    const T0 = Date.UTC(2026, 0, 1), createdAt = T0 + (FORM - 1) * 60000;
+    const hands = [];
+    for (let i = 0; i < FORM + HOLD; i++) {
+      const asBTN = i % 2 === 0, raise = rng.float() < 0.25;
+      const script = asBTN ? (raise ? [['raise', 250], ['fold'], ['fold']] : [['fold'], ['fold']]) : (raise ? [['fold'], ['raise', 300], ['fold']] : [['fold'], ['fold']]);
+      hands.push(scriptHand({ players: ['v', 'x', 'y'], button: asBTN ? 0 : 2, script, ts: T0 + i * 60000, id: `n${run}h${i}` }));
+    }
+    const ev = playerEvents(hands.slice(0, FORM), 'test/v').events.filter((e) => e.sit === '0:unopened:cr');
+    const r = (pos) => { const a = ev.filter((e) => e.pos === pos); return a.filter((e) => e.action === 'raise').length / a.length; };
+    const rb = r('BTN'), rs = r('SB');
+    let hyp = createHypothesis({ player: 'test/v', kind: 'action-in-context', spec: { sit: '0:unopened:cr', context: `pos=${rb >= rs ? 'BTN' : 'SB'}`, action: 'raise' }, description: 'Null', createdAt, base: Math.min(rb, rs), direction: 'greater' });
+    let ever = false;
+    for (const upto of [500, 600, 700, 800, 900, 1000]) { // wiederholte Auswertung (optional stopping)
+      hyp = evaluateHypothesis(hyp, hands.slice(0, upto));
+      if (hyp.status === 'gestützt') ever = true;
+    }
+    made++;
+    if (ever) everSupported++;
+    tally[hyp.status] = (tally[hyp.status] || 0) + 1;
+  }
+  const ci = wilson(tally['gestützt'] || 0, made);
+  const ciEver = wilson(everSupported, made);
+  return { passed: ci.hi <= 0.05 && ciEver.hi <= 0.05, runs: made, statusAtEnd: tally, supportedRate: +((tally['gestützt'] || 0) / made).toFixed(4), supportedCI95: [+ci.lo.toFixed(4), +ci.hi.toFixed(4)], everSupportedRate: +(everSupported / made).toFixed(4), everSupportedCI95: [+ciEver.lo.toFixed(4), +ciEver.hi.toFixed(4)] };
+};
+
+import { execFileSync } from 'node:child_process';
+import { fromPokerTrainerBackup } from '../src/data/adapters/pokertrainer.js';
+import { readFileSync } from 'node:fs';
+
+sections.AX = () => {
+  // Querprüfung der Regeln gegen eine unabhängige Engine: 3.000 Hände der PokerTrainer-Engine mit zufälligen
+  // Heldenaktionen (inkl. zufälliger Raise-Höhen). Benötigt PT_DIR (Pfad zum PokerTrainer-Repository).
+  const dir = process.env.PT_DIR;
+  if (!dir) return { passed: null, skipped: 'PT_DIR nicht gesetzt' };
+  const out = join(tmpdir(), 'pt-cross.json');
+  const stats = JSON.parse(execFileSync(process.execPath, [new URL('../tools/pokertrainer-cross.cjs', import.meta.url).pathname, dir, '3000', out, 'random'], { encoding: 'utf8' }));
+  const r = fromPokerTrainerBackup(JSON.parse(readFileSync(out, 'utf8')));
+  rmSync(out, { force: true });
+  return { passed: r.errors.length === 0 && r.hands.length === 3000, pokertrainer: stats, imported: r.hands.length, rejected: r.errors.length, firstErrors: r.errors.slice(0, 3) };
 };

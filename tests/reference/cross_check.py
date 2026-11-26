@@ -181,6 +181,20 @@ def check_stats():
     }
     worst = max(diffs.values())
     record("C9", "Statistische Funktionen gegen scipy (je 300 Zufallsfälle)", worst <= 1e-7, ", ".join(f"{k} {v:.1e}" for k, v in diffs.items()))
+    # C9b (nach unabhängiger Prüfung, Befund N-5): RELATIVER Fehler in den Randbereichen
+    tails_bin = [[5, 100, 0.5], [10, 200, 0.5], [0, 50, 0.3], [2, 400, 0.2], [30, 1000, 0.1]]
+    tails_up = [[95, 100, 0.5], [190, 200, 0.5], [50, 50, 0.7], [380, 400, 0.8]]
+    tails_x = [-10.0, -8.0, -6.5, -5.0, -3.0, 4.0]
+    tails_q = [1e-12, 1e-9, 1e-6, 1 - 1e-9]
+    o2 = run_engine([{"type": "stats", "betaInc": [], "betaQ": [], "normQ": tails_q, "normCdf": tails_x, "wilson": [], "binUpper": tails_up, "binLower": tails_bin}])[0]
+    rel = lambda a, b: abs(a - b) / abs(b) if b != 0 else abs(a)
+    rd = {
+        "binomialLower": max(rel(a, stats.binom.cdf(x, n, p)) for a, (x, n, p) in zip(o2["binLower"], tails_bin)),
+        "binomialUpper": max(rel(a, stats.binom.sf(x - 1, n, p)) for a, (x, n, p) in zip(o2["binUpper"], tails_up)),
+        "normalCdf": max(rel(a, stats.norm.cdf(x)) for a, x in zip(o2["normCdf"], tails_x)),
+        "normalQuantile": max(rel(a, stats.norm.ppf(p)) for a, p in zip(o2["normQ"], tails_q)),
+    }
+    record("C9b", "Randbereiche: relativer Fehler gegen scipy", max(rd.values()) <= 1e-7, ", ".join(f"{k} {v:.1e}" for k, v in rd.items()))
 
 
 if __name__ == "__main__":

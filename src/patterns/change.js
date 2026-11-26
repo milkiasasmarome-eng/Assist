@@ -1,15 +1,18 @@
 // Erkennung nachhaltiger Strategieveränderungen je Kennzahl (Bernoulli-GLR über die zeitlich geordnete
-// Folge der Gelegenheiten). Schwelle aus Simulation unter der Nullhypothese (99,5-%-Quantil ≈ 12–18,
-// siehe docs/module/E_Pattern_Recognition.md) plus Mindest-Effekt.
+// Folge der Gelegenheiten, höchstens eine Beobachtung je Hand). Schwelle aus Simulation unter der
+// Nullhypothese: 99,9-%-Quantil je Kennzahl (≈ 14–20 je nach Länge), damit die Fehlalarmrate über alle
+// 9 Standardkennzahlen eines Spielers bei ≈ 1 % liegt (nach unabhängiger Prüfung, Befund H-4), plus Mindest-Effekt.
 
 import { extractHand } from '../memory/extract.js';
 import { bernoulliChangePoint, wilson } from '../math/statistics.js';
 
 export const CHANGE_DEFAULTS = { minSegment: 30, minEffect: 0.08 };
-export const DEFAULT_CHANGE_STATS = ['vpip', 'pfr', 'rfi', 'openLimp', 'threeBet', 'foldTo3Bet', 'cbetFlop', 'foldToCbetFlop', 'afq', 'wtsd'];
+// Ohne afq: mehrere, voneinander abhängige Beobachtungen je Hand und starke Abhängigkeit von der Gegnermischung
+// (Prüfbefund H-4). Alle aufgeführten Kennzahlen haben höchstens eine Gelegenheit je Hand.
+export const DEFAULT_CHANGE_STATS = ['vpip', 'pfr', 'rfi', 'openLimp', 'threeBet', 'foldTo3Bet', 'cbetFlop', 'foldToCbetFlop', 'wtsd'];
 
-/** Schwelle für 2·LLR abhängig von der Folgenlänge n. */
-export const changeThreshold = (n) => Math.min(19, Math.max(12, 12 + 2 * Math.log(n / 100)));
+/** Schwelle für 2·LLR abhängig von der Folgenlänge n (99,9-%-Quantil unter H0, siehe tools/calibrate-change.js). */
+export const changeThreshold = (n) => Math.min(21.5, Math.max(16, 18 + 1.5 * Math.log(n / 100)));
 
 /** Ergebnisfolgen je Kennzahl aus chronologisch sortierten Händen eines Spielers. */
 export function outcomeSequences(hands, key, stats = DEFAULT_CHANGE_STATS) {
@@ -19,8 +22,9 @@ export function outcomeSequences(hands, key, stats = DEFAULT_CHANGE_STATS) {
     if (!o) continue;
     for (const s of stats) {
       const v = o.stats[s];
-      if (!v) continue;
-      for (let i = 0; i < v[1]; i++) seqs[s].push({ ts: h.ts, hit: i < v[0] ? 1 : 0, hand: h.id });
+      if (!v || v[1] === 0) continue;
+      // höchstens eine Beobachtung je Hand (Unabhängigkeitsannahme der Schwelle): "mindestens ein Treffer"
+      seqs[s].push({ ts: h.ts, hit: v[0] > 0 ? 1 : 0, hand: h.id });
     }
   }
   return seqs;

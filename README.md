@@ -14,7 +14,7 @@ Analyse- und Forschungssystem für No-Limit Hold'em in **eigenen Trainings- und 
 | E Mustererkennung | ✅ implementiert, Limp-Referenzszenario bestanden |
 | G Strategie | 🟡 Teil: Basis- vs. adaptives Modell im Limp-Szenario |
 | J Benchmark-Format | ✅ Format `pai.benchmark/1` |
-| K Qualitätssicherung | ✅ 42 Unit-Tests, 6 Referenzprüfungen, 8 Langläufer |
+| K Qualitätssicherung | ✅ 57 Unit-Tests, 7 Referenzprüfungen, 10 Langläufer; unabhängige Prüfung mit 20 Befunden, alle bearbeitet (zwei mit dokumentierter Restgrenze) |
 | B Computer Vision Research, F Machine Learning, H Coach und Sprache, Oberfläche | ⏳ nicht begonnen |
 
 Ehrliche Gesamtbewertung nach der Qualitätsmatrix: siehe [docs/QUALITAET.md](docs/QUALITAET.md). Alle Zahlen: [docs/TESTPROTOKOLL.md](docs/TESTPROTOKOLL.md).

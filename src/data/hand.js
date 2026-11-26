@@ -30,7 +30,7 @@ const BOARD_LEN = [0, 3, 4, 5];
  * Prüft einen Datensatz vollständig (Struktur, Karten, Regeln, Abrechnung).
  * @returns {{ok:boolean, errors:string[]}}
  */
-export function validateHand(h) {
+export function validateHand(h, { allowTombstones = false } = {}) {
   const errors = [];
   const fail = (m) => { errors.push(m); return { ok: false, errors }; };
   if (!h || typeof h !== 'object' || Array.isArray(h)) return fail('kein Objekt');
@@ -47,6 +47,7 @@ export function validateHand(h) {
     if (!s || !isInt(s.seat, 0, 9) || seatSet.has(s.seat)) return fail('ungültige oder doppelte Platznummer');
     seatSet.add(s.seat);
     if (typeof s.player !== 'string' || !PLAYER_RE.test(s.player)) return fail(`ungültige Spieler-ID auf Platz ${s.seat}`);
+    if (!allowTombstones && s.player.startsWith('deleted-')) return fail(`Spieler-ID mit reserviertem Präfix "deleted-" auf Platz ${s.seat}`);
     if (typeof s.name !== 'string' || s.name.length > 40) return fail(`ungültiger Name auf Platz ${s.seat}`);
     if (!isInt(s.stack, 1, 1e13)) return fail(`ungültiger Stack auf Platz ${s.seat}`);
   }
@@ -106,15 +107,42 @@ export function validateHand(h) {
   if (sumC + (r.rake ?? 0) !== st.potTotal()) return fail(`Chips nicht erhalten: ausgezahlt ${sumC} + Rake ${r.rake ?? 0} ≠ Pot ${st.potTotal()}`);
   const live = st.players.filter((p) => !p.folded).map((p) => p.seat);
   if (Boolean(r.showdown) !== live.length > 1) return fail('Showdown-Kennzeichen widerspricht dem Verlauf');
-  // Volle Gegenprobe der Gewinner, wenn alle Showdown-Hände bekannt sind und keine Rake abgezogen wurde
-  if (live.length > 1 && !(r.rake > 0) && h.board.length === 5) {
-    const cards = new Map(h.shown.map((x) => [x.seat, x.cards]));
-    if (h.heroCards != null) cards.set(h.hero, h.heroCards);
-    if (live.every((s) => cards.has(s))) {
-      const b = parseCards(h.board);
-      const scores = new Map(live.map((s) => [s, evaluate([...parseCards(cards.get(s)), ...b])]));
-      const expect = st.settle(scores).collected;
-      for (const s of h.seats) if ((expect[s.seat] ?? 0) !== (r.collected[s.seat] ?? 0)) return fail(`Auszahlung an Platz ${s.seat} widerspricht der Handbewertung`);
+  // Abrechnung prüfen. Ohne Showdown ist die Auszahlung eindeutig; mit Showdown werden Pot-Zerlegung,
+  // Rückgabe und Berechtigung geprüft und – wenn alle Karten bekannt sind – die Gewinner exakt.
+  const rake = r.rake ?? 0;
+  if (live.length === 1) {
+    const exp = st.settle().collected;
+    for (const s of h.seats) {
+      const want = exp[s.seat] - (s.seat === live[0] ? rake : 0);
+      if ((r.collected[s.seat] ?? 0) !== want) return fail(`Auszahlung an Platz ${s.seat} widerspricht dem Verlauf (erwartet ${want})`);
+    }
+  } else {
+    const skeleton = st.settle(new Map(live.map((s) => [s, 0]))); // Pots, Berechtigte, Rückgabe (Gewinner hier bedeutungslos)
+    const ret = skeleton.returned;
+    for (const s of h.seats) {
+      const c = r.collected[s.seat] ?? 0;
+      const own = ret && ret.seat === s.seat ? ret.amount : 0;
+      if (!live.includes(s.seat) && c !== own) return fail(`Gefoldeter Platz ${s.seat} erhält ${c} Chips`);
+      const maxWin = skeleton.pots.filter((p) => p.eligible.includes(s.seat)).reduce((a, p) => a + p.amount, 0);
+      if (c < own || c - own > maxWin) return fail(`Auszahlung an Platz ${s.seat} liegt außerhalb der berechtigten Pots`);
+    }
+    if (h.board.length === 5) {
+      const cards = new Map(h.shown.map((x) => [x.seat, x.cards]));
+      if (h.heroCards != null) cards.set(h.hero, h.heroCards);
+      if (live.every((s) => cards.has(s))) {
+        const b = parseCards(h.board);
+        const scores = new Map(live.map((s) => [s, evaluate([...parseCards(cards.get(s)), ...b])]));
+        const expect = st.settle(scores);
+        if (rake === 0) {
+          for (const s of h.seats) if ((expect.collected[s.seat] ?? 0) !== (r.collected[s.seat] ?? 0)) return fail(`Auszahlung an Platz ${s.seat} widerspricht der Handbewertung`);
+        } else {
+          const winners = new Set(expect.pots.flatMap((p) => p.winners));
+          for (const s of h.seats) {
+            const own = expect.returned && expect.returned.seat === s.seat ? expect.returned.amount : 0;
+            if (!winners.has(s.seat) && (r.collected[s.seat] ?? 0) !== own) return fail(`Platz ${s.seat} gewinnt laut Handbewertung nichts`);
+          }
+        }
+      }
     }
   }
   return { ok: true, errors };
@@ -130,7 +158,7 @@ export function walk(h, cb) {
   let i = 0;
   for (const f of forced) {
     const a = h.actions[i++];
-    if (!a || a.type !== f.type || a.seat !== f.seat || a.amount !== f.amount) throw new IllegalAction(`Erzwungener Einsatz ${f.type} von Platz ${f.seat} fehlt oder weicht ab`);
+    if (!a || a.type !== f.type || a.seat !== f.seat || a.amount !== f.amount || a.st !== 0 || a.to !== f.to || !!a.allIn !== f.allIn) throw new IllegalAction(`Erzwungener Einsatz ${f.type} von Platz ${f.seat} fehlt oder weicht ab`);
   }
   for (; i < h.actions.length; i++) {
     const a = h.actions[i];
@@ -145,7 +173,8 @@ export function walk(h, cb) {
     cb(a, L, st);
     const rec = st.apply({ seat: a.seat, type: a.type, to: a.to });
     if (rec.amount !== a.amount) throw new IllegalAction(`Betrag ${a.amount} passt nicht (erwartet ${rec.amount}) bei Aktion ${i + 1}`);
-    if ((a.type === 'call' || a.type === 'bet' || a.type === 'raise') && rec.to !== a.to) throw new IllegalAction(`Zielbetrag ${a.to} passt nicht (erwartet ${rec.to})`);
+    if (rec.to !== a.to) throw new IllegalAction(`Zielbetrag ${a.to} passt nicht (erwartet ${rec.to}) bei Aktion ${i + 1}`);
+    if (!!a.allIn !== rec.allIn) throw new IllegalAction(`All-in-Kennzeichen passt nicht bei Aktion ${i + 1}`);
   }
   // Ohne weitere Aktionen bis zum River durchlaufen (All-in-Runout oder abgeschlossene River-Runde)
   if (!st.handOver) {

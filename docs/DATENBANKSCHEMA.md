@@ -6,7 +6,7 @@ Speicherformat 1 (Meta-Schlüssel `storeVersion`). Alle Backends bieten dieselbe
 
 | Bereich | Inhalt | Quelle der Wahrheit? |
 |---|---|---|
-| hands | geprüfte Hände `pai.hand/1` ohne Oracle, als kanonisches JSON, mit SHA-256 und Zeitstempel | **ja** (unveränderlich, außer bei gezielter Löschung eines Spielers) |
+| hands | geprüfte Hände `pai.hand/1` ohne Oracle, als kanonisches JSON, mit Inhalts-SHA-256 (ohne Import-Metadaten `source.file/importedAt/app`) und Zeitstempel | **ja** (unveränderlich, außer bei gezielter Löschung eines Spielers) |
 | hand_players | Index Spieler ↔ Hand mit Zeitstempel | abgeleitet |
 | profiles | Profil je Spieler (Zähler, gewichtete Zähler, Größen, Linien, aufgedeckte Hände) | abgeleitet (`rebuild`) |
 | hypotheses | Hypothesen mit Formation, Holdout, Status, Historie | eigenständig (in Sicherung enthalten) |
@@ -45,7 +45,7 @@ Datenbank `poker-adaptive-intelligence`, Version 1. Object Stores: `meta` (keyPa
 ## Profil (JSON, Profilformat 1)
 
 ```
-{ v, key, ns, playerId, names:{Name:Anzahl}, self, firstSeen, lastSeen, hands, decisions, sessions, sessionStart,
+{ v, key, ns, playerId, names:{Name:Anzahl}, self, firstSeen, lastSeen, lastHand, hands, decisions, sessions, sessionStart,
   sources:{"ns:origin":Anzahl}, stats:{kennzahl:[x,n], "kennzahl@POS":[x,n]},
   recent:{k:[x,n,handIndex]}, timed:{k:[x,n,ts]}, session:{k:[x,n]},
   sizing:{"flop:bet":{"41–60%":Anzahl}}, lines:{"r/b/x":Anzahl}, linesOverflow, shown:[{handId,ts,cards,cls,pos,line,board,category,net}], net }
@@ -58,7 +58,7 @@ Datenbank `poker-adaptive-intelligence`, Version 1. Object Stores: `meta` (keyPa
   payload:{ storeVersion, profileVersion, hands:[{hash, hand}], hypotheses:[...] } }
 ```
 
-Profile sind nicht enthalten; sie werden beim Wiederherstellen aus den Händen neu berechnet. Wiederherstellung nur in einen leeren Speicher.
+Profile sind nicht enthalten; sie werden beim Wiederherstellen aus den Händen neu berechnet. Wiederherstellung nur in einen leeren Speicher. `payload.raw = true` (Sicherung vor Migration): Hände als `{id, ts, hash, json}`, werden ohne erneute Schemaprüfung zurückgeschrieben; bei abweichender Speicherversion ist danach ein erneutes Öffnen nötig.
 
 ## Migration
 

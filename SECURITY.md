@@ -8,7 +8,7 @@ PAI ist für eigene Trainings- und Forschungsumgebungen gebaut. Es enthält kein
 
 - Alles bleibt lokal (SQLite-Datei oder IndexedDB im Browser). Keine Server, keine Telemetrie, keine Laufzeit-APIs.
 - Spieler werden über Identitätsräume (`quelle/spielerId`) geführt; gleiche Namen aus verschiedenen Quellen werden nicht zusammengelegt.
-- Gezielte Löschung (`deletePlayer`) entfernt Profil, Hypothesen und Index und ersetzt den Spieler in den Rohdaten je Hand durch ein zufälliges, nicht verknüpfbares Kennzeichen.
+- Gezielte Löschung (`deletePlayer`) entfernt Profil, Hypothesen und Index. Modus `pseudonymize` ersetzt den Spieler je Hand durch ein zufälliges Kennzeichen; über Platz, Stack-Verlauf und Zeit sind diese Hände wieder verknüpfbar (Pseudonymisierung, keine Anonymisierung). Modus `remove-hands` löscht alle Hände mit dem Spieler. Danach wird die SQLite-Datei physisch verdichtet (`secure_delete`, `VACUUM`). Ältere Sicherungsdateien und Browser-Speicher (IndexedDB) werden davon nicht erfasst.
 - Synthetische Oracle-Daten (alle Karten) werden beim Speichern entfernt; ein Test stellt sicher, dass Kennzahlen davon unabhängig sind.
 - Datenbanken, Sicherungen und nicht freigegebene Hand-Histories gehören nicht ins Repository (`.gitignore`: `*.sqlite`). Die Testdatei `tests/fixtures/pokertrainer-sicherung.json` enthält nur Spielgeld-Hände gegen Computergegner.
 

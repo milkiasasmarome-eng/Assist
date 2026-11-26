@@ -11,8 +11,8 @@ function done(tx) {
 }
 
 export class IndexedDbBackend {
-  constructor(name = 'poker-adaptive-intelligence', idbFactory = globalThis.indexedDB) {
-    this.kind = 'indexeddb'; this.name = name; this.idb = idbFactory;
+  constructor(name = 'poker-adaptive-intelligence', idbFactory = globalThis.indexedDB, keyRange = globalThis.IDBKeyRange) {
+    this.kind = 'indexeddb'; this.name = name; this.idb = idbFactory; this.KR = keyRange;
   }
   async init() {
     if (!this.idb) throw new Error('IndexedDB nicht verfügbar');
@@ -57,7 +57,7 @@ export class IndexedDbBackend {
   async hasHand(id) { return (await req(this._tx(['hands']).objectStore('hands').count(id))) > 0; }
   async getHand(id) { return (await req(this._tx(['hands']).objectStore('hands').get(id))) || null; }
   async handIdsOf(key) {
-    const range = IDBKeyRangeFor(this.idb, [key, -Infinity], [key, Infinity]);
+    const range = IDBKeyRangeFor(this.KR, [key, -Infinity], [key, Infinity]);
     const rows = await req(this._tx(['handPlayers']).objectStore('handPlayers').index('player_ts').getAll(range));
     return rows.sort((a, b) => a.ts - b.ts || (a.handId < b.handId ? -1 : 1)).map((r) => r.handId);
   }
@@ -88,8 +88,7 @@ export class IndexedDbBackend {
   async close() { if (this.db) { this.db.close(); this.db = null; } }
 }
 
-function IDBKeyRangeFor(idb, lo, hi) {
-  const KR = globalThis.IDBKeyRange || idb.IDBKeyRange;
+function IDBKeyRangeFor(KR, lo, hi) {
   if (!KR) throw new Error('IDBKeyRange nicht verfügbar');
   return KR.bound(lo, hi);
 }

@@ -1,6 +1,6 @@
 // Regel-Zustandsmaschine einer No-Limit-Hold'em-Hand (eine Quelle der Wahrheit für Simulator UND Import-Prüfung).
 // Abgedeckt: Antes, Blinds, Heads-up-Sonderregel (Button = Small Blind), Mindest-Raise,
-// unvollständige All-in-Raises (öffnen das Raisen nicht wieder), Side Pots, nicht gecallte Einsätze,
+// unvollständige All-in-Raises (öffnen das Raisen nur kumuliert ab einem vollen Raise wieder, TDA 49-A), Side Pots, nicht gecallte Einsätze,
 // ungerade Chips an den ersten Gewinner links vom Button.
 
 export const POSITION_NAMES = {
@@ -26,7 +26,7 @@ export class HandState {
     const sorted = [...seats].sort((a, b) => a.seat - b.seat);
     this.players = sorted.map((s) => {
       if (!Number.isInteger(s.stack) || s.stack <= 0) throw new IllegalAction(`Ungültiger Stack auf Platz ${s.seat}`);
-      return { seat: s.seat, start: s.stack, stack: s.stack, commit: 0, total: 0, folded: false, allIn: false, acted: false, frc: -1 };
+      return { seat: s.seat, start: s.stack, stack: s.stack, commit: 0, total: 0, folded: false, allIn: false, acted: false, frc: -1, betSeen: 0 };
     });
     this.idx = new Map(this.players.map((p, i) => [p.seat, i]));
     if (!this.idx.has(button)) throw new IllegalAction('Button-Platz ist nicht besetzt');
@@ -93,8 +93,13 @@ export class HandState {
       const p = this.players[(this.cursor + k) % this.n];
       if (p.folded || p.allIn) continue;
       if (!p.acted || p.commit < this.currentBet) {
-        // Nur ein handlungsfähiger Spieler, der nichts nachzahlen muss: nichts mehr zu tun
-        if (this.canActCount === 1 && p.commit >= this.currentBet) return null;
+        // Nur ein handlungsfähiger Spieler, dem niemand mehr Einsatz voraus hat: nichts mehr zu tun
+        // (z. B. Heads-up, BB all-in für weniger als den bereits gesetzten SB)
+        if (this.canActCount === 1) {
+          let maxOther = 0;
+          for (const q of this.players) if (q !== p && !q.folded) maxOther = Math.max(maxOther, q.commit);
+          if (p.commit >= maxOther) return null;
+        }
         return p.seat;
       }
     }
@@ -111,7 +116,9 @@ export class HandState {
     const p = this.players[this.idx.get(seat)];
     const toCall = Math.min(this.currentBet - p.commit, p.stack);
     const others = this.players.filter((q) => q !== p && !q.folded && !q.allIn).length;
-    const raiseRight = p.frc < 0 || this.fullRaises > p.frc;
+    // Raise-Recht: noch nicht gehandelt, seither ein voller Raise, oder kumulierte kurze All-ins
+    // ergeben zusammen mindestens einen vollen Raise (TDA-Regel 49-A)
+    const raiseRight = p.frc < 0 || this.fullRaises > p.frc || this.currentBet - p.betSeen >= this.lastFull;
     const maxTo = p.commit + p.stack;
     let minTo = this.currentBet === 0 ? this.bb : this.currentBet + this.lastFull;
     const canRaise = raiseRight && others > 0 && maxTo > this.currentBet;
@@ -180,6 +187,7 @@ export class HandState {
     }
     p.acted = true;
     p.frc = this.fullRaises;
+    p.betSeen = this.currentBet;
     this.cursor = i;
     this.actions.push(rec);
     return rec;
@@ -189,7 +197,7 @@ export class HandState {
   nextStreet() {
     if (this.street >= 3) throw new IllegalAction('Nach dem River gibt es keine Straße mehr');
     this.street++;
-    for (const p of this.players) { p.commit = 0; p.acted = false; p.frc = -1; }
+    for (const p of this.players) { p.commit = 0; p.acted = false; p.frc = -1; p.betSeen = 0; }
     this.currentBet = 0;
     this.lastFull = this.bb;
     this.fullRaises = 0;
