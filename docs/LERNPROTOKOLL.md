@@ -1,0 +1,16 @@
+# Lernprotokoll
+
+Jeder relevante Entwicklungsfehler mit Ursache, Lösung, Testergebnis und abgeleiteter Arbeitsregel. Vor neuen Aufträgen lesen.
+
+| Nr. | Datum | Fehler | Ursache | Lösung | Testergebnis | Arbeitsregel |
+|---|---|---|---|---|---|---|
+| L-01 | 26.11.2026 | Drei Unit-Tests schlugen fehl, obwohl der Code stimmte (BH-q-Werte, Anzahl `K9s+`, Symmetrie AhKd/AcKh) | Erwartungswerte im Kopf gerechnet | Erwartungswerte nachgerechnet und korrigiert | danach bestanden | Erwartungswerte unabhängig berechnen (Skript/Referenz), nie schätzen; bei Symmetrieannahmen die Farbabbildung explizit prüfen. |
+| L-02 | 26.11.2026 | lnΓ nur auf ≈ 1e-8 genau (Betafunktion 7,7e-8 neben scipy) | Lanczos-Koeffizienten (g = 7, n = 9) liefern in dieser Form nicht die erwartete Genauigkeit | Stirling-Reihe mit Verschiebung auf x ≥ 15 | Abweichung zu scipy ≤ 1,5e-13 | Jede numerische Routine gegen eine Referenzbibliothek prüfen, nicht gegen eigene Erwartung. |
+| L-03 | 26.11.2026 | Referenzabgleich brach ab | Testfall mit doppelter Karte (Ah in Hand und Board) | Testfall korrigiert; die Engine hatte korrekt abgelehnt | bestanden | Testdaten ebenfalls validieren. |
+| L-04 | 26.11.2026 | Wahrer Wert 0 lag knapp außerhalb des Wilson-Intervalls | Rundungsrest: untere Grenze bei x = 0 nicht exakt 0 | Randfälle x = 0 und x = n exakt behandelt | D2-Überdeckung 97,8 % | Intervallgrenzen an Rändern exakt setzen. |
+| L-05 | 26.11.2026 | Manipulationstest erkannte eine Änderung nicht | Manipuliertes Feld (`a` bei Fold) wird vom Adapter nicht verwendet | Adapter lehnt Fold/Check mit Betrag ab; Test manipuliert relevante Felder | bestanden | Manipulationstests auf Felder richten, die tatsächlich verarbeitet werden; widersprüchliche Nebenfelder ablehnen. |
+| L-06 | 26.11.2026 | Zufallsspieler zeigten „Muster" (z. B. SB checkt nach Limps nie) | Situation enthielt nicht die erlaubten Aktionen (SB kann nicht checken) | Situation = Straße × offener Einsatz × Check möglich × Raise möglich | Scheinmuster verschwunden | Vergleiche nur innerhalb gleicher Entscheidungsmengen. |
+| L-07 | 26.11.2026 | 50 % der Zufallsspieler mit Fehlfund (Ziel ≤ 5 %) | Benjamini-Hochberg nur auf Tests mit beobachtetem Mindesteffekt angewandt ⇒ Testfamilie künstlich klein | BH über alle durchgeführten Tests, Effektfilter danach | 0/24 Fehlfunde, 24/24 Muster gefunden | Nie nach beobachtetem Effekt vorfiltern und dann für Mehrfachtests korrigieren. |
+| L-08 | 26.11.2026 | Lasttest meldete 4.965 statt 5.000 Profile | Zufällige Tischauswahl setzte 35 Spieler nie ein | Option `rotate` im Generator | 5.000 Profile | Abdeckung im Testaufbau sicherstellen, nicht dem Zufall überlassen. |
+| L-09 | 26.11.2026 | Migrationstest: „Speicherversion 2 neuer als Software" | Versionsprüfung verglich mit fester Version statt mit dem höchsten Migrationsziel | Prüfung gegen höchstes Ziel | bestanden | Versionslogik mit zusätzlichen Migrationen testen. |
+| L-10 | 26.11.2026 | Kein messbarer Entscheidungsvorteil des adaptiven Modells (G1) | Limp-Muster betrifft ≈ 5 % der Limp-Range; Preflop-Entscheidungen kippen dadurch nicht | Ergebnis unverändert dokumentiert, kein Nachjustieren der Szenarien | EV-Verschiebung messbar, Entscheidungen gleich | Auswertungen vorab festlegen; ungünstige Ergebnisse berichten statt Szenarien zu suchen, die passen. |

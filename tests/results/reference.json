@@ -1,0 +1,43 @@
+{
+ "date": "2026-11-26 21:21",
+ "checks": [
+  {
+   "id": "C9",
+   "name": "Statistische Funktionen gegen scipy (je 300 Zufallsfälle)",
+   "passed": true,
+   "detail": "betaInc 1.5e-13, betaQuantile 2.0e-14, normalQuantile 4.3e-09, normalCdf 1.9e-15, wilson 4.4e-16, binomialUpper 1.2e-13, binomialLower 9.3e-14"
+  },
+  {
+   "id": "C4",
+   "name": "Exakte Heads-up-Equity gegen eval7-Enumeration (20 Matchups)",
+   "passed": true,
+   "detail": "größte Abweichung 1.11e-16, Fehler 0"
+  },
+  {
+   "id": "C5",
+   "name": "Exakte Multiway-Equity gegen Python-Enumeration (6 Matchups, inkl. 3-Wege-Preflop)",
+   "passed": true,
+   "detail": "größte Abweichung 0.00e+00"
+  },
+  {
+   "id": "C10",
+   "name": "Exakte Range-gegen-Range-Equity gegen Python-Enumeration (5 Fälle)",
+   "passed": true,
+   "detail": "größte Abweichung 5.55e-17"
+  },
+  {
+   "id": "C3a",
+   "name": "Ordnung gegen phevaluator (1.000.000 Hände. ≙ alle Paarvergleiche)",
+   "passed": true,
+   "detail": "0 Ordnungsverletzungen zwischen 4798 Rangklassen, 1.8 s"
+  },
+  {
+   "id": "C3b",
+   "name": "Ordnung gegen treys (200.000 Hände)",
+   "passed": true,
+   "detail": "0 Ordnungsverletzungen zwischen 4715 Rangklassen"
+  }
+ ],
+ "seconds": 25.7,
+ "passed": true
+}

@@ -1,0 +1,20 @@
+{
+  "name": "poker-adaptive-intelligence",
+  "version": "0.1.0",
+  "description": "Adaptive Poker Intelligence: unabhängige Mathe-Engine, permanentes Gegnergedächtnis und statistische Mustererkennung für Trainings- und Forschungsumgebungen",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --no-warnings --test --test-reporter=spec tests/unit/*.test.js",
+    "test:reference": "python3 tests/reference/cross_check.py",
+    "test:long": "node tests/long.js",
+    "precompute": "node tools/precompute-preflop.js"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8"
+  }
+}

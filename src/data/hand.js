@@ -1,0 +1,168 @@
+// Einheitliches internes Handformat "pai.hand/1", Prüfung und Durchlauf.
+//
+// {
+//   schema: "pai.hand/1",
+//   id: "<ns>:<handId>",                       global eindeutig
+//   source: { ns, handId, origin: "training"|"simulation"|"import", app?, file? },
+//   ts: Millisekunden seit 1970,
+//   game: { sb, bb, ante },                     ganze Chips
+//   button: Platznummer,
+//   seats: [{ seat, player, name, stack }],     player = ID innerhalb von ns, stack = Stack zu Handbeginn
+//   hero: Platz | null, heroCards: "AhKd" | null   private Karten des Nutzers (nur für seine eigene Analyse)
+//   actions: [{ st, seat, type, amount, to, allIn }]  type: ante|sb|bb|fold|check|call|bet|raise
+//   board: ["Qs","Jc",...], shown: [{ seat, cards }],
+//   result: { collected: { [seat]: chips }, rake, showdown },
+//   oracle?: { holes: { [seat]: "AhKd" } }        NUR synthetische Referenzdaten, nie für Analysen
+// }
+
+import { HandState, IllegalAction } from './state.js';
+import { parseCards } from '../core/cards.js';
+import { evaluate } from '../math/evaluator.js';
+import { SCHEMA } from '../core/version.js';
+
+const TYPES = new Set(['ante', 'sb', 'bb', 'fold', 'check', 'call', 'bet', 'raise']);
+const ID_RE = /^[A-Za-z0-9_.:\-]{1,120}$/;
+const PLAYER_RE = /^[A-Za-z0-9_.\-]{1,64}$/;
+const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+const BOARD_LEN = [0, 3, 4, 5];
+
+/**
+ * Prüft einen Datensatz vollständig (Struktur, Karten, Regeln, Abrechnung).
+ * @returns {{ok:boolean, errors:string[]}}
+ */
+export function validateHand(h) {
+  const errors = [];
+  const fail = (m) => { errors.push(m); return { ok: false, errors }; };
+  if (!h || typeof h !== 'object' || Array.isArray(h)) return fail('kein Objekt');
+  if (h.schema !== SCHEMA.hand) return fail(`unbekanntes Schema ${h.schema}`);
+  if (typeof h.id !== 'string' || !ID_RE.test(h.id)) return fail('ungültige ID');
+  if (!h.source || typeof h.source.ns !== 'string' || !PLAYER_RE.test(h.source.ns) || typeof h.source.handId !== 'string') return fail('ungültige Herkunft');
+  if (h.id !== `${h.source.ns}:${h.source.handId}`) return fail('ID passt nicht zur Herkunft');
+  if (typeof h.ts !== 'number' || !Number.isFinite(h.ts)) return fail('ungültiger Zeitstempel');
+  const g = h.game;
+  if (!g || !isInt(g.bb, 1, 1e12) || !isInt(g.sb, 1, g.bb) || !isInt(g.ante ?? 0, 0, g.bb)) return fail('ungültige Spielangaben');
+  if (!Array.isArray(h.seats) || h.seats.length < 2 || h.seats.length > 9) return fail('ungültige Plätze');
+  const seatSet = new Set();
+  for (const s of h.seats) {
+    if (!s || !isInt(s.seat, 0, 9) || seatSet.has(s.seat)) return fail('ungültige oder doppelte Platznummer');
+    seatSet.add(s.seat);
+    if (typeof s.player !== 'string' || !PLAYER_RE.test(s.player)) return fail(`ungültige Spieler-ID auf Platz ${s.seat}`);
+    if (typeof s.name !== 'string' || s.name.length > 40) return fail(`ungültiger Name auf Platz ${s.seat}`);
+    if (!isInt(s.stack, 1, 1e13)) return fail(`ungültiger Stack auf Platz ${s.seat}`);
+  }
+  if (new Set(h.seats.map((s) => s.player)).size !== h.seats.length) return fail('Spieler doppelt am Tisch');
+  if (!seatSet.has(h.button)) return fail('Button nicht besetzt');
+  // Karten
+  const used = [];
+  try {
+    if (!Array.isArray(h.board) || !BOARD_LEN.includes(h.board.length)) return fail('ungültiges Board');
+    used.push(...parseCards(h.board));
+    if (h.heroCards != null) {
+      if (!seatSet.has(h.hero)) return fail('Hero-Platz fehlt');
+      const hc = parseCards(h.heroCards);
+      if (hc.length !== 2) return fail('Hero braucht 2 Karten');
+    }
+    if (!Array.isArray(h.shown)) return fail('shown fehlt');
+    const shownSeats = new Set();
+    for (const x of h.shown) {
+      if (!x || !seatSet.has(x.seat) || shownSeats.has(x.seat)) return fail('ungültige aufgedeckte Karten');
+      shownSeats.add(x.seat);
+      const c = parseCards(x.cards);
+      if (c.length !== 2) return fail('aufgedeckte Hand braucht 2 Karten');
+      used.push(...c);
+    }
+    if (h.heroCards != null && !shownSeats.has(h.hero)) used.push(...parseCards(h.heroCards));
+    else if (h.heroCards != null) {
+      const s = h.shown.find((x) => x.seat === h.hero);
+      if (s.cards !== h.heroCards) return fail('Hero-Karten widersprechen aufgedeckten Karten');
+    }
+    if (new Set(used).size !== used.length) return fail('doppelte Karte');
+  } catch (e) {
+    return fail(`Kartenfehler: ${e.message}`);
+  }
+  // Regeln und Abrechnung
+  if (!Array.isArray(h.actions) || h.actions.length > 600) return fail('ungültige Aktionsliste');
+  for (const a of h.actions) {
+    if (!a || !isInt(a.st, 0, 3) || !seatSet.has(a.seat) || !TYPES.has(a.type) || !isInt(a.amount, 0, 1e13) || !isInt(a.to, 0, 1e13)) return fail('ungültige Aktion');
+  }
+  let st;
+  try {
+    st = walk(h, () => {});
+  } catch (e) {
+    if (e instanceof IllegalAction) return fail(`Regelverstoß: ${e.message}`);
+    throw e;
+  }
+  const reached = st.handOver ? st.street : 3;
+  if (h.board.length < BOARD_LEN[reached]) return fail(`Board zu kurz für erreichte Straße ${reached}`);
+  if (!st.handOver && !st.roundComplete) return fail('Hand unvollständig');
+  const r = h.result;
+  if (!r || typeof r.collected !== 'object' || !isInt(r.rake ?? 0, 0, 1e13)) return fail('ungültiges Ergebnis');
+  let sumC = 0;
+  for (const s of h.seats) {
+    const c = r.collected[s.seat] ?? 0;
+    if (!isInt(c, 0, 1e13)) return fail('ungültiger Gewinnbetrag');
+    sumC += c;
+  }
+  if (sumC + (r.rake ?? 0) !== st.potTotal()) return fail(`Chips nicht erhalten: ausgezahlt ${sumC} + Rake ${r.rake ?? 0} ≠ Pot ${st.potTotal()}`);
+  const live = st.players.filter((p) => !p.folded).map((p) => p.seat);
+  if (Boolean(r.showdown) !== live.length > 1) return fail('Showdown-Kennzeichen widerspricht dem Verlauf');
+  // Volle Gegenprobe der Gewinner, wenn alle Showdown-Hände bekannt sind und keine Rake abgezogen wurde
+  if (live.length > 1 && !(r.rake > 0) && h.board.length === 5) {
+    const cards = new Map(h.shown.map((x) => [x.seat, x.cards]));
+    if (h.heroCards != null) cards.set(h.hero, h.heroCards);
+    if (live.every((s) => cards.has(s))) {
+      const b = parseCards(h.board);
+      const scores = new Map(live.map((s) => [s, evaluate([...parseCards(cards.get(s)), ...b])]));
+      const expect = st.settle(scores).collected;
+      for (const s of h.seats) if ((expect[s.seat] ?? 0) !== (r.collected[s.seat] ?? 0)) return fail(`Auszahlung an Platz ${s.seat} widerspricht der Handbewertung`);
+    }
+  }
+  return { ok: true, errors };
+}
+
+/**
+ * Spielt die Aktionen eines Datensatzes regelgetreu nach. cb(action, legalBefore, state) wird vor jeder
+ * freiwilligen Aktion aufgerufen (Antes/Blinds nicht). Gibt den Endzustand zurück; wirft IllegalAction.
+ */
+export function walk(h, cb) {
+  const st = new HandState({ seats: h.seats.map((s) => ({ seat: s.seat, stack: s.stack })), button: h.button, sb: h.game.sb, bb: h.game.bb, ante: h.game.ante || 0 });
+  const forced = st.postForced();
+  let i = 0;
+  for (const f of forced) {
+    const a = h.actions[i++];
+    if (!a || a.type !== f.type || a.seat !== f.seat || a.amount !== f.amount) throw new IllegalAction(`Erzwungener Einsatz ${f.type} von Platz ${f.seat} fehlt oder weicht ab`);
+  }
+  for (; i < h.actions.length; i++) {
+    const a = h.actions[i];
+    if (['ante', 'sb', 'bb'].includes(a.type)) throw new IllegalAction('Blind/Ante an falscher Stelle');
+    while (a.st > st.street) {
+      if (!st.roundComplete || st.handOver) throw new IllegalAction(`Straße ${a.st} beginnt, bevor Straße ${st.street} beendet ist`);
+      st.nextStreet();
+    }
+    if (a.st < st.street) throw new IllegalAction('Straßen in falscher Reihenfolge');
+    const L = st.legal();
+    if (!L) throw new IllegalAction(`Aktion von Platz ${a.seat}, obwohl niemand am Zug ist`);
+    cb(a, L, st);
+    const rec = st.apply({ seat: a.seat, type: a.type, to: a.to });
+    if (rec.amount !== a.amount) throw new IllegalAction(`Betrag ${a.amount} passt nicht (erwartet ${rec.amount}) bei Aktion ${i + 1}`);
+    if ((a.type === 'call' || a.type === 'bet' || a.type === 'raise') && rec.to !== a.to) throw new IllegalAction(`Zielbetrag ${a.to} passt nicht (erwartet ${rec.to})`);
+  }
+  // Ohne weitere Aktionen bis zum River durchlaufen (All-in-Runout oder abgeschlossene River-Runde)
+  if (!st.handOver) {
+    while (st.roundComplete && st.street < 3) st.nextStreet();
+    if (!st.roundComplete) throw new IllegalAction('Setzrunde nicht abgeschlossen');
+  }
+  return st;
+}
+
+/** Position je Platz ("BTN", "SB", ...). */
+export function positions(h) {
+  const st = new HandState({ seats: h.seats.map((s) => ({ seat: s.seat, stack: s.stack })), button: h.button, sb: h.game.sb, bb: h.game.bb });
+  return st.position;
+}
+
+/** Entfernt alle Felder, die nicht öffentlich sind (Oracle). Für das Gegnergedächtnis. */
+export function publicView(h) {
+  const { oracle, ...rest } = h;
+  return rest;
+}

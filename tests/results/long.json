@@ -1,0 +1,271 @@
+{
+ "C2": {
+  "passed": true,
+  "counts": [
+   23294460,
+   58627800,
+   31433400,
+   6461620,
+   6180020,
+   4047644,
+   3473184,
+   224848,
+   41584
+  ],
+  "expected": [
+   23294460,
+   58627800,
+   31433400,
+   6461620,
+   6180020,
+   4047644,
+   3473184,
+   224848,
+   41584
+  ],
+  "total": 133784560,
+  "seconds": 2.5,
+  "date": "2026-11-26T20:21:53.527Z",
+  "env": {
+   "node": "v22.23.5",
+   "platform": "linux/x64",
+   "version": "0.1.0"
+  },
+  "wallSeconds": 2.5
+ },
+ "C11": {
+  "exactHUPreflop": {
+   "runs": 15,
+   "medianMs": 157.7,
+   "p95Ms": 206.9
+  },
+  "monteCarlo10k": {
+   "runs": 40,
+   "medianMs": 4,
+   "p95Ms": 14.4
+  },
+  "monteCarlo10k3way": {
+   "runs": 20,
+   "medianMs": 6.3,
+   "p95Ms": 9.9
+  },
+  "passed": true,
+  "date": "2026-11-26T20:21:56.375Z",
+  "env": {
+   "node": "v22.23.5",
+   "platform": "linux/x64",
+   "version": "0.1.0"
+  },
+  "wallSeconds": 2.8
+ },
+ "A1": {
+  "passed": true,
+  "hands": 120000,
+  "invalid": 0,
+  "violations": 0,
+  "chipErrors": 0,
+  "showdowns": 37429,
+  "allIns": 6150,
+  "errors": [],
+  "seconds": 7.2,
+  "date": "2026-11-26T20:38:18.566Z",
+  "env": {
+   "node": "v22.23.5",
+   "platform": "linux/x64",
+   "version": "0.1.0"
+  },
+  "wallSeconds": 7.2
+ },
+ "D2": {
+  "passed": true,
+  "pairs": 178,
+  "covered": 174,
+  "coverage": 0.9775,
+  "misses": [
+   "sim/d0 foldToCbetTurn: Stichprobe 0.208 [0.154, 0.275], Wahrheit 0.294",
+   "sim/d4 fourBet: Stichprobe 0.116 [0.097, 0.139], Wahrheit 0.143",
+   "sim/d5 donkFlop: Stichprobe 0.074 [0.062, 0.089], Wahrheit 0.060",
+   "sim/d5 wtsd: Stichprobe 0.724 [0.712, 0.735], Wahrheit 0.704"
+  ],
+  "date": "2026-11-26T20:39:10.383Z",
+  "env": {
+   "node": "v22.23.5",
+   "platform": "linux/x64",
+   "version": "0.1.0"
+  },
+  "wallSeconds": 21.4
+ },
+ "D11": {
+  "profiles": 5000,
+  "hands": 100000,
+  "generateSeconds": 5.3,
+  "ingestSeconds": 32.2,
+  "ingestPerHandMs": 0.322,
+  "profileColdMs": {
+   "median": 0.283,
+   "p95": 0.391
+  },
+  "profileWarmMs": {
+   "median": 0.087,
+   "p95": 0.145
+  },
+  "handHistoryMs": {
+   "median": 1.23,
+   "p95": 1.71
+  },
+  "verifySeconds": 7.9,
+  "verifyOk": true,
+  "dbMB": 370.5,
+  "passed": true,
+  "date": "2026-11-26T20:41:02.976Z",
+  "env": {
+   "node": "v22.23.5",
+   "platform": "linux/x64",
+   "version": "0.1.0"
+  },
+  "wallSeconds": 48.3
+ },
+ "E3": {
+  "passed": true,
+  "shiftPlayers": 20,
+  "detected": 20,
+  "recall": 1,
+  "stationaryPlayers": 20,
+  "falseAlarms": 1,
+  "falseAlarmRate": 0.05,
+  "handsPerPlayer": 3000,
+  "details": [
+   "sim/stat7: afq (2LLR 16.3 > 15.34, Δ 0.177)",
+   "sim/chg5: erkannt über pfr, rfi, openLimp, threeBet, foldTo3Bet, afq, wtsd; Hände 2250",
+   "sim/chg18: erkannt über vpip, openLimp; Hände 1950",
+   "sim/chg2: erkannt über vpip, pfr, rfi, afq; Hände 3000",
+   "sim/chg11: erkannt über vpip, pfr, rfi, afq; Hände 4800",
+   "sim/chg10: erkannt über vpip, pfr, rfi, openLimp, afq; Hände 3750",
+   "sim/chg6: erkannt über rfi, afq; Hände 2700",
+   "sim/chg13: erkannt über vpip, pfr, rfi, openLimp, afq; Hände 4050",
+   "sim/chg14: erkannt über pfr, rfi, openLimp, threeBet, cbetFlop, afq, wtsd; Hände 2850",
+   "sim/chg9: erkannt über vpip, pfr, rfi, openLimp, afq; Hände 2700",
+   "sim/chg1: erkannt über vpip, pfr, rfi, threeBet; Hände 2100",
+   "sim/chg4: erkannt über pfr, rfi, openLimp, threeBet, foldTo3Bet, cbetFlop, afq, wtsd; Hände 3450"
+  ],
+  "date": "2026-11-26T20:47:26.028Z",
+  "env": {
+   "node": "v22.23.5",
+   "platform": "linux/x64",
+   "version": "0.1.0"
+  },
+  "wallSeconds": 4.8
+ },
+ "E4": {
+  "passed": true,
+  "handsPerTable": 20000,
+  "patternPlayers": 24,
+  "found": 24,
+  "recall": 1,
+  "randomPlayers": 24,
+  "randomWithFinding": 0,
+  "randomFindingRate": 0,
+  "testsTotal": 276400,
+  "notes": [],
+  "date": "2026-11-26T20:50:54.707Z",
+  "env": {
+   "node": "v22.23.5",
+   "platform": "linux/x64",
+   "version": "0.1.0"
+  },
+  "wallSeconds": 66.1
+ },
+ "G1": {
+  "passed": null,
+  "kind": "Auswertung (kein Abnahmekriterium)",
+  "method": "model",
+  "withPattern": {
+   "scenarios": 30,
+   "decisionsDiffer": 0,
+   "meanEvShiftCallBB": 0.084,
+   "meanEvShiftIsoBB": -0.334,
+   "lossBaseBB": 0,
+   "lossAdaptiveBB": 0,
+   "rows": [
+    "2h2d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "2h2d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "2h2d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "3h3d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "3h3d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "3h3d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "4h4d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "4h4d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "4h4d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "5h5d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "5h5d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "5h5d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "6h6d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "6h6d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "6h6d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "7h7d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "7h7d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "7h7d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "8h8d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "8h8d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "8h8d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Ah5h 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Ah5h 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Ah5h 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "KhJd 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "KhJd 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "KhJd 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Th9h 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Th9h 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Th9h 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)"
+   ]
+  },
+  "patternGone": {
+   "scenarios": 30,
+   "decisionsDiffer": 0,
+   "meanEvShiftCallBB": 0.084,
+   "meanEvShiftIsoBB": -0.334,
+   "lossBaseBB": 0,
+   "lossAdaptiveBB": 0,
+   "rows": [
+    "2h2d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "2h2d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "2h2d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "3h3d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "3h3d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "3h3d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "4h4d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "4h4d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "4h4d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "5h5d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "5h5d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "5h5d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "6h6d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "6h6d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "6h6d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "7h7d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "7h7d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "7h7d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "8h8d 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "8h8d 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "8h8d 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Ah5h 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Ah5h 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Ah5h 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "KhJd 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "KhJd 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "KhJd 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Th9h 20BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Th9h 40BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)",
+    "Th9h 100BB: wahr iso-raise, Basis iso-raise (Verlust 0.00), adaptiv iso-raise (Verlust 0.00)"
+   ]
+  },
+  "note": "Verlust = EV der besten Aktion unter der wahren Range minus EV der gewählten Aktion, summiert über alle Szenarien (BB). \"patternGone\": Gegner hat das Muster abgelegt, adaptives Modell wird trotzdem angewendet (zeigt das Risiko ohne Statusprüfung der Hypothese).",
+  "date": "2026-11-26T20:48:47.323Z",
+  "env": {
+   "node": "v22.23.5",
+   "platform": "linux/x64",
+   "version": "0.1.0"
+  },
+  "wallSeconds": 7
+ }
+}

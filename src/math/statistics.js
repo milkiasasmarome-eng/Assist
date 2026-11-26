@@ -1,0 +1,210 @@
+// Statistische Grundfunktionen: Intervalle, Beta-Verteilung, Tests, FDR-Korrektur.
+// Alle Funktionen sind deterministisch und gegen scipy geprüft (tests/reference/cross_check.py).
+
+/**
+ * Natürlicher Logarithmus der Gammafunktion für x > 0: Verschiebung auf x ≥ 15 über
+ * lnΓ(x) = lnΓ(x + n) − ln(x·(x+1)·…·(x+n−1)), dann Stirling-Reihe mit 7 Bernoulli-Termen
+ * (Fehler < 1e-15 relativ). Für x < 0,5 Spiegelungsformel.
+ */
+export function lnGamma(x) {
+  if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lnGamma(1 - x);
+  let shift = 0;
+  while (x < 15) { shift += Math.log(x); x += 1; }
+  const z2 = 1 / (x * x);
+  const series = (1 / x) * (1 / 12 + z2 * (-1 / 360 + z2 * (1 / 1260 + z2 * (-1 / 1680 + z2 * (1 / 1188 + z2 * (-691 / 360360 + z2 * (1 / 156)))))));
+  return (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(2 * Math.PI) + series - shift;
+}
+
+/** Regularisierte unvollständige Betafunktion I_x(a, b) (Kettenbruch nach Lentz). */
+export function betaInc(x, a, b) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const lnBt = lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x);
+  if (x < (a + 1) / (a + b + 2)) return Math.exp(lnBt) * betaCf(x, a, b) / a;
+  return 1 - Math.exp(lnBt) * betaCf(1 - x, b, a) / b;
+}
+
+function betaCf(x, a, b) {
+  const FPMIN = 1e-300, EPS = 1e-15;
+  let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - (qab * x) / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= 10000; m++) {
+    const m2 = 2 * m;
+    let aa = (m * (b - m) * x) / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+
+/** Quantil der Beta(a, b)-Verteilung (Bisektion, Genauigkeit ~1e-14). */
+export function betaQuantile(p, a, b) {
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (betaInc(mid, a, b) < p) lo = mid; else hi = mid;
+    if (hi - lo < 1e-15) break;
+  }
+  return (lo + hi) / 2;
+}
+
+/** Quantil der Standardnormalverteilung (Acklam, mit einem Halley-Schritt). */
+export function normalQuantile(p) {
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.38357751867269e2, -3.066479806614716e1, 2.506628277459239];
+  const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+  const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+  const pl = 0.02425;
+  let q, r, x;
+  if (p < pl) {
+    q = Math.sqrt(-2 * Math.log(p));
+    x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  } else if (p <= 1 - pl) {
+    q = p - 0.5; r = q * q;
+    x = ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  } else {
+    q = Math.sqrt(-2 * Math.log(1 - p));
+    x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  const e = normalCdf(x) - p;
+  const u = e * Math.sqrt(2 * Math.PI) * Math.exp((x * x) / 2);
+  return x - u / (1 + (x * u) / 2);
+}
+
+/** Komplementäre Fehlerfunktion über die unvollständige Gammafunktion: erfc(x) = 1 − sign(x)·P(1/2, x²). */
+export function erfc(x) {
+  const p = gammaP(0.5, x * x);
+  return x >= 0 ? 1 - p : 1 + p;
+}
+
+/** Verteilungsfunktion der Standardnormalverteilung über die unvollständige Gammafunktion. */
+export function normalCdf(x) {
+  // Φ(x) = 0.5 * (1 + sign(x) * P(1/2, x²/2)); P über Reihe/Kettenbruch
+  const p = gammaP(0.5, (x * x) / 2);
+  return x >= 0 ? 0.5 * (1 + p) : 0.5 * (1 - p);
+}
+
+/** Regularisierte untere unvollständige Gammafunktion P(a, x). */
+export function gammaP(a, x) {
+  if (x <= 0) return 0;
+  const gln = lnGamma(a);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum;
+    for (let n = 0; n < 10000; n++) { ap += 1; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; }
+    return sum * Math.exp(-x + a * Math.log(x) - gln);
+  }
+  let b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d;
+  for (let i = 1; i < 10000; i++) {
+    const an = -i * (i - a);
+    b += 2;
+    d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 1e-16) break;
+  }
+  return 1 - Math.exp(-x + a * Math.log(x) - gln) * h;
+}
+
+/** Wilson-Intervall für einen Anteil x/n. */
+export function wilson(x, n, level = 0.95) {
+  if (n <= 0) return { lo: 0, hi: 1, center: NaN };
+  const z = normalQuantile(1 - (1 - level) / 2);
+  const p = x / n, z2 = z * z;
+  const den = 1 + z2 / n;
+  const center = (p + z2 / (2 * n)) / den;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / den;
+  // Randfälle exakt: bei x = 0 ist die untere, bei x = n die obere Grenze genau 0 bzw. 1 (sonst Rundungsrest)
+  return { lo: x === 0 ? 0 : Math.max(0, center - half), hi: x === n ? 1 : Math.min(1, center + half), center };
+}
+
+/** Bayes-Glättung mit Beta-Prior (Mittel m, Stärke s Pseudo-Gelegenheiten). */
+export function betaPosterior(x, n, priorMean = 0.5, priorStrength = 2, level = 0.95) {
+  const a = priorMean * priorStrength + x;
+  const b = (1 - priorMean) * priorStrength + (n - x);
+  const tail = (1 - level) / 2;
+  return { mean: a / (a + b), lo: betaQuantile(tail, a, b), hi: betaQuantile(1 - tail, a, b), a, b };
+}
+
+/** Einseitiger exakter Binomialtest P(X ≥ x | n, p). */
+export function binomialUpper(x, n, p) {
+  if (x <= 0) return 1;
+  if (x > n) return 0;
+  return betaInc(p, x, n - x + 1);
+}
+
+/** Einseitiger exakter Binomialtest P(X ≤ x | n, p). */
+export function binomialLower(x, n, p) {
+  if (x >= n) return 1;
+  if (x < 0) return 0;
+  return 1 - betaInc(p, x + 1, n - x);
+}
+
+/** Zweiseitiger exakter Binomialtest (Verdopplung des kleineren Rands, begrenzt auf 1). */
+export function binomialTwoSided(x, n, p) {
+  return Math.min(1, 2 * Math.min(binomialUpper(x, n, p), binomialLower(x, n, p)));
+}
+
+/** Benjamini-Hochberg: q-Werte zu p-Werten (gleiche Reihenfolge). */
+export function benjaminiHochberg(pvals) {
+  const m = pvals.length;
+  const order = pvals.map((p, i) => [p, i]).sort((a, b) => a[0] - b[0]);
+  const q = new Array(m);
+  let prev = 1;
+  for (let k = m - 1; k >= 0; k--) {
+    const [p, i] = order[k];
+    prev = Math.min(prev, (p * m) / (k + 1));
+    q[i] = prev;
+  }
+  return q;
+}
+
+/**
+ * Belastbarkeit eines Anteils (feste, dokumentierte Schwellen):
+ * - "keine Daten": n = 0
+ * - "schwache Tendenz": halbe Breite des Wilson-Intervalls > 0,10
+ * - "mittel": halbe Breite 0,05–0,10
+ * - "belastbar": halbe Breite ≤ 0,05
+ */
+export function reliability(x, n) {
+  if (n <= 0) return { level: 'keine Daten', halfWidth: 0.5 };
+  const w = wilson(x, n);
+  const half = (w.hi - w.lo) / 2;
+  const level = half <= 0.05 ? 'belastbar' : half <= 0.1 ? 'mittel' : 'schwache Tendenz';
+  return { level, halfWidth: half };
+}
+
+/**
+ * Größter Log-Likelihood-Quotient für einen Bruchpunkt in einer 0/1-Folge (Bernoulli-GLR).
+ * Gibt den besten Bruchpunkt k (erste Position des zweiten Abschnitts) und 2·LLR zurück.
+ */
+export function bernoulliChangePoint(seq, minSegment = 20) {
+  const n = seq.length;
+  if (n < 2 * minSegment) return null;
+  const pre = new Int32Array(n + 1);
+  for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + (seq[i] ? 1 : 0);
+  const ll = (x, m) => (x > 0 ? x * Math.log(x / m) : 0) + (m - x > 0 ? (m - x) * Math.log((m - x) / m) : 0);
+  const total = ll(pre[n], n);
+  let best = { k: -1, stat: 0 };
+  for (let k = minSegment; k <= n - minSegment; k++) {
+    const x1 = pre[k], x2 = pre[n] - pre[k];
+    const stat = 2 * (ll(x1, k) + ll(x2, n - k) - total);
+    if (stat > best.stat) best = { k, stat, p1: x1 / k, p2: x2 / (n - k) };
+  }
+  return best;
+}
