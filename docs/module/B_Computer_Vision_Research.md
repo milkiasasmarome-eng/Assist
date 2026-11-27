@@ -326,3 +326,34 @@ einem weiteren unabhängigen Split `test2b` (Seed 66, die 8 Bedingungen von `tes
 | K21 | test2b, Standardbedingungen: Pot richtig gelesen (unverdeckt) | ≥ 0,90 |
 
 K8/K9 werden im zweiten Lauf erneut berichtet, sind aber auf den bereits gesehenen Splits nicht mehr unabhängig.
+
+### Ergebnis des zweiten Laufs 0.3.0 (27.11.2026, `tests/results/vision/report.json`)
+
+**18 von 21 Kriterien bestanden**, 0 nicht geprüft. Gewähltes Verfahren (auf `val`): `logreg`.
+
+| ID | Ergebnis | Status | Bemerkung |
+|---|---|---|---|
+| K8 | 0,926 Pot richtig (Standard-Testsplit) | **nicht bestanden** | unverändert; Splitt nicht mehr unabhängig |
+| K9 | 0 von 0,5 % erlaubten falsch akzeptierten Pots (Test + Robustheit) | bestanden | **nicht unabhängig**: die Lückenregel wurde nach Analyse genau dieser Fälle eingeführt (L-41) |
+| K11 | 95-%-Quantil 1.120 ms je Bild (Grenze 1.000) | **nicht bestanden** | gemessen unter Volllast (zwei Strategie-Läufe und ein Skalierungslauf parallel auf 2 Kernen); im ersten Lauf 0.3.0 mit geringerer Last 695 ms. Nicht unter Ruhe wiederholt – offen |
+| K15–K18 | `test2`: 0 falsch akzeptierte Pots und Karten | bestanden | |
+| K19 | `test2b`: 1 falsch akzeptierter Pot von 151 akzeptierten = 0,66 % (Grenze 0,5 %) | **nicht bestanden** | Bild `test2b-00073`, Schrift Carlito: „569,40“ als „509,40“ gelesen (Sicherheit 0,815, Schwelle 0,80) – Verwechslung 6↔0, keine fehlende Ziffer |
+| K20 | `test2b`, starke Skalierung: 0 falsch akzeptierte Pots | bestanden | |
+| K21 | `test2b`, Standard: 0,926 Pot richtig | bestanden | |
+
+**Pot-Lesen je Bedingung auf `test2b` (logreg, unverdeckt richtig / falsch akzeptiert):** Standard 92,6 % / 0, Auflösung 3× 100 % / 0,
+starke Skalierung 57,1 % / 0, sehr niedriger Kontrast 88,0 % / 0, kombiniert 80,0 % / 0, DejaVu 82,1 % / 0, Carlito 47,8 % / **1**,
+DM Sans 0 % / 0, Auflösung 0,75× 0 % / 0. Karten: unverdeckt vollständig richtig 94,6 %, Fehlerrate akzeptierter Merkmale ≤ 0,07 %,
+0 erfundene Karten.
+
+**Grenzen (dokumentiert):**
+
+- Die Lückenregel beseitigt fehlende Ziffern, nicht Verwechslungen ähnlicher Ziffern (6/0, 3/8) in Schriften, die im Training
+  nicht vorkamen. Die Formprüfung (Mindestkorrelation 0,40 für Pot-Glyphen) ist dafür zu schwach; eine höhere Sicherheitsschwelle
+  für unbekannte Schriftarten oder eine Schriftartenerkennung wäre nötig.
+- Kleine Darstellungen (0,75×) und DM Sans werden fast immer verworfen („unsicher“/„nicht erkannt“) – vorsichtig, aber ohne Nutzen.
+- Die Zeitkriterien sind lastabhängig; ein Lauf ohne parallele Last steht aus.
+- Weiterhin nur synthetische Renderings der eigenen Oberfläche und fünf reale Bildschirmfotos des eigenen Trainers; keine Aufnahmen
+  unter Windows/macOS. Modul B bleibt **ein eigenständiges Offline-Forschungsmodul** und ist nicht an Coach, Engine oder eine
+  Echtzeitausgabe gekoppelt (Abhängigkeitsmatrix: kein Import zwischen `vision/` und `src/`).
+- Status: **nicht freigegeben** (3 Kriterien nicht bestanden).

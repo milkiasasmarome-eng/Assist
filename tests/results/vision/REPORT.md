@@ -1,8 +1,8 @@
 # Modul B – Computer Vision Research: Auswertungsbericht
 
-Automatisch erzeugt von `vision/evaluate.py` (2026-11-27T12:50:52+01:00), Modulversion 0.3.0, Modus **abschluss**.
+Automatisch erzeugt von `vision/evaluate.py` (2026-11-27T13:23:42+01:00), Modulversion 0.3.0, Modus **abschluss**.
 
-Datensatz: `vision/dataset/manifest-v1.json` (SHA-256 `0945a4db885c1a4c…`), Bilder: train 400, val 150, test 250, robust 300, test2 240. Prüfsummen: 1328 in Ordnung, 0 abweichend, 0 fehlend.
+Datensatz: `vision/dataset/manifest-v1.json` (SHA-256 `0945a4db885c1a4c…`), Bilder: train 400, val 150, test 250, robust 300, test2 240, test2b 270. Prüfsummen: 1598 in Ordnung, 0 abweichend, 0 fehlend.
 
 Nur synthetische Bilder der eigenen PokerTrainer-Oberfläche und reale Bildschirmfotos des eigenen Trainers; keine Live-Erfassung.
 
@@ -18,9 +18,9 @@ Nur synthetische Bilder der eigenen PokerTrainer-Oberfläche und reale Bildschir
 | K6 | Standard-Testsplit: ECE der Sicherheit (Maximum aus Rang und Farbe) | ≤ 0,03 | 0,0023 | bestanden |
 | K7 | Robustheitssplit: Fehlerrate akzeptierter Merkmale je Bedingung (Maximum) | ≤ 0,02 | 0,0000 | bestanden |
 | K8 | Pot (Standard-Testsplit, unverdeckt): richtig gelesen | ≥ 0,95 | 0,9263 | **nicht bestanden** |
-| K9 | Pot (Test + Robustheit): Fehlerrate akzeptierter Pot-Werte | ≤ 0,005 | 0,0073 | **nicht bestanden** |
-| K10 | Laufzeit je Bild (gewähltes Verfahren, Standard-Testsplit): Median in ms | ≤ 300 | 156,1000 | bestanden |
-| K11 | Laufzeit je Bild: 95-%-Quantil in ms | ≤ 1000 | 695,4000 | bestanden |
+| K9 | Pot (Test + Robustheit): Fehlerrate akzeptierter Pot-Werte | ≤ 0,005 | 0,0000 | bestanden |
+| K10 | Laufzeit je Bild (gewähltes Verfahren, Standard-Testsplit): Median in ms | ≤ 300 | 262,4000 | bestanden |
+| K11 | Laufzeit je Bild: 95-%-Quantil in ms | ≤ 1000 | 1120,2000 | **nicht bestanden** |
 | K12 | Speicher eines Erkennungsaufrufs (größtes Testbild, tracemalloc) in MB | ≤ 250 | 85,9000 | bestanden |
 | K13 | Reale Bildschirmfotos des eigenen Trainers: falsch akzeptierte Werte | ≤ 0 | 0 | bestanden |
 | K14 | Prüfsummen: abweichende oder fehlende Bilder | ≤ 0 | 0 | bestanden |
@@ -28,6 +28,9 @@ Nur synthetische Bilder der eigenen PokerTrainer-Oberfläche und reale Bildschir
 | K16 | test2, fremde Schriftarten (DejaVu, Carlito, DM Sans): falsch akzeptierte Pot-Werte | ≤ 0 | 0 | bestanden |
 | K17 | test2: erfundene Karten und akzeptierte Angaben auf Rückseiten | ≤ 0 | 0 | bestanden |
 | K18 | test2: Fehlerrate akzeptierter Kartenmerkmale (Maximum aus Rang und Farbe) | ≤ 0,005 | 0,0000 | bestanden |
+| K19 | test2b (alle Bedingungen): Fehlerrate akzeptierter Pot-Werte | ≤ 0,005 | 0,0066 | **nicht bestanden** |
+| K20 | test2b, starke Skalierung: falsch akzeptierte Pot-Werte | ≤ 0 | 0 | bestanden |
+| K21 | test2b, Standardbedingungen: Pot richtig gelesen (unverdeckt) | ≥ 0,9 | 0,9259 | bestanden |
 
 ## Verfahrensvergleich
 
@@ -43,9 +46,9 @@ Auswahl auf den Validierungsdaten: **logreg** (höchste Summe aus Quote vollstä
 
 | Verfahren | offene Karten unverdeckt | vollständig richtig | nicht gefunden | Fehlerrate Rang | Fehlerrate Farbe | falsche Karten | erfunden | Rückseiten gefunden | Pot richtig | Pot falsch | Zeit Median/95 % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| template | 1293 | 98,69 % | 0,31 % | 0,000 % | 0,077 % | 1 | 0 | 100,00 % | 59,45 % | 0 | 155 / 695 ms |
-| logreg (gewählt) | 1293 | 98,69 % | 0,31 % | 0,000 % | 0,077 % | 1 | 0 | 100,00 % | 92,63 % | 0 | 156 / 695 ms |
-| knn | 1293 | 98,53 % | 0,31 % | 0,000 % | 0,077 % | 1 | 0 | 100,00 % | 90,32 % | 0 | 184 / 703 ms |
+| template | 1293 | 98,69 % | 0,31 % | 0,000 % | 0,077 % | 1 | 0 | 100,00 % | 59,45 % | 0 | 259 / 1124 ms |
+| logreg (gewählt) | 1293 | 98,69 % | 0,31 % | 0,000 % | 0,077 % | 1 | 0 | 100,00 % | 92,63 % | 0 | 262 / 1120 ms |
+| knn | 1293 | 98,53 % | 0,31 % | 0,000 % | 0,077 % | 1 | 0 | 100,00 % | 90,32 % | 0 | 264 / 1127 ms |
 
 Gewähltes Verfahren: teilweise verdeckte offene Karten 174 (vollständig richtig 6,90 %, davon falsch gelesen 1), vollständig verdeckte 2 (akzeptierte Angaben: 0).
 
@@ -131,9 +134,9 @@ Falsch akzeptierte Karten (max. 50): test-00032 board 2s→2d (verdeckt 0,08)
 
 | Verfahren | offene Karten unverdeckt | vollständig richtig | nicht gefunden | Fehlerrate Rang | Fehlerrate Farbe | falsche Karten | erfunden | Rückseiten gefunden | Pot richtig | Pot falsch | Zeit Median/95 % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| template | 1488 | 86,09 % | 8,87 % | 0,000 % | 0,221 % | 3 | 0 | 86,57 % | 55,73 % | 1 | 232 / 1175 ms |
-| logreg (gewählt) | 1488 | 86,09 % | 8,87 % | 0,000 % | 0,000 % | 0 | 0 | 86,57 % | 75,49 % | 3 | 231 / 1175 ms |
-| knn | 1488 | 85,95 % | 8,87 % | 0,000 % | 0,295 % | 4 | 0 | 86,57 % | 77,08 % | 2 | 238 / 1179 ms |
+| template | 1488 | 86,09 % | 8,87 % | 0,000 % | 0,221 % | 3 | 0 | 86,57 % | 55,73 % | 0 | 332 / 1311 ms |
+| logreg (gewählt) | 1488 | 86,09 % | 8,87 % | 0,000 % | 0,000 % | 0 | 0 | 86,57 % | 75,49 % | 0 | 332 / 1314 ms |
+| knn | 1488 | 85,95 % | 8,87 % | 0,000 % | 0,295 % | 4 | 0 | 86,57 % | 77,08 % | 0 | 342 / 1315 ms |
 
 Gewähltes Verfahren: teilweise verdeckte offene Karten 190 (vollständig richtig 5,26 %, davon falsch gelesen 0), vollständig verdeckte 13 (akzeptierte Angaben: 0).
 
@@ -157,7 +160,7 @@ Reliability-Bins Farbe: 0.9–1.0: n=1365, Sicherheit 1,000, Trefferquote 0,996
 | kombiniert | 144 | 97,22 % | 0,00 % | 0,000 % | 0,000 % | 98,68 % | 40,74 % | 0 |
 | kontrast_helligkeit | 146 | 99,31 % | 0,00 % | 0,000 % | 0,000 % | 98,57 % | 96,30 % | 0 |
 | rauschen_stark | 175 | 84,57 % | 15,43 % | 0,000 % | 0,000 % | 76,79 % | 82,14 % | 0 |
-| skalierung | 166 | 92,77 % | 0,60 % | 0,000 % | 0,000 % | 100,00 % | 68,00 % | 3 |
+| skalierung | 166 | 92,77 % | 0,60 % | 0,000 % | 0,000 % | 100,00 % | 68,00 % | 0 |
 | unschaerfe_stark | 169 | 76,33 % | 0,00 % | 0,000 % | 0,000 % | 99,02 % | 19,23 % | 0 |
 | verdeckung_stark | 106 | 100,00 % | 0,00 % | 0,000 % | 0,000 % | 100,00 % | 100,00 % | 0 |
 
@@ -174,7 +177,7 @@ Erwartete offene Karten 0: richtig 0, nicht erkannt 0, **falsch 0**. Rückseiten
 
 ## Ressourcen
 
-Größtes Testbild test-00141 (2243×1338): 2274 ms, Spitzenspeicher (tracemalloc) 85,9 MB. Gesamter Auswertungsprozess: max. RSS 398 MB, CPU 242 s, Wandzeit 522 s. Zeiten je Bild = Analyse + Entscheidung, ohne Laden des Bildes von der Festplatte; Rechner mit 2 Kernen, nice 10, parallel laufende andere Arbeiten
+Größtes Testbild test-00141 (2243×1338): 1820 ms, Spitzenspeicher (tracemalloc) 85,9 MB. Gesamter Auswertungsprozess: max. RSS 425 MB, CPU 306 s, Wandzeit 778 s. Zeiten je Bild = Analyse + Entscheidung, ohne Laden des Bildes von der Festplatte; Rechner mit 2 Kernen, nice 10, parallel laufende andere Arbeiten
 
-Modell: `tests/results/vision/tmp/model-v1.npz` (7874441 Bytes, SHA-256 `6fc953379eb33169…`), Trainingsbeispiele: Rang 2021, Farbe 2021, Pot-Glyphen 2621.
+Modell: `tests/results/vision/tmp/model-v1.npz` (7874439 Bytes, SHA-256 `dc08c1aedd60f363…`), Trainingsbeispiele: Rang 2021, Farbe 2021, Pot-Glyphen 2621.
 
