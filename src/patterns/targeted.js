@@ -23,6 +23,19 @@
 //  - Danach Überwachung: E-Wert gegen "p ≥ π0'" auf Fällen nach der Schlussfolgerung ≥ K/α ⇒ "verändert" (nicht mehr verwendet).
 //  - Schätzung für das Range-Modell: Anteil je Klasse (Schrumpfung zum gemeinsamen Anteil, Stärke m = 4), korrigiert mit
 //    dem Punktschätzer ρ̂ (nicht ρmax): π = s / (s + ρ̂ · (1 − s)).
+//
+// Ausschluss (0.4.0, Arbeitspaket 7, docs/GEDAECHTNIS_BERICHT_0.4.md) – REIN BERICHTEND: Status, E-Werte, Schwellen und
+// conclusions() bleiben unverändert (Test V4-M1 gegen die eingefrorene Kopie 0.3.0). Unterschieden wird
+//   „vorhanden“ (belastbar) · „ausgeschlossen“ (Muster belastbar NICHT vorhanden) · „verändert“ · „unzureichende Daten“.
+//  - Relevanzgrenze = π0 des Musters (dieselbe Grenze, die „unauffällig“ definiert; vorab in FAMILY festgelegt).
+//  - Auswahl am Showdown: Für eine OBERE Grenze der wahren Rate ist ein KLEINES ρ ungünstig (passive Fälle seltener
+//    aufgedeckt). ρmin = min(1, kleinste untere 97,5-%-Grenze der 24 Konfigurationen in tests/results/selection-calibration.json),
+//    auf 4 Stellen abgerundet (Test V4-M2). Geprüft wird auf der Skala der aufgedeckten Fälle gegen π0″ = π0ρmin/(π0ρmin + 1 − π0).
+//  - E-Wert (Spiegelung der Mischung, Gleichverteilung auf [0, π0″)) für H0: p ≥ π0″ auf ALLEN bekannten Premium-Fällen;
+//    „ausgeschlossen“, solange E ≥ K/α = 40 ⇒ falsche Ausschlüsse ≤ 2,5 % je Muster und ≤ 5 % je Spieler, auch bei Prüfung
+//    nach jeder Hand (Ville). Nicht haftend: neue passive Fälle heben den Ausschluss wieder auf.
+//  - Obere Grenze: zeitgleichmäßig gültige Konfidenzfolge u = inf{q : E_q ≥ 40} (E_q steigt in q, Test V4-M3), mit ρmin auf die
+//    wahre Rate umgerechnet; „ausgeschlossen“ ⇔ u < π0″ ⇔ korrigierte Grenze < π0. Ohne bekannte Fälle nie „ausgeschlossen“.
 
 import { classOf, parseCards } from '../core/cards.js';
 import { lnEValueBernoulliGreater, wilson } from '../math/statistics.js';
@@ -53,6 +66,26 @@ export function selectionBound(pattern) {
 
 /** Verschobene Nullgrenze unter höchstens ρ-facher Bevorzugung passiver Fälle am Showdown. */
 export const shiftedNull = (pi0, rho) => (pi0 * rho) / (pi0 * rho + 1 - pi0);
+
+/**
+ * Ausschluss (0.4.0, rein berichtend): ρmin je Muster = min(1, kleinste untere 97,5-%-Grenze der Auswahlkalibrierung), abgerundet.
+ * limpPremium: kleinste untere Grenze 1,1115 ⇒ 1; flatPremium: 0,85009 ⇒ 0,85. Test V4-M2 rechnet aus der Ergebnisdatei nach.
+ */
+export const EXCLUSION = Object.freeze({ limpPremium: Object.freeze({ rhoMin: 1 }), flatPremium: Object.freeze({ rhoMin: 0.85 }) });
+
+/**
+ * Zeitgleichmäßig gültige obere Grenze des Anteils passiver Fälle (k von n) aus der Spiegelung des E-Werts:
+ * u = inf{q ∈ (0, 1) : ln E(n − k von n; 1 − q) ≥ lnThreshold}; ohne Fälle 1. Bisektion (E steigt in q, Test V4-M3).
+ */
+export function exclusionUpper(k, n, lnThreshold) {
+  if (n <= 0) return 1;
+  const rejects = (q) => lnEValueBernoulliGreater(n - k, n, 1 - q) >= lnThreshold;
+  let lo = 1e-12, hi = 1 - 1e-12;
+  if (!rejects(hi)) return 1;
+  if (rejects(lo)) return 0;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (rejects(m)) hi = m; else lo = m; }
+  return hi;
+}
 /** Selektionskorrigierter Anteil aus dem beobachteten Anteil s unter dem Verhältnis ρ. */
 export const correctShare = (s, rho) => (s <= 0 ? 0 : s >= 1 ? 1 : s / (s + rho * (1 - s)));
 
@@ -100,8 +133,18 @@ function newState(pattern) {
     opportunities: 0, passiveOpportunities: 0, unknown: 0, knownNonPremium: 0,
     formation: { k: 0, n: 0, e: 1 }, hypothesisAt: null, confirmation: { k: 0, n: 0, e: 1 }, concludedAt: null,
     monitor: { k: 0, n: 0, e: 1 }, changedAt: null, byClass: {}, status: 'beobachtet',
+    // 0.4.0, rein berichtend (Ausschluss): alle bekannten Premium-Fälle seit Beginn
+    rhoMin: EXCLUSION[pattern.id].rhoMin, exclusionBoundary: shiftedNull(pattern.pi0, EXCLUSION[pattern.id].rhoMin),
+    exclusion: { k: 0, n: 0, e: 1, lnE: 0, excluded: false, since: null, firstAt: null },
   };
 }
+
+const EVIDENCE_LABEL = Object.freeze({
+  vorhanden: 'Muster belastbar vorhanden (Schlussfolgerung wird verwendet)',
+  ausgeschlossen: 'Muster belastbar nicht vorhanden: obere Grenze der Rate unter der Relevanzgrenze',
+  'verändert': 'früher belastbar, seither nicht mehr belegt (nicht verwendet)',
+  'unzureichende Daten': 'noch nicht genügend Informationen – weder belegt noch ausgeschlossen',
+});
 
 /** Verfolgt die gezielten Muster eines Spielers über die Zeit (Hände in zeitlicher Reihenfolge übergeben). */
 export class TargetedTracker {
@@ -129,6 +172,7 @@ export class TargetedTracker {
     if (!o.premium) { S.knownNonPremium++; return; }
     const c = S.byClass[o.cls] || (S.byClass[o.cls] = [0, 0]);
     c[0] += o.passive; c[1]++;
+    this._exclusion(S, o.passive, ts); // 0.4.0: rein berichtend, liest und schreibt nur S.exclusion
     const { alpha, screenAlpha } = this.cfg;
     if (S.status === 'beobachtet') {
       S.formation.k += o.passive; S.formation.n++;
@@ -144,6 +188,42 @@ export class TargetedTracker {
       setE(S.monitor, lnEValueBernoulliGreater(S.monitor.n - S.monitor.k, S.monitor.n, 1 - S.nullShifted));
       if (S.monitor.lnE >= Math.log(this.K / alpha)) { S.status = 'verändert'; S.changedAt = ts; }
     }
+  }
+
+  /** Ausschluss-E-Wert (0.4.0, rein berichtend): H0 p ≥ π0″ gegen p < π0″ auf allen bekannten Premium-Fällen. */
+  _exclusion(S, passive, ts) {
+    const X = S.exclusion;
+    X.k += passive; X.n++;
+    setE(X, lnEValueBernoulliGreater(X.n - X.k, X.n, 1 - S.exclusionBoundary));
+    const ex = X.lnE >= Math.log(this.K / this.cfg.alpha);
+    if (ex && !X.excluded) { X.since = ts; if (X.firstAt === null) X.firstAt = ts; }
+    if (!ex) X.since = null;
+    X.excluded = ex;
+  }
+
+  /** Beleglage in einem Wort (0.4.0, rein berichtend): vorhanden · ausgeschlossen · verändert · unzureichende Daten. */
+  evidenceState(id) {
+    const S = this.states[id];
+    if (S.status === 'belastbar') return 'vorhanden';
+    if (S.exclusion.excluded) return 'ausgeschlossen';
+    if (S.status === 'verändert') return 'verändert';
+    return 'unzureichende Daten';
+  }
+
+  /** Ausführliche Angabe „nicht vorhanden“ vs. „zu wenig Daten“ mit oberer Grenze (0.4.0, rein berichtend). */
+  evidence(id) {
+    const S = this.states[id], X = S.exclusion;
+    const lnThr = Math.log(this.K / this.cfg.alpha);
+    const state = this.evidenceState(id);
+    const u = X.n ? exclusionUpper(X.k, X.n, lnThr) : null;
+    return {
+      state, label: EVIDENCE_LABEL[state],
+      relevanceLimit: S.pi0, rhoMin: S.rhoMin, boundaryObserved: +S.exclusionBoundary.toFixed(4),
+      cases: { known: X.n, passive: X.k },
+      exclusion: { e: X.e, lnE: X.lnE, threshold: this.K / this.cfg.alpha, excluded: X.excluded, since: X.since, firstAt: X.firstAt },
+      upper975: u === null ? null : { observed: +u.toFixed(4), corrected: +correctShare(u, S.rhoMin).toFixed(4) },
+      basis: 'alle bekannten Premium-Fälle seit der ersten Beobachtung (unabhängig von Pausen)',
+    };
   }
 
   /** Schätzung je Klasse (selektionskorrigiert) für das Range-Modell. */
@@ -187,6 +267,7 @@ export class TargetedTracker {
         changed: S.changedAt ? { at: S.changedAt, monitor: S.monitor } : null,
         estimate: known ? { observedShare: +(kk / known).toFixed(4), ci95Observed: wilson(kk, known), corrected: +this.estimate(S.id).pooled.toFixed(4) } : null,
         note: 'Aufgedeckt werden nicht alle Hände (Auswahl am Showdown); die Prüfung berücksichtigt das über ρmax, die Schätzung über ρ̂. Statistische Aussage, kein Kausalnachweis.',
+        evidence: this.evidence(S.id), // 0.4.0, rein berichtend
       };
     });
   }
