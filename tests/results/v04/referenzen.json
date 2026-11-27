@@ -1,0 +1,238 @@
+{
+ "tool": "tools/reference-manifest-04.js",
+ "date": "2026-11-27T20:43:16.047Z",
+ "head": "0ceda36fb9082c289b7cdedc622fb4e703bff05f",
+ "branches": [
+  {
+   "branch": "referenz/v0.1.0",
+   "commit": "1b0c4da49b4e2de9fe99daa5348eb7fd49e35f79"
+  },
+  {
+   "branch": "referenz/v0.2.0",
+   "commit": "8f64825590f621fd3fc34536fcb1522647d5a83f"
+  },
+  {
+   "branch": "referenz/v0.3.0",
+   "commit": "9ba0f898ec18fb7f94d3e357c6bbdfb5dc9db9c6"
+  },
+  {
+   "branch": "referenz/v0.3.1-kandidat",
+   "commit": "9ba0f898ec18fb7f94d3e357c6bbdfb5dc9db9c6"
+  }
+ ],
+ "seedRule": "Tisch t eines Pools hat den Seed \"<pool>-<t>\" für alle Varianten (Duplicate-Seeds); Besetzung = t mod Anzahl Besetzungen; Hero-Entscheidungen mit Seed \"<tisch-seed>:<ts>:<aktionsindex>\"",
+ "groups": [
+  {
+   "name": "Modelle 0.3.0 (Modul F, aktiv gbm-v6)",
+   "files": {
+    "models/bayes-v1.json": "544c084f91e6f18ab36f7e8020c8f1596799e39bb92584bc6f75d56229e96fbf",
+    "models/behavior-classifier.json": "35f28ad257ae4f612bfb99b7e031d400b7c18bcfd54169da2cbce7be79685577",
+    "models/gbm-v6.json": "b872908a36fe2408a2d344b66ffe63d10c0de6503ea7c17a8a06f738cbd9a7fe",
+    "models/logreg-v3.json": "44114183db4871aa79b6dc8e255828f43ab5199b99b9e648e1dce8657172eecb",
+    "models/mlp-v7.json": "b9a1985634268597ee4bd317e05d372114dce0c812fb0ba49bb38b3ded011230",
+    "models/registry.json": "257fc3766b0da855351b2d49cb6786cd2b27627eb9be66cecd2d9ada851dc80d",
+    "models/sequence-v2.json": "a68fc289891c7adfd3e1e3c019e7b6cb869ec59d408dbd79d5c140c9964308f2",
+    "models/tree-v4.json": "e0e86be00d37f042d4364d0e697ce51646c564c20d55f502a94dcefa09c433d6"
+   }
+  },
+  {
+   "name": "Modelle 0.2.0 (Referenz, aktiv ensemble-v8)",
+   "files": {
+    "models/ref-0.2.0/bayes-v1.json": "f71f4fca26bfa73dc77e7c05c06908d8fe459fa65a7caa9eeb8e6119c0f7a4e1",
+    "models/ref-0.2.0/behavior-classifier.json": "19320dce814a194d1a42a01de917db094f2436b0974b43893c09aa6c39925b8d",
+    "models/ref-0.2.0/ensemble-v8.json": "82ddb7f1427531faa4bd40d26bd3eed2b8dc8f1774fc453b324b66087dc55605",
+    "models/ref-0.2.0/gbm-v6.json": "d9333603de5f3ba5b973e582d7b1250e38d2dfa43b939d811dc78dc08891ae60",
+    "models/ref-0.2.0/logreg-v3.json": "48f1104d41bbb80c0099f118a2bcfa285daf1bf9eccaaedbed954625a80be959",
+    "models/ref-0.2.0/mlp-v7.json": "337d6f895dc74d5d9bf9aca135873b5a4d1a9b1779567941f2a14f7e61eee35b",
+    "models/ref-0.2.0/registry.json": "ac92de87e3cbe22917966ba317d293d7db70e84f7eb855ba41ef5ca8d6e12725",
+    "models/ref-0.2.0/sequence-v2.json": "5b8f65b03bd9e401edc1ba65ac0fd4d9134dd0ceb846eba3b5672b2cfb487d23",
+    "models/ref-0.2.0/tree-v4.json": "cb9fcec8d12d8fc608a7e75fe231d4fcabc4c0221d8824c6284142fd6445db2a"
+   }
+  },
+  {
+   "name": "Kalibratoren (0.3.0 aktiv, Kandidat 0.3.1)",
+   "files": {
+    "src/strategy/data/fold-calibration-0.3.1-kandidat.js": "1fd92b1e9779ba8c3376df7cba90a9e2f59c22dac907f67ead40e7ea58b67f89",
+    "src/strategy/data/fold-calibration.js": "e87e04561ec5613f9a456fd71183a9cbe7214155ff6c7d0981e6060cad78ec34"
+   }
+  },
+  {
+   "name": "Gegnergruppen und Seeds",
+   "files": {
+    "tools/ml/config.js": "85fee711725827dab193790884dcf62ee9a3c3c8edd2f4ab30cb3e643b6689ff",
+    "tools/pools-0.3.js": "151182ffde9180879d13cef748942d7b31f28eb6d71dbe9326d6b841bc9833db",
+    "tools/pools-0.4.js": "d3255abd6ec3bbf5e0c8b4d5d12e68140bc174d34601e2ef1ddc8dc279f79b08",
+    "tools/strategy-pools.js": "edf797d0b635d6ec66a8e6cfa9db87305e85d3c70dc53d037a4604aa77f3d029"
+   }
+  },
+  {
+   "name": "Testpläne (Präregistrierungen) und Kriterien",
+   "files": {
+    "docs/ABNAHMEKRITERIEN.md": "77bac3015b0c77ac5bb79a63af61137ab20167964ea28d702d8992d679368744",
+    "docs/GEDAECHTNIS_KRITERIEN_0.3.md": "64f77146cb848e1ef3a698a1eaf4464b10231b0e1355f6c34f65ae0ca93357ca",
+    "docs/KALIBRIERUNG_0.3.md": "7ab2430eb4a194fc5aa7008337cd95c56c89589e922cfe7a2a4919e25ba4f79a",
+    "docs/STRATEGIE_VALIDIERUNG.md": "842874ab3cd6423144b990939babd77657eb17a89c81079c88e439889a70f1b5",
+    "docs/STRATEGIE_VALIDIERUNG_0.3.1.md": "de8a7cf56859c7e07782e5b515a06aa40f879923446b38a6c5f97b24656785a5",
+    "docs/STRATEGIE_VALIDIERUNG_0.3.md": "fd2cd7f7887560a80c3b13da2c5a0031492bdbbb0f89697ae9b1dc00b73bb2fe"
+   }
+  },
+  {
+   "name": "Strategische Rohdaten 0.2.0 (R1, R1b, R1c, R2c)",
+   "files": {
+    "tests/results/strategy/R1.json": "dcee584492c16f73ada060ff451bc7e840e1f8559dc89ccb4ce6990578d12de8",
+    "tests/results/strategy/R1.raw.json": "db1467913143ce6195d3f1b8e84dca03be979f68358d7a2c33e20d9f9f5fbb08",
+    "tests/results/strategy/R1b.json": "6df114b8181511c468512a8ed7e36bb3f9e49193e1c8dcb6d4df879a21d30435",
+    "tests/results/strategy/R1b.raw.json": "518832a5a1ab913d37c0cc3410a6df8b7570fe6839d9ba44349ab361bbe59eb1",
+    "tests/results/strategy/R1c.json": "b95e82843cf87e973f0b0a683e87c31733fbfb10608040d08bcd464a0effce4d",
+    "tests/results/strategy/R1c.raw.json": "16058b6f47b2a1465a499cdbbddbe1a8845e859907ab6c3757f15b7b2516cc2a",
+    "tests/results/strategy/R2a-abgebrochen.log": "07b2d8b60f6b76673bb977313486af38cfa747a6ed7213c44c41a9aced90b41e",
+    "tests/results/strategy/R2b-abgebrochen.log": "13d1aee385d668a7c8f364e780449c16e3141a03869110af7bb2631b8d519a4d",
+    "tests/results/strategy/R2c-a.json": "717231a31d874061fd6c976108726e22b74a68e64c3680bf0aff1403639a9c96",
+    "tests/results/strategy/R2c-a.raw.json": "bbd8130a9f0aca2674a8bfbb2c6733b6ca92ba22ff3cf7f9f53d562d0074193b",
+    "tests/results/strategy/R2c-b-abgebrochen.log": "b545656f4c188a0cae78ac0f28392fc96649e99ce80e4386bd7e22107a96a2ce",
+    "tests/results/strategy/R2c-b.json": "7a094906f6baa202d4a90c0b5c3669da9d9ac41115043018f315ddddb351fb89",
+    "tests/results/strategy/R2c-b.raw.json": "8a24d2f1adec10fcf5abd07ce705a2c6b92455f236250c55d367c0d67f672fb9",
+    "tests/results/strategy/R2c-c.json": "4b411b03be3e4bc4a36839d9c995d467f9caa758b13fa85c4dcef96f4d9f734b",
+    "tests/results/strategy/R2c-c.raw.json": "c0e137c4ad6bbd00a366f045cc6ef959fabb6e4898304996029afca583b30d7d",
+    "tests/results/strategy/R2c.json": "9ba06c8e7f611ce792e6e089f2c93e282fed122e244df88651302e29a93f1001",
+    "tests/results/strategy/dev-shift-studie.json": "a4c8d336e3639de7098efa59a2902b4340fe9db16c6ba6cd192a85359024a968"
+   }
+  },
+  {
+   "name": "Strategische Rohdaten 0.3.0 (test3, test4, robstudy, Kalibrierung, Diagnose)",
+   "files": {
+    "tests/results/v03/calib/dev03-ml-robust.folds.json": "a8e9ad93a5f5283bcf7ef0fc9565ab34be30079609c7d6b5bee3a787676fe479",
+    "tests/results/v03/calib/dev03-ml-robust.json": "0c4ba2b0945ef580e27c9231652ac0b3c85fe87b549a72e5ea7804478416eb62",
+    "tests/results/v03/calib/dev03-ml-robust.raw.json": "9cd2da28b764b521b3b11cd54997d4fe8afefee12a20558f8c8e4fb5cabe2565",
+    "tests/results/v03/calib/dev03-ml.jsonl": "281356426b620f124bbf09e85ec1f0c7a4ad2073ec2418a1f90d341b54c9f993",
+    "tests/results/v03/calib/dev03-robust.folds.json": "024fac4f6aa0bd799a8c3910248a33574ae06204438dab36bd5ce0ba99e63d8c",
+    "tests/results/v03/calib/dev03-robust.json": "2cb424b0ab27f44097a397ccdd462913ca9b9fafadeb55b6563d6a17cdc962da",
+    "tests/results/v03/calib/dev03-robust.raw.json": "1c5d78623fd118517fd7fe2ecd0c345618f63e0d9b91b55424cf6ae35b1b0e35",
+    "tests/results/v03/calib/dev03.jsonl": "51bf3568d00d3511dfedec20ce0a72bf5d4545332dc8a5b587cdf3b2aeb89b4d",
+    "tests/results/v03/calib/val03-ml-robust.folds.json": "905fca886ecc01ec630afda174ad9450bf00334fa1fd2aeba0398f1a7a4b2f3b",
+    "tests/results/v03/calib/val03-ml-robust.json": "0b66a0a8fc574f08dddc07c1b03d806511ac8bbc13e59813d36831207cffc433",
+    "tests/results/v03/calib/val03-ml-robust.raw.json": "53e795e3a780784eca8f5c882d2ca9b923a1d01805ceea3c638c253bb6e716ed",
+    "tests/results/v03/calib/val03-ml.jsonl": "27b154518205740b952885bcf339a73422c56d03f73e46127c9692609c760f71",
+    "tests/results/v03/calib/val03-robust.folds.json": "2a5d3b509a0228e1be67b0c90ccc629c4fc7c9b393856a9883471ab879ca2336",
+    "tests/results/v03/calib/val03-robust.json": "b204be9ad80cabfd3b1c2028633a880f9dd12e76ddecc778c74c5f5f425195d3",
+    "tests/results/v03/calib/val03-robust.raw.json": "640fc9a7b53a215f7adcc82fbcfda660f0646a8eb791df07e83b44d5cb003a73",
+    "tests/results/v03/calib/val03.jsonl": "cd1d044a652f30b16a5beceb9821befffc5beac7522e49320f95a953b1f6cdb9",
+    "tests/results/v03/calibration-report-adaptiveMl.json": "94607f8d0cb0240065ec7a36cfd601439eeaa421f9538e456e5ef014b7c1905b",
+    "tests/results/v03/calibration-report.json": "dc870f4a5f42db4cae7d6794673060046d6e774a75697b978120ff0d847bc952",
+    "tests/results/v03/diagnose/ablation.patch": "8d0940f61db25b7cc9bf57c20171d753d8ed1aad0f5d59d01d6cf65d65adc827",
+    "tests/results/v03/diagnose/dev-020.json": "da229bf2f0043b4a51035d7883ae100af1745476c0c597770aeb5258a80030c9",
+    "tests/results/v03/diagnose/dev-020.raw.json": "fef22120ff7b117249398866d3fe42cd55faced172d5e441e0c08d25ba05b387",
+    "tests/results/v03/diagnose/multi.json": "622d521d36d24e60dc2fd39e4e0f9ab28f8b808385d1baa58354a67792f4134a",
+    "tests/results/v03/diagnose/multi.raw.json": "3482908574ad2f38278d2b99faf726e93a8a058c626b6a70845ca0d60d71fe93",
+    "tests/results/v03/diagnose/noreraise.json": "8bd3bc01ec18b8dab1f2afb07237bc77d8322232ec559dbbc256517a624f6c3b",
+    "tests/results/v03/diagnose/noreraise.raw.json": "d0dd7301856a6d592155e41c53040bfc825194ad81790d2b0b90acbe9d614542",
+    "tests/results/v03/diagnose/old.raw.json": "1b1241beb9e99f8789c1ced4c28ba16954de31ace2430ce46552ed04fbba5b5a",
+    "tests/results/v03/diagnose/roles.json": "4a94536b18923282e1be79b40288a9327d5a9eb9b521e61fa0985130d00ab35d",
+    "tests/results/v03/diagnose/roles.raw.json": "950b2d608c55c4f1376abdb6e7f8a0286973bf3afecee36f7e8045aac11d5fd6",
+    "tests/results/v03/diagnose/ties-roles.json": "e826be64f16ef5e231552fc45744d5add4a3edcc5c2547d66c82214f96bc20e3",
+    "tests/results/v03/diagnose/ties-roles.raw.json": "6d3fdeec607e6bdd8b908a4bc5c74d940f04f4128f0e7f4221234a7115675362",
+    "tests/results/v03/diagnose/ties.json": "5e73661db2abf28fe27d9a6f35e943295d5f0f67b9cb5148160e20a4362f1aa2",
+    "tests/results/v03/diagnose/ties.raw.json": "09d73568232452c540bb59c46fd2736f14a6fd595c5524bde5064051c086a396",
+    "tests/results/v03/diagnose/val-forcecal.json": "df8ff94d86fffaae9003b73eaf48e97c283330f32941e3618a257e15e4b59b20",
+    "tests/results/v03/diagnose/val-forcecal.raw.json": "50670260a92f14cb36c760ff4b944d2f8b48462c9d1cb683a9d9838e98e7a4b1",
+    "tests/results/v03/diagnose/val-roles.json": "3b99bfad8ee2cd598bfb66bf3d5ce73d0584d72ad6a7e31b4dd6c5747cba0b24",
+    "tests/results/v03/diagnose/val-roles.raw.json": "e4404348b8f76785f72d88cb36ebad339c139367841a3837810d17da327e4945",
+    "tests/results/v03/diagnose/val-ties.json": "c6c3925ec2f8f5f606b37e20c82f2753904231512fdf541ee8d5c814834a414c",
+    "tests/results/v03/diagnose/val-ties.raw.json": "737464fad77beeba1f41e75e4367998d5b80e4bea18c6abd686a3cebab0310d0",
+    "tests/results/v03/robstudy/ergebnis.json": "02a13d4729beabdbf2097758d57ba142bb65461158657860c5044bc4e6ad786b",
+    "tests/results/v03/robstudy/pai-adaptive.folds.json": "97b651a7695196367b2201202e8a1fb180583964d3bdbc6fd5e8c27eb2bbac86",
+    "tests/results/v03/robstudy/pai-adaptive.json": "5353c7acbea8f6e0c24ca59af4f7e60f232e89c72dae7fcb4606b94635bf06f3",
+    "tests/results/v03/robstudy/pai-adaptive.raw.json": "2e77111e9251b907d128023de08860c68f954eba0f392c47fcc443cb0427e327",
+    "tests/results/v03/robstudy/pai-base.folds.json": "836d582773ff138e0ea83ba806e519dbed724133071fd38a634932c6f9601ca2",
+    "tests/results/v03/robstudy/pai-base.json": "d8c23b2fd9551e44f76bee1277efb935708d4dd1a3210dd7acce364c7ca851f8",
+    "tests/results/v03/robstudy/pai-base.raw.json": "d758203404cfecb01bc381b1534a0a947c4a7523287014d7fe2dce6097090dc0",
+    "tests/results/v03/robstudy/pai-ctx-ml.folds.json": "1fd60a78ceccabaaa7b903a6c6faefe3d0c5a63d9679e3a72474ad9b7c2cfc6a",
+    "tests/results/v03/robstudy/pai-ctx-ml.json": "eb92cb2f45712d1058b1c7cc3e3be5cafe3aa3b8645acd0269420594750bc343",
+    "tests/results/v03/robstudy/pai-ctx-ml.raw.json": "b073c091333a954f3cdf5e533005a558b74d8d80e1eb7ba97efbb9c210dae8f2",
+    "tests/results/v03/robstudy/pai-ctx.folds.json": "64bf670ea4a4b0a918c2bf82d235493902001f41ee6fe91f8d4b66a240eb02f7",
+    "tests/results/v03/robstudy/pai-ctx.json": "07ca4ce8dc2cb0a7347c8ced0c506365b9ffaf032cd1494540bd041313807d83",
+    "tests/results/v03/robstudy/pai-ctx.raw.json": "fdc7153d39e2bedab0e7ae6ff110bd1d2a6db73477e345e5618daf4b14d19dfa",
+    "tests/results/v03/robstudy/pai-robust-ml.folds.json": "ce48eca1f7d78c198365ea370b587ebf0d1b3d657b62c10725208957e576c378",
+    "tests/results/v03/robstudy/pai-robust-ml.json": "34c96e237f988d002e231ff7616d50a1abfb1906d3c4db6cd07ed0fc175e94e3",
+    "tests/results/v03/robstudy/pai-robust-ml.raw.json": "79587f90b6d620ae6be5c3c944b0861c423e0cec33e0591635f2ae843c1b81dd",
+    "tests/results/v03/robstudy/pai-robust.folds.json": "f2fd043a7c2e6afdbe1fdaff5aa9f83fa82f5616591728a96432bf1d5cb63ded",
+    "tests/results/v03/robstudy/pai-robust.json": "133f0415292d2e60a1731417d1d72164a6ffdde9bc3fd599d380aded303d2e9f",
+    "tests/results/v03/robstudy/pai-robust.raw.json": "7155739377de7fb2e8d543000c4312f46f77afebd0d6559c2e18f72096141c53",
+    "tests/results/v03/robstudy/queue-ml.txt": "ddd8d705e9adadcc3b30e01dd14b9fe319c9d4ef6df0e1d4639576f6dc4d7c20",
+    "tests/results/v03/test3/abgebrochen-vor-korrektur.log": "897c4f79da19ced263b973e6bc129ed328fae3235434da07f50b70b6be31b85a",
+    "tests/results/v03/test3/ergebnis.json": "dbb2cea13a798a4d26362cd27c7e8f74ffe88596129330ddd1c091fc69d72e03",
+    "tests/results/v03/test3/pai-010.json": "1240a82c86510dd5f9668acb6b3695343d6d111db687bb65981c605fac32f130",
+    "tests/results/v03/test3/pai-010.raw.json": "d5f0b377a1e448d08eede1ddc5a081b7930a86a984fbd51e3d674a9b6c391b10",
+    "tests/results/v03/test3/pai-020.folds.json": "5cc75189dbaa3eeff839d6dd5526ad303cda57cd24dad18e70c859cccf7087d6",
+    "tests/results/v03/test3/pai-020.json": "7dfbdb01ee5bd37973d96f57370614855ba590e633cb23816c8688141d7defb1",
+    "tests/results/v03/test3/pai-020.raw.json": "b9591136f149223df7e36a4282dedbd6e23e314efa67f9762173b97eb7d7630f",
+    "tests/results/v03/test3/pai-adaptive.folds.json": "3e63ca2e7cc2fa41cb89689e6983d0e9767df57b98557dbe1f281c61db41770a",
+    "tests/results/v03/test3/pai-adaptive.json": "4451690805060821efb32a45fb2bc1143e04bd6761e52412d7df84d3d5567345",
+    "tests/results/v03/test3/pai-adaptive.raw.json": "90bd14ffed6eb3f2f736079a6936d6d0234ad6baa31d338840ab33f84029add5",
+    "tests/results/v03/test3/pai-base.folds.json": "87a78283efd18a82953bb1932bf1cf6adc42f9101a2ddc8c05e462aebbf047d7",
+    "tests/results/v03/test3/pai-base.json": "9270a0ac30bb4e9d0674906813e40d0f6379b0699deea81c6e5768cdf44915d7",
+    "tests/results/v03/test3/pai-base.raw.json": "97a8ef4030511015554ffb2e26ee55d76495979e934b95bab894bbc1f2d0b2d8",
+    "tests/results/v03/test3/pai-ctx-ml.folds.json": "9eb5797f11656bde4752cb5ef63e957695b98663c3aeed24f0916468a80acf1e",
+    "tests/results/v03/test3/pai-ctx-ml.json": "a5c3e1348a72071825d921068f2379c36ff8982588498dd1080f64dab5277ae9",
+    "tests/results/v03/test3/pai-ctx-ml.raw.json": "326ed167d8a8ab5a3ebfa818f65deaf7649242b83064bf68bced6fc37e156c19",
+    "tests/results/v03/test3/pai-ctx.folds.json": "d3b7b1ab71b18c37c6689f9b6035b22dfe7a6ba7fc19b19ff7a9bedf86f7668a",
+    "tests/results/v03/test3/pai-ctx.json": "a11b8cb1f8432a17b8e9fc0d3eada539d81f2eb4974a3380c0ae6eb64aa89286",
+    "tests/results/v03/test3/pai-ctx.raw.json": "4022c402fabf0b64a2ffaf531f28a31376189f61865a1643cb25feae747850fe",
+    "tests/results/v03/test3/pai-robust-ml.folds.json": "b227b3f2e841d39e9997eef74aa76ed3371da68825fc88ac4f012c9ccb646cf1",
+    "tests/results/v03/test3/pai-robust-ml.json": "3c7d87e83ea8ef78d7549284586ce89a23c9efbdb90e2df16de20741efd570e2",
+    "tests/results/v03/test3/pai-robust-ml.raw.json": "ea1074254b242a2c6ce21bd5f90a5ee8e93bdd01b048b24da37bf35ac74f5430",
+    "tests/results/v03/test3/pai-robust.folds.json": "ada6620bbdec0bfab90bbe34d36b4a2482f6a302eb2195dacb550dccfa4351c3",
+    "tests/results/v03/test3/pai-robust.json": "b5423da0b70cdcd9eb7141f897182d73d5db3088596051be3b8d5ccf781ad7f2",
+    "tests/results/v03/test3/pai-robust.raw.json": "992fe2b4578d5cb6eca267c49fc2e273041b684d723a8dc5194ec46cd0d8679d",
+    "tests/results/v03/test3/queue.txt": "75e26ef64eeb7983fa483ed76eb6b4f8e3f11f561766bde30040db5282226588",
+    "tests/results/v03/test3/tag.json": "848e141f1030673af890548f562c2367a8098d6253aafdd53ab05d35de9a77d7",
+    "tests/results/v03/test3/tag.raw.json": "458a37641a2aac17615b21dc0bcfa567414fc408a328c1cfa4a8bba1a7992961",
+    "tests/results/v03/test4/ergebnis.json": "dbf413ece2b8e15daba95787d5df64d3ff9bb6155c846a64d79268b2a9930584",
+    "tests/results/v03/test4/pai-020.folds.json": "4c97158d86226b2dcfbdd536080ae91e408c5896df15e9fa6e3fc31a386e3adb",
+    "tests/results/v03/test4/pai-020.json": "c81af02538a4925d940f34f9f2b88c31527bc55b7530d36060589d8559395b10",
+    "tests/results/v03/test4/pai-020.raw.json": "5c4d9dd77b09ebc459393629843e27521eaf866fbbc489194b4fa70d95207774",
+    "tests/results/v03/test4/pai-030.folds.json": "eee416696e27b222066094d3851692742f19f51927dcec63e70f009bfcb2cd02",
+    "tests/results/v03/test4/pai-030.json": "3cbbb87023234f4d3391877a2b5cecab8785f8c0413ef5ee843f720d928fadba",
+    "tests/results/v03/test4/pai-030.raw.json": "570814ed0063fb3bde0f8e988ae7df4bb58a31247c6c6bb02eedb253077283d9",
+    "tests/results/v03/test4/pai-031-noml.folds.json": "dbd4a2ac7ea78d8a340480f4282eab390eca730c5246cd1a320bd857a053feb3",
+    "tests/results/v03/test4/pai-031-noml.json": "e01be38e7fc392a00ef83f2c3b418144f7e9dbf0a58fc9ee5e5f209d8f8501ef",
+    "tests/results/v03/test4/pai-031-noml.raw.json": "7cc3546b0ae60b0f5a3261aa286a48ac7c599a13c9658885cb93a7d28342ba7f",
+    "tests/results/v03/test4/pai-031.folds.json": "99f6493516bb1d4b9980766a7fbb9dc86c0df09a508e1fc95461e5d9107db0f0",
+    "tests/results/v03/test4/pai-031.json": "412049d8f1a06f49353f414c1d8bb097b42f33d47db4314c0dfd6f17165c2ba0",
+    "tests/results/v03/test4/pai-031.raw.json": "01ff7fffbd66bcebc0163e480f440f9db2570094780c12629dae878d7dc979bc",
+    "tests/results/v03/test4/pai-ctx.folds.json": "839faed8b1e7aca917482fc0ba1367b4dce2421f81eeec583c6060e6f81c5e87",
+    "tests/results/v03/test4/pai-ctx.json": "7af00f0ef4d72a1ba6090d69fadd3b5740a563bad3340e941fef372ee4c752eb",
+    "tests/results/v03/test4/pai-ctx.raw.json": "0700540d2e8087b6ec275b2f5de65c0c3c3ab78c8c0fa681e6ca40fe7209684d",
+    "tests/results/v03/test4/queue-ergaenzung.txt": "27cd85cbe02a4a85d6b4f220441a3b71331fd0ddcb4ad2890fe3650d8fb50ea6",
+    "tests/results/v03/test4/queue.txt": "6338323d12480114805f659d77af9c6b831a1234c91ccbac0a1b2b8aefac97d8",
+    "tests/results/v03/test4/tag.json": "48e02053d28a7964fc13ad1443130adaf8d9fbc7f9728f20e96e7a005b4fcfa2",
+    "tests/results/v03/test4/tag.raw.json": "1cfcc15d0a2d034583e58d4b8cf6b475088d68182c52f1bf7022b2d7721cb501"
+   }
+  },
+  {
+   "name": "ML-Vergleiche",
+   "files": {
+    "tests/results/ml-v03/NEUE_GEGNER.md": "d0c8d71292217a2656776305f6df2f3bf30cbb03aa4ba870d09cb1929e026df7",
+    "tests/results/ml-v03/REPORT.md": "d7f395447c25935f00e7c929dd391481e0d6b8226d139aa1473d4ceef9d98206",
+    "tests/results/ml-v03/compare.json": "8d2e019de4ef75f5c7a81a07fc3f061f6b053cd0e77d85fd833c3f085c7efbef"
+   }
+  },
+  {
+   "name": "Datenbankschemata und Migration",
+   "files": {
+    "docs/DATENBANKSCHEMA.md": "175f638c27d516de296e1a9951e168f02fab51d84149547a2e15304f645c0b3d",
+    "src/memory/backends/sqlite.js": "4e114069826f1403d2fcf6d1ea60e0ae9ccc93af6b393383e45b93d960b44925",
+    "src/memory/migrate.js": "a1c9d46b4199b032e5bb4dc03140de82e66cb743c6eed0f149adbf3aab9a059d"
+   }
+  },
+  {
+   "name": "Prüfberichte",
+   "files": {
+    "docs/AUDIT2.md": "9febb5656c9d113fb78a68ad3e76b7d7d1bdf007d4b9f9613fa835a364463196",
+    "docs/AUDIT_0.2.0.md": "58c48e605e96132add0fb6696c8e60427bfe700d93e860a47bdb0fc766e2b674",
+    "docs/PRUEFRUNDE3.md": "e9b7ed4a444cf74feb13d4698eee45f24568414283a0dc1c1ec67e9fae25350d",
+    "docs/PRUEFRUNDE_0.3.md": "8a9ddab91122a3d6163c7bb8f819f1f5e591cce561cdf5002bb5ab49d52849f8"
+   }
+  }
+ ]
+}

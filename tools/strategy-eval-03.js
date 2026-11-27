@@ -75,6 +75,12 @@ async function makeHero(seed) {
     info = { engine: ENGINE_VERSION, ml: ml.version, root: ROOT020 };
     return new PaiAgent({ mode: 'robust', selfId: 'hero', samples: SAMPLES, seed, log: true, ml });
   }
+  if (variant.startsWith('x:')) { // Ablationen/Kandidaten 0.4.0 (tools/variant-spec.js)
+    const { buildVariant } = await import('./variant-spec.js');
+    const b = await buildVariant(variant, { seed, samples: SAMPLES });
+    info = b.info;
+    return b.agent;
+  }
   const { PaiAgent } = await import('../src/strategy/agent.js');
   const { ENGINE_VERSION } = await import('../src/strategy/engine.js');
   const { STANDARD } = await import('../src/strategy/config.js');
