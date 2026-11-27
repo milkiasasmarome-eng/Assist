@@ -36,7 +36,11 @@ ok('Beispielsituation berechnet', st.status === 'angezeigt', JSON.stringify(st))
 ok('Latenz ≤ 2 s', st.ms < 2000, `${Math.round(st.ms)} ms`);
 // ML-Fold-Schätzung ist seit Lauf R2c Standard (K6): Modell muss im Browser geladen sein
 const mlInfo = await page.evaluate(() => ({ on: window.__pai.settings.useMl, info: window.__pai.mlInfo }));
-ok('ML-Fold-Schätzung standardmäßig aktiv und geladen', mlInfo.on && /^ensemble-v8 /.test(mlInfo.info || ''), JSON.stringify(mlInfo));
+// 0.3.0: aktives Modell aus dem Register (Auswahl 0.3.0), nicht fest benannt
+const reg = JSON.parse(readFileSync(join(ROOT, 'models/registry.json')));
+ok('ML-Fold-Schätzung standardmäßig aktiv und geladen', mlInfo.on && (mlInfo.info || '').startsWith(`${reg.active} (active)`), JSON.stringify(mlInfo));
+const cfg = await page.evaluate(() => { const h = window.__pai.session.history.at(-1); return h.result && h.result.config; });
+ok('Coach nutzt Standardkonfiguration 0.3.0 (Re-Raise-Modell, Kalibrierung)', cfg && cfg.reraise === true && typeof cfg.calibration === 'string', JSON.stringify(cfg));
 await page.screenshot({ path: join(SHOTS, '2-coach.png'), fullPage: true });
 // Schnittstelle: zweite Seite derselben Herkunft sendet Ereignisse wie der PokerTrainer
 const fx = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/pt-events.json')));
@@ -83,6 +87,13 @@ for (const v of ['dashboard', 'coach', 'analyse', 'memory', 'ml', 'data', 'syste
     if (!expert) await page.screenshot({ path: join(SHOTS, `v-${v}.png`), fullPage: true });
   }
 }
+// 0.3.0: Gegnergedächtnis zeigt Langzeitgedächtnis/Relevanz, zeitliche Entwicklung und gezielte Muster
+await page.evaluate(() => { window.__pai.settings.expert = false; });
+await page.click('button[data-view="memory"]'); await page.waitForTimeout(600);
+const memTxt = await page.locator('#main').innerText();
+ok('Gedächtnis: Relevanz, Verlauf und Beleglage sichtbar', /aktuell relevant/.test(memTxt) && /Zeitliche Entwicklung/.test(memTxt) && /Gezielte Muster/.test(memTxt) && /unbekannte Karten/.test(memTxt), memTxt.match(/Langzeitgedächtnis[^\n]*/)?.[0] || '');
+await page.click('button[data-view="system"]'); await page.waitForTimeout(400);
+ok('Systemübersicht: technische Diagnose', /Technische Diagnose/.test(await page.locator('#main').innerText()));
 // Import und Nachanalyse einer PokerTrainer-Sicherung
 await page.click('button[data-view="data"]');
 await page.setInputFiles('input[data-action="import-pt"]', join(ROOT, 'tests/fixtures/pokertrainer-sicherung.json'));
@@ -91,6 +102,9 @@ ok('Import Trainer-Sicherung', true, await page.evaluate(() => window.__pai.log.
 await page.click('button[data-action="verify"]');
 await page.waitForFunction(() => document.getElementById('verifyOut') && document.getElementById('verifyOut').textContent.length > 5, null, { timeout: 30000 });
 ok('Integritätsprüfung', (await page.locator('#verifyOut').innerText()).startsWith('In Ordnung'), await page.locator('#verifyOut').innerText());
+await page.click('button[data-action="verify-sample"]');
+await page.waitForFunction(() => document.getElementById('verifyOut') && document.getElementById('verifyOut').textContent.startsWith('Stichprobe'), null, { timeout: 30000 });
+ok('Stichprobenprüfung', (await page.locator('#verifyOut').innerText()).startsWith('Stichprobe in Ordnung'), await page.locator('#verifyOut').innerText());
 await page.click('button[data-view="analyse"]');
 await page.setInputFiles('input[data-action="replay-file"]', join(ROOT, 'tests/fixtures/pokertrainer-sicherung.json'));
 await page.waitForFunction(() => window.__pai.replay && window.__pai.replay.rows, null, { timeout: 60000 });

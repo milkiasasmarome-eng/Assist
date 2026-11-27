@@ -9,6 +9,10 @@ import { opponentKeys, bridgeHandToPai } from '../src/coach/compute.js';
 import { ENGINE_VERSION, MODEL_NOTE } from '../src/strategy/engine.js';
 import { VERSION, SCHEMA } from '../src/core/version.js';
 import { cardStr } from '../src/core/cards.js';
+import { extractHand } from '../src/memory/extract.js';
+import { PROFILE_VERSION } from '../src/memory/profile.js';
+import { STANDARD } from '../src/strategy/config.js';
+import { CALIBRATION_DATA } from '../src/strategy/calibration.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,7 +41,7 @@ function loadSettings() {
 }
 function saveSettings() { try { localStorage.setItem('pai-settings', JSON.stringify(S.settings)); } catch { /* ohne Speicher weiter */ } }
 
-const S = { settings: loadSettings(), mem: null, backend: '–', storageError: null, session: null, worker: null, lastEventAt: null, events: 0, replay: null, mlInfo: null, registry: null, log: [], playersCache: null };
+const S = { settings: loadSettings(), mem: null, backend: '–', storageError: null, session: null, worker: null, lastEventAt: null, events: 0, replay: null, mlInfo: null, registry: null, log: [], playersCache: null, targetCache: new Map() };
 const DB_NAME = 'pai-memory';
 
 function note(msg) { S.log.unshift(`${new Date().toLocaleTimeString('de-DE')} ${msg}`); S.log.length = Math.min(S.log.length, 50); }
@@ -94,10 +98,24 @@ function deleteDatabase() {
   return new Promise((res, rej) => { const r = indexedDB.deleteDatabase(DB_NAME); r.onsuccess = () => res(); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('Datenbank ist in einem anderen Tab geöffnet – diesen bitte schließen')); });
 }
 
+/** Belastbare Schlussfolgerungen der gezielten Muster je Gegner (aus Rohdaten, zwischengespeichert bis zur nächsten Hand). */
+async function targetedOf(key, hands) {
+  const c = S.targetCache.get(key);
+  if (c && c.hands === hands) return c.t;
+  const t = await S.mem.targeted(key);
+  S.targetCache.set(key, { hands, t });
+  return t;
+}
 async function compute(ev, opts = {}) {
-  const profiles = {};
-  for (const k of opponentKeys(ev, NS)) { const p = await S.mem.rawProfile(k); if (p) profiles[k] = p; }
-  const r = await call('decide', { event: ev, profiles, mode: S.settings.mode, samples: S.settings.samples, useMl: S.settings.useMl, extraTo: opts.extraTo || null });
+  const profiles = {}, hypotheses = {};
+  for (const k of opponentKeys(ev, NS)) {
+    const p = await S.mem.rawProfile(k);
+    if (!p) continue;
+    profiles[k] = p;
+    const t = await targetedOf(k, p.hands);
+    if (Object.keys(t.conclusions).length) hypotheses[k] = t.conclusions;
+  }
+  const r = await call('decide', { event: ev, profiles, hypotheses, mode: S.settings.mode, samples: S.settings.samples, useMl: S.settings.useMl, extraTo: opts.extraTo || null });
   S.mlInfo = r.ml;
   return r.out;
 }
@@ -117,6 +135,7 @@ async function onHand(record) {
   S.playersCache = null;
   if (S.settings.useMl) call('observe', { hands: [h], selfKey: SELF_KEY }).catch(() => {});
 }
+// Hinweis: der Zwischenspeicher der gezielten Muster ist an die Handzahl des Profils gebunden (wird so automatisch erneuert).
 
 function initSession() {
   S.session = new CoachSession({ compute, speak, cancelSpeech, onHand, onUpdate: () => { scheduleSave(); announce(); if (['coach', 'dashboard', 'analyse', 'memory'].includes(S.settings.view)) renderSoon(); } });
@@ -210,7 +229,7 @@ VIEWS.coach = async () => {
 function recommendationCard(h) {
   const r = h.result, v = h.view, stale = h.status === 'veraltet' || h.status === 'gehandelt';
   const bestKey = (o) => o.type === r.best.type && (o.to ?? null) === (r.best.to ?? null);
-  const opts = r.options.map((o) => `<tr class="${bestKey(o) ? 'best' : ''}"><td>${esc(o.label)}</td><td class="num">${signed(o.evBase)}</td><td class="num expert-only">± ${num(1.96 * o.seBase)}</td><td class="num">${o.evAdaptive == null ? '–' : signed(o.evAdaptive)}</td><td class="num expert-only">${o.evAdaptiveLo == null ? '–' : `${signed(Math.min(o.evAdaptiveLo, o.evAdaptiveHi))} … ${signed(Math.max(o.evAdaptiveLo, o.evAdaptiveHi))}`}</td><td class="num">${o.foldProb == null ? '–' : pct(o.foldProb)}</td></tr>`).join('');
+  const opts = r.options.map((o) => `<tr class="${bestKey(o) ? 'best' : ''}"><td>${esc(o.label)}</td><td class="num">${signed(o.evBase)}</td><td class="num expert-only">± ${num(1.96 * o.seBase)}</td><td class="num">${o.evAdaptive == null ? '–' : signed(o.evAdaptive)}</td><td class="num expert-only">${o.evAdaptiveLo == null ? '–' : `${signed(Math.min(o.evAdaptiveLo, o.evAdaptiveHi))} … ${signed(Math.max(o.evAdaptiveLo, o.evAdaptiveHi))}`}</td><td class="num">${o.foldProb == null ? '–' : pct(o.foldProb)}</td><td class="num expert-only">${o.raiseProb == null ? '–' : pct(o.raiseProb)}</td></tr>`).join('');
   const a = r.adaptation;
   return `<div class="card ${stale ? 'stale' : ''}">
     <h3>${h.status === 'gehandelt' ? `Vergangen – du hast gehandelt${h.grade ? ` (${esc(h.grade.grade)}, EV-Verlust ${num(h.grade.lossBB)} BB)` : ''}` : h.status === 'veraltet' ? 'Veraltet – du hast gehandelt, bevor die Berechnung fertig war' : 'Empfehlung'} · ${esc(situationKey(v))} · ${Math.round(h.latencyMs)} ms</h3>
@@ -219,8 +238,8 @@ function recommendationCard(h) {
     <div class="rec">${esc(r.best.label)}</div>
     <div class="row"><span class="chip">Equity ${pct(r.equity.value)} ± ${pct(1.96 * r.equity.se, 1)}</span>${r.potOdds ? `<span class="chip">nötig ${pct(r.potOdds.breakEven)}</span>` : ''}<span class="chip">Pot ${num(v.legal.pot / v.bb, 1)} BB</span><span class="chip">${r.inPosition ? 'in Position' : 'out of Position'}</span><span class="chip">${a.applied ? 'an Gegner angepasst' : 'Basismodell'}</span></div>
     <p>${esc(S.settings.expert ? r.text.long : r.text.long.split('. ').slice(0, 3).join('. ') + '.')}</p>
-    <div class="tablewrap"><table><thead><tr><th>Option</th><th class="num">EV Basis (BB)</th><th class="num expert-only">95 % MC</th><th class="num">EV adaptiv</th><th class="num expert-only">Unsicherheit (lo … hi)</th><th class="num">alle folden</th></tr></thead><tbody>${opts}</tbody></table></div>
-    <p class="note">${esc(MODEL_NOTE)} Anpassung: ${esc(a.reason)}${a.applied ? ` (Vorteil ${num(a.benefit / v.bb)} BB)` : ''}.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th class="num">EV Basis (BB)</th><th class="num expert-only">95 % MC</th><th class="num">EV adaptiv</th><th class="num expert-only">Unsicherheit (lo … hi)</th><th class="num">alle folden</th><th class="num expert-only">Re-Raise</th></tr></thead><tbody>${opts}</tbody></table></div>
+    <p class="note">${esc(MODEL_NOTE)} Anpassung: ${esc(a.reason)}${a.applied ? ` (Vorteil ${num(a.benefit / v.bb)} BB)` : ''}. Fold-Wahrscheinlichkeiten ${r.config && r.config.calibration ? 'kalibriert' : 'unkalibriert'}; Re-Raises ${r.config && r.config.reraise ? 'modelliert' : 'nicht modelliert'}${r.config && r.config.targeted ? `; ${r.config.targeted} belastbare(s) Muster berücksichtigt` : ''}.</p>
     <div class="expert-only">${r.opponents.map((o) => `<span class="chip">${esc(o.pos)}: ${num(o.rangeCombos, 0)} Kombos, Fold vs C-Bet ${pct(o.params.foldToCbetFlop.mean)} (n ${o.params.foldToCbetFlop.n}, ${esc(o.params.foldToCbetFlop.source)})</span>`).join(' ')}</div>
   </div>`;
 }
@@ -252,29 +271,53 @@ VIEWS.memory = async () => {
   const players = [...(await playersList())].sort((a, b) => b.hands - a.hands);
   if (!players.length) return '<div class="card empty">Noch keine Gegner. Hände kommen über die Schnittstelle oder per Import (Datenverwaltung).</div>';
   const sel = S.memSel && players.find((p) => p.key === S.memSel) ? S.memSel : players[0].key;
-  const pv = await S.mem.profile(sel, { detail: true });
+  const pv = await S.mem.profile(sel, { detail: true, now: Date.now() });
   const name = (p) => Object.entries(p.names || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || p.key;
   const list = players.slice(0, 200).map((p) => `<tr class="${p.key === sel ? 'best' : ''}"><td><button class="ghost" data-action="mem-select" data-key="${esc(p.key)}">${esc(name(p))}</button></td><td class="num">${p.hands}</td><td>${dt(p.lastSeen)}</td></tr>`).join('');
-  const rows = Object.values(pv.stats).filter((s) => s.kind !== 'ratio' && (S.settings.expert || KEY_STATS.includes(s.key))).map((s) => `<tr><td>${esc(s.label)}</td><td class="num">${s.n}</td><td class="num">${pct(s.rate)}</td><td class="num">${s.ci95 ? `${pct(s.ci95.lo)} – ${pct(s.ci95.hi)}` : '–'}</td><td class="num">${pct(s.smoothed)}</td><td class="num expert-only">${s.recent && s.recent.rate != null ? `${pct(s.recent.rate)} (n≈${Math.round(s.recent.effN)})` : '–'}</td><td>${esc(s.reliability)}</td></tr>`).join('');
+  const rows = Object.values(pv.stats).filter((s) => s.kind !== 'ratio' && (S.settings.expert || KEY_STATS.includes(s.key))).map((s) => `<tr><td>${esc(s.label)}</td><td class="num">${s.n}</td><td class="num">${pct(s.rate)}</td><td class="num">${s.ci95 ? `${pct(s.ci95.lo)} – ${pct(s.ci95.hi)}` : '–'}</td><td class="num">${pct(s.smoothed)}</td><td class="num">${s.relevance && s.relevance.rate != null ? `${pct(s.relevance.rate)} (n≈${Math.round(s.relevance.effN)})` : '–'}</td><td class="num expert-only">${s.recent && s.recent.rate != null ? `${pct(s.recent.rate)} (n≈${Math.round(s.recent.effN)})` : '–'}</td><td>${esc(s.reliability)}</td></tr>`).join('');
+  const rel = pv.stats.vpip && pv.stats.vpip.relevance;
+  const pause = pv.pause || { sinceLastSeenDays: 0, epochs: [] };
+  const t = await targetedOf(sel, pv.hands);
+  const trend = await statTrend(sel);
+  const tRows = t.report.map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.status)}</td><td class="num">${r.observations.opportunities}</td><td class="num">${r.confirmedShowdowns.premium} (${r.confirmedShowdowns.passive} passiv)</td><td class="num">${r.unknownCards}</td><td class="num">${r.hypothesis.at ? dt(r.hypothesis.at) : '–'}</td><td class="num">${r.conclusion ? `E = ${num(r.conclusion.confirmation.e, 1)} ≥ ${r.conclusion.threshold}` : '–'}</td><td class="num expert-only">${r.estimate ? `${pct(r.estimate.corrected)} (beob. ${pct(r.estimate.observedShare)})` : '–'}</td></tr>`).join('');
   return `<div class="grid split">
     <div class="card"><h3>${players.length} Gegner</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th class="num">Hände</th><th>zuletzt</th></tr></thead><tbody>${list}</tbody></table></div></div>
     <div class="card"><h3>${esc(name(pv))} · ${pv.hands} Hände · seit ${dt(pv.firstSeen)}</h3>
-      <div class="tablewrap"><table><thead><tr><th>Kennzahl</th><th class="num">Gelegenheiten</th><th class="num">beobachtet</th><th class="num">95-%-Intervall</th><th class="num">geglättet</th><th class="num expert-only">jüngst</th><th>Belastbarkeit</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="note">Beobachtet = bestätigte Zählung; geglättet = Schätzung mit Populationswert als Prior. Aufgedeckte Hände: ${pv.shownCount}. Kein Kausalnachweis, nur Häufigkeiten.</p>
+      <div class="row"><span class="chip">Langzeitgedächtnis: ${pv.hands} Hände, ${pv.sessions} Sitzungen, nichts gelöscht</span><span class="chip">zuletzt vor ${num(pause.sinceLastSeenDays, 1)} Tagen</span><span class="chip">Gewicht älterer Beobachtungen: ${rel && rel.weightOld != null ? pct(rel.weightOld) : '100 %'}</span>${pause.epochs.length ? `<span class="chip expert-only">${pause.epochs.length} Pausen ≥ 12 h</span>` : ''}</div>
+      <div class="tablewrap"><table><thead><tr><th>Kennzahl</th><th class="num">Gelegenheiten</th><th class="num">beobachtet</th><th class="num">95-%-Intervall</th><th class="num">geglättet</th><th class="num">aktuell relevant</th><th class="num expert-only">jüngst (Hände)</th><th>Belastbarkeit</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="note">Beobachtet = bestätigte Zählung (alle Hände); aktuell relevant = nach Händen und Pausen gewichtet – ältere Beobachtungen zählen nach einer Pause weniger, wenn das neue Verhalten nicht zu ihnen passt (Langzeitgedächtnis bleibt vollständig). Geglättet = Schätzung mit Populationswert als Prior. Aufgedeckte Hände: ${pv.shownCount}. Kein Kausalnachweis, nur Häufigkeiten.</p>
+      <h4>Zeitliche Entwicklung</h4>${trend}
+      <h4>Gezielte Muster (Beleglage)</h4><div class="tablewrap"><table><thead><tr><th>Muster</th><th>Status</th><th class="num">Beobachtungen</th><th class="num">bestätigte Showdowns</th><th class="num">unbekannte Karten</th><th class="num">Hypothese seit</th><th class="num">Schlussfolgerung</th><th class="num expert-only">Schätzung</th></tr></thead><tbody>${tRows}</tbody></table></div>
+      <p class="note">Status: beobachtet → Hypothese (E-Wert ≥ 10) → belastbar (E-Wert ≥ 40 nur aus späteren Händen). Nur belastbare Schlussfolgerungen fließen in die Empfehlung. Unbekannte Karten zählen nie als Beleg; die Auswahl am Showdown ist berücksichtigt.</p>
       <div class="expert-only"><h4>Häufigste Linien</h4>${pv.lines.map((l) => `<span class="chip">${esc(l.line)} × ${l.count}</span>`).join(' ')}</div>
       <div class="row"><button class="danger" data-action="mem-delete" data-key="${esc(sel)}">Diesen Spieler löschen …</button></div></div></div>`;
 };
+
+/** VPIP und PFR je Abschnitt der Hände eines Spielers (bis 10 Abschnitte), als Tabelle mit Balken. */
+async function statTrend(key) {
+  const hands = await S.mem.handsOf(key);
+  if (hands.length < 20) return '<div class="empty">Zu wenige Hände für einen Verlauf.</div>';
+  const k = Math.min(10, Math.floor(hands.length / 10)), size = Math.ceil(hands.length / k);
+  const rows = [];
+  for (let i = 0; i < hands.length; i += size) {
+    const part = hands.slice(i, i + size);
+    const acc = { vpip: [0, 0], pfr: [0, 0] };
+    for (const h of part) { const o = [...extractHand(h).values()].find((x) => x.key === key); if (!o) continue; for (const st of ['vpip', 'pfr']) if (o.stats[st]) { acc[st][0] += o.stats[st][0]; acc[st][1] += o.stats[st][1]; } }
+    rows.push({ from: part[0].ts, n: part.length, vpip: acc.vpip[1] ? acc.vpip[0] / acc.vpip[1] : null, pfr: acc.pfr[1] ? acc.pfr[0] / acc.pfr[1] : null });
+  }
+  return `<div class="tablewrap"><table><thead><tr><th>ab</th><th class="num">Hände</th><th>VPIP</th><th>PFR</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${dt(r.from)}</td><td class="num">${r.n}</td><td><meter min="0" max="1" value="${r.vpip ?? 0}" aria-label="VPIP ${pct(r.vpip)}"></meter> ${pct(r.vpip)}</td><td><meter min="0" max="1" value="${r.pfr ?? 0}" aria-label="PFR ${pct(r.pfr)}"></meter> ${pct(r.pfr)}</td></tr>`).join('')}</tbody></table></div>`;
+}
 
 VIEWS.ml = async () => {
   if (!S.registry) { try { S.registry = await (await fetch('../models/registry.json')).json(); } catch (e) { S.registry = { error: e.message }; } }
   const R = S.registry;
   if (R.error) return `<div class="card">Modellregister nicht ladbar: ${esc(R.error)}</div>`;
-  const rows = R.entries.map((m) => `<tr class="${m.id === R.active ? 'best' : ''}"><td>${esc(m.id)}</td><td>${esc(m.label || m.kind)}</td><td>${esc(m.status)}</td><td class="num">${m.metrics && m.metrics.testKnown ? num(m.metrics.testKnown.logLoss, 3) : '–'}</td><td class="num">${m.metrics && m.metrics.testUnseen ? num(m.metrics.testUnseen.logLoss, 3) : '–'}</td><td class="num">${m.metrics && m.metrics.testShift ? num(m.metrics.testShift.logLoss, 3) : '–'}</td><td class="num expert-only">${m.metrics && m.metrics.testKnown ? num(m.metrics.testKnown.ece, 4) : '–'}</td></tr>`).join('');
+  const rows = R.entries.map((m) => `<tr class="${m.id === R.active ? 'best' : ''}"><td>${esc(m.id)}</td><td>${esc(m.label || m.kind)}</td><td>${esc(m.status)}</td><td class="num">${m.metrics && m.metrics.testKnown ? num(m.metrics.testKnown.logLoss, 3) : '–'}</td><td class="num">${m.metrics && m.metrics.testUnseen ? num(m.metrics.testUnseen.logLoss, 3) : '–'}</td><td class="num">${m.metrics && m.metrics.testShift ? num(m.metrics.testShift.logLoss, 3) : '–'}</td><td class="num">${m.metrics && m.metrics.testNew ? num(m.metrics.testNew.logLoss, 3) : '–'}</td><td class="num expert-only">${m.metrics && m.metrics.testKnown ? num(m.metrics.testKnown.ece, 4) : '–'}</td></tr>`).join('');
   return `<div class="card"><h3>Modellregister (Modul F) · aktiv: ${esc(R.active)}</h3>
-    <div class="tablewrap"><table><thead><tr><th>Version</th><th>Modell</th><th>Status</th><th class="num">Log Loss bekannt</th><th class="num">unbekannt</th><th class="num">Wechsel</th><th class="num expert-only">ECE</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Version</th><th>Modell</th><th>Status</th><th class="num">Log Loss bekannt</th><th class="num">unbekannt</th><th class="num">Wechsel</th><th class="num">neue Gegner</th><th class="num expert-only">ECE</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">Ein Modell ersetzt das aktive nur bei nachgewiesenem Gewinn auf unabhängigen Testdaten (vorab festgelegte Kriterien). Verlauf aktiver Modelle: ${esc((R.activeHistory || []).join(' → '))}. Synthetische Trainingsdaten, keine echten Spieler.</p>
-    <div class="row"><label><input type="checkbox" data-setting="useMl" ${S.settings.useMl ? 'checked' : ''}> ML-Fold-Schätzung im Coach verwenden (Standard seit Lauf R2c, abschaltbar; Vorhersage nicht kalibriert)</label><span class="muted">${esc(S.mlInfo || '')}</span></div>
-    <p class="note">Ob die ML-Schätzung die Strategie verbessert, entscheidet Kriterium K6 der strategischen Validierung; bis dahin ist sie standardmäßig aus.</p></div>`;
+    <div class="row"><label><input type="checkbox" data-setting="useMl" ${S.settings.useMl ? 'checked' : ''}> ML-Fold-Schätzung im Coach verwenden (abschaltbar)</label><span class="muted">${esc(S.mlInfo || '')}</span></div>
+    <p class="note">„neue Gegner“: Testgruppe aus Gegnerfamilien, die weder im Training noch in der Kalibrierung vorkamen (Modul F 0.3.0). Ob die ML-Schätzung Standard ist, entscheidet Kriterium K8 des Abschlusstests 0.3.0 (Standard derzeit: ${STANDARD.ml ? 'an' : 'aus'}). Fold-Wahrscheinlichkeiten werden zusätzlich kalibriert (${esc(CALIBRATION_DATA.adopted ? CALIBRATION_DATA.version : 'kein Kalibrator')}).</p></div>`;
 };
 
 VIEWS.data = async () => {
@@ -284,7 +327,7 @@ VIEWS.data = async () => {
   return `<div class="grid">
     <div class="card"><h3>Speicher</h3>${S.storageError ? `<p class="g2" role="alert">Fehler beim Öffnen: ${esc(S.storageError)}</p>` : ''}<p>${esc(S.backend)}</p><p>${hands} Hände · belegt ${esc(est)}</p><p class="note">Speicherversion ${SCHEMA.store}, Handformat ${esc(SCHEMA.hand)}. Rohdaten sind unveränderlich; Profile werden daraus berechnet.</p></div>
     <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung <input type="file" accept=".json" data-action="import-pt"></label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p></div>
-    <div class="card"><h3>Sicherung und Prüfung</h3><div class="row"><button data-action="export">Sicherung herunterladen</button><button data-action="verify">Integrität prüfen</button></div><div id="verifyOut" class="note"></div></div>
+    <div class="card"><h3>Sicherung und Prüfung</h3><div class="row"><button data-action="export">Sicherung herunterladen</button><button data-action="verify">Integrität prüfen</button><button data-action="verify-sample">Stichprobe prüfen</button></div><div id="verifyOut" class="note"></div></div>
     <div class="card"><h3>Löschen</h3><div class="row"><button class="danger" data-action="wipe">Datenbank dieses Browsers löschen …</button></div><p class="note">Einzelne Spieler: Ansicht „Gegnergedächtnis“. Heruntergeladene Sicherungen bleiben davon unberührt.</p></div>
   </div><div class="card mt"><h3>Protokoll</h3><pre class="log">${esc(S.log.join('\n')) || '–'}</pre></div>`;
 };
@@ -292,13 +335,14 @@ VIEWS.data = async () => {
 VIEWS.system = async () => {
   const cap = (ok) => (ok ? '<span class="g0">ja</span>' : '<span class="g2">nein</span>');
   const mods = [
-    ['A', 'Trainingsdaten & Simulation', 'implementiert'], ['B', 'Computer Vision Research (offline, getrennt vom Coach)', 'Forschungsmodul, nicht in dieser App'],
-    ['C', 'Mathematik (Equity, Handbewertung, Statistik)', 'implementiert'], ['D', 'Gegnergedächtnis', 'implementiert'], ['E', 'Mustererkennung', 'implementiert'],
-    ['F', 'Machine Learning', 'implementiert, im Coach Standard (abschaltbar)'], ['G', `Strategie-Engine (${ENGINE_VERSION})`, 'implementiert, vereinfachtes Modell'],
+    ['A', 'Trainingsdaten & Simulation (inkl. 5 neuer Gegnerfamilien)', 'implementiert'], ['B', 'Computer Vision Research (offline, getrennt vom Coach)', 'Forschungsmodul, nicht in dieser App'],
+    ['C', 'Mathematik (Equity, Handbewertung, Statistik, E-Werte)', 'implementiert'], ['D', 'Gegnergedächtnis (Langzeit + Relevanz nach Pausen)', 'implementiert'], ['E', 'Mustererkennung (allgemein + gezielte Muster)', 'implementiert'],
+    ['F', 'Machine Learning', `implementiert, im Coach ${STANDARD.ml ? 'Standard' : 'optional'} (abschaltbar)`], ['G', `Strategie-Engine (${ENGINE_VERSION}, Re-Raise-Modell, Fold-Kalibrierung)`, 'implementiert, vereinfachtes Modell'],
     ['H', 'Coach & Schnittstelle pai-events-v1', 'implementiert'], ['I', 'Datenbank (IndexedDB/SQLite)', 'implementiert'], ['J', 'Benchmark-Format', 'implementiert'], ['K', 'Qualitätssicherung', 'Tests im Repository'],
   ];
   return `<div class="grid">
     <div class="card"><h3>Versionen</h3><p>PAI ${esc(VERSION)} (Entwicklungsfassung) · Engine ${esc(ENGINE_VERSION)} · Speicher v${SCHEMA.store}</p><p>Worker: ${cap(!!S.worker)} · BroadcastChannel: ${cap(typeof BroadcastChannel === 'function')} · Sprachausgabe: ${cap(typeof speechSynthesis !== 'undefined')} (deutsche Stimme: ${cap(!!voiceDe())}) · IndexedDB: ${cap(!!globalThis.indexedDB)} · Web Locks: ${cap(!!(navigator.locks && navigator.locks.request))}</p></div>
+    <div class="card"><h3>Technische Diagnose</h3><p>Profilformat ${PROFILE_VERSION} · Robustheitsregel ${esc(STANDARD.robustRule)} · Re-Raise-Modell ${STANDARD.reraise ? 'an' : 'aus'} · Kalibrierung ${esc(CALIBRATION_DATA.adopted ? CALIBRATION_DATA.version : 'aus')} · ML ${esc(S.mlInfo || (S.settings.useMl ? 'wird geladen' : 'aus'))}</p><p>Antwortzeit: ${(() => { const l = S.session.latency(); return l ? `Median ${Math.round(l.median)} ms, 95 % ${Math.round(l.p95)} ms` : 'noch keine Messung'; })()} · Ereignisse ${S.events} · Gedächtnis: ${esc(S.backend)}</p><p class="note">Letzte Meldungen: ${esc(S.log.slice(0, 3).join(' | ') || '–')}</p></div>
     <div class="card"><h3>Datenfluss</h3><p class="note">PokerTrainer (System A) → Ereignis „decision“ (eigene Karten + öffentliche Aktionen) → PAI (System B): eigene Regel-Engine spielt nach → Strategie-Engine im Worker → Anzeige/Sprache → Ereignis „acted“ → Nachbewertung → Ereignis „hand“ → Gegnergedächtnis. PAI sendet nichts zurück.</p></div>
   </div>
   <div class="card mt"><h3>Module</h3><div class="tablewrap"><table><thead><tr><th>Modul</th><th>Inhalt</th><th>Stand</th></tr></thead><tbody>${mods.map((m) => `<tr><td>${m[0]}</td><td>${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`).join('')}</tbody></table></div>
@@ -346,6 +390,7 @@ async function onAction(el) {
       const r = await S.mem.deletePlayer(el.dataset.key); S.playersCache = null; note(`Spieler gelöscht (${r.hands} Hände pseudonymisiert)${r.warning ? ` – ${r.warning}` : ''}`); S.memSel = null; render();
     } else if (act === 'export') { download(`pai-sicherung-${new Date().toISOString().slice(0, 10)}.json`, await S.mem.exportBackup()); note('Sicherung erstellt'); }
     else if (act === 'verify') { const r = await S.mem.verify(); $('verifyOut').textContent = r.ok ? `In Ordnung: ${r.hands} Hände, Profile und Index stimmen mit den Rohdaten überein.` : `Abweichungen: ${JSON.stringify({ hash: r.hashErrors.length, ungültig: r.invalid.length, profile: r.profileMismatches.length, fehlend: r.missingProfiles.length, index: r.indexErrors.length, population: r.populationMismatch })}`; }
+    else if (act === 'verify-sample') { const r = await S.mem.verifySample({ every: 5 }); $('verifyOut').textContent = r.ok ? `Stichprobe in Ordnung: ${r.sampled} von ${r.profiles} Profilen aus ${r.hands} Händen neu berechnet und gleich.` : `Stichprobe mit Abweichungen: ${r.mismatches.length} Profile, ${r.indexErrors.length} Indexfehler.`; }
     else if (act === 'wipe') {
       if (!confirm('Alle PAI-Daten in diesem Browser löschen (Gegnergedächtnis, Coach-Verlauf, Einstellungen)? Vorher eine Sicherung herunterladen. Nicht rückgängig zu machen.')) return;
       try { await S.mem.close(); } catch { /* bereits geschlossen */ }

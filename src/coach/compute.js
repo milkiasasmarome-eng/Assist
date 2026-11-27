@@ -2,6 +2,11 @@
 // Eingabe: nur das Ereignis (Wissen des Spielers) und PAIs eigene Gegnerprofile. Keine Daten des Trainer-Coaches.
 import { fromTrainerDecision } from '../strategy/view.js';
 import { decide } from '../strategy/engine.js';
+import { STANDARD } from '../strategy/config.js';
+import { activeCalibrator } from '../strategy/calibration.js';
+
+// Standardkonfiguration 0.3.0 (src/strategy/config.js): Robustheitsregel, Re-Raise-Modell, Fold-Kalibrierung (validiert)
+const CAL = STANDARD.foldCalibration ? activeCalibrator() : null;
 
 /**
  * @param {object} ev  Entscheidungsereignis "pai-events-v1"
@@ -11,7 +16,10 @@ export function computeDecision(ev, o = {}) {
   const view = fromTrainerDecision(ev);
   const profiles = new Map(Object.entries(o.profiles || {}));
   const samples = Math.min(20000, Math.max(200, Number(o.samples) || 1500)); // begrenzt (Prüfrunde 3, N-7)
-  const result = decide(view, { mode: ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : 'robust', profiles, samples, seed: String(ev.decisionId), explain: true, ml: o.ml || null, extraTo: o.extraTo || null, hypotheses: o.hypotheses || null, now: o.now ?? (Number.isFinite(ev.ts) ? ev.ts : Date.now()) });
+  const hyps = o.hypotheses ? new Map(Object.entries(o.hypotheses)) : null;
+  const result = decide(view, { mode: ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : 'robust', profiles, samples, seed: String(ev.decisionId), explain: true, ml: o.ml || null, extraTo: o.extraTo || null,
+    hypotheses: hyps, now: o.now ?? (Number.isFinite(ev.ts) ? ev.ts : Date.now()), robustRule: o.robustRule || STANDARD.robustRule, reraise: STANDARD.reraise, foldCalibration: o.calibration === false ? null : CAL });
+  result.config = { robustRule: o.robustRule || STANDARD.robustRule, reraise: STANDARD.reraise, calibration: CAL && o.calibration !== false ? CAL.version : null, targeted: hyps ? [...hyps.keys()].length : 0 };
   return {
     result,
     view: {

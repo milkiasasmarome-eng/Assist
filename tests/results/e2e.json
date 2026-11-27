@@ -1,7 +1,7 @@
 {
- "date": "2026-11-27T07:10:47.524Z",
- "passed": 31,
- "total": 31,
+ "date": "2026-11-27T11:35:59.970Z",
+ "passed": 35,
+ "total": 35,
  "checks": [
   {
    "name": "Dashboard gerendert",
@@ -11,17 +11,22 @@
   {
    "name": "Beispielsituation berechnet",
    "ok": true,
-   "info": "{\"status\":\"angezeigt\",\"ms\":287.20000000018626,\"best\":\"Fold\"}"
+   "info": "{\"status\":\"angezeigt\",\"ms\":500.5,\"best\":\"Raise auf 2,5 BB\"}"
   },
   {
    "name": "Latenz ≤ 2 s",
    "ok": true,
-   "info": "287 ms"
+   "info": "501 ms"
   },
   {
    "name": "ML-Fold-Schätzung standardmäßig aktiv und geladen",
    "ok": true,
-   "info": "{\"on\":true,\"info\":\"ensemble-v8 (active)\"}"
+   "info": "{\"on\":true,\"info\":\"gbm-v6 (active)\"}"
+  },
+  {
+   "name": "Coach nutzt Standardkonfiguration 0.3.0 (Re-Raise-Modell, Kalibrierung)",
+   "ok": true,
+   "info": "{\"robustRule\":\"v2\",\"reraise\":true,\"calibration\":\"foldcal-0.3.0-2026-11-27\",\"targeted\":0}"
   },
   {
    "name": "Hände über die Schnittstelle im Gedächtnis",
@@ -31,7 +36,7 @@
   {
    "name": "Schnittstellen-Latenz p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 49 ms, max 96 ms"
+   "info": "Median 125 ms, max 556 ms"
   },
   {
    "name": "Nach der Aktion keine „Empfehlung“ mehr für die alte Situation",
@@ -81,12 +86,12 @@
   {
    "name": "Ansicht analyse (Kompakt)",
    "ok": true,
-   "info": "Bewertungen dieser Sitzung Fehler 3 Kleiner Fehler 3 Gut 7 P"
+   "info": "Bewertungen dieser Sitzung Fehler 2 Kleiner Fehler 3 Gut 8 P"
   },
   {
    "name": "Ansicht analyse (Experte)",
    "ok": true,
-   "info": "Bewertungen dieser Sitzung Fehler 3 Kleiner Fehler 3 Gut 7 P"
+   "info": "Bewertungen dieser Sitzung Fehler 2 Kleiner Fehler 3 Gut 8 P"
   },
   {
    "name": "Ansicht memory (Kompakt)",
@@ -101,12 +106,12 @@
   {
    "name": "Ansicht ml (Kompakt)",
    "ok": true,
-   "info": "Modellregister (Modul F) · aktiv: ensemble-v8 Version\tModell"
+   "info": "Modellregister (Modul F) · aktiv: gbm-v6 Version\tModell\tStat"
   },
   {
    "name": "Ansicht ml (Experte)",
    "ok": true,
-   "info": "Modellregister (Modul F) · aktiv: ensemble-v8 Version\tModell"
+   "info": "Modellregister (Modul F) · aktiv: gbm-v6 Version\tModell\tStat"
   },
   {
    "name": "Ansicht data (Kompakt)",
@@ -121,22 +126,37 @@
   {
    "name": "Ansicht system (Kompakt)",
    "ok": true,
-   "info": "Versionen  PAI 0.2.0-dev (Entwicklungsfassung) · Engine pai-"
+   "info": "Versionen  PAI 0.3.0-dev (Entwicklungsfassung) · Engine pai-"
   },
   {
    "name": "Ansicht system (Experte)",
    "ok": true,
-   "info": "Versionen  PAI 0.2.0-dev (Entwicklungsfassung) · Engine pai-"
+   "info": "Versionen  PAI 0.3.0-dev (Entwicklungsfassung) · Engine pai-"
+  },
+  {
+   "name": "Gedächtnis: Relevanz, Verlauf und Beleglage sichtbar",
+   "ok": true,
+   "info": "Langzeitgedächtnis: 30 Hände, 1 Sitzungen, nichts gelöscht"
+  },
+  {
+   "name": "Systemübersicht: technische Diagnose",
+   "ok": true,
+   "info": ""
   },
   {
    "name": "Import Trainer-Sicherung",
    "ok": true,
-   "info": "08:10:32 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
+   "info": "12:35:39 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
   },
   {
    "name": "Integritätsprüfung",
    "ok": true,
    "info": "In Ordnung: 45 Hände, Profile und Index stimmen mit den Rohdaten überein."
+  },
+  {
+   "name": "Stichprobenprüfung",
+   "ok": true,
+   "info": "Stichprobe in Ordnung: 3 von 11 Profilen aus 75 Händen neu berechnet und gleich."
   },
   {
    "name": "Nachanalyse",
