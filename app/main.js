@@ -29,7 +29,9 @@ const PT_URL = 'https://milkiasasmarome-eng.github.io/pokertrainer/';
 
 // ---------------------------------------------------------------- Einstellungen (nur Komfort, pro Browser)
 const VIEWS_LIST = ['dashboard', 'coach', 'analyse', 'memory', 'ml', 'data', 'system'];
-const DEFAULTS = { expert: false, speech: false, rate: 1.05, mode: 'robust', samples: 1500, useMl: true, view: 'dashboard' }; // useMl: Standard nach K6 in Lauf R2c (docs/STRATEGIE_BERICHT.md)
+/** ML-Fold-Schätzung im Worker tatsächlich geladen (nicht „aus“, nicht „nicht verfügbar“). */
+const mlActive = () => !!(S.mlInfo && S.mlInfo !== 'aus' && !S.mlInfo.startsWith('nicht verfügbar') && S.settings.useMl);
+const DEFAULTS = { expert: false, speech: false, rate: 1.05, mode: 'robust', samples: 1500, useMl: true, view: 'dashboard' }; // useMl: Standard nach K8 im Abschlusstest 0.3.0 (docs/STRATEGIE_BERICHT_0.3.md)
 function loadSettings() {
   let st;
   try { st = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('pai-settings') || '{}') }; } catch { st = { ...DEFAULTS }; }
@@ -237,7 +239,7 @@ function recommendationCard(h) {
     <div class="row"><span class="chip">Equity ${pct(r.equity.value)} ± ${pct(1.96 * r.equity.se, 1)}</span>${r.potOdds ? `<span class="chip">nötig ${pct(r.potOdds.breakEven)}</span>` : ''}<span class="chip">Pot ${num(v.legal.pot / v.bb, 1)} BB</span><span class="chip">${r.inPosition ? 'in Position' : 'out of Position'}</span><span class="chip">${a.applied ? 'an Gegner angepasst' : 'Basismodell'}</span></div>
     <p>${esc(S.settings.expert ? r.text.long : r.text.long.split('. ').slice(0, 3).join('. ') + '.')}</p>
     <div class="tablewrap"><table><thead><tr><th>Option</th><th class="num">EV Basis (BB)</th><th class="num expert-only">95 % MC</th><th class="num">EV adaptiv</th><th class="num expert-only">Unsicherheit (lo … hi)</th><th class="num">alle folden</th><th class="num expert-only">Re-Raise</th></tr></thead><tbody>${opts}</tbody></table></div>
-    <p class="note">${esc(MODEL_NOTE)} Anpassung: ${esc(a.reason)}${a.applied ? ` (Vorteil ${num(a.benefit / v.bb)} BB)` : ''}. Fold-Wahrscheinlichkeiten ${r.config && r.config.calibration ? 'kalibriert' : 'unkalibriert'}; Re-Raises ${r.config && r.config.reraise ? 'modelliert' : 'nicht modelliert'}${r.config && r.config.targeted ? `; ${r.config.targeted} belastbare(s) Muster berücksichtigt` : ''}.</p>
+    <p class="note">${esc(MODEL_NOTE)} Anpassung: ${esc(a.reason)}${a.applied ? ` (Vorteil ${num(a.benefit / v.bb)} BB)` : ''}. Fold-Wahrscheinlichkeiten ${r.config && r.config.calibration ? 'kalibriert' : 'unkalibriert'}; Re-Raises ${r.config && r.config.reraise ? 'modelliert' : 'nicht modelliert'}${r.config && r.config.targeted ? `; ${r.config.targeted} belastbare(s) Muster berücksichtigt` : ''}.${mlActive() ? '' : ' Achtung: ohne ML-Fold-Schätzung war die Strategie 0.3.0 im Abschlusstest schwächer als der Referenz-Bot des Simulators (Strategie-Bericht 0.3.0).'}</p>
     <div class="expert-only">${r.opponents.map((o) => `<span class="chip">${esc(o.pos)}: ${num(o.rangeCombos, 0)} Kombos, Fold vs C-Bet ${pct(o.params.foldToCbetFlop.mean)} (n ${o.params.foldToCbetFlop.n}, ${esc(o.params.foldToCbetFlop.source)})</span>`).join(' ')}</div>
   </div>`;
 }
@@ -323,7 +325,7 @@ VIEWS.ml = async () => {
   return `<div class="card"><h3>Modellregister (Modul F) · aktiv: ${esc(R.active)}</h3>
     <div class="tablewrap"><table><thead><tr><th>Version</th><th>Modell</th><th>Status</th><th class="num">Log Loss bekannt</th><th class="num">unbekannt</th><th class="num">Wechsel</th><th class="num">neue Gegner</th><th class="num expert-only">ECE</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">Ein Modell ersetzt das aktive nur bei nachgewiesenem Gewinn auf unabhängigen Testdaten (vorab festgelegte Kriterien). Verlauf aktiver Modelle: ${esc((R.activeHistory || []).join(' → '))}. Synthetische Trainingsdaten, keine echten Spieler.</p>
-    <div class="row"><label><input type="checkbox" data-setting="useMl" ${S.settings.useMl ? 'checked' : ''}> ML-Fold-Schätzung im Coach verwenden (abschaltbar)</label><span class="muted">${esc(S.mlInfo || '')}</span></div>
+    <div class="row"><label><input type="checkbox" data-setting="useMl" ${S.settings.useMl ? 'checked' : ''}> ML-Fold-Schätzung im Coach verwenden (abschaltbar; ohne sie im Abschlusstest 0.3.0 schwächer als der Referenz-Bot)</label><span class="muted">${esc(S.mlInfo || '')}</span></div>
     <p class="note">„neue Gegner“: Testgruppe aus Gegnerfamilien, die weder im Training noch in der Kalibrierung vorkamen (Modul F 0.3.0). Ob die ML-Schätzung Standard ist, entscheidet Kriterium K8 des Abschlusstests 0.3.0 (Standard derzeit: ${STANDARD.ml ? 'an' : 'aus'}). Fold-Wahrscheinlichkeiten werden zusätzlich kalibriert (${esc(CALIBRATION_DATA.adopted ? CALIBRATION_DATA.version : 'kein Kalibrator')}).</p></div>`;
 };
 
