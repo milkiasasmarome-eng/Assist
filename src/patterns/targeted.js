@@ -25,7 +25,8 @@
 //    dem Punktschätzer ρ̂ (nicht ρmax): π = s / (s + ρ̂ · (1 − s)).
 
 import { classOf, parseCards } from '../core/cards.js';
-import { eValueBernoulliGreater, wilson } from '../math/statistics.js';
+import { lnEValueBernoulliGreater, wilson } from '../math/statistics.js';
+import { walk } from '../data/hand.js';
 import SELECTION from './data/selection.js';
 
 /** Premium-Hände nach üblicher Definition (AA–QQ, AK); unabhängig von den Testszenarien festgelegt. */
@@ -68,10 +69,11 @@ export function opportunities(hand, seat) {
     if (a.seat === seat && !voluntaryBefore) { first = { a, raisesBefore: raises }; voluntaryBefore = true; }
     if (a.type === 'raise') raises++;
   }
-  if (!first || first.a.type === 'fold') {
-    // Fold ist für Premium-Hände praktisch ausgeschlossen; gefoldete Hände werden ohnehin nicht aufgedeckt.
-    if (!first) return out;
-  }
+  // Folds sind keine Gelegenheit (Premium-Hände werden praktisch nie gefoldet, gefoldete Hände nie aufgedeckt).
+  if (!first || first.a.type === 'fold') return out;
+  // Nur Entscheidungen mit Raise-Möglichkeit (wie extract.js; Prüfbefund A-4): ein erzwungener Call gegen einen deckenden
+  // Shove ist kein Beleg für „passiv“ und würde wegen des sicheren Showdowns überproportional als Fall auftauchen.
+  if (!canRaiseAtFirst(hand, seat)) return out;
   const shown = hand.shown.find((x) => x.seat === seat);
   const cls = shown ? (() => { const c = parseCards(shown.cards); return classOf(c[0], c[1]); })() : null;
   const premium = cls ? PREMIUM.includes(cls) : null;
@@ -79,6 +81,15 @@ export function opportunities(hand, seat) {
   if (first.raisesBefore === 0 && (t === 'call' || t === 'check' || t === 'raise')) out.push({ pattern: 'limpPremium', passive: t === 'raise' ? 0 : 1, cls, premium });
   else if (first.raisesBefore === 1 && (t === 'call' || t === 'raise')) out.push({ pattern: 'flatPremium', passive: t === 'call' ? 1 : 0, cls, premium });
   return out;
+}
+
+/** E-Wert numerisch stabil über ln E (A-9); e wird für Anzeige/JSON bei 1e300 begrenzt. */
+function setE(o, lnE) { o.lnE = lnE; o.e = Math.exp(Math.min(lnE, 690)); }
+const STOP = Symbol('stop');
+function canRaiseAtFirst(hand, seat) {
+  let can = null;
+  try { walk(hand, (a, L) => { if (a.st === 0 && a.seat === seat) { can = L.seat === seat && !!L.canRaise; throw STOP; } }); } catch (e) { if (e !== STOP) return false; }
+  return can === true;
 }
 
 function newState(pattern) {
@@ -121,17 +132,17 @@ export class TargetedTracker {
     const { alpha, screenAlpha } = this.cfg;
     if (S.status === 'beobachtet') {
       S.formation.k += o.passive; S.formation.n++;
-      S.formation.e = eValueBernoulliGreater(S.formation.k, S.formation.n, S.nullShifted);
-      if (S.formation.e >= 1 / screenAlpha) { S.status = 'Hypothese'; S.hypothesisAt = ts; }
+      setE(S.formation, lnEValueBernoulliGreater(S.formation.k, S.formation.n, S.nullShifted));
+      if (S.formation.lnE >= Math.log(1 / screenAlpha)) { S.status = 'Hypothese'; S.hypothesisAt = ts; }
     } else if (S.status === 'Hypothese') {
       S.confirmation.k += o.passive; S.confirmation.n++;
-      S.confirmation.e = eValueBernoulliGreater(S.confirmation.k, S.confirmation.n, S.nullShifted);
-      if (S.confirmation.e >= this.K / alpha) { S.status = 'belastbar'; S.concludedAt = ts; }
+      setE(S.confirmation, lnEValueBernoulliGreater(S.confirmation.k, S.confirmation.n, S.nullShifted));
+      if (S.confirmation.lnE >= Math.log(this.K / alpha)) { S.status = 'belastbar'; S.concludedAt = ts; }
     } else if (S.status === 'belastbar') {
       S.monitor.k += o.passive; S.monitor.n++;
       // Gegenrichtung: H0 p ≥ π0' gegen p < π0' (Spiegelung)
-      S.monitor.e = eValueBernoulliGreater(S.monitor.n - S.monitor.k, S.monitor.n, 1 - S.nullShifted);
-      if (S.monitor.e >= this.K / alpha) { S.status = 'verändert'; S.changedAt = ts; }
+      setE(S.monitor, lnEValueBernoulliGreater(S.monitor.n - S.monitor.k, S.monitor.n, 1 - S.nullShifted));
+      if (S.monitor.lnE >= Math.log(this.K / alpha)) { S.status = 'verändert'; S.changedAt = ts; }
     }
   }
 

@@ -30,13 +30,14 @@ export const BASE = Object.freeze({
   foldToRaise: 0.5,
   // 0.3.0 Re-Raise-Modell (Annahmen für Spielgeld-/Simulationsgegner, nicht aus Daten geschätzt):
   limpRaise: 0.06,     // Anteil der Limp-Range, der gegen einen Raise re-raist
-  fourBet: 0.12,       // Anteil der Eröffnungs-Range, der gegen eine 3-Bet 4-bettet
+  fourBet: 0.12,       // Anteil der Eröffnungs-Range, der gegen eine 3-Bet 4-bettet (Profilkennzahl fourBetOpener, nur Eröffner)
+  foldTo4Bet: 0.5,     // 3-Bettor foldet gegen eine 4-Bet
   raiseVsBet: 0.08,    // Anteil der Range, der postflop gegen eine Bet raist (ohne vorherigen Check)
 });
 
 /** Zuordnung Modellparameter → Profilkennzahl. */
 const STAT_OF = {
-  limpRaise: 'limpRaise', fourBet: 'fourBet', raiseVsBet: 'raiseVsBet',
+  limpRaise: 'limpRaise', fourBet: 'fourBetOpener', foldTo4Bet: 'foldTo4Bet', raiseVsBet: 'raiseVsBet',
   openLimp: 'openLimp', threeBet: 'threeBet', foldTo3Bet: 'foldTo3Bet', foldToSteal: 'foldToSteal',
   cbetFlop: 'cbetFlop', cbetTurn: 'cbetTurn', foldToCbetFlop: 'foldToCbetFlop', foldToCbetTurn: 'foldToCbetTurn',
   checkRaise: 'checkRaise',

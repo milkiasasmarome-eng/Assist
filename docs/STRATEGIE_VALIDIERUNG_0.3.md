@@ -76,3 +76,23 @@ Nur K1 und K2 sind Freigabebedingungen. Alle übrigen Ergebnisse werden berichte
 Alle Gegner sind Programme des eigenen Simulators (parametrische Bots und fünf weitere Familien). Ergebnisse sagen nichts über Spiel
 gegen Menschen oder starke Programme aus. BB/100 sind Spielgeld-Werte in der Simulation. Das Strategiemodell bleibt vereinfacht
 (keine GTO-Lösung).
+
+## Nachtrag 1 (27.11.2026, vor den Läufen der korrigierten 0.3.0-Varianten)
+
+Anlass: Prüfrunde 0.3.0 fand Fehler in der Engine (B-1 Scheinanpassung über unterschiedliche Kalibratoren, B-2 Kalibrator-Ränder,
+B-3 Regel `ctx`, B-4 Preflop-Rollen, B-5–B-9 Re-Raise-Zweig, B-13 Protokoll) und im Auswertungswerkzeug (A-7: fehlende Messungen
+galten als bestanden, ungleich lange Rohreihen ergaben stillschweigend „nicht unterscheidbar“). Gemäß der Regel oben werden
+**alle betroffenen Varianten neu gemessen**: `pai-base`, `pai-adaptive`, `pai-robust`, `pai-ctx`, `pai-robust-ml`, `pai-ctx-ml`.
+Nicht betroffen und unverändert gültig sind `tag` (Referenz-Bot), `pai-010` (Funktionsumfang 0.1.0, eigenes Limp-Modell) und
+`pai-020` (Code 0.2.0); ihre Gegner sind identisch (Duplicate-Seeds; die Änderungen am Simulator betreffen nur TiltBot, der in
+`test3` nicht vorkommt). Der abgebrochene Lauf `pai-robust-ml` (Engine vor der Korrektur, 21 Tische) wird nicht ausgewertet;
+sein Protokoll bleibt erhalten (`tests/results/v03/test3/abgebrochen-vor-korrektur.log`).
+
+Änderungen der Auswertung (vor jedem Ergebnis der korrigierten Varianten festgelegt):
+
+1. **K6 und K8 (Übernahmeregeln) verlangen zusätzlich** eine untere Grenze > 0 im Intervall über die 8 Besetzungen (t, 7 Freiheitsgrade),
+   nicht nur über die 40 Tische (Prüfbefund M-4: je 5 Tische teilen eine Besetzung; das Tisch-Intervall unterschätzt die Streuung
+   zwischen Gegnergruppen). Alle anderen Kriterien werden weiter primär über Tische und sekundär über Besetzungen berichtet.
+2. K2 gilt nur als bestanden, wenn für jede PAI-Variante Entscheidungszeiten gemessen wurden; ungleich lange Rohreihen führen zum
+   Abbruch der Auswertung.
+3. Die kalibrierten Fold-Vorhersagen beruhen auf dem nach Nachtrag 2 von `docs/KALIBRIERUNG_0.3.md` neu angepassten Kalibrator.

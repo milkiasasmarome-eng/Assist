@@ -38,3 +38,24 @@ isotone Regression (global), isotone Regression je Straße.
 5. Wird der Kalibrator übernommen, wendet die Engine ihn auf die Fold-Wahrscheinlichkeit je Gegner an
    (Verteidiger = stärkster Anteil 1 − p_kal). Seine Wirkung auf Spielgeldgewinn und auf die Kalibrierung „alle folden“ wird im
    Abschlusstest `test3` gemessen (Varianten mit und ohne Kalibrierung sind nicht vorgesehen; die Kennzahl K8 wird berichtet).
+
+## Nachtrag 2 (27.11.2026, vor der erneuten Datenerhebung)
+
+Anlass: Prüfrunde 0.3.0 (Prüfberichte A und B). Bestätigte Fehler, die Kalibrierungsdaten und Kalibratoren betreffen:
+B-1 (Kalibrator unterschied sich zwischen Basis- und adaptiven Varianten auch für Gegner ohne jede Beobachtung ⇒ Scheinanpassung),
+B-2/A-3 (isotone Kalibratoren mit Randblöcken aus einer einzigen Beobachtung), B-4 (Preflop-Re-Raise- und Verteidigungsanteile auf
+falsche Ranges angewandt ⇒ andere Rohvorhersagen), B-5–B-9 (Re-Raise-Zweig), B-10 (TiltBot in `val03` erkannte Verluste falsch).
+Die bisherigen Daten wurden mit fehlerhaftem Code erhoben und werden **verworfen und neu erhoben** (L-39). Änderungen am Vorgehen:
+
+1. Engine `pai-g-0.3.0` mit allen Korrekturen; Erhebung wie bisher (`pai-robust` bzw. `pai-robust-ml`, `PAI_CAL=0`, dev03 6 × 2.000,
+   val03 4 × 2.000 Hände).
+2. Je Reaktion wird erfasst, ob die adaptive Vorhersage für diesen Gegner tatsächlich angepasst war (Profilparameter `vAdapted`,
+   ML-Wert `vMl`). Der **Basis-Kalibrator** wird auf allen Reaktionen angepasst, der **adaptive** nur auf Reaktionen angepasster
+   Gegner ohne ML, der **adaptive mit ML** nur auf Reaktionen mit ML-Wert. Die Engine verwendet für Gegner ohne Anpassung in allen
+   Varianten den Basis-Kalibrator.
+3. Isotone Verfahren mit **Mindestblockgröße 50** (kleinere Blöcke werden mit dem näheren Nachbarblock zusammengelegt).
+4. Übernahmeregel verschärft: Die oberen 95-%-Grenzen von ΔLog Loss und ΔBrier müssen < 0 sein für **beide** Cluster-Bootstraps
+   (Tisch × 100-Hände-Block wie bisher **und** Gegner als Cluster, Prüfbefund M-1); ECE muss sinken.
+5. Zusätzlich beschreibend: Kalibrierung je Bereich der Rohvorhersage (10 Klassen) und je Gegner nach der Kalibrierung.
+6. `val03` wird damit ein zweites Mal für eine Übernahmeentscheidung verwendet (gleiche Gegner, neue Daten). Das ist eine
+   Abweichung von „einmalig“; der maßgebliche unabhängige Test bleibt `test3` (K9).

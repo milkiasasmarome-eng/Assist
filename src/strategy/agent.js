@@ -54,7 +54,8 @@ export class PaiAgent {
       // Fold-Vorhersage des Modells, das entschieden hat (Prüfrunde 3, V-M2)
       foldProb: chosen ? (r.adaptation && r.adaptation.applied && chosen.foldProbAdaptive != null ? chosen.foldProbAdaptive : chosen.foldProb) ?? null : null,
       live: v.players.filter((p) => !p.folded && p.seat !== v.seat).map((p) => p.seat), adapted: r.adaptation.applied, benefit: r.adaptation.benefit,
-      raiseProb: chosen ? chosen.raiseProb ?? null : null, reaction: r.reaction || null });
+      // Re-Raise-Vorhersage ebenfalls aus dem Modell, das entschieden hat (Prüfbefund B-13)
+      raiseProb: chosen ? (r.adaptation && r.adaptation.applied && chosen.raiseProbAdaptive != null ? chosen.raiseProbAdaptive : chosen.raiseProb) ?? null : null, reaction: r.reaction || null });
     return { type: r.action.type, to: r.action.to ?? undefined };
   }
 

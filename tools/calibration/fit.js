@@ -13,6 +13,7 @@ const opt = (k) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? p
 // --only adaptive --as adaptiveMl --merge: Kalibrator für die adaptiven Vorhersagen MIT ML-Fold-Schätzung, in die
 // bestehende Datei übernehmen (eigene Daten: Läufe pai-robust-ml ohne Kalibrierung)
 const ONLY = opt('only'), AS = opt('as'), MERGE = process.argv.includes('--merge');
+const MIN_BLOCK = 50; // Nachtrag 2 (docs/KALIBRIERUNG_0.3.md)
 const load = (f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const dev = load(devFile), val = load(valFile);
 const clampP = (p) => Math.min(1 - 1e-4, Math.max(1e-4, p));
@@ -60,6 +61,19 @@ function fitIsotonic(ps, ys) {
       const b = blocks.pop(), a = blocks[blocks.length - 1]; a.sx += b.sx; a.sy += b.sy; a.n += b.n;
     }
   }
+  // Mindestblockgröße (Nachtrag 2, Prüfbefunde A-3/B-2): Blöcke mit weniger als MIN_BLOCK Reaktionen werden mit dem
+  // Nachbarblock zusammengelegt, dessen Mittel näher liegt (bei Randblöcken mit dem einzigen Nachbarn). Zusammenlegen
+  // benachbarter Blöcke erhält die Monotonie. Sonst beruhten die Ränder teils auf einer einzigen Beobachtung.
+  while (blocks.length > 1) {
+    let k = -1;
+    for (let i = 0; i < blocks.length; i++) if (blocks[i].n < MIN_BLOCK && (k < 0 || blocks[i].n < blocks[k].n)) k = i;
+    if (k < 0) break;
+    const m = (b) => b.sy / b.n;
+    const j = k === 0 ? 1 : k === blocks.length - 1 ? k - 1 : Math.abs(m(blocks[k - 1]) - m(blocks[k])) <= Math.abs(m(blocks[k + 1]) - m(blocks[k])) ? k - 1 : k + 1;
+    const a = blocks[Math.min(j, k)], b = blocks[Math.max(j, k)];
+    a.sx += b.sx; a.sy += b.sy; a.n += b.n;
+    blocks.splice(Math.max(j, k), 1);
+  }
   // Glättung der Ränder: Werte auf [0,005; 0,995] (Log Loss endlich)
   return { x: blocks.map((b) => b.sx / b.n), y: blocks.map((b) => Math.min(0.995, Math.max(0.005, b.sy / b.n))), n: blocks.map((b) => b.n) };
 }
@@ -97,8 +111,9 @@ function metrics(ps, ys) {
   return { n, brier: brier / n, logLoss: ll / n, ece, meanPredicted: ps.reduce((a, b) => a + b, 0) / n, observed: ys.reduce((a, b) => a + b, 0) / n,
     bins: bins.map((b, i) => ({ bin: `${i / 10}–${(i + 1) / 10}`, n: b[0], predicted: b[0] ? +(b[1] / b[0]).toFixed(4) : null, observed: b[0] ? +(b[2] / b[0]).toFixed(4) : null })) };
 }
-const cluster = (r) => `${r.table}:${Math.floor(r.hand / 100)}`;
-function bootstrapDiff(rows, pa, pb, reps = 1000, seed = 'cal-boot') {
+const clusterBlock = (r) => `${r.table}:${Math.floor(r.hand / 100)}`;
+const clusterVillain = (r) => r.villain; // Nachtrag 2 (Prüfbefund M-1): Gegner als Cluster, vorsichtiger bei wenigen Gegnern
+function bootstrapDiff(rows, pa, pb, reps = 1000, seed = 'cal-boot', cluster = clusterBlock) {
   const groups = new Map();
   rows.forEach((r, i) => { const k = cluster(r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
   const keys = [...groups.keys()], rng = new Rng(seed);
@@ -120,7 +135,10 @@ const report = { tool: 'tools/calibration/fit.js', date: new Date().toISOString(
 const adopted = {};
 for (const [which0, key] of [['base', 'pBase'], ['adaptive', 'pAdapt']].filter(([w]) => !ONLY || w === ONLY)) {
   const which = AS && which0 === ONLY ? AS : which0;
-  const D = dev.filter((r) => r[key] != null), V = val.filter((r) => r[key] != null);
+  // Nachtrag 2 (Prüfbefund B-1): adaptive Kalibratoren nur auf Reaktionen von Gegnern, deren Vorhersage angepasst war
+  // (Profilparameter bzw. ML-Wert); für die übrigen verwendet die Engine den Basis-Kalibrator.
+  const keep = which0 === 'base' ? () => true : AS === 'adaptiveMl' ? (r) => r.vMl === true : (r) => r.vAdapted === true && !r.vMl;
+  const D = dev.filter((r) => r[key] != null && keep(r)), V = val.filter((r) => r[key] != null && keep(r));
   // 1. Kreuzvalidierung nach Tisch auf dev03
   const tables = [...new Set(D.map((r) => r.table))].sort((a, b) => a - b);
   const cv = {};
@@ -142,13 +160,19 @@ for (const [which0, key] of [['base', 'pBase'], ['adaptive', 'pAdapt']].filter((
   const raw = V.map((r) => r[key]), cal = V.map((r) => METHODS[chosen].pred(model, r[key], r));
   const mRaw = metrics(raw, V.map((r) => r.y)), mCal = metrics(cal, V.map((r) => r.y));
   const boot = bootstrapDiff(V, cal, raw);
-  const accept = boot.dLogLossCI[1] < 0 && boot.dBrierCI[1] < 0 && mCal.ece < mRaw.ece;
+  const bootV = bootstrapDiff(V, cal, raw, 1000, 'cal-boot-villain', clusterVillain);
+  const accept = boot.dLogLossCI[1] < 0 && boot.dBrierCI[1] < 0 && bootV.dLogLossCI[1] < 0 && bootV.dBrierCI[1] < 0 && mCal.ece < mRaw.ece;
+  // beschreibend (Nachtrag 2): Kalibrierung je Bereich der Rohvorhersage und je Gegner nach der Kalibrierung
+  const rangeRows = (ps) => { const o = {}; V.forEach((r, i) => { const b = Math.min(9, Math.floor(r[key] * 10)); const k = `${b / 10}–${(b + 1) / 10}`; const x = o[k] || (o[k] = [0, 0, 0]); x[0]++; x[1] += ps[i]; x[2] += r.y; }); return Object.fromEntries(Object.entries(o).sort().map(([k, [n, sp, sy]]) => [k, { n, predicted: +(sp / n).toFixed(4), observed: +(sy / n).toFixed(4) }])); };
   // alle Methoden zusätzlich auf val03 (nur beschreibend, nicht zur Wahl)
   const allVal = Object.fromEntries(Object.entries(METHODS).map(([n, M]) => { const m = M.fit(D, key); const ps = V.map((r) => M.pred(m, r[key], r)); const mm = metrics(ps, V.map((r) => r.y)); return [n, { brier: +mm.brier.toFixed(5), logLoss: +mm.logLoss.toFixed(5), ece: +mm.ece.toFixed(5), meanPredicted: +mm.meanPredicted.toFixed(4) }]; }));
   const devRaw = metrics(D.map((r) => r[key]), D.map((r) => r.y));
   report.models[which] = {
     cvDev: Object.fromEntries(Object.entries(cv).map(([n, m]) => [n, { brier: +m.brier.toFixed(5), logLoss: +m.logLoss.toFixed(5), ece: +m.ece.toFixed(5) }])),
-    chosen, model, valRaw: mRaw, valCalibrated: mCal, bootstrap: boot, accepted: accept, allMethodsVal: allVal,
+    rows: { dev: D.length, val: V.length }, minBlock: MIN_BLOCK,
+    chosen, model, valRaw: mRaw, valCalibrated: mCal, bootstrap: boot, bootstrapVillain: bootV, accepted: accept, allMethodsVal: allVal,
+    byRawRange: { raw: rangeRows(raw), calibrated: rangeRows(cal) },
+    valByVillainCalibrated: byContext(V, cal, 'villain'),
     analysis: {
       devRaw: { meanPredicted: +devRaw.meanPredicted.toFixed(4), observed: +devRaw.observed.toFixed(4) },
       dev: Object.fromEntries(['street', 'size', 'multi', 'heroRaise', 'heroIP', 'pre3'].map((k) => [k, byContext(D, D.map((r) => r[key]), k)])),

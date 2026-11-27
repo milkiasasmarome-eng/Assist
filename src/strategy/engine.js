@@ -149,13 +149,17 @@ export function decide(view, ctx = {}) {
       // Monte-Carlo-Unsicherheit). Anpassung, wenn g_mittel > Mindestschwelle und P(Vorteil > 0) ≥ c; c = 0,6 bei stabilen,
       // gut beobachteten Gegnern, c = 0,85, wenn ein beteiligter Gegner wenige Beobachtungen hat (< 150 Hände) oder sein
       // Verhalten driftet (|VPIP jüngst − gesamt| mit z > 2,5) bzw. nach einer Pause nicht zur Historie passt (Gewicht < 0,5).
-      const sigma = Math.hypot((gain('hi') - gain('lo')) / 3.92, se);
+      // σ der Parameterunsicherheit aus der größeren Abweichung von g_mittel zu den Grenzvarianten (Prüfbefund B-3: lo/hi
+      // sind gemeinsame Extremwerte, nicht Quantile des Vorteils; bei nicht monotonem Vorteil war (g_hi − g_lo)/3,92 zu klein).
+      const sigma = Math.hypot(Math.max(Math.abs(benefit - gain('lo')), Math.abs(gain('hi') - benefit)) / 1.96, se);
       const pPos = sigma > 0 ? normCdf(benefit / sigma) : benefit > 0 ? 1 : 0;
+      const someBound = Math.max(gain('lo'), gain('hi')) > 0; // mindestens eine Grenzvariante zeigt einen Vorteil
       const unc = villains.map((v) => uncertainty(profiles.get(v.key) || null)).find((u) => u.uncertain) || null;
       const c = unc ? 0.85 : 0.6;
       adaptation.pPositive = pPos; adaptation.required = c; adaptation.context = unc ? unc.reason : 'stabil';
-      if (benefit > minGain && pPos >= c) { chosen = evs.base[idxA]; adaptation.applied = true; adaptation.reason = `Adaptiv: P(Vorteil > 0) = ${Math.round(pPos * 100)} % ≥ ${Math.round(c * 100)} % (${adaptation.context})`; }
-      else adaptation.reason = `Basis beibehalten: P(Vorteil > 0) = ${Math.round(pPos * 100)} % < ${Math.round(c * 100)} % oder Vorteil zu klein (${adaptation.context})`;
+      adaptation.boundsPositive = someBound;
+      if (benefit > minGain && pPos >= c && someBound) { chosen = evs.base[idxA]; adaptation.applied = true; adaptation.reason = `Adaptiv: P(Vorteil > 0) = ${Math.round(pPos * 100)} % ≥ ${Math.round(c * 100)} % (${adaptation.context})`; }
+      else adaptation.reason = `Basis beibehalten: ${benefit <= minGain ? 'Vorteil zu klein' : pPos < c ? `P(Vorteil > 0) = ${Math.round(pPos * 100)} % < ${Math.round(c * 100)} %` : 'Vorteil unter beiden Grenzvarianten negativ'} (${adaptation.context})`;
     }
     else if (['mean', 'lo', 'hi'].every((vr) => gain(vr) > minGain) && benefit > 2 * se) {
       chosen = evs.base[idxA]; adaptation.applied = true; adaptation.reason = 'Adaptiv: Vorteil trägt über den ganzen Unsicherheitsbereich';
@@ -166,6 +170,7 @@ export function decide(view, ctx = {}) {
     evBase: evs.base[i].ev / view.bb, seBase: evs.base[i].se / view.bb, foldProb: evs.base[i].foldProb,
     raiseProb: evs.base[i].raiseProb ?? null, vsRaise: evs.base[i].vsRaise ?? null,
     evAdaptive: mode === 'base' ? null : evs.mean[i].ev / view.bb, foldProbAdaptive: mode === 'base' ? null : evs.mean[i].foldProb,
+    raiseProbAdaptive: mode === 'base' ? null : evs.mean[i].raiseProb ?? null,
     evAdaptiveLo: mode === 'base' ? null : evs.lo[i].ev / view.bb, evAdaptiveHi: mode === 'base' ? null : evs.hi[i].ev / view.bb,
   }));
   const eqBase = evs.base.eqAll;
@@ -217,7 +222,9 @@ export function uncertainty(raw) {
   }
   if (raw.rel && raw.rel.vpip) {
     const r = relevanceCounts(raw.rel.vpip, raw.hands);
-    if (r.w !== null && r.w < 0.5 && r.newN < 300) return { uncertain: true, reason: 'nach Pause verändert' };
+    // Prüfbefund A-2: nicht das Gewicht selbst (bei langen Pausen schon durch den Vorwert klein), sondern sein Rückgang
+    // gegenüber dem Vorwert zeigt, dass die neuen Daten nicht zur Historie passen.
+    if (r.w !== null && r.wPrior > 0 && r.w < 0.5 * r.wPrior && r.newN < 300) return { uncertain: true, reason: 'nach Pause verändert' };
   }
   return { uncertain: false, reason: 'stabil' };
 }
@@ -417,6 +424,9 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
   const phase = view.street === 0 ? 'pre' : 'post';
   const dead = view.players.filter((p) => p.folded && p.seat !== view.hero).map((p) => p.total);
   const R = (spr) => 1 - (1 - R0) * Math.min(1, Math.max(0, spr));
+  const villainAdapted = villains.map((v) => vr !== 'base' && hasProfileParams(paramsBy[v.seat].info));
+  // Handlungsreihenfolge der Gegner nach dem Helden (Prüfbefund B-7): bestimmt, wer zuerst re-raisen kann
+  const order = villains.map((v, i) => i).sort((i, j) => ((villains[i].seat - view.hero + 10) % 10) - ((villains[j].seat - view.hero + 10) % 10));
   // Regeln für Gegner, die einem Einsatz bis "to" gegenüberstehen (eigener Bet/Raise oder bestehender Einsatz)
   const rulesFor = (to, own) => {
     const sz = Math.max(0, (to - L.currentBet) / Math.max(1, pot));
@@ -426,12 +436,12 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
       const cost = Math.min(to - v.commit, v.stack);
       if (v.stack === 0 || cost <= 0) return { always: true, cost: Math.max(0, cost) };
       const p = paramsBy[v.seat][vr];
-      let f0, d;
+      let f0, d, mlUsed = false;
       if (own) {
         f0 = foldParam(view, v, p, L.toCall > 0);
         const mlF = ctx.ml && vr !== 'base' ? ctx.ml.predictFold(v, { view, to, size: sz }) : null;
         // ML ersetzt den Punktschätzer; die Grenzen behalten mindestens ±0,10 Unsicherheit (Prüfrunde 3, S-M2)
-        if (mlF != null) { const off = f0 - foldParam(view, v, paramsBy[v.seat].mean, L.toCall > 0); f0 = mlF + (vr === 'lo' ? Math.min(off, -0.1) : vr === 'hi' ? Math.max(off, 0.1) : 0); }
+        if (mlF != null) { mlUsed = true; const off = f0 - foldParam(view, v, paramsBy[v.seat].mean, L.toCall > 0); f0 = mlF + (vr === 'lo' ? Math.min(off, -0.1) : vr === 'hi' ? Math.max(off, 0.1) : 0); }
         f0 = Math.min(0.98, Math.max(0.02, f0));
         d = defendShare(f0, sz, phase);
       } else {
@@ -442,12 +452,18 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
       const sprV = Math.max(0, Math.min(v.stack - cost, hero.stack)) / potIfCall;
       const need = Math.min(0.95, (cost / potIfCall) / (1 - 0.15 * Math.min(1, sprV)));
       const strengths = S.map((x) => sOf(x.vh[vi]));
-      const rule = { cost, theta: quantileThreshold(strengths, 1 - d), need, eqVs, thetaEq: heroStr ? weightedQuantileSorted(heroStr, need) : Infinity, d };
-      // Re-Raise (nur gegen eigene Bets/Raises, nur wenn der Gegner nach dem Call noch Chips hat)
-      if (own && reraiseOn && v.stack > cost) {
+      // Gegner mit angepassten Parametern (Profil) bzw. ML-Wert: nur dann gilt der adaptive Kalibrator (Prüfbefund B-1)
+      const adapted = vr !== 'base' && (mlUsed || villainAdapted[vi]);
+      const ids = S.map((x) => x.vh[vi].idx);
+      const rule = { cost, theta: quantileThreshold(strengths, 1 - d, ids), need, eqVs, thetaEq: heroStr ? weightedQuantileSorted(heroStr, need) : Infinity, d, adapted, mlUsed };
+      // Re-Raise (nur gegen eigene Bets/Raises). Voraussetzungen (Prüfbefunde B-6, B-8): der Held ist nicht all-in und der
+      // Gegner kann nach dem Call noch vollständig erhöhen (Mindest-Raise); ein kürzeres All-in gilt als Call.
+      const heroAllIn = to >= hero.commit + hero.stack;
+      const minInc = Math.max(view.bb, to - L.currentBet);
+      if (own && reraiseOn && !heroAllIn && v.stack + v.commit >= to + minInc) {
         const r = Math.min(d, raiseShare(view, v, p, L));
-        const raiseTo = Math.min(v.stack + v.commit, Math.round(view.street === 0 && countRaises(view) === 0 ? to * 3.2 : to * 3));
-        if (r > 0.001 && raiseTo > to) { rule.thetaR = quantileThreshold(strengths, 1 - r); rule.raiseTo = raiseTo; rule.r = r; }
+        const raiseTo = Math.min(v.stack + v.commit, Math.max(to + minInc, Math.round(view.street === 0 && countRaises(view) === 0 ? to * 3.2 : to * 3)));
+        if (r > 0.001 && raiseTo > to) { rule.thetaR = quantileThreshold(strengths, 1 - r, ids); rule.raiseTo = raiseTo; rule.r = r; }
       }
       return rule;
     });
@@ -458,13 +474,15 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
         let nd = 0;
         for (const x of S) if (!defendsRaw(rule, x.vh[vi])) nd++;
         const pRaw = nd / S.length;
-        // Kalibrator je Modell: Basis, adaptiv, adaptiv mit ML-Fold-Schätzung (jeweils nur, wenn validiert)
-        const which = vr === 'base' ? 'base' : ctx.ml ? 'adaptiveMl' : 'adaptive';
+        // Kalibrator je Modell und Gegner: adaptiv (mit ML-Schätzung) nur für Gegner, deren Vorhersage tatsächlich angepasst
+        // ist; für Gegner ohne Profilanpassung und ohne ML-Wert gilt in allen Varianten der Basis-Kalibrator (B-1).
+        const which = !rule.adapted ? 'base' : rule.mlUsed ? 'adaptiveMl' : 'adaptive';
+        rule.cal = which;
         const pCal = ctx.foldCalibration.predict(pRaw, calibrationContext(view, villains[vi], to, sz, villains.length, ip), which);
         if (pCal == null || !Number.isFinite(pCal)) return;
         rule.pRaw = pRaw; rule.pCal = Math.min(0.98, Math.max(0.02, pCal));
         rule.score = (c) => (rule.eqVs ? rule.eqVs[COMBO_CLASS[c.idx]] : sOf(c));
-        rule.thetaCal = quantileThreshold(S.map((x) => rule.score(x.vh[vi])), rule.pCal);
+        rule.thetaCal = quantileThreshold(S.map((x) => rule.score(x.vh[vi])), rule.pCal, S.map((x) => x.vh[vi].idx));
       });
     }
     return rules;
@@ -499,8 +517,10 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
       const contrib = [{ total: heroTotal, eligible: true, score: x.heroScore }];
       let anyIn = false, behindV = 0, inScores = [], raiser = -1;
       const dec = new Int8Array(villains.length); // 0 fold, 1 call, 2 raise
-      for (let i = 0; i < villains.length; i++) {
-        const r = rules[i];
+      const pos = new Int8Array(villains.length); // Rang in der Handlungsreihenfolge
+      for (let o = 0; o < order.length; o++) {
+        const i = order[o], r = rules[i];
+        pos[i] = o;
         if (defends(r, x.vh[i])) {
           dec[i] = raises(r, x.vh[i]) && raiser < 0 ? 2 : 1;
           if (dec[i] === 2) { raiser = i; vRaise[i]++; }
@@ -530,12 +550,17 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
         const heroT = heroTotal + extra;
         const cc = [{ total: heroT, eligible: true, score: x.heroScore }];
         let behindR = 0;
+        // Übrige Gegner (Prüfbefund B-5): Wer vor dem Raiser gecallt hat, hat diesen Call im Pot; gegen den Re-Raise geht weiter,
+        // wer all-in ist, oder wessen Hand mindestens so stark ist wie die schwächste Hand der Raise-Range des Raisers
+        // (Gleichstände zählen mit, z. B. Board spielt); sonst Fold mit den bereits gebrachten Chips als totem Geld.
+        const minR = rr.thetaR.theta;
         for (let i = 0; i < villains.length; i++) {
           const v = villains[i], r = rules[i];
+          const paid = dec[i] && pos[i] < pos[raiser] ? r.cost : 0; // vor dem Raiser gecallt
           if (i === raiser) { const t = Math.min(v.total + v.stack, v.total + (rr.raiseTo - v.commit)); cc.push({ total: t, eligible: true, score: x.vScores[i] }); behindR = Math.max(behindR, v.total + v.stack - t); }
-          else if (dec[i] && !r.always && r.cost >= v.stack) cc.push({ total: v.total + r.cost, eligible: true, score: x.vScores[i] }); // durch den Call all-in: bleibt im Pot
-          else if (dec[i] && (r.always || raises(r, x.vh[i]))) { const t = Math.min(v.total + v.stack, Math.max(v.total, v.total + (rr.raiseTo - v.commit))); cc.push({ total: t, eligible: true, score: x.vScores[i] }); behindR = Math.max(behindR, v.total + v.stack - t); }
-          else cc.push({ total: v.total, eligible: false, score: 0 });
+          else if (r.always || (paid && r.cost >= v.stack)) cc.push({ total: v.total + r.cost, eligible: true, score: x.vScores[i] }); // all-in bzw. durch den Call all-in
+          else if (dec[i] && sOf(x.vh[i]) >= minR) { const t = Math.min(v.total + v.stack, Math.max(v.total + paid, v.total + (rr.raiseTo - v.commit))); cc.push({ total: t, eligible: true, score: x.vScores[i] }); behindR = Math.max(behindR, v.total + v.stack - t); }
+          else cc.push({ total: v.total + paid, eligible: false, score: 0 });
         }
         for (const t of dead) cc.push({ total: t, eligible: false, score: 0 });
         const { won, returned } = heroPayout(cc);
@@ -553,7 +578,7 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
     if (own) {
       out.raiseProb = nRaised / N;
       out.vsRaise = nRaised ? (callRaise ? 'call' : 'fold') : null;
-      out.villains = villains.map((v, i) => ({ seat: v.seat, fold: vFold[i] / N, raise: vRaise[i] / N, pRaw: rules[i].pRaw ?? null, pCal: rules[i].pCal ?? null, always: !!rules[i].always }));
+      out.villains = villains.map((v, i) => ({ seat: v.seat, fold: vFold[i] / N, raise: vRaise[i] / N, pRaw: rules[i].pRaw ?? null, pCal: rules[i].pCal ?? null, always: !!rules[i].always, adapted: !!rules[i].adapted, ml: !!rules[i].mlUsed, cal: rules[i].cal ?? null }));
     }
     return out;
   });
@@ -564,22 +589,63 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
   return res;
 }
 
+/** Hat das adaptive Modell für diesen Gegner mindestens einen Parameter aus dem Profil (nicht nur Basiswerte)? */
+function hasProfileParams(info) {
+  if (!info) return false;
+  for (const [k, x] of Object.entries(info)) {
+    if (k === 'rfi') { for (const y of Object.values(x)) if (y && y.source === 'profil') return true; }
+    else if (x && x.source === 'profil') return true;
+  }
+  return false;
+}
+
 const countRaises = (view) => view.actions.filter((a) => a.st === 0 && a.type === 'raise').length;
 
 /**
- * Anteil der aktuellen Range eines Gegners, der gegen den eigenen Bet/Raise re-raist (0.3.0, Modellannahme mit
- * Profilwerten im adaptiven Modell): Preflop gegen Open = 3-Bet-Anteil (nach eigenem Limp: Limp-Raise), gegen eine
- * 3-Bet = 4-Bet-Anteil, gegen 4-Bet+ = 0,15; postflop Check-Raise (nach eigenem Check) bzw. Raise gegen Bet.
+ * Rolle eines Gegners preflop vor der eigenen Aktion (Prüfbefund B-4): 'last' = letzter Raiser, 'raiser' = früherer Raiser,
+ * 'caller' = hat einen Raise gecallt, 'limper' = hat gelimpt (ohne Raise danach gecallt), 'cold' = noch keine freiwillige Aktion.
+ */
+export function preflopRole(view, v) {
+  let last = null;
+  for (const a of view.actions) { if (a.st !== 0) break; if (a.type === 'raise') last = a.seat; }
+  if (last === v.seat) return 'last';
+  const k = preflopLine(view.actions, v.seat, view.positions).kind;
+  if (k === 'open' || k === 'iso' || k === 'reraise') return 'raiser';
+  if (k === 'call-open' || k === 'call-3bet' || k === 'limp-call') return 'caller';
+  if (k === 'limp') return 'limper';
+  return 'cold';
+}
+
+/** Re-Raise-Anteile ohne Profilkennzahl (Annahmen für Spielgeld-/Simulationsgegner, nicht aus Daten geschätzt). */
+export const RERAISE = Object.freeze({
+  cold4Bet: 0.015,   // kalter 4-Bet: Anteil ALLER Hände eines Spielers ohne freiwillige Aktion gegen eine 3-Bet
+  caller4Bet: 0.03,  // Spieler, der den Open gecallt hat, gegen eine 3-Bet (Anteil seiner Call-Range)
+  last5Bet: 0.15,    // letzter Raiser (3-Bettor) gegen eine 4-Bet (Anteil seiner 3-Bet-Range)
+  other5Bet: 0.03,   // frühere Raiser oder Caller gegen eine 4-Bet+
+  cold5Bet: 0.005,   // ohne freiwillige Aktion gegen eine 4-Bet+
+  post3Bet: 0.06,    // postflop: Spieler, der auf dieser Straße schon gesetzt/erhöht hat, gegen einen Raise
+  postCold: 0.02,    // postflop: Spieler ohne Einsatz auf dieser Straße gegen einen Raise
+});
+
+/**
+ * Anteil der aktuellen Range eines Gegners, der gegen den eigenen Bet/Raise re-raist (0.3.0, Modellannahme mit Profilwerten
+ * im adaptiven Modell). Preflop je Rolle: gegen Open: 3-Bet-Anteil aller Hände (Limper: Limp-Raise); gegen 3-Bet: Eröffner
+ * 4-Bet-Anteil seiner Range (Kennzahl fourBetOpener), Caller und kalte Spieler kleine feste Anteile; gegen 4-Bet+: letzter
+ * Raiser 0,15, sonst klein. Postflop: Check-Raise (hat gecheckt), Raise gegen Bet (noch nicht gehandelt), gegen einen
+ * eigenen Raise feste Anteile.
  */
 function raiseShare(view, v, p, L) {
   if (view.street === 0) {
     const raises = countRaises(view);
-    const limped = view.actions.some((a) => a.st === 0 && a.seat === v.seat && a.type === 'call') && raises === 0;
-    if (raises === 0) return limped ? p.limpRaise ?? BASE.limpRaise : p.threeBet;
-    if (raises === 1) return p.fourBet ?? BASE.fourBet;
-    return 0.15;
+    const role = preflopRole(view, v);
+    if (raises === 0) return role === 'limper' ? p.limpRaise ?? BASE.limpRaise : p.threeBet;
+    if (raises === 1) return role === 'last' ? p.fourBet ?? BASE.fourBet : role === 'cold' ? RERAISE.cold4Bet : RERAISE.caller4Bet;
+    return role === 'last' ? RERAISE.last5Bet : role === 'cold' ? RERAISE.cold5Bet : RERAISE.other5Bet;
   }
-  const checked = view.actions.some((a) => a.st === view.street && a.seat === v.seat && a.type === 'check');
+  const st = view.actions.filter((a) => a.st === view.street);
+  const aggressive = st.some((a) => a.type === 'bet' || a.type === 'raise');
+  if (aggressive) return st.some((a) => a.seat === v.seat && (a.type === 'bet' || a.type === 'raise')) ? RERAISE.post3Bet : RERAISE.postCold;
+  const checked = st.some((a) => a.seat === v.seat && a.type === 'check');
   return checked ? Math.max(0.04, p.checkRaise) : p.raiseVsBet ?? BASE.raiseVsBet;
 }
 
@@ -641,7 +707,7 @@ function weightedQuantileSorted({ items, tot }, q) {
  * Anteil über der Schwelle im Mittel genau 1 − f beträgt. In 0.2.1 zählten alle gleich starken Hände mit; bei diskreten
  * Stärken (z. B. Flop, Klassen-Equity) war der Verteidigungs- bzw. Raise-Anteil dadurch systematisch zu groß.
  */
-function quantileThreshold(values, f) {
+function quantileThreshold(values, f, idxs = null) {
   const N = values.length;
   const k = Math.max(0, Math.min(N, (1 - f) * N)); // gewünschte Anzahl oberhalb
   if (k >= N) return { theta: -Infinity, q: 1 };
@@ -650,17 +716,37 @@ function quantileThreshold(values, f) {
   const v = s[Math.max(0, Math.min(N - 1, Math.floor(N - k)))];
   let greater = 0, equal = 0;
   for (let i = 0; i < N; i++) { if (s[i] > v) greater++; else if (s[i] === v) equal++; }
-  return { theta: v, q: equal ? Math.min(1, Math.max(0, (k - greater) / equal)) : 0 };
+  if (!equal) return { theta: v, q: 0 };
+  const need = Math.min(equal, Math.max(0, k - greater));
+  if (!idxs) return { theta: v, q: need / equal };
+  // Gleichstände je Stichprobe genau aufteilen (0.3.0, Nachtrag zu L-39): Schranke q zwischen den TIE_U-Werten der
+  // gleich starken Stichproben so, dass möglichst genau `need` von ihnen oberhalb liegen. Mit q = need/equal wich der
+  // realisierte Anteil bei wenigen gleich starken Kombinationen (z. B. KK in einer engen Range) deutlich ab.
+  const u = [];
+  for (let i = 0; i < N; i++) if (values[i] === v) u.push(TIE_U[idxs[i]]);
+  u.sort((a, b) => a - b);
+  const m = Math.round(need);
+  if (m <= 0) return { theta: v, q: 0 };
+  if (m >= u.length) return { theta: v, q: 1 };
+  return { theta: v, q: (u[m - 1] + u[m]) / 2 };
 }
 const TIE_U = Float64Array.from({ length: 1326 }, (_, i) => { const x = Math.sin((i + 1) * 12.9898) * 43758.5453; return x - Math.floor(x); });
 /** Liegt die Hand (Wert s0, Kombination idx) im oberen Anteil der Schwelle th? */
 const above = (s0, idx, th) => s0 > th.theta || (s0 === th.theta && TIE_U[idx] < th.q);
 
 /** Fold-Rate eines Gegners gegen einen eigenen Einsatz (Modellparameter je Situation). */
+/** Fold-Anteile ohne Profilkennzahl gegen eigene 3-Bets/4-Bets je Rolle (Annahmen; Prüfbefund B-4: in 0.2.0/0.3.0-Entwurf
+ * verteidigten kalte Spieler mit ≈ 35 % aller Hände gegen eine 3-Bet). */
+export const PRE_FOLD = Object.freeze({ cold3: 0.96, caller3: 0.75, limper3: 0.85, cold4: 0.985, caller4: 0.9, raiser4: 0.85 });
+
 function foldParam(view, v, p, facing) {
   if (view.street === 0) {
     const raises = view.actions.filter((a) => a.st === 0 && a.type === 'raise').length;
-    if (raises >= 1) return p.foldTo3Bet;
+    if (raises >= 1) {
+      const role = preflopRole(view, v);
+      if (raises === 1) return role === 'last' ? p.foldTo3Bet : role === 'cold' ? PRE_FOLD.cold3 : role === 'limper' ? PRE_FOLD.limper3 : PRE_FOLD.caller3;
+      return role === 'last' ? p.foldTo4Bet ?? BASE.foldTo4Bet : role === 'cold' ? PRE_FOLD.cold4 : role === 'raiser' ? PRE_FOLD.raiser4 : PRE_FOLD.caller4;
+    }
     if ((v.pos === 'SB' || v.pos === 'BB') && ['CO', 'BTN', 'SB'].includes(view.positions.get(view.hero))) return p.foldToSteal;
     return Math.max(0.5, 1 - (p.callOpen + p.threeBet));
   }

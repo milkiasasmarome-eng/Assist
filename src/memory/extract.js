@@ -19,6 +19,7 @@ export const STAT_DEFS = [
   { key: 'limpRaise', label: 'Limp-Raise', group: 'preflop', kind: 'rate', def: 'Nach eigenem Limp gegen einen Raise re-raist.' },
   { key: 'threeBet', label: '3-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen genau einen Raise. Gelegenheit: erste Entscheidung gegen den ersten Raise (nicht der Raiser selbst), nur wenn ein Raise erlaubt ist. Ein Limp-Reraise zählt bewusst mit (Zählung nach Raise-Nummer).' },
   { key: 'fourBet', label: '4-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen eine 3-Bet (nicht der 3-Bettor selbst), nur wenn ein Raise erlaubt ist.' },
+  { key: 'fourBetOpener', label: '4-Bet (Eröffner)', group: 'preflop', kind: 'rate', def: 'Eröffner re-raist gegen eine 3-Bet, nur wenn ein Raise erlaubt ist (0.3.0, Re-Raise-Modell; anders als 4-Bet ohne kalte Spieler).' },
   { key: 'fiveBet', label: '5-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen eine 4-Bet (nicht der 4-Bettor selbst), nur wenn ein Raise erlaubt ist.' },
   { key: 'foldTo3Bet', label: 'Fold to 3-Bet', group: 'preflop', kind: 'rate', def: 'Eröffner foldet gegen eine 3-Bet.' },
   { key: 'foldTo4Bet', label: 'Fold to 4-Bet', group: 'preflop', kind: 'rate', def: '3-Bettor foldet gegen eine 4-Bet.' },
@@ -136,6 +137,7 @@ export function extractHand(h) {
         f.faced3 = true;
         if (L.canRaise) inc(p, 'fourBet', t === 'raise');
         if (p === P.opener) inc(p, 'foldTo3Bet', t === 'fold');
+        if (p === P.opener && L.canRaise) inc(p, 'fourBetOpener', t === 'raise');
       }
       if (P.raises >= 3 && p !== P.fourBettor && !f.faced4) {
         f.faced4 = true;

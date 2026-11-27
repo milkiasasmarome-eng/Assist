@@ -18,7 +18,7 @@
 // Langzeitgedächtnis: Rohdaten, lifetime-Zähler, firstSeen und shown werden durch Pausen nie verändert.
 
 import { STAT_DEFS } from './extract.js';
-import { wilson, reliability, betaPosterior, lnBetaBinomialKernel } from '../math/statistics.js';
+import { wilson, reliability, betaPosterior, lnBetaBinomialKernel, betaInc } from '../math/statistics.js';
 
 export const PROFILE_VERSION = 2;
 export const DEFAULTS = {
@@ -36,25 +36,50 @@ export function pauseDiscount(gapMs, cfg = DEFAULTS) {
   return cfg.relevanceFloor + (1 - cfg.relevanceFloor) * Math.pow(0.5, days / cfg.halfLifeDays);
 }
 
-const W_GRID = Array.from({ length: 40 }, (_, j) => (j + 0.5) / 40);
+/**
+ * Prior-Zellen für w ~ Beta(a, b): 64 gleich breite Zellen mit exakter Masse (Differenz der Verteilungsfunktion) und
+ * bedingtem Mittel E[w | Zelle] = a/(a+b) · ΔI(a+1, b) / ΔI(a, b). Korrektur von Prüfbefund A-1: Die frühere Auswertung
+ * der Dichte an 40 Gitterpunkten verfälschte den Prior bei b < 1 (Pausen unter ≈ 5 Tagen, Singularität bei w = 1).
+ */
+const W_CELLS = 64;
+const priorCells = new Map();
+function cellsFor(a, b) {
+  const key = `${a.toFixed(9)}|${b.toFixed(9)}`;
+  let c = priorCells.get(key);
+  if (c) return c;
+  const m = a / (a + b);
+  c = [];
+  let F0 = 0, G0 = 0;
+  for (let j = 1; j <= W_CELLS; j++) {
+    const x = j / W_CELLS;
+    const F1 = j === W_CELLS ? 1 : betaInc(x, a, b), G1 = j === W_CELLS ? 1 : betaInc(x, a + 1, b);
+    const mass = F1 - F0;
+    if (mass > 1e-300) c.push({ lnMass: Math.log(mass), w: Math.min(x, Math.max((j - 1) / W_CELLS, (m * (G1 - G0)) / mass)) });
+    F0 = F1; G0 = G1;
+  }
+  if (priorCells.size > 500) priorCells.clear();
+  priorCells.set(key, c);
+  return c;
+}
 /**
  * Posterior-Mittel des Gewichts w älterer Beobachtungen (xo von no) gegeben neue Beobachtungen (xn von nn):
- * Prior w ~ Beta(κ·d, κ·(1 − d)) auf einem Gitter, Likelihood = Beta-Binomial(xn | nn, 1 + w·xo, 1 + w·(no − xo)).
- * Ohne neue Beobachtungen ist das Ergebnis exakt der Vorwert d.
+ * Prior w ~ Beta(κ·d, κ·(1 − d)) (Zellen mit exakter Masse), Likelihood = Beta-Binomial(xn | nn, 1 + w·xo, 1 + w·(no − xo)),
+ * ausgewertet am bedingten Mittel jeder Zelle. Das Ergebnis E[w | Daten] wird eingesetzt (keine Modellmittelung der Raten).
+ * Ohne neue Beobachtungen ist das Ergebnis der Vorwert d.
  */
 export function compatibilityWeight(xo, no, xn, nn, d, kappa = DEFAULTS.relevanceKappa) {
   if (no <= 0) return 1;
   if (nn <= 1e-9) return d;
-  const dd = Math.min(1 - 1e-3, Math.max(1e-3, d));
-  const a = kappa * dd, b = kappa * (1 - dd);
+  const dd = Math.min(1 - 1e-6, Math.max(1e-6, d));
+  const cells = cellsFor(kappa * dd, kappa * (1 - dd));
   let mx = -Infinity;
-  const lp = W_GRID.map((w) => {
-    const v = (a - 1) * Math.log(w) + (b - 1) * Math.log(1 - w) + lnBetaBinomialKernel(xn, nn, 1 + w * xo, 1 + w * (no - xo));
+  const lp = cells.map((c) => {
+    const v = c.lnMass + lnBetaBinomialKernel(xn, nn, 1 + c.w * xo, 1 + c.w * (no - xo));
     if (v > mx) mx = v;
     return v;
   });
   let s = 0, sw = 0;
-  for (let j = 0; j < W_GRID.length; j++) { const e = Math.exp(lp[j] - mx); s += e; sw += e * W_GRID[j]; }
+  for (let j = 0; j < cells.length; j++) { const e = Math.exp(lp[j] - mx); s += e; sw += e * cells[j].w; }
   return sw / s;
 }
 

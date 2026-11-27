@@ -86,12 +86,14 @@ async function makeHero(seed) {
     if (ml.source !== 'active') throw new Error(`ML-Modell nicht geladen (${ml.version}, ${ml.loadError || ml.reason})`);
   }
   let foldCalibration = null;
-  if (process.env.PAI_CAL !== '0') {
+  let reraise = process.env.PAI_RERAISE !== '0';
+  if (variant === 'pai-030') reraise = STANDARD.reraise !== false; // Standard 0.3.0 vollständig aus config.js
+  if (variant === 'pai-030' ? STANDARD.foldCalibration : process.env.PAI_CAL !== '0') {
     const cal = await import('../src/strategy/calibration.js');
     foldCalibration = cal.activeCalibrator();
   }
-  info = { engine: ENGINE_VERSION, mode, robustRule, ml: ml ? ml.version : null, reraise: process.env.PAI_RERAISE !== '0', calibration: foldCalibration ? foldCalibration.version : null };
-  return new PaiAgent({ mode, robustRule, selfId: 'hero', samples: SAMPLES, seed, log: true, ml, reraise: process.env.PAI_RERAISE !== '0', foldCalibration });
+  info = { engine: ENGINE_VERSION, mode, robustRule, ml: ml ? ml.version : null, reraise, calibration: foldCalibration ? foldCalibration.version : null };
+  return new PaiAgent({ mode, robustRule, selfId: 'hero', samples: SAMPLES, seed, log: true, ml, reraise, foldCalibration });
 }
 
 function riverErrors(hand, log, heroSeat) {
@@ -137,6 +139,7 @@ function reactions(hand, log, heroSeat, table, handNo) {
         rows.push({ pool: poolName, table, hand: handNo, seat: vb.seat, villain: hand.seats.find((s) => s.seat === vb.seat).player, ...cx, seat_: undefined,
           pBase: +vb.fold.toFixed(5), rBase: +vb.raise.toFixed(5), pAdapt: va ? +va.fold.toFixed(5) : null, rAdapt: va ? +va.raise.toFixed(5) : null,
           pRawBase: vb.pRaw, pCalBase: vb.pCal, pRawAdapt: va ? va.pRaw : null, pCalAdapt: va ? va.pCal : null, adapted: !!d.adapted,
+          vAdapted: va ? !!va.adapted : false, vMl: va ? !!va.ml : false, calAdapt: va ? va.cal : null,
           y: r.type === 'fold' ? 1 : 0, raise: r.type === 'raise' ? 1 : 0 });
       }
     }

@@ -7,7 +7,8 @@
 //  polar  PolarBot: polarisierte Bets (stark groß, Bluffs groß), mittlere Hände checken; gegen Bets callt er mittlere
 //         Hände abhängig von der Einsatzgröße (Potenzgesetz), Draws nach Pot Odds.
 //  tilt   TiltBot: ParamAgent-Grundtyp, nach einem Verlust ≥ tiltBB in einer Hand für tiltHands Hände aggressiver
-//         (Wechsel auf zweite Parametermenge) – zustandsabhängig, nicht stationär.
+//         (Wechsel auf zweite Parametermenge) – zustandsabhängig, nicht stationär. Das Handergebnis meldet der Simulator
+//         über handEnd() (0.3.0, B-10).
 //  spr    SprBot: Postflop abhängig vom Stack-zu-Pot-Verhältnis: niedriges SPR ⇒ Top Pair+ wird gestackt, hohes SPR ⇒
 //         Pot-Kontrolle; Preflop wie ein ParamAgent-Grundtyp.
 //  mimic  MimicBot: passt sich an – zählt Bets/Raises der Gegner über die Sitzung; je aggressiver der Tisch, desto
@@ -105,19 +106,19 @@ export class TiltBot {
   constructor(p, rng) {
     this.p = { type: 'tag', tiltType: 'maniac', tiltBB: 25, tiltHands: 40, ...p };
     this.calm = new ParamAgent(makeParams(this.p.type), rng); this.tilt = new ParamAgent(makeParams(this.p.tiltType), rng);
-    this.lastTs = null; this.startStack = null; this.prevStart = null; this.left = 0;
+    this.left = 0; this.triggers = 0;
   }
   setRng(rs) { this.calm.rng = rs; this.tilt.rng = rs; }
-  act(v) {
-    if (v.ts !== this.lastTs) {
-      const me = v.players.find((x) => x.seat === v.seat);
-      const start = me.stack + me.total; // Stack zu Handbeginn (Nachkauf zwischen Händen ändert den Vergleich nur nach oben)
-      if (this.startStack !== null && this.startStack - start >= this.p.tiltBB * v.bb) this.left = this.p.tiltHands;
-      else if (this.left > 0) this.left--;
-      this.startStack = start; this.lastTs = v.ts;
-    }
-    return (this.left > 0 ? this.tilt : this.calm).act(v);
+  /**
+   * Ergebnis der eigenen Hand (vom Simulator nach jeder Hand gemeldet, vor Nachkauf/Reset). Prüfbefund B-10: Die frühere
+   * Erkennung über den Stack zu Handbeginn übersah Verluste mit Nachkauf und hielt Resets nach Gewinnen für Verluste.
+   */
+  handEnd({ net, bb }) {
+    if (-net >= this.p.tiltBB * bb) { this.left = this.p.tiltHands; this.triggers++; }
+    else if (this.left > 0) this.left--;
   }
+  get tilted() { return this.left > 0; }
+  act(v) { return (this.left > 0 ? this.tilt : this.calm).act(v); }
 }
 
 export class SprBot {

@@ -66,14 +66,27 @@ test('V3-R2 Ohne längere Pause ist die Relevanz-Sicht identisch mit recent (kei
   }
 });
 
-test('V3-R3 Verträglichkeit: gleiches Verhalten ⇒ Gewicht steigt, anderes Verhalten ⇒ Gewicht fällt; ohne neue Daten = Vorwert', () => {
+test('V3-R3 Verträglichkeit: Posterior-Mittel gegen numerische Integration (scipy.integrate.quad), Monotonie, Randfälle', () => {
   assert.equal(compatibilityWeight(30, 300, 0, 0, 0.3), 0.3);
-  // Erwartung aus der Rechnung (L-01): Belege für "unverändert" wachsen nur logarithmisch (Occam-Faktor),
-  // Belege für "verändert" linear – das Gewicht steigt daher bei passenden Daten nur mäßig über den Vorwert.
-  assert.ok(compatibilityWeight(30, 300, 10, 100, 0.3) > 0.3);   // 10 % alt, 10 % neu ⇒ über dem Vorwert
-  assert.ok(compatibilityWeight(30, 300, 10, 100, 0.98) > 0.85);
-  assert.ok(compatibilityWeight(30, 300, 45, 100, 0.98) < 0.1);  // 10 % alt, 45 % neu ⇒ nahe 0
   assert.equal(compatibilityWeight(0, 0, 5, 10, 0.5), 1);
+  // Referenz: python3 (scipy.integrate.quad mit weight='alg', exakter Beta-Prior); Prüfbefund A-1 (0.3.0): die frühere
+  // Gitterauswertung lag bei d nahe 1 um ≈ 0,1 zu tief, die damalige Testerwartung war daran angepasst (L-38, korrigiert in L-47).
+  const REF = [
+    [30, 300, 0, 1e-08, 0.98, 0.9800000000006321],
+    [30, 300, 10, 100, 0.98, 0.9816141858357522],
+    [90, 300, 27, 90, 0.9908, 0.9914869633834403],
+    [30, 300, 14, 60, 0.6, 0.3942100960197581],
+    [90, 300, 135, 300, 0.6, 0.1899603538166581],
+    [30, 300, 60, 100, 0.98, 0.01651217034785251],
+    [100, 400, 25, 100, 0.25, 0.3391206779680709],
+    [60, 300, 12, 60, 0.9, 0.9062815543543675],
+    [5, 20, 1, 5, 0.5, 0.5367542761216312],
+  ];
+  for (const [xo, no, xn, nn, d, w] of REF) assert.ok(Math.abs(compatibilityWeight(xo, no, xn, nn, d) - w) < 2e-3, `${[xo, no, xn, nn, d]}: ${compatibilityWeight(xo, no, xn, nn, d)} statt ${w}`);
+  // passende Daten ⇒ Gewicht über dem Vorwert; widersprechende ⇒ nahe 0; kein Sprung bei der ersten neuen Beobachtung
+  assert.ok(compatibilityWeight(30, 300, 10, 100, 0.98) > 0.98);
+  assert.ok(compatibilityWeight(30, 300, 45, 100, 0.98) < 0.1);
+  assert.ok(Math.abs(compatibilityWeight(30, 300, 0.1, 1, 0.98) - 0.98) < 0.01);
 });
 
 test('V3-R4 Pause löscht nichts: lifetime, firstSeen und gezeigte Hände bleiben; Relevanz sinkt nur im Gewicht', () => {
@@ -129,12 +142,16 @@ test('V3-T2 Gezielte Muster: Grenzen und Korrektur der Auswahlverzerrung', () =>
 });
 
 test('V3-T3 Gelegenheiten: Limp/Check im ungeöffneten Pot passiv, Raise aggressiv; gegen einen Raise Call = flat', () => {
-  const base = { source: { ns: 'sim' }, seats: [{ seat: 0, player: 'x' }, { seat: 1, player: 'y' }, { seat: 2, player: 'z' }], shown: [{ seat: 0, cards: 'AhAd' }] };
-  const blinds = [{ st: 0, seat: 1, type: 'sb' }, { st: 0, seat: 2, type: 'bb' }];
-  assert.deepEqual(opportunities({ ...base, actions: [...blinds, { st: 0, seat: 0, type: 'call' }] }, 0), [{ pattern: 'limpPremium', passive: 1, cls: 'AA', premium: true }]);
-  assert.deepEqual(opportunities({ ...base, actions: [...blinds, { st: 0, seat: 0, type: 'raise' }] }, 0), [{ pattern: 'limpPremium', passive: 0, cls: 'AA', premium: true }]);
-  assert.deepEqual(opportunities({ ...base, actions: [...blinds, { st: 0, seat: 1, type: 'raise' }, { st: 0, seat: 0, type: 'call' }] }, 0), [{ pattern: 'flatPremium', passive: 1, cls: 'AA', premium: true }]);
-  assert.deepEqual(opportunities({ ...base, shown: [], actions: [...blinds, { st: 0, seat: 0, type: 'call' }] }, 0), [{ pattern: 'limpPremium', passive: 1, cls: null, premium: null }]);
+  // vollständige Handdaten (Prüfung der Raise-Möglichkeit über die Regel-Engine, A-4): Button 0, SB 1, BB 2, UTG 3
+  const base = { source: { ns: 'sim' }, game: { sb: 50, bb: 100, ante: 0 }, button: 0, seats: [0, 1, 2, 3].map((s) => ({ seat: s, player: 'xyzu'[s], stack: 10000 })), shown: [{ seat: 0, cards: 'AhAd' }] };
+  const blinds = [{ st: 0, seat: 1, type: 'sb', amount: 50, to: 50, allIn: false }, { st: 0, seat: 2, type: 'bb', amount: 100, to: 100, allIn: false }];
+  const a = (seat, type, amount, to) => ({ st: 0, seat, type, amount, to, allIn: false });
+  assert.deepEqual(opportunities({ ...base, actions: [...blinds, a(3, 'fold', 0, 0), a(0, 'call', 100, 100)] }, 0), [{ pattern: 'limpPremium', passive: 1, cls: 'AA', premium: true }]);
+  assert.deepEqual(opportunities({ ...base, actions: [...blinds, a(3, 'fold', 0, 0), a(0, 'raise', 250, 250)] }, 0), [{ pattern: 'limpPremium', passive: 0, cls: 'AA', premium: true }]);
+  assert.deepEqual(opportunities({ ...base, actions: [...blinds, a(3, 'raise', 250, 250), a(0, 'call', 250, 250)] }, 0), [{ pattern: 'flatPremium', passive: 1, cls: 'AA', premium: true }]);
+  assert.deepEqual(opportunities({ ...base, shown: [], actions: [...blinds, a(3, 'fold', 0, 0), a(0, 'call', 100, 100)] }, 0), [{ pattern: 'limpPremium', passive: 1, cls: null, premium: null }]);
+  // unvollständige oder regelwidrige Datensätze liefern keine Gelegenheit (vorsichtig)
+  assert.deepEqual(opportunities({ ...base, actions: [...blinds, { st: 0, seat: 0, type: 'call' }] }, 0), []);
 });
 
 test('V3-T4 Belastbare Schlussfolgerung erreicht das Range-Modell (Gewicht je Klasse), Hypothese allein nicht', () => {

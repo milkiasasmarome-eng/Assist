@@ -263,16 +263,21 @@ export function lnBetaBinomialKernel(x, n, a, b) { return lnBeta(a + x, b + n - 
  * P(sup_n E_n ≥ 1/α) ≤ α – auch bei fortlaufender Prüfung nach jeder Hand (kein "optional stopping").
  * E = ∫_{p0}^{1} p^k (1−p)^{n−k} dp / ((1 − p0) · p0^k (1 − p0)^{n−k})
  */
-export function eValueBernoulliGreater(k, n, p0) {
+export function eValueBernoulliGreater(k, n, p0) { return Math.exp(lnEValueBernoulliGreater(k, n, p0)); }
+
+/**
+ * ln E (siehe eValueBernoulliGreater), numerisch stabil (Prüfbefund A-9): der obere Tail 1 − I_{p0}(a, b) wird ohne
+ * Auslöschung berechnet. Im Bereich p0 ≥ (a+1)/(a+b+2) kürzen sich Betafunktion und Nenner exakt:
+ * ln E = ln p0 + ln(K(1 − p0; b, a) / b) mit dem Kettenbruch K; sonst ln E = ln B(a,b) + ln(1 − I_{p0}(a,b)) − ln Nenner.
+ */
+export function lnEValueBernoulliGreater(k, n, p0) {
   if (!(p0 > 0 && p0 < 1)) throw new Error('p0 muss in (0, 1) liegen');
-  if (n === 0) return 1;
+  if (n === 0) return 0;
   const a = k + 1, b = n - k + 1;
-  // ∫_{p0}^1 = B(a, b) · (1 − I_{p0}(a, b)); in Logarithmen gegen Unterlauf
-  const tail = 1 - betaInc(p0, a, b);
-  if (tail <= 0) return 0;
-  const lnNum = lnBeta(a, b) + Math.log(tail);
+  if (p0 >= (a + 1) / (a + b + 2)) return Math.log(p0) + Math.log(betaCf(1 - p0, b, a) / b);
+  const upper = 1 - betaInc(p0, a, b); // hier ist I_{p0}(a, b) klein genug, keine Auslöschung
   const lnDen = Math.log(1 - p0) + k * Math.log(p0) + (n - k) * Math.log(1 - p0);
-  return Math.exp(lnNum - lnDen);
+  return lnBeta(a, b) + Math.log(upper) - lnDen;
 }
 
 /**
