@@ -36,6 +36,7 @@ export const STAT_DEFS = [
   { key: 'foldToCbetTurn', label: 'Fold to Turn C-Bet', group: 'postflop', kind: 'rate', def: 'Fold gegen die Turn-C-Bet.' },
   { key: 'foldToCbetRiver', label: 'Fold to River C-Bet', group: 'postflop', kind: 'rate', def: 'Fold gegen die River-C-Bet.' },
   { key: 'checkRaise', label: 'Check-Raise', group: 'postflop', kind: 'rate', def: 'Raise nach eigenem Check auf derselben Straße. Gelegenheit: Bet nach eigenem Check (einmal je Straße), nur wenn ein Raise erlaubt ist.' },
+  { key: 'raiseVsBet', label: 'Raise gegen Bet', group: 'postflop', kind: 'rate', def: 'Postflop Raise als erste Reaktion auf die erste Bet einer Straße (ohne vorherigen eigenen Check auf dieser Straße), nur wenn ein Raise erlaubt ist (0.3.0, Re-Raise-Modell).' },
   { key: 'checkRaiseFlop', label: 'Check-Raise Flop', group: 'postflop', kind: 'rate', def: 'Wie Check-Raise, nur Flop.' },
   { key: 'donkFlop', label: 'Donk Bet Flop', group: 'postflop', kind: 'rate', def: 'Bet auf dem Flop vor dem Preflop-Aggressor, der noch im Pot ist und noch nicht gehandelt hat.' },
   { key: 'doubleBarrel', label: 'Double Barrel', group: 'postflop', kind: 'rate', def: 'Letzter Aggressor des Flops setzt am Turn erneut (unabhängig von Preflop-Aggression).' },
@@ -174,6 +175,7 @@ export function extractHand(h) {
         SS.facedCbet.add(p);
         inc(p, ['', 'foldToCbetFlop', 'foldToCbetTurn', 'foldToCbetRiver'][s], t === 'fold');
       }
+      if (!SS.checked.has(p) && facing && SS.bets === 1 && first && L.canRaise) inc(p, 'raiseVsBet', t === 'raise');
       if (SS.checked.has(p) && facing && !SS.crOpp.has(p) && L.canRaise) {
         SS.crOpp.add(p);
         inc(p, 'checkRaise', t === 'raise');

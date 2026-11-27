@@ -20,6 +20,9 @@ export class PaiAgent {
     this.ns = o.ns || 'sim';
     this.selfId = o.selfId || null;
     this.ml = o.ml || null;
+    this.robustRule = o.robustRule || 'v2';
+    this.reraise = o.reraise !== false;
+    this.foldCalibration = o.foldCalibration || null;
     this.profiles = new Map();
     // Gezielte Muster (0.3.0): nur belastbare Schlussfolgerungen gehen an die Engine (abschaltbar mit targeted: false)
     this.targetedOn = o.targeted !== false;
@@ -38,7 +41,7 @@ export class PaiAgent {
     const view = fromSimView(v, this.ns);
     let r;
     try {
-      r = decide(view, { mode: this.mode, profiles: this.profiles, hypotheses: this.hypotheses, samples: this.samples, seed: `${this.seed}:${v.ts}:${v.actions.length}`, ml: this.ml, now: v.ts });
+      r = decide(view, { mode: this.mode, profiles: this.profiles, hypotheses: this.hypotheses, samples: this.samples, seed: `${this.seed}:${v.ts}:${v.actions.length}`, ml: this.ml, now: v.ts, robustRule: this.robustRule, reraise: this.reraise, foldCalibration: this.foldCalibration });
     } catch (e) {
       this.invalid++;
       return v.legal.canCheck ? { type: 'check' } : { type: 'fold' };
@@ -50,7 +53,8 @@ export class PaiAgent {
     if (this.log) this.log.push({ ts: v.ts, idx: v.actions.length, street: v.street, action: r.action.type, label: r.best.label, toCall: v.legal.toCall, pot: v.legal.pot,
       // Fold-Vorhersage des Modells, das entschieden hat (Prüfrunde 3, V-M2)
       foldProb: chosen ? (r.adaptation && r.adaptation.applied && chosen.foldProbAdaptive != null ? chosen.foldProbAdaptive : chosen.foldProb) ?? null : null,
-      live: v.players.filter((p) => !p.folded && p.seat !== v.seat).map((p) => p.seat), adapted: r.adaptation.applied, benefit: r.adaptation.benefit });
+      live: v.players.filter((p) => !p.folded && p.seat !== v.seat).map((p) => p.seat), adapted: r.adaptation.applied, benefit: r.adaptation.benefit,
+      raiseProb: chosen ? chosen.raiseProb ?? null : null, reaction: r.reaction || null });
     return { type: r.action.type, to: r.action.to ?? undefined };
   }
 
