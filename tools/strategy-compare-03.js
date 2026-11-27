@@ -7,7 +7,7 @@ import { normalQuantile, tInterval } from '../src/math/statistics.js';
 
 
 const [dir, pool, handsArg, lineupsArg] = process.argv.slice(2);
-const VARIANTS = ['tag', 'pai-010', 'pai-020', 'pai-base', 'pai-adaptive', 'pai-robust', 'pai-ctx', 'pai-robust-ml', 'pai-ctx-ml'];
+const VARIANTS = ['tag', 'pai-010', 'pai-020', 'pai-base', 'pai-adaptive', 'pai-robust', 'pai-ctx', 'pai-robust-ml', 'pai-ctx-ml', 'pai-030', 'pai-031', 'pai-031-noml'];
 const res = {}, raw = {};
 for (const v of VARIANTS) {
   const f = join(dir, `${v}.json`);
@@ -23,7 +23,7 @@ const anyV = Object.values(res)[0];
   const bad = Object.entries(lens).filter(([, n]) => n !== want);
   if (bad.length) { console.error(`Rohreihen mit falscher Länge (erwartet ${want}): ${JSON.stringify(Object.fromEntries(bad))}`); process.exit(2); }
 }
-const HANDS = Number(handsArg || anyV.handsPerTable), TABLES = anyV.tables, LINEUPS = Number(lineupsArg || (pool === 'test3' ? 8 : pool === 'robstudy' ? 6 : 1));
+const HANDS = Number(handsArg || anyV.handsPerTable), TABLES = anyV.tables, LINEUPS = Number(lineupsArg || (pool === 'test3' || pool === 'test4' ? 8 : pool === 'robstudy' ? 6 : 1));
 
 // t-Intervall über Tische (Cluster): src/math/statistics.js `tInterval` (exaktes t-Quantil, Test V3-A1 gegen scipy).
 const tableMeans = (xs) => [...Array(TABLES)].map((_, t) => { const s = xs.slice(t * HANDS, (t + 1) * HANDS); return (s.reduce((a, b) => a + b, 0) / s.length) * 100; });
@@ -68,6 +68,9 @@ P('pai-ctx', 'pai-robust'); P('pai-ctx', 'pai-adaptive'); P('pai-robust', 'pai-a
 P('pai-robust-ml', 'pai-robust'); P('pai-ctx-ml', 'pai-ctx'); P('pai-ctx-ml', 'pai-robust-ml');
 for (const v of ['pai-robust', 'pai-ctx', 'pai-robust-ml', 'pai-ctx-ml']) { P(v, 'pai-020'); P(v, 'pai-010'); }
 P('pai-020', 'pai-010'); P('pai-base', 'pai-020');
+// Bestätigung 0.3.1 (test4, docs/STRATEGIE_VALIDIERUNG_0.3.1.md)
+P('pai-031', 'pai-030'); P('pai-031', 'pai-020'); P('pai-030', 'pai-020'); P('pai-031-noml', 'pai-030'); P('pai-031-noml', 'pai-020');
+for (const k of Object.keys(out.paired)) if (out.paired[k] === null) delete out.paired[k];
 
 if (pool === 'test3') {
   const C = out.criteria;
@@ -97,6 +100,23 @@ if (pool === 'test3') {
   C.K11 = Object.fromEntries(pai.map((v) => [v, res[v].riverCallFold]));
   const vt = pr('tag');
   C.K12 = vt ? { byLineup: vt.byLineup, positiveLineups: vt.byLineup.filter((x) => x > 0).length, of: LINEUPS, lineupCluster: vt.lineupCluster } : null;
+}
+if (pool === 'test4') {
+  // Präregistrierte Kriterien T1–T8 (docs/STRATEGIE_VALIDIERUNG_0.3.1.md)
+  const C = out.criteria;
+  const pai = Object.keys(res).filter((v) => v.startsWith('pai-'));
+  C.T1 = { passed: pai.every((v) => res[v].technical.invalidDecisions === 0 && res[v].technical.illegalActionAttempts === 0 && res[v].technical.chipErrors === 0) && Object.values(res).every((r) => r.technical.illegalActionAttempts === 0 && r.technical.chipErrors === 0) };
+  C.T2 = { passed: pai.every((v) => res[v].technical.decisionMs && res[v].technical.decisionMs.p95 <= 2000), p95: Object.fromEntries(pai.map((v) => [v, res[v].technical.decisionMs?.p95 ?? null])) };
+  const lohnt = (p) => !!(p && p.ci95[0] > 0 && p.lineupCluster && p.lineupCluster.ci95[0] > 0);
+  const t3 = out.paired['pai-031 − pai-030'];
+  C.T3 = { comparison: 'pai-031 − pai-030', ...pick(t3), decision: lohnt(t3) ? 'lohnt – Kandidat wird Standard 0.3.1' : 'nicht belegt – Standard bleibt 0.3.0' };
+  C.T4 = { comparison: 'pai-031 − pai-020', ...pick(out.paired['pai-031 − pai-020']) };
+  C.T5 = { comparison: 'pai-030 − pai-020 (Wiederholung K4)', ...pick(out.paired['pai-030 − pai-020']) };
+  C.T6 = { comparison: 'pai-031-noml − tag', ...pick(out.paired['pai-031-noml − tag']) };
+  C.T7 = { comparison: 'pai-030 − tag (Wiederholung K3)', ...pick(out.paired['pai-030 − tag']), alsoCandidate: pick(out.paired['pai-031 − tag']) };
+  const fa = res['pai-031'] && res['pai-031'].foldAll;
+  C.T8 = { variant: 'pai-031', ...fa, gap: fa ? +(fa.meanPredicted - fa.observed).toFixed(4) : null, calibrated: fa ? Math.abs(fa.meanPredicted - fa.observed) <= 0.05 : null, ece: out.variants['pai-031']?.foldCalibrationBins?.ece ?? null };
+  out.standard = { variant: lohnt(t3) ? 'pai-031' : 'pai-030' };
 }
 function pick(p) { return p ? { diff: p.diffBb100, ci95: p.ci95, verdict: p.verdict, batch250: p.batch250.ci95, lineupCluster: p.lineupCluster } : { missing: true }; }
 

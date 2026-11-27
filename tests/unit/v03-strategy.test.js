@@ -103,6 +103,17 @@ test('V3-F1 Neue Gegnerfamilien: keine Regelverstöße, Zustand bleibt über Hä
   assert.ok(a1 instanceof TiltBot);
 });
 
+test('V3-P2 Bestätigungspool test4: neue Spieler-IDs, kein Typ-/Parametersatz aus einem anderen Pool (auch nicht test3)', () => {
+  const ids = (pool, n) => [...Array(n)].flatMap((_, t) => pool(t).map((p) => p.id));
+  const others = new Set([...ids(POOLS.dev, 1), ...ids(POOLS.devshift, 1), ...ids(POOLS.test, 2), ...ids(POOLS.test2, 2), ...ids(POOLS03.dev03, 3), ...ids(POOLS03.val03, 2), ...ids(POOLS03.test3, 8), ...ids(POOLS03.robstudy, 6)]);
+  const t4 = ids(POOLS03.test4, 8);
+  assert.equal(new Set(t4).size, 40);
+  for (const id of t4) assert.ok(!others.has(id), `${id} kommt bereits vor`);
+  const sig = (p) => JSON.stringify({ t: p.type || p.family, p: p.params || {}, s: p.shiftTo || null, a: p.shiftAt || null });
+  const seen = new Set([...['dev03', 'val03', 'test3', 'robstudy'].flatMap((n) => [...Array(8)].flatMap((_, t) => POOLS03[n](t).map(sig))), ...[POOLS.dev, POOLS.devshift, POOLS.test, POOLS.test2].flatMap((P) => [0, 1].flatMap((t) => P(t).map(sig)))]);
+  for (let t = 0; t < 8; t++) for (const p of POOLS03.test4(t)) assert.ok(!seen.has(sig(p)), `test4 ${p.id} kommt vor`);
+});
+
 test('V3-P1 Pools: keine Spieler-ID in zwei Pools; test3 teilt keinen Typ-/Parametersatz mit Entwicklung oder Validierung', () => {
   const ids = (pool, n) => [...Array(n)].flatMap((_, t) => pool(t).map((p) => p.id));
   const sets = { dev: ids(POOLS.dev, 1), devshift: ids(POOLS.devshift, 1), test: ids(POOLS.test, 2), test2: ids(POOLS.test2, 2), dev03: ids(POOLS03.dev03, 3), val03: ids(POOLS03.val03, 2), test3: ids(POOLS03.test3, 8), robstudy: ids(POOLS03.robstudy, 6) };

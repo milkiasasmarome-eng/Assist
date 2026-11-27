@@ -76,5 +76,23 @@ const robstudy = (t) => {
 };
 export const ROBSTUDY_CATEGORIES = ['gleichbleibend', 'abrupter Wechsel', 'langsame Veränderung', 'seltene Muster', 'widersprüchliche Historie', 'neue Familien (Entwicklung)'];
 
-export const POOLS03 = { dev03, val03, test3, robstudy };
-export const LINEUPS03 = { dev03: 3, val03: 2, test3: 8, robstudy: 6 };
+// Bestätigungspool 0.3.1 (festgelegt am 27.11.2026 nach dem Ergebnis von test3 und VOR jeder Verwendung; Präregistrierung
+// docs/STRATEGIE_VALIDIERUNG_0.3.1.md). Neue Spieler-IDs, neue Parametersätze aller Familien und neue ParamAgent-Kombinationen;
+// kein Typ-/Parametersatz aus dev/devshift/test/test2/dev03/val03/test3/robstudy (Test V3-P2). Die Familien selbst sind bekannt
+// (eq, polar, tilt, spr, mimic): test4 prüft neue Gegner, keine neuen Gegnerarten. 8 Besetzungen (Tisch t ⇒ Besetzung t mod 8).
+const test4 = (t) => {
+  const sets = [
+    [familyPlayer('q1', 'spr', { type: 'calling', lowSpr: 3 }), familyPlayer('q2', 'eq', { open: 0.26, valueEq: 0.64, bluff: 0.16 }), { id: 'q3', type: 'lag', params: { threeBet: 0.11, post: { foldWeak: 0.5, bluff: 0.22 } } }, familyPlayer('q4', 'mimic', { type: 'nit', k: 1.4 }), { id: 'q5', type: 'fish', params: { callOpen: 0.36, post: { foldWeak: 0.32 } } }],
+    [familyPlayer('q6', 'polar', { type: 'tag', bluff: 0.3, callMed: 0.55 }), { id: 'q7', type: 'calling', params: { threeBet: 0.03, post: { foldWeak: 0.18, bluff: 0.06 } } }, familyPlayer('q8', 'tilt', { type: 'lag', tiltType: 'maniac', tiltBB: 20 }), { id: 'q9', type: 'nit', params: { callOpen: 0.12, post: { foldWeak: 0.82 } } }, familyPlayer('q10', 'spr', { type: 'maniac', lowSpr: 2.5, bluff: 0.2 })],
+    [{ id: 'q11', type: 'tag', params: { threeBet: 0.09, post: { cbet: 0.62, foldWeak: 0.6 } }, shiftAt: 900, shiftTo: { type: 'lag' } }, familyPlayer('q12', 'mimic', { type: 'calling', k: 2 }), familyPlayer('q13', 'eq', { open: 0.18, threeBet: 0.06, raiseEq: 0.86 }), { id: 'q14', type: 'maniac', params: { post: { foldWeak: 0.38, bluff: 0.36 } } }, familyPlayer('q15', 'polar', { type: 'fish', bluff: 0.25, gamma: 1.4 })],
+    [familyPlayer('q16', 'eq', { open: 0.4, bluff: 0.3, callMargin: -0.04 }), { id: 'q17', type: 'fish', params: { limp: 0.4, post: { foldWeak: 0.42, bluff: 0.14 } } }, familyPlayer('q18', 'spr', { type: 'nit', highSpr: 8 }), { id: 'q19', type: 'lag', params: { fourBet: 0.07, post: { checkRaise: 0.16, barrel: 0.62 } } }, familyPlayer('q20', 'mimic', { type: 'maniac', k: 0.8 })],
+    [{ id: 'q21', type: 'calling', params: { callOpen: 0.45, post: { foldWeak: 0.27 } } }, familyPlayer('q22', 'polar', { type: 'lag', bluff: 0.4, callMed: 0.45, big: 1.2 }), { id: 'q23', type: 'nit', params: { threeBet: 0.04, limpStrong: { prob: 0.6, classes: ['AA', 'KK', 'QQ'] } } }, familyPlayer('q24', 'tilt', { type: 'tag', tiltType: 'fish', tiltBB: 12 }), familyPlayer('q25', 'eq', { open: 0.22, valueEq: 0.62, size: 0.8 })],
+    [familyPlayer('q26', 'mimic', { type: 'lag', k: 1.3 }), { id: 'q27', type: 'tag', params: { post: { foldWeak: 0.52, bluff: 0.12, raiseStrong: 0.25 } } }, familyPlayer('q28', 'spr', { type: 'tag', lowSpr: 4.5, highSpr: 9 }), { id: 'q29', type: 'fish', shiftAt: 600, shiftTo: { type: 'calling' } }, familyPlayer('q30', 'polar', { type: 'nit', bluff: 0.15, callMed: 0.7 })],
+    [{ id: 'q31', type: 'maniac', params: { threeBet: 0.16, post: { foldWeak: 0.26 } } }, familyPlayer('q32', 'eq', { open: 0.3, threeBet: 0.09, valueEq: 0.68, raiseEq: 0.8 }), familyPlayer('q33', 'mimic', { type: 'fish', k: 1.6 }), { id: 'q34', type: 'nit', params: { post: { foldWeak: 0.72, foldMedBig: 0.22 } } }, familyPlayer('q35', 'spr', { type: 'calling', lowSpr: 6 })],
+    [familyPlayer('q36', 'tilt', { type: 'nit', tiltType: 'maniac', tiltBB: 22 }), { id: 'q37', type: 'lag', params: { callOpen: 0.3, post: { donk: 0.15, foldWeak: 0.6 } } }, familyPlayer('q38', 'polar', { type: 'calling', bluff: 0.08, callMed: 0.85 }), { id: 'q39', type: 'tag', params: { limp: 0.15, post: { cbet: 0.74, foldWeak: 0.62 } } }, familyPlayer('q40', 'eq', { open: 0.14, valueEq: 0.74, callMargin: 0.06 })],
+  ];
+  return sets[t % sets.length];
+};
+
+export const POOLS03 = { dev03, val03, test3, robstudy, test4 };
+export const LINEUPS03 = { dev03: 3, val03: 2, test3: 8, robstudy: 6, test4: 8 };

@@ -14,6 +14,8 @@
 //   pai-ctx            0.3.0 mit kontextabhängiger Robustheitsentscheidung (Regel 0.3, falls übernommen)
 //   pai-ctx-ml         wie pai-ctx, mit ML
 //   pai-030            0.3.0 Standard (Konfiguration in src/strategy/config.js)
+//   pai-031            Kandidat 0.3.1: wie pai-030 (ctx + ML), zusätzlich Kalibratoren base/adaptive (Kandidatendatei)
+//   pai-031-noml       Kandidat 0.3.1 ohne ML (ctx, Kalibratoren base/adaptive)
 // Zusätze per Umgebung: PAI_RERAISE=0 (Re-Raise-Modell aus), PAI_CAL=0 (Fold-Kalibrierung aus), PAI_SAMPLES (600)
 import { writeFileSync, appendFileSync } from 'node:fs';
 import { generate } from '../src/sim/generate.js';
@@ -75,6 +77,7 @@ async function makeHero(seed) {
   const { STANDARD } = await import('../src/strategy/config.js');
   let mode, ml = null, robustRule = 'v2', useMl = false;
   if (variant === 'pai-030') { mode = STANDARD.mode; robustRule = STANDARD.robustRule; useMl = STANDARD.ml; }
+  else if (variant === 'pai-031' || variant === 'pai-031-noml') { mode = 'robust'; robustRule = 'ctx'; useMl = variant === 'pai-031'; }
   else {
     mode = variant.includes('base') ? 'base' : variant.includes('adaptive') ? 'adaptive' : 'robust';
     if (variant.includes('ctx')) robustRule = 'ctx';
@@ -91,6 +94,11 @@ async function makeHero(seed) {
   if (variant === 'pai-030' ? STANDARD.foldCalibration : process.env.PAI_CAL !== '0') {
     const cal = await import('../src/strategy/calibration.js');
     foldCalibration = cal.activeCalibrator();
+  }
+  if (variant === 'pai-031' || variant === 'pai-031-noml') { // Kandidat 0.3.1: Kalibratoren base/adaptive zusätzlich (docs/STRATEGIE_VALIDIERUNG_0.3.1.md)
+    const cal = await import('../src/strategy/calibration.js');
+    const { default: CAND } = await import('../src/strategy/data/fold-calibration-0.3.1-kandidat.js');
+    foldCalibration = cal.makeCalibrator(CAND);
   }
   info = { engine: ENGINE_VERSION, mode, robustRule, ml: ml ? ml.version : null, reraise, calibration: foldCalibration ? foldCalibration.version : null };
   return new PaiAgent({ mode, robustRule, selfId: 'hero', samples: SAMPLES, seed, log: true, ml, reraise, foldCalibration });
