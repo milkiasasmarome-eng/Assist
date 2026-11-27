@@ -25,3 +25,16 @@ Keine Laufzeitabhängigkeiten. Testabhängigkeiten: `fake-indexeddb` (npm), `eva
 ## Meldung von Problemen
 
 Bitte als Issue im Repository melden.
+
+## PAI-App und Schnittstelle (0.2.0)
+
+- Die App läuft ohne Server; Daten liegen im Browserprofil (IndexedDB `pai-memory`, Einstellungen `pai-settings`).
+- Die Ereignis-Schnittstelle `pai-events-v1` nutzt `BroadcastChannel` derselben Herkunft. Auf GitHub Pages teilen sich alle
+  Repositorys unter `milkiasasmarome-eng.github.io` eine Herkunft: Jede Seite dieser Herkunft könnte Ereignisse senden.
+  PAI prüft jedes Ereignis (Positivliste aller Felder, Werte, Karten, Nachspielen mit der eigenen Regel-Engine) und
+  übernimmt nur regelkonforme Hände; eine erfundene, regelkonforme Hand kann so trotzdem ins Gedächtnis gelangen.
+  Deshalb dort keine fremden Inhalte veröffentlichen. Hände über die Schnittstelle sind in der Herkunft als
+  `pokertrainer-bridge` gekennzeichnet.
+- Die Schnittstelle ist einseitig: PAI sendet nichts an den Trainer. Ereignisse enthalten nur Wissen des Spielers.
+- Sicherungen (`pai-sicherung-*.json`) enthalten Rohdaten; sie sind von `.gitignore` erfasst und dürfen nicht in öffentliche
+  Repositorys gelangen.

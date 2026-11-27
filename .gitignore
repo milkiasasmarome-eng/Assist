@@ -7,3 +7,6 @@ tests/results/tmp/
 *.db
 __pycache__/
 *.pyc
+pai-sicherung-*.json
+pokertrainer-sicherung-*.json
+*.jsonl.gz

@@ -95,7 +95,9 @@ export function evaluateHypothesis(hyp, hands, { now = Date.now(), cfg = HYP_DEF
   const inSeq = [];
   const holdIn = [], holdOut = [];
   let unknown = 0, relevant = 0;
-  for (const hand of hands) {
+  // nach (ts, id) sortieren – die Entscheidungslogik setzt zeitliche Reihenfolge voraus (Prüfrunde 3, H-N1)
+  const ordered = [...hands].sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const hand of ordered) {
     for (const c of casesForHand(h, hand)) {
       if (c.group !== 'out') relevant++;
       if (c.outcome === null) { unknown++; continue; }
