@@ -33,7 +33,10 @@ const CALIB = calibIdx >= 0 ? args[calibIdx + 1] : null;
 const HANDS = Number(handsArg), TABLES = Number(tablesArg);
 const SAMPLES = Number(process.env.PAI_SAMPLES || 600);
 const ROOT020 = process.env.PAI_020_ROOT || '/home/claude/pai-0.2.0';
-const pool = POOLS03[poolName] || POOLS[poolName];
+const { POOLS04 } = await import('./pools-0.4.js');
+// Abschließende Testgruppe 0.4.0 (getrennt verwaltet, tools/pools-0.4-final.js); nur mit eingefrorenen Varianten verwenden
+const FINAL = poolName === 'test5' ? (await import('./pools-0.4-final.js')).TEST5 : null;
+const pool = FINAL || POOLS04[poolName] || POOLS03[poolName] || POOLS[poolName];
 if (!pool) throw new Error(`Unbekannter Pool ${poolName}`);
 
 class Pai010Agent {
