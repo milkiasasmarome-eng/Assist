@@ -11,7 +11,7 @@ import { scriptHand } from '../helpers.js';
 import { extractHand } from '../../src/memory/extract.js';
 import { OpponentMemory } from '../../src/memory/memory.js';
 import { MemoryBackend } from '../../src/memory/backends/memory.js';
-import { SqliteBackend } from '../../src/memory/backends/sqlite.js';
+import { SqliteBackend, encodeBody } from '../../src/memory/backends/sqlite.js';
 import { IndexedDbBackend } from '../../src/memory/backends/indexeddb.js';
 import { generate } from '../../src/sim/generate.js';
 import { canonical } from '../../src/core/hash.js';
@@ -189,10 +189,16 @@ test('D6: Manipulierte Rohdaten werden erkannt', async () => {
     assert.equal((await m.verify()).ok, true);
     const victim = hands.find((h) => h.result.showdown).id;
     const row = await b.getHand(victim);
-    b.db.prepare('UPDATE hands SET json = ? WHERE id = ?').run(row.json.replace('"showdown":true', '"showdown":false'), victim);
+    // 0.3.0: physisches Layout 2 (komprimierte Spalte body); Manipulation über den Kodierer des Speichers
+    b.db.prepare('UPDATE hands SET body = ? WHERE id = ?').run(encodeBody(row.json.replace('"showdown":true', '"showdown":false')), victim);
     const v = await m.verify();
     assert.deepEqual(v.hashErrors, [victim]);
     assert.equal(v.ok, false);
+    // beschädigte komprimierte Bytes werden ebenfalls als Prüfsummenfehler gemeldet (kein Absturz)
+    const other = hands.find((h) => h.id !== victim).id;
+    b.db.prepare('UPDATE hands SET body = ? WHERE id = ?').run(Buffer.from([1, 7, 7, 7, 7]), other);
+    const v2 = await m.verify();
+    assert.ok(v2.hashErrors.includes(other) && v2.hashErrors.includes(victim));
     await m.close();
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

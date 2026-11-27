@@ -294,12 +294,13 @@ export class OpponentMemory {
 
   async _verify({ profiles = true } = {}) {
     const report = { hands: 0, hashErrors: [], invalid: [], profileMismatches: [], missingProfiles: [], indexErrors: [], populationMismatch: false };
-    const ids = await this.b.allHandIds();
     const rebuilt = new Map();
     const handsOfKey = new Map();
     const pop = {};
-    for (const id of ids) {
-      const r = await this.b.getHand(id);
+    // Strom über alle Hände (SQLite: ohne alle IDs gleichzeitig im Speicher), sonst über die ID-Liste
+    const stream = this.b.iterHands ? this.b.iterHands() : (async function* (b) { for (const id of await b.allHandIds()) yield await b.getHand(id); })(this.b);
+    for await (const r of stream) {
+      const id = r.id;
       report.hands++;
       let h;
       try { h = JSON.parse(r.json); } catch { report.hashErrors.push(id); continue; }
@@ -330,6 +331,29 @@ export class OpponentMemory {
     }
     report.ok = !report.hashErrors.length && !report.invalid.length && !report.profileMismatches.length && !report.missingProfiles.length && !report.indexErrors.length && !report.populationMismatch;
     return report;
+  }
+
+  /**
+   * Systematische Stichprobe (Arbeitspaket 9): jedes k-te Profil (nach Schlüssel sortiert) vollständig aus seinen Rohdaten
+   * neu berechnen und mit dem gespeicherten vergleichen; Index-Reihenfolge prüfen. Für sehr große Speicher, in denen die
+   * vollständige Neuberechnung aller Profile zu viel Arbeitsspeicher bräuchte.
+   */
+  async verifySample({ every = 20 } = {}) {
+    return this._read(async () => {
+      const keys = (await this.b.allProfiles()).map((p) => p.key).sort();
+      const sample = keys.filter((_, i) => i % every === 0);
+      const report = { profiles: keys.length, sampled: sample.length, every, mismatches: [], indexErrors: [], hands: 0 };
+      for (const key of sample) {
+        const hands = await this.handsOf(key);
+        report.hands += hands.length;
+        for (let i = 1; i < hands.length; i++) if (byTsId(hands[i - 1], hands[i]) > 0) { report.indexErrors.push(key); break; }
+        const p = newProfile(key, hands[0]?.source.ns ?? key.split('/')[0], key.slice(key.indexOf('/') + 1));
+        for (const h of hands) { const o = [...extractHand(h).values()].find((x) => x.key === key); if (o) applyObservation(p, o, h, this.cfg); }
+        if (canonical(p) !== canonical(await this.b.getProfile(key))) report.mismatches.push(key);
+      }
+      report.ok = !report.mismatches.length && !report.indexErrors.length;
+      return report;
+    });
   }
 
   /**
@@ -365,6 +389,7 @@ export class OpponentMemory {
       const players = h.seats.filter((s) => !s.player.startsWith(TOMBSTONE)).map((s) => `${h.source.ns}/${s.player}`);
       await this.b.replaceHand({ id, ts: h.ts, hash: await contentHash(h), json, players });
     }
+    if (this.b.forgetPlayer) await this.b.forgetPlayer(key); // Spieler-Tabelle (SQLite-Layout 2): Schlüssel physisch entfernen
     await this._rebuild(); // Populationswerte (und bei remove-hands die Profile anderer Spieler) neu
     await this.b.setMeta('pendingDelete', null);
     await this.b.appendLog({ ts: Date.now(), kind: 'delete-player', mode, hands: ids.length });

@@ -458,7 +458,9 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
         let nd = 0;
         for (const x of S) if (!defendsRaw(rule, x.vh[vi])) nd++;
         const pRaw = nd / S.length;
-        const pCal = ctx.foldCalibration.predict(pRaw, calibrationContext(view, villains[vi], to, sz, villains.length, ip), vr === 'base' ? 'base' : 'adaptive');
+        // Kalibrator je Modell: Basis, adaptiv, adaptiv mit ML-Fold-Schätzung (jeweils nur, wenn validiert)
+        const which = vr === 'base' ? 'base' : ctx.ml ? 'adaptiveMl' : 'adaptive';
+        const pCal = ctx.foldCalibration.predict(pRaw, calibrationContext(view, villains[vi], to, sz, villains.length, ip), which);
         if (pCal == null || !Number.isFinite(pCal)) return;
         rule.pRaw = pRaw; rule.pCal = Math.min(0.98, Math.max(0.02, pCal));
         rule.score = (c) => (rule.eqVs ? rule.eqVs[COMBO_CLASS[c.idx]] : sOf(c));

@@ -9,6 +9,10 @@ import { Rng } from '../../src/core/rng.js';
 
 const [devFile, valFile] = process.argv.slice(2);
 const WRITE = process.argv.includes('--write');
+const opt = (k) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] : null; };
+// --only adaptive --as adaptiveMl --merge: Kalibrator für die adaptiven Vorhersagen MIT ML-Fold-Schätzung, in die
+// bestehende Datei übernehmen (eigene Daten: Läufe pai-robust-ml ohne Kalibrierung)
+const ONLY = opt('only'), AS = opt('as'), MERGE = process.argv.includes('--merge');
 const load = (f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const dev = load(devFile), val = load(valFile);
 const clampP = (p) => Math.min(1 - 1e-4, Math.max(1e-4, p));
@@ -114,7 +118,8 @@ function byContext(rows, ps, key) {
 
 const report = { tool: 'tools/calibration/fit.js', date: new Date().toISOString(), dev: { rows: dev.length, file: devFile }, val: { rows: val.length, file: valFile }, models: {} };
 const adopted = {};
-for (const [which, key] of [['base', 'pBase'], ['adaptive', 'pAdapt']]) {
+for (const [which0, key] of [['base', 'pBase'], ['adaptive', 'pAdapt']].filter(([w]) => !ONLY || w === ONLY)) {
+  const which = AS && which0 === ONLY ? AS : which0;
   const D = dev.filter((r) => r[key] != null), V = val.filter((r) => r[key] != null);
   // 1. Kreuzvalidierung nach Tisch auf dev03
   const tables = [...new Set(D.map((r) => r.table))].sort((a, b) => a - b);
@@ -157,8 +162,12 @@ for (const [which, key] of [['base', 'pBase'], ['adaptive', 'pAdapt']]) {
   if (accept) adopted[which] = model;
   process.stderr.write(`${which}: gewählt ${chosen}; val roh LL ${mRaw.logLoss.toFixed(4)} → ${mCal.logLoss.toFixed(4)}, Brier ${mRaw.brier.toFixed(4)} → ${mCal.brier.toFixed(4)}, ECE ${mRaw.ece.toFixed(4)} → ${mCal.ece.toFixed(4)}; Mittel ${mRaw.meanPredicted.toFixed(3)} → ${mCal.meanPredicted.toFixed(3)} (beobachtet ${mRaw.observed.toFixed(3)}); übernommen: ${accept}\n`);
 }
-writeFileSync('tests/results/v03/calibration-report.json', JSON.stringify(report, null, 1));
+writeFileSync(`tests/results/v03/calibration-report${AS ? `-${AS}` : ''}.json`, JSON.stringify(report, null, 1));
 if (WRITE) {
-  const data = Object.keys(adopted).length ? { adopted: true, version: `foldcal-0.3.0-${report.date.slice(0, 10)}`, method: Object.fromEntries(Object.entries(report.models).map(([k, v]) => [k, v.chosen])), models: adopted, fittedOn: 'dev03', validatedOn: 'val03' } : { adopted: false };
+  let data = Object.keys(adopted).length ? { adopted: true, version: `foldcal-0.3.0-${report.date.slice(0, 10)}`, method: Object.fromEntries(Object.entries(report.models).map(([k, v]) => [k, v.chosen])), models: adopted, fittedOn: 'dev03', validatedOn: 'val03' } : { adopted: false };
+  if (MERGE) {
+    const prev = (await import('../../src/strategy/data/fold-calibration.js?' + Date.now())).default;
+    if (prev.adopted) data = { ...prev, method: { ...prev.method, ...(data.method || {}) }, models: { ...prev.models, ...(data.models || {}) } };
+  }
   writeFileSync('src/strategy/data/fold-calibration.js', `// Erzeugt von tools/calibration/fit.js am ${report.date.slice(0, 10)} – nicht von Hand ändern.\n// Angepasst auf dev03, validiert auf val03 (Bericht: tests/results/v03/calibration-report.json).\nexport default ${JSON.stringify(data)};\n`);
 }

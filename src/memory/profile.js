@@ -25,6 +25,9 @@ export const DEFAULTS = {
   halfLifeHands: 300, halfLifeDays: 30, sessionGapMs: 4 * 3600 * 1000, priorStrength: 10, maxLines: 400,
   // Relevanz nach Pausen (0.3.0): neuer Abschnitt ab 12 h Pause, Untergrenze 0,2, Prior-Konzentration κ = 2
   epochMinGapMs: 12 * 3600 * 1000, relevanceFloor: 0.2, relevanceKappa: 2, maxEpochs: 100,
+  // Speicher (0.3.0, Arbeitspaket 9): im Profil nur die letzten maxShown aufgedeckten Hände (Gesamtzahl in shownTotal);
+  // alle aufgedeckten Hände bleiben in den Rohdaten und sind über handsOf() vollständig abrufbar.
+  maxShown: 100,
 };
 
 /** Vorwert des Gewichts älterer Beobachtungen nach einer Pause (in ms). */
@@ -83,7 +86,7 @@ export function newProfile(key, ns, playerId) {
     v: PROFILE_VERSION, key, ns, playerId, names: {}, self: false,
     firstSeen: null, lastSeen: null, lastHand: null, hands: 0, decisions: 0, sessions: 0, sessionStart: null,
     sources: {}, stats: {}, recent: {}, timed: {}, session: {}, rel: {}, epochs: [],
-    sizing: {}, lines: {}, linesOverflow: 0, shown: [], net: 0,
+    sizing: {}, lines: {}, linesOverflow: 0, shown: [], shownTotal: 0, net: 0,
   };
 }
 
@@ -130,7 +133,11 @@ export function applyObservation(p, obs, hand, cfg = DEFAULTS) {
     if (p.lines[obs.line] !== undefined || Object.keys(p.lines).length < cfg.maxLines) p.lines[obs.line] = (p.lines[obs.line] || 0) + 1;
     else p.linesOverflow++;
   }
-  if (obs.shown) p.shown.push(obs.shown);
+  if (obs.shown) {
+    p.shown.push(obs.shown);
+    p.shownTotal = (p.shownTotal || 0) + 1;
+    if (p.shown.length > cfg.maxShown) p.shown.splice(0, p.shown.length - cfg.maxShown);
+  }
   p.net += obs.net;
 }
 
@@ -204,7 +211,7 @@ export function viewProfile(p, population = {}, o = {}) {
     firstSeen: p.firstSeen, lastSeen: p.lastSeen, hands: p.hands, decisions: p.decisions, sessions: p.sessions,
     pause: { sinceLastSeenDays: +(Math.max(0, now - p.lastSeen) / 86400000).toFixed(3), epochs: (p.epochs || []).slice(-10) },
     sources: p.sources, stats, byPosition, sizing: p.sizing, lines: topLines(p.lines, 15), linesOverflow: p.linesOverflow,
-    shownCount: p.shown.length, shown: p.shown, net: p.net,
+    shownCount: p.shownTotal ?? p.shown.length, shown: p.shown, shownStoredInProfile: p.shown.length, net: p.net,
   };
 }
 
