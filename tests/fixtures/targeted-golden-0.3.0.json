@@ -1,0 +1,36 @@
+{
+ "tool": "tools/memory-power-04.js --golden",
+ "date": "2026-11-27T20:51:03.000Z",
+ "note": "Erzeugt mit src/patterns/targeted.js 0.3.0 (SHA-256 c020114a…), VOR der Ergänzung des Ausschluss-Status; Sicht = legacyView",
+ "every": 500,
+ "configs": [
+  {
+   "name": "S8-Referenz (fish, 85 %, 4 Klassen, gewinner)",
+   "seed": "S8",
+   "sha256": "0a2e088df9b301a7b50361380844b03c11c80619290a14248411a12c1c3992f4",
+   "final": "belastbar",
+   "flat": "beobachtet"
+  },
+  {
+   "name": "tag 50 % (alle Showdowns)",
+   "seed": "v4g-2",
+   "sha256": "06091ef5430c75cf73bb292415a54b1877baabbfdb6370940eafdca626e875f0",
+   "final": "belastbar",
+   "flat": "beobachtet"
+  },
+  {
+   "name": "fish ohne Muster (Verlierer zu 50 %)",
+   "seed": "v4g-3",
+   "sha256": "1eb49006cb9e7ff2b9dbc13534f4484fa8b1c1ccfffe5cc078e2bd8f2066034a",
+   "final": "beobachtet",
+   "flat": "beobachtet"
+  },
+  {
+   "name": "tag 85 % bis Hand 2.500, danach ohne Muster (gewinner)",
+   "seed": "v4g-4",
+   "sha256": "3c08e3a99d46dea26d01c9c92a0e993c3daa36c6d0c87ca33c385de46dbcd944",
+   "final": "Hypothese",
+   "flat": "beobachtet"
+  }
+ ]
+}
