@@ -3,10 +3,9 @@
 import { fromTrainerDecision } from '../strategy/view.js';
 import { decide } from '../strategy/engine.js';
 import { configFor } from '../strategy/config.js';
-import { activeCalibrator } from '../strategy/calibration.js';
+import { calibratorFor } from '../strategy/calibrators.js';
 
 // Konfiguration aus src/strategy/config.js: STANDARD mit funktionsfähigem ML-Modell, sonst der validierte Rückfall FALLBACK
-const CAL = activeCalibrator();
 /** Ist das übergebene ML-Objekt nutzbar (geladen, kompatibel)? Ein beschädigtes Modell liefert source !== 'active'. */
 const mlUsable = (ml) => !!(ml && typeof ml.predictFold === 'function' && (ml.source === undefined || ml.source === 'active'));
 
@@ -21,7 +20,7 @@ export function computeDecision(ev, o = {}) {
   const useMl = mlUsable(o.ml);
   const C = configFor(useMl);
   const hyps = o.hypotheses && C.targeted ? new Map(Object.entries(o.hypotheses)) : null;
-  const cal = C.foldCalibration && o.calibration !== false ? CAL : null;
+  const cal = o.calibration !== false ? calibratorFor(C) : null;
   const result = decide(view, { mode: ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : C.mode, profiles, samples, seed: String(ev.decisionId), explain: true, ml: useMl ? o.ml : null, extraTo: o.extraTo || null,
     hypotheses: hyps, now: o.now ?? (Number.isFinite(ev.ts) ? ev.ts : Date.now()), robustRule: o.robustRule || C.robustRule, reraise: C.reraise, foldCalibration: cal, features: C.features });
   // Zählt die belastbaren Muster, die das Range-Modell tatsächlich nutzt: nur Gegner noch im Pot, nicht im Basismodus (C-12)
