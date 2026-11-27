@@ -26,11 +26,24 @@ import { computePrior } from './build-prior.js';
 import { writeReport, updateDocResults } from './report.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+/** Bericht 0.3.0: Kennzahlen aller Modelle auf Kalibrierungs- und neuer Testgruppe, paarweise Vergleiche. */
+function renderV03(r) {
+  const f = (x, d = 4) => (typeof x === 'number' ? x.toFixed(d) : '–');
+  const L = ['# Modul F 0.3.0 – Validierung gegen neue Gegner (automatisch erzeugt)', '', `Lauf ${r.date}, Seed ${r.data.seed}. Training/Validierung: gestörte Grundtypen; Kalibrierung (Temperatur): Gruppe „calib“ (eq, polar, stark gestörte Grundtypen); abschließender Test: Gruppe „testNew“ (spr, mimic, tilt, eq/polar mit neuen Parametern) – nicht für Auswahl oder Kalibrierung verwendet.`, '',
+    '| Modell | LL bekannt | LL calib | LL neu | Brier neu | Genauigkeit neu | ECE neu | ΔLL neu gegen Bayes [95 %] |', '|---|---|---|---|---|---|---|---|'];
+  for (const [k, m] of Object.entries(r.models)) {
+    const d = r.pairwise.testNew.vsBayes[k];
+    L.push(`| ${k}${k === r.selection.selected ? ' **(gewählt)**' : ''} | ${f(m.metrics.testKnown.logLoss)} | ${f(m.metrics.calib.logLoss)} | ${f(m.metrics.testNew.logLoss)} | ${f(m.metrics.testNew.brier)} | ${f(m.metrics.testNew.accuracy * 100, 1)} % | ${f(m.metrics.testNew.ece)} | ${d ? `${f(d.delta)} [${f(d.lo)}; ${f(d.hi)}]` : '–'} |`);
+  }
+  L.push('', '## Neuronales Netz (mlp) gegen die anderen Modelle auf der neuen Testgruppe', '', '| Vergleich | ΔLL [95 %] | Spieler besser |', '|---|---|---|');
+  for (const [k, d] of Object.entries(r.pairwise.testNew.mlpVs)) L.push(`| mlp − ${k} | ${f(d.delta)} [${f(d.lo)}; ${f(d.hi)}] | ${d.playersBetter}/${d.players} |`);
+  return L.join('\n') + '\n';
+}
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] : d; };
 const flag = (k) => process.argv.includes(`--${k}`);
 const mode = arg('mode', 'dev');
-const outDir = mode === 'final' ? join(ROOT, 'tests/results/ml') : arg('out', join(tmpdir(), `pai-ml-${mode}`));
-const modelsDir = mode === 'final' ? join(ROOT, 'models') : join(outDir, 'models');
+const outDir = mode === 'final' ? join(ROOT, 'tests/results/ml') : mode === 'v03' ? join(ROOT, 'tests/results/ml-v03') : arg('out', join(tmpdir(), `pai-ml-${mode}`));
+const modelsDir = mode === 'final' || mode === 'v03' ? join(ROOT, 'models') : join(outDir, 'models');
 const only = arg('only', null); // Entwicklung: nur bestimmte Modelle (kommagetrennt)
 
 const T0 = performance.now(), CPU0 = process.cpuUsage();
@@ -41,7 +54,7 @@ const r6 = (x) => (typeof x === 'number' && Number.isFinite(x) ? Number(x.toPrec
 // ---------------------------------------------------------------- Vorbereitung
 mkdirSync(outDir, { recursive: true });
 if (existsSync(join(modelsDir, 'registry.json'))) {
-  if (!flag('replace') && mode === 'final') { console.error('models/registry.json existiert bereits. Abschlusslauf nur mit --replace (alte Modelldateien werden entfernt).'); process.exit(2); }
+  if (!flag('replace') && (mode === 'final' || mode === 'v03')) { console.error('models/registry.json existiert bereits. Abschlusslauf nur mit --replace (alte Modelldateien werden entfernt).'); process.exit(2); }
   for (const f of readdirSync(modelsDir)) if (f.endsWith('.json')) unlinkSync(join(modelsDir, f));
 }
 const hashes = {
@@ -60,7 +73,7 @@ log('Populations-Prior geprüft');
 const cfg = datasetConfig(mode);
 const keyOf = (id) => `sim/${id}`;
 const labels = new Map();
-for (const part of [cfg.main, cfg.unseen, cfg.shift]) for (const p of part.players) labels.set(keyOf(p.id), p.label);
+for (const part of [cfg.main, cfg.unseen, cfg.shift, cfg.calib, cfg.testNew].filter(Boolean)) for (const p of part.players) labels.set(keyOf(p.id), p.label);
 const shiftInfo = new Map(cfg.shift.players.filter((p) => p.shiftTo).map((p) => [keyOf(p.id), { from: p.type, to: p.shiftTo.type, at: p.shiftAt }]));
 const inSplit = (name) => { const s = new Set(Object.entries(cfg.main.split).filter(([, v]) => v === name).map(([id]) => keyOf(id))); return (k) => s.has(k); };
 const snapshotAt = cfg.snapshotHands;
@@ -73,7 +86,13 @@ const unseenSet = new Set(cfg.unseen.test.map(keyOf));
 const unseenRes = simulateRows({ ...cfg.unseen.gen, players: cfg.unseen.players }, { testUnseen: new RowBuilder({ include: (k) => unseenSet.has(k), snapshotAt }) });
 const shiftSet = new Set(cfg.shift.test.map(keyOf));
 const shiftRes = simulateRows({ ...cfg.shift.gen, players: cfg.shift.players }, { testShift: new RowBuilder({ include: (k) => shiftSet.has(k), snapshotAt, phaseOf: (k, hb) => (hb >= shiftInfo.get(k).at ? 1 : 0) }) });
-const DS = { ...mainRes.data, ...unseenRes.data, ...shiftRes.data };
+let calibRes = null, newRes = null;
+if (cfg.calib) {
+  const cSet = new Set(cfg.calib.test.map(keyOf)), nSet = new Set(cfg.testNew.test.map(keyOf));
+  calibRes = simulateRows({ ...cfg.calib.gen, players: cfg.calib.players }, { calib: new RowBuilder({ include: (k) => cSet.has(k), snapshotAt }) });
+  newRes = simulateRows({ ...cfg.testNew.gen, players: cfg.testNew.players }, { testNew: new RowBuilder({ include: (k) => nSet.has(k), snapshotAt }) });
+}
+const DS = { ...mainRes.data, ...unseenRes.data, ...shiftRes.data, ...(calibRes ? calibRes.data : {}), ...(newRes ? newRes.data : {}) };
 const datasets = {};
 for (const [name, ds] of Object.entries(DS)) {
   datasets[name] = { rows: ds.n, players: ds.players.length, hands: ds.hands, dropped: ds.dropped, hash: await datasetHash(ds), byStreet: [0, 1, 2, 3].map((s) => ds.st.reduce((a, v) => a + (v === s ? 1 : 0), 0)), playerKeys: ds.players };
@@ -108,7 +127,8 @@ for (const kind of order) {
   } else m = MODEL_KINDS[kind].train(DS.train, DS.val, CRITERIA.hyper[kind], { log, spec: DEFAULT_SPEC });
   const selection = m.selection || null, fit = m.fit || null;
   m = roundTrip(m);
-  const cal = calibrate(m, DS.val);
+  // 0.3.0: Temperatur auf der eigenen Kalibrierungsgruppe (andere Gegner als Training/Validierung), sonst auf val
+  const cal = calibrate(m, DS.calib || DS.val);
   m = roundTrip(m);
   const trainMs = performance.now() - t;
   trained[kind] = m;
@@ -117,7 +137,7 @@ for (const kind of order) {
 }
 
 // ---------------------------------------------------------------- Bewertung
-const SETS = ['val', 'testKnown', 'testUnseen', 'testShift'];
+const SETS = ['val', 'testKnown', 'testUnseen', 'testShift', ...(DS.calib ? ['calib', 'testNew'] : [])];
 const evals = {}, perPlayer = {};
 const strip = (ev) => { const { perPlayer: _p, ...rest } = ev; return JSON.parse(JSON.stringify(rest, (k, v) => r6(v))); };
 for (const [kind, m] of Object.entries(trained)) {
@@ -184,11 +204,17 @@ const selected = current;
 const pairwise = { vsBayes: {}, mlpVs: {} };
 for (const k of Object.keys(trained)) if (k !== 'bayes') pairwise.vsBayes[k] = { known: delta(k, 'bayes', 'testKnown'), unseen: delta(k, 'bayes', 'testUnseen'), shift: delta(k, 'bayes', 'testShift') };
 if (trained.mlp) for (const k of order.slice(0, order.indexOf('mlp'))) if (trained[k]) pairwise.mlpVs[k] = { known: delta('mlp', k, 'testKnown'), unseen: delta('mlp', k, 'testUnseen'), shift: delta('mlp', k, 'testShift') };
+// 0.3.0: abschließende neue Testgruppe – NUR berichtet, nicht für die Auswahl verwendet
+if (DS.testNew) {
+  pairwise.testNew = { vsBayes: {}, mlpVs: {}, selectedVsBayes: null };
+  for (const k of Object.keys(trained)) if (k !== 'bayes') pairwise.testNew.vsBayes[k] = delta(k, 'bayes', 'testNew');
+  if (trained.mlp) for (const k of Object.keys(trained)) if (k !== 'mlp') pairwise.testNew.mlpVs[k] = delta('mlp', k, 'testNew');
+}
 
 // ---------------------------------------------------------------- Modellregister
 const reg = await ModelRegistry.open(createFileStore(modelsDir));
-const metricsOf = (k) => ({ val: evals[k].val.logLoss, testKnown: pick(evals[k].testKnown), testUnseen: pick(evals[k].testUnseen), testShift: pick(evals[k].testShift), latency: latency[k] });
-function pick(e) { return { logLoss: e.logLoss, brier: e.brier, accuracy: e.accuracy, ece: e.ece, n: e.n }; }
+const metricsOf = (k) => ({ val: evals[k].val.logLoss, testKnown: pick(evals[k].testKnown), testUnseen: pick(evals[k].testUnseen), testShift: pick(evals[k].testShift), calib: pick(evals[k].calib), testNew: pick(evals[k].testNew), latency: latency[k] });
+function pick(e) { return e ? { logLoss: e.logLoss, brier: e.brier, accuracy: e.accuracy, ece: e.ece, n: e.n } : null; }
 const crit = { criteriaHash: hashes.criteria, criteriaVersion: CRITERIA.version };
 const base = await reg.register(trained.bayes, { baseline: true, datasetHash: datasetHashAll, metrics: metricsOf('bayes'), trainMs: info.bayes.trainMs, selection: info.bayes.selection, notes: 'Basismodell und Rückfallebene' });
 await reg.promote(base.id, { note: 'Basismodell' });
@@ -270,5 +296,6 @@ const result = {
 writeFileSync(join(outDir, 'compare.json'), JSON.stringify(result, null, 1));
 writeReport(result, join(outDir, 'REPORT.md'));
 if (mode === 'final') updateDocResults(result, join(ROOT, 'docs/module/F_Machine_Learning.md'));
+if (mode === 'v03') writeFileSync(join(outDir, 'NEUE_GEGNER.md'), renderV03(result));
 else writeFileSync(join(outDir, 'SUMMARY.md'), (await import('./report.js')).renderSummary(result));
 log(`fertig: ${join(outDir, 'compare.json')} (CPU ${result.cpuSeconds} s), gewählt: ${selected}`);
