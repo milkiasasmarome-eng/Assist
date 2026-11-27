@@ -182,23 +182,32 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
     const h2 = sim(`S7n-0-${days}-b`, { id: 'x', type: 'fish' }, 300, { startTs: back });
     let m = await OpponentMemory.open(new SqliteBackend(file));
     await m.ingest(h1);
-    const life1 = (await m.rawProfile(KEY)).stats.vpip.slice();
+    const life1All = structuredClone((await m.rawProfile(KEY)).stats);
+    const life1 = life1All.vpip.slice();
     await m.close();
     m = await OpponentMemory.open(new SqliteBackend(file)); // Neustart
     const atReturn = await m.profile(KEY, { now: back });
     const w = atReturn.stats.vpip.relevance.priorWeightOld;
-    b.push({ days, priorWeightOld: w, expected: pauseDiscount(back - h1[h1.length - 1].ts, PDEF), lifetimeUnchanged: canonical(atReturn.stats.vpip.x) === canonical(life1[0]) && atReturn.stats.vpip.n === life1[1] });
+    // Erwartung direkt aus der dokumentierten Formel d = 0,2 + 0,8 · 0,5^(Tage/30), nicht aus der geprüften Funktion (A-8)
+    const gapDays = (back - h1[h1.length - 1].ts) / DAY;
+    b.push({ days, priorWeightOld: w, expected: 0.2 + 0.8 * Math.pow(0.5, gapDays / 30), lifetimeUnchanged: canonical(atReturn.stats.vpip.x) === canonical(life1[0]) && atReturn.stats.vpip.n === life1[1] });
     await m.ingest(h2);
     const p = await m.rawProfile(KEY);
     const ids = new Set((await m.handsOf(KEY)).map((h) => h.id));
     const life2 = rateOf(h2, 'vpip');
     const sumX = life1[0] + h2.reduce((acc, h) => { const o = [...extractHand(h).values()].find((y) => y.key === KEY); return acc + (o && o.stats.vpip ? o.stats.vpip[0] : 0); }, 0);
+    // lifetime = Summe beider Phasen für ALLE Kennzahlen (A-8), Phase 2 unabhängig aus den erzeugten Händen gezählt
+    const sum2 = {};
+    for (const h of h2) { const o = [...extractHand(h).values()].find((y) => y.key === KEY); if (!o) continue; for (const [k, v] of Object.entries(o.stats)) { const t = sum2[k] || (sum2[k] = [0, 0]); t[0] += v[0]; t[1] += v[1]; } }
+    const keysAll = new Set([...Object.keys(life1All), ...Object.keys(sum2)]);
     const before = canonical(p);
     await m.rebuild();
     const after = canonical(await m.rawProfile(KEY));
     const ep = p.epochs.find((e) => Math.abs(e.gapDays - days) <= 0.01);
-    const profiles = (await m.players()).filter((x) => x.key === KEY).length;
-    a.push({ days, profiles, hands: p.hands, firstSeenOk: p.firstSeen === h1[0].ts, phase1Retrievable: h1.every((h) => ids.has(h.id)), lifetimeSum: p.stats.vpip[0] === sumX, rebuildIdentical: before === after, sessions: p.sessions, epoch: ep || null, newVpip: +life2.toFixed(3) });
+    // genau ein Profil für Spieler x (über alle Namensräume; A-8: der frühere Filter auf den vollen Schlüssel war inhaltsleer)
+    const profiles = (await m.players()).filter((x) => x.key.slice(x.key.indexOf('/') + 1) === 'x').length;
+    const allSum = [...keysAll].every((k) => { const e = [(life1All[k]?.[0] ?? 0) + (sum2[k]?.[0] ?? 0), (life1All[k]?.[1] ?? 0) + (sum2[k]?.[1] ?? 0)]; return canonical(p.stats[k] ?? [0, 0]) === canonical(e); });
+    a.push({ days, profiles, hands: p.hands, firstSeenOk: p.firstSeen === h1[0].ts, phase1Retrievable: h1.every((h) => ids.has(h.id)), lifetimeSum: p.stats.vpip[0] === sumX && allSum, lifetimeSumAllStats: allSum, rebuildIdentical: before === after, sessions: p.sessions, epoch: ep || null, newVpip: +life2.toFixed(3) });
     await m.close();
     rmSync(dir, { recursive: true, force: true });
   }
@@ -311,7 +320,7 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
 }
 {
   // S12 Mehrfache Pausen
-  const relE = [], lastE = [];
+  const relE = [], lastE = [], allSeeds = [];
   let checks = null;
   for (let s = 1; s <= SEEDS; s++) {
     let hs = sim(`S12-${s}-0`, { id: 'x', type: 'nit' }, 600, { startTs: t0 });
@@ -320,9 +329,12 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
     const p = profileOf(hs);
     const v = viewProfile(p).stats.vpip;
     relE.push(Math.abs(v.relevance.rate - truth.nit)); lastE.push(Math.abs(rateOf(last, 'vpip') - truth.nit));
-    if (s === 1) checks = { hands: p.hands, lifetimeN: p.stats.vpip[1], sumN: hs.reduce((a, h) => { const o = [...extractHand(h).values()].find((y) => y.key === KEY); return a + (o && o.stats.vpip ? o.stats.vpip[1] : 0); }, 0), epochs: p.epochs.filter((e) => e.gapDays >= 89).length, mergedWeights: p.epochs.filter((e) => e.gapDays >= 89).map((e) => e.mergedWeight) };
+    // Prüfung für jeden Seed (A-8: vorher nur Seed 1)
+    const c = { hands: p.hands, lifetimeN: p.stats.vpip[1], sumN: hs.reduce((a, h) => { const o = [...extractHand(h).values()].find((y) => y.key === KEY); return a + (o && o.stats.vpip ? o.stats.vpip[1] : 0); }, 0), epochs: p.epochs.filter((e) => e.gapDays >= 89).length, mergedWeights: p.epochs.filter((e) => e.gapDays >= 89).map((e) => e.mergedWeight) };
+    if (s === 1) checks = c;
+    allSeeds.push(c.lifetimeN === c.sumN && c.epochs === 4);
   }
-  R3.S12 = { ...checks, maeRelevance: +mean(relE).toFixed(4), maeLastPhaseOnly: +mean(lastE).toFixed(4), passed: checks.lifetimeN === checks.sumN && checks.epochs === 4 && mean(relE) < mean(lastE) };
+  R3.S12 = { ...checks, seedsOk: allSeeds.filter(Boolean).length, of: SEEDS, maeRelevance: +mean(relE).toFixed(4), maeLastPhaseOnly: +mean(lastE).toFixed(4), passed: allSeeds.every(Boolean) && mean(relE) < mean(lastE) };
 }
 {
   // S13 Keine Löschung durch Pause oder Pflege
@@ -352,7 +364,10 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
     const mo = await old.OpponentMemory.open(new oldSql.SqliteBackend(file));
     await mo.ingest(hs);
     const oldRaw = (await mo.rawProfile(KEY)).stats;
-    const oldHashes = (await mo.handsOf(KEY)).length;
+    // Rohdaten-Hashes vor der Migration (A-5: das Kriterium verlangt Anzahl UND Hashes unverändert)
+    const oldIds = await mo.b.allHandIds();
+    const oldHashList = []; for (const id of oldIds) oldHashList.push([id, (await mo.b.getHand(id)).hash]);
+    const oldHashes = oldIds.length;
     await mo.close();
     let backup = null;
     const m = await OpponentMemory.open(new SqliteBackend(file), { onBeforeMigration: (b) => { backup = b; } });
@@ -362,10 +377,13 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
     // Vergleich über die Kennzahlen von 0.2.0 (0.3.0 ergänzt raiseVsBet; L-42: Prüfcode nach dem ersten Lauf präzisiert)
     const same = Object.keys(oldRaw).every((k) => canonical(oldRaw[k]) === canonical(p.stats[k]));
     const added = Object.keys(p.stats).filter((k) => !(k in oldRaw));
-    res = { storeVersion: sv, backupHands: backup ? backup.payload.hands.length : 0, rawHands: (await m.handsOf(KEY)).length, oldRawHands: oldHashes, lifetimeEqual: same, newStatKeys: added, hasRelevance: !!(p.rel && p.rel.vpip), verifyOk: v.ok };
+    const newIds = await m.b.allHandIds();
+    const newHashList = []; for (const id of newIds) newHashList.push([id, (await m.b.getHand(id)).hash]);
+    const hashesEqual = canonical(oldHashList) === canonical(newHashList);
+    res = { storeVersion: sv, backupHands: backup ? backup.payload.hands.length : 0, rawHands: newIds.length, oldRawHands: oldHashes, hashesEqual, lifetimeEqual: same, newStatKeys: added, hasRelevance: !!(p.rel && p.rel.vpip), verifyOk: v.ok };
     await m.close();
     rmSync(dir, { recursive: true, force: true });
-    res.passed = res.storeVersion === 2 && res.backupHands === 600 && res.rawHands === 600 && res.lifetimeEqual && res.hasRelevance && res.verifyOk;
+    res.passed = res.storeVersion === 2 && res.backupHands === res.oldRawHands && res.rawHands === res.oldRawHands && res.hashesEqual && res.lifetimeEqual && res.hasRelevance && res.verifyOk;
   } catch (e) { res = { error: e.message, passed: false }; }
   R3.S14 = res;
 }

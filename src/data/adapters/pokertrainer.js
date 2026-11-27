@@ -25,7 +25,11 @@ export function fromPokerTrainerBackup(json, { file = null, importedAt = Date.no
   if (!isPokerTrainerBackup(json)) throw new Error('Keine PokerTrainer-Sicherung (format "PokerTrainer-Backup" erwartet)');
   if (json.version !== 2 && json.version !== 3) throw new Error(`Nicht unterstützte Version ${json.version} (unterstützt: 2, 3)`);
   const hands = [], errors = [];
+  let training = 0;
   json.payload.hands.forEach((rec, index) => {
+    // Trainingshände (gescriptete Situationen mit ausgewählten Bot-Aktionen) sind kein Spielverhalten der Gegner und werden
+    // nicht übernommen – wie die Schnittstelle, die sie ebenfalls nicht sendet (Prüfbefund C-7).
+    if (rec && rec.training != null) { training++; return; }
     try {
       const h = convertHand(rec, { app: json.app, file, importedAt });
       const v = validateHand(h);
@@ -35,7 +39,7 @@ export function fromPokerTrainerBackup(json, { file = null, importedAt = Date.no
       errors.push({ index, id: rec && rec.id ? String(rec.id).slice(0, 80) : null, error: e.message });
     }
   });
-  return { hands, errors, meta: { format: json.format, version: json.version, app: json.app, exported: json.exported, total: json.payload.hands.length } };
+  return { hands, errors, meta: { format: json.format, version: json.version, app: json.app, exported: json.exported, total: json.payload.hands.length, trainingSkipped: training } };
 }
 
 const SAFE_NAME = (s) => String(s ?? '').replace(/[^\p{L}\p{N} .'\-]/gu, '').slice(0, 40);

@@ -203,6 +203,29 @@ export async function targetedFor(memory, key, cfg) {
   return { report: t.report(), conclusions: t.conclusions() };
 }
 
+/**
+ * Inkrementelle Variante für die Oberfläche und den Coach (Prüfbefund C-6): Der Tracker je Spieler wird nur um neue Hände
+ * fortgeschrieben (Hände-IDs in Reihenfolge (ts, id)); bei Löschungen oder verspäteten älteren Händen vollständiger Neuaufbau.
+ * Ergebnis identisch mit targetedFor (Test V3-C6). cache: Map key → {t, n, lastId}.
+ */
+export async function targetedIncremental(memory, key, cache, cfg) {
+  const ids = await memory.b.handIdsOf(key);
+  let e = cache.get(key);
+  if (e && (ids.length < e.n || (e.n > 0 && ids[e.n - 1] !== e.lastId))) e = null;
+  if (!e) e = { t: new TargetedTracker(key, cfg), n: 0, lastId: null };
+  for (let i = e.n; i < ids.length; i++) {
+    const r = await memory.b.getHand(ids[i]);
+    let h = null;
+    try { h = r ? JSON.parse(r.json) : null; } catch { h = null; }
+    if (!h) continue;
+    if (h.ts < e.t.lastTs) { cache.delete(key); const full = trackPlayer(await memory.handsOf(key), key, cfg); cache.set(key, { t: full, n: ids.length, lastId: ids[ids.length - 1] }); return { report: full.report(), conclusions: full.conclusions() }; }
+    e.t.observe(h);
+  }
+  e.n = ids.length; e.lastId = ids.length ? ids[ids.length - 1] : null;
+  cache.set(key, e);
+  return { report: e.t.report(), conclusions: e.t.conclusions() };
+}
+
 export function trackPlayer(hands, key, cfg) {
   const t = new TargetedTracker(key, cfg);
   const ordered = [...hands].sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

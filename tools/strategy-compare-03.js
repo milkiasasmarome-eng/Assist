@@ -16,6 +16,13 @@ for (const v of VARIANTS) {
   raw[v] = JSON.parse(readFileSync(join(dir, `${v}.raw.json`), 'utf8'));
 }
 const anyV = Object.values(res)[0];
+// Prüfbefund A-7: gleich lange Rohreihen erzwingen (sonst stillschweigend NaN ⇒ „nicht unterscheidbar“)
+{
+  const lens = Object.fromEntries(Object.entries(raw).map(([v, r]) => [v, r.length]));
+  const want = anyV.tables * anyV.handsPerTable;
+  const bad = Object.entries(lens).filter(([, n]) => n !== want);
+  if (bad.length) { console.error(`Rohreihen mit falscher Länge (erwartet ${want}): ${JSON.stringify(Object.fromEntries(bad))}`); process.exit(2); }
+}
 const HANDS = Number(handsArg || anyV.handsPerTable), TABLES = anyV.tables, LINEUPS = Number(lineupsArg || (pool === 'test3' ? 8 : pool === 'robstudy' ? 6 : 1));
 
 // t-Intervall über Tische (Cluster): src/math/statistics.js `tInterval` (exaktes t-Quantil, Test V3-A1 gegen scipy).
@@ -66,14 +73,17 @@ if (pool === 'test3') {
   const C = out.criteria;
   const pai = Object.keys(res).filter((v) => v.startsWith('pai-'));
   C.K1 = { passed: pai.every((v) => res[v].technical.invalidDecisions === 0 && res[v].technical.illegalActionAttempts === 0 && res[v].technical.chipErrors === 0) && Object.values(res).every((r) => r.technical.illegalActionAttempts === 0 && r.technical.chipErrors === 0) };
-  C.K2 = { passed: pai.every((v) => !res[v].technical.decisionMs || res[v].technical.decisionMs.p95 <= 2000), p95: Object.fromEntries(pai.map((v) => [v, res[v].technical.decisionMs?.p95 ?? null])) };
+  // K2 nur bestanden, wenn für jede PAI-Variante Zeiten gemessen wurden (Prüfbefund A-7, Nachtrag 1)
+  C.K2 = { passed: pai.every((v) => res[v].technical.decisionMs && res[v].technical.decisionMs.p95 <= 2000), p95: Object.fromEntries(pai.map((v) => [v, res[v].technical.decisionMs?.p95 ?? null])) };
+  // Übernahmeregeln K6/K8 (Nachtrag 1, M-4): untere Grenze > 0 über Tische UND über die 8 Besetzungen
+  const lohnt = (p) => !!(p && p.ci95[0] > 0 && p.lineupCluster && p.lineupCluster.ci95[0] > 0);
   const k6 = out.paired['pai-ctx − pai-robust'];
-  const rule = k6 && k6.ci95[0] > 0 ? 'ctx' : 'v2';
-  C.K6 = { comparison: 'pai-ctx − pai-robust', ...k6 && { diff: k6.diffBb100, ci95: k6.ci95 }, decision: rule === 'ctx' ? 'lohnt – Regel ctx wird Standard' : 'nicht belegt – Regel v2 bleibt Standard' };
+  const rule = lohnt(k6) ? 'ctx' : 'v2';
+  C.K6 = { comparison: 'pai-ctx − pai-robust', ...k6 && { diff: k6.diffBb100, ci95: k6.ci95, lineupCluster: k6.lineupCluster }, decision: rule === 'ctx' ? 'lohnt – Regel ctx wird Standard' : 'nicht belegt – Regel v2 bleibt Standard' };
   const base = rule === 'ctx' ? 'pai-ctx' : 'pai-robust', mlv = `${base}-ml`;
   const k8 = out.paired[`${mlv} − ${base}`];
-  const ml = !!(k8 && k8.ci95[0] > 0);
-  C.K8 = { comparison: `${mlv} − ${base}`, ...k8 && { diff: k8.diffBb100, ci95: k8.ci95 }, decision: ml ? 'lohnt – ML bleibt Standard' : 'nicht belegt – ML optional (aus)' };
+  const ml = lohnt(k8);
+  C.K8 = { comparison: `${mlv} − ${base}`, ...k8 && { diff: k8.diffBb100, ci95: k8.ci95, lineupCluster: k8.lineupCluster }, decision: ml ? 'lohnt – ML bleibt Standard' : 'nicht belegt – ML optional (aus)' };
   const std = ml ? mlv : base;
   out.standard = { variant: std, robustRule: rule, ml };
   const pr = (b) => out.paired[`${std} − ${b}`] || (b === std ? null : paired(std, b));

@@ -110,7 +110,7 @@ export function newProfile(key, ns, playerId) {
   return {
     v: PROFILE_VERSION, key, ns, playerId, names: {}, self: false,
     firstSeen: null, lastSeen: null, lastHand: null, hands: 0, decisions: 0, sessions: 0, sessionStart: null,
-    sources: {}, stats: {}, recent: {}, timed: {}, session: {}, rel: {}, epochs: [],
+    sources: {}, stats: {}, recent: {}, timed: {}, session: {}, rel: {}, epochs: [], epochsTotal: 0,
     sizing: {}, lines: {}, linesOverflow: 0, shown: [], shownTotal: 0, net: 0,
   };
 }
@@ -178,6 +178,7 @@ function startEpoch(p, gapMs, ts, cfg) {
     if (no > 0 && nn > 0) weights.push(w);
     V[0] = w * xo + xn; V[1] = w * no + nn; V[2] = 0; V[3] = 0; V[4] = p.hands; V[5] = d;
   }
+  p.epochsTotal = (p.epochsTotal || 0) + 1; // Gesamtzahl (die Liste hält nur die letzten maxEpochs; Prüfbefund C-11)
   p.epochs.push({ ts, gapDays: +(gapMs / 86400000).toFixed(3), prior: +d.toFixed(4), mergedWeight: weights.length ? +(weights.reduce((a, b) => a + b, 0) / weights.length).toFixed(4) : null });
   if (p.epochs.length > cfg.maxEpochs) p.epochs.splice(0, p.epochs.length - cfg.maxEpochs);
 }
@@ -234,7 +235,7 @@ export function viewProfile(p, population = {}, o = {}) {
   return {
     key: p.key, ns: p.ns, playerId: p.playerId, names: p.names, self: p.self,
     firstSeen: p.firstSeen, lastSeen: p.lastSeen, hands: p.hands, decisions: p.decisions, sessions: p.sessions,
-    pause: { sinceLastSeenDays: +(Math.max(0, now - p.lastSeen) / 86400000).toFixed(3), epochs: (p.epochs || []).slice(-10) },
+    pause: { sinceLastSeenDays: +(Math.max(0, now - p.lastSeen) / 86400000).toFixed(3), epochs: (p.epochs || []).slice(-10), total: p.epochsTotal ?? (p.epochs || []).length },
     sources: p.sources, stats, byPosition, sizing: p.sizing, lines: topLines(p.lines, 15), linesOverflow: p.linesOverflow,
     shownCount: p.shownTotal ?? p.shown.length, shown: p.shown, shownStoredInProfile: p.shown.length, net: p.net,
   };

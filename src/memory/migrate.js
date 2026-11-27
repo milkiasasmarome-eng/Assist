@@ -1,5 +1,6 @@
 // Migrationen des Speicherformats. Jede Migration: { from, to, description, up(backend) }.
-// Vor jeder Migration erstellt OpponentMemory.open eine vollständige Sicherung (onBeforeMigration).
+// Vor jeder Migration übergibt OpponentMemory.open eine vollständige Rohdatensicherung an den Rückruf onBeforeMigration
+// (die Browser-App hält sie zum Herunterladen bereit; Node-Werkzeuge speichern sie als Datei).
 //
 // Version 1 ist das erste veröffentlichte Format; Migrationen kommen hinzu, sobald sich das Format ändert.
 // Version 0 = Speicher mit Händen, aber ohne Versionskennung (z. B. von Hand befüllt): wird als 1 übernommen,

@@ -55,7 +55,11 @@ jobs:
           node-version: 22
       - run: npm ci
       - name: Referenzzweig 0.2.0 für den Migrationstest S14
-        run: git fetch --depth 1 origin referenz/v0.2.0 && git worktree add "$RUNNER_TEMP/pai-0.2.0" FETCH_HEAD && ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/pai-0.2.0/node_modules"
+        run: |
+          # Referenzstand 0.2.0 = Commit 8f64825 (Zweig referenz/v0.2.0, falls übertragen, sonst entwicklung/0.2.0; Prüfbefund C-5)
+          git fetch --depth 1 origin referenz/v0.2.0 || git fetch --depth 1 origin entwicklung/0.2.0
+          test "$(git rev-parse FETCH_HEAD)" = 8f64825590f621fd3fc34536fcb1522647d5a83f
+          git worktree add "$RUNNER_TEMP/pai-0.2.0" FETCH_HEAD && ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/pai-0.2.0/node_modules"
       - run: PAI_020_ROOT="$RUNNER_TEMP/pai-0.2.0" node tools/memory-scenarios.js /tmp/memory-scenarios.json
       - run: node -e "const r=require('/tmp/memory-scenarios.json'); if (r.definition030.passed !== r.definition030.total) { console.error('0.3.0-Szenarien nicht alle bestanden'); process.exit(1); }"
       - run: node tools/benchmark-reference.js --verify

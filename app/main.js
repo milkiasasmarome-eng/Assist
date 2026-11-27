@@ -13,7 +13,7 @@ import { extractHand } from '../src/memory/extract.js';
 import { PROFILE_VERSION } from '../src/memory/profile.js';
 import { STANDARD } from '../src/strategy/config.js';
 import { CALIBRATION_DATA } from '../src/strategy/calibration.js';
-import { targetedFor } from '../src/patterns/targeted.js';
+import { targetedIncremental } from '../src/patterns/targeted.js';
 import { importHistory } from '../src/memory/import-history.js';
 
 const $ = (id) => document.getElementById(id);
@@ -43,7 +43,7 @@ function loadSettings() {
 }
 function saveSettings() { try { localStorage.setItem('pai-settings', JSON.stringify(S.settings)); } catch { /* ohne Speicher weiter */ } }
 
-const S = { settings: loadSettings(), mem: null, backend: '–', storageError: null, session: null, worker: null, lastEventAt: null, events: 0, replay: null, mlInfo: null, registry: null, log: [], playersCache: null, targetCache: new Map() };
+const S = { settings: loadSettings(), mem: null, backend: '–', storageError: null, session: null, worker: null, lastEventAt: null, events: 0, replay: null, mlInfo: null, registry: null, log: [], playersCache: null, targetCache: new Map(), trendCache: new Map() };
 const DB_NAME = 'pai-memory';
 
 function note(msg) { S.log.unshift(`${new Date().toLocaleTimeString('de-DE')} ${msg}`); S.log.length = Math.min(S.log.length, 50); }
@@ -86,7 +86,9 @@ function cancelSpeech() { try { if (typeof speechSynthesis !== 'undefined') spee
 
 // ---------------------------------------------------------------- Gedächtnis und Coach
 async function openMemory() {
-  try { S.mem = await OpponentMemory.open(new IndexedDbBackend(DB_NAME)); S.backend = 'IndexedDB (dieser Browser)'; S.storageError = null; }
+  // Sicherung vor einer Formatmigration bereithalten (Prüfbefund C-16): Download in der Ansicht „Daten“
+  const onBeforeMigration = (backup) => { S.preMigrationBackup = backup; };
+  try { S.mem = await OpponentMemory.open(new IndexedDbBackend(DB_NAME), { onBeforeMigration }); S.backend = 'IndexedDB (dieser Browser)'; S.storageError = null; }
   catch (e) {
     // Nicht still weiterarbeiten (Prüfrunde 3, H-1): Fehler sichtbar, Daten werden NICHT dauerhaft gespeichert
     S.storageError = e.message;
@@ -100,14 +102,8 @@ function deleteDatabase() {
   return new Promise((res, rej) => { const r = indexedDB.deleteDatabase(DB_NAME); r.onsuccess = () => res(); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('Datenbank ist in einem anderen Tab geöffnet – diesen bitte schließen')); });
 }
 
-/** Belastbare Schlussfolgerungen der gezielten Muster je Gegner (aus Rohdaten, zwischengespeichert bis zur nächsten Hand). */
-async function targetedOf(key, hands) {
-  const c = S.targetCache.get(key);
-  if (c && c.hands === hands) return c.t;
-  const t = await targetedFor(S.mem, key);
-  S.targetCache.set(key, { hands, t });
-  return t;
-}
+/** Belastbare Schlussfolgerungen der gezielten Muster je Gegner (aus Rohdaten, inkrementell fortgeschrieben; C-6). */
+async function targetedOf(key) { return targetedIncremental(S.mem, key, S.targetCache); }
 async function compute(ev, opts = {}) {
   const profiles = {}, hypotheses = {};
   for (const k of opponentKeys(ev, NS)) {
@@ -285,7 +281,7 @@ VIEWS.memory = async () => {
   return `<div class="grid split">
     <div class="card"><h3>${players.length} Gegner</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th class="num">Hände</th><th>zuletzt</th></tr></thead><tbody>${list}</tbody></table></div></div>
     <div class="card"><h3>${esc(name(pv))} · ${pv.hands} Hände · seit ${dt(pv.firstSeen)}</h3>
-      <div class="row"><span class="chip">Langzeitgedächtnis: ${pv.hands} Hände, ${pv.sessions} Sitzungen, nichts gelöscht</span><span class="chip">zuletzt vor ${num(pause.sinceLastSeenDays, 1)} Tagen</span><span class="chip">Gewicht älterer Beobachtungen: ${rel && rel.weightOld != null ? pct(rel.weightOld) : '100 %'}</span>${pause.epochs.length ? `<span class="chip expert-only">${pause.epochs.length} Pausen ≥ 12 h</span>` : ''}</div>
+      <div class="row"><span class="chip">Langzeitgedächtnis: ${pv.hands} Hände, ${pv.sessions} Sitzungen, nichts gelöscht</span><span class="chip">zuletzt vor ${num(pause.sinceLastSeenDays, 1)} Tagen</span><span class="chip">Gewicht älterer Beobachtungen: ${rel && rel.weightOld != null ? pct(rel.weightOld) : '100 %'}</span>${pause.total ? `<span class="chip expert-only">${pause.total} Pausen ≥ 12 h</span>` : ''}</div>
       <div class="tablewrap"><table><thead><tr><th>Kennzahl</th><th class="num">Gelegenheiten</th><th class="num">beobachtet</th><th class="num">95-%-Intervall</th><th class="num">geglättet</th><th class="num">aktuell relevant</th><th class="num expert-only">jüngst (Hände)</th><th>Belastbarkeit</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="note">Beobachtet = bestätigte Zählung (alle Hände); aktuell relevant = nach Händen und Pausen gewichtet – ältere Beobachtungen zählen nach einer Pause weniger, wenn das neue Verhalten nicht zu ihnen passt (Langzeitgedächtnis bleibt vollständig). Geglättet = Schätzung mit Populationswert als Prior. Aufgedeckte Hände: ${pv.shownCount}. Kein Kausalnachweis, nur Häufigkeiten.</p>
       <h4>Zeitliche Entwicklung</h4>${trend}
@@ -297,6 +293,15 @@ VIEWS.memory = async () => {
 
 /** VPIP und PFR je Abschnitt der Hände eines Spielers (bis 10 Abschnitte), als Tabelle mit Balken. */
 async function statTrend(key) {
+  // Zwischenspeicher je Spieler und Handzahl (C-6): Neuberechnung nur, wenn neue Hände des Spielers dazugekommen sind
+  const nIds = (await S.mem.b.handIdsOf(key)).length;
+  const c = S.trendCache.get(key);
+  if (c && c.n === nIds) return c.html;
+  const html = await statTrendCompute(key);
+  S.trendCache.set(key, { n: nIds, html });
+  return html;
+}
+async function statTrendCompute(key) {
   const hands = await S.mem.handsOf(key);
   if (hands.length < 20) return '<div class="empty">Zu wenige Hände für einen Verlauf.</div>';
   const k = Math.min(10, Math.floor(hands.length / 10)), size = Math.ceil(hands.length / k);
@@ -334,7 +339,7 @@ VIEWS.data = async () => {
       <div class="row"><label><input type="checkbox" id="impPseud" checked> pseudonymisieren (Spieler-IDs, Namen, Dateiname)</label><label><input type="checkbox" id="impDry"> nur prüfen (nichts speichern)</label></div>
       <div class="row"><label>Datei <input type="file" accept=".jsonl,.gz,.txt" data-action="import-jsonl"></label></div>
       <div id="importOut" class="note"></div></div>
-    <div class="card"><h3>Sicherung und Prüfung</h3><div class="row"><button data-action="export">Sicherung herunterladen</button><button data-action="verify">Integrität prüfen</button><button data-action="verify-sample">Stichprobe prüfen</button></div><div id="verifyOut" class="note"></div></div>
+    <div class="card"><h3>Sicherung und Prüfung</h3>${S.preMigrationBackup ? '<p class="note" role="status">Der Speicher wurde beim Öffnen auf ein neues Format umgestellt. Die Sicherung des alten Stands kann heruntergeladen werden.</p><div class="row"><button data-action="export-premig">Sicherung vor der Umstellung herunterladen</button></div>' : ''}<div class="row"><button data-action="export">Sicherung herunterladen</button><button data-action="verify">Integrität prüfen</button><button data-action="verify-sample">Stichprobe prüfen</button></div><div id="verifyOut" class="note"></div></div>
     <div class="card"><h3>Löschen</h3><div class="row"><button class="danger" data-action="wipe">Datenbank dieses Browsers löschen …</button></div><p class="note">Einzelne Spieler: Ansicht „Gegnergedächtnis“. Heruntergeladene Sicherungen bleiben davon unberührt.</p></div>
   </div><div class="card mt"><h3>Protokoll</h3><pre class="log">${esc(S.log.join('\n')) || '–'}</pre></div>`;
 };
@@ -394,10 +399,11 @@ async function onAction(el) {
     else if (act === 'mem-select') { S.memSel = el.dataset.key; render(); }
     else if (act === 'mem-delete') {
       if (!confirm(`Spieler ${el.dataset.key} löschen? Profil und Hypothesen werden entfernt, in den Rohdaten wird er pseudonymisiert. Das lässt sich nicht rückgängig machen.`)) return;
-      const r = await S.mem.deletePlayer(el.dataset.key); S.playersCache = null; note(`Spieler gelöscht (${r.hands} Hände pseudonymisiert)${r.warning ? ` – ${r.warning}` : ''}`); S.memSel = null; render();
-    } else if (act === 'export') { download(`pai-sicherung-${new Date().toISOString().slice(0, 10)}.json`, await S.mem.exportBackup()); note('Sicherung erstellt'); }
+      const r = await S.mem.deletePlayer(el.dataset.key); S.playersCache = null; S.targetCache.clear(); S.trendCache.clear(); note(`Spieler gelöscht (${r.hands} Hände pseudonymisiert)${r.warning ? ` – ${r.warning}` : ''}`); S.memSel = null; render();
+    } else if (act === 'export-premig') { download(`pai-sicherung-vor-migration-${new Date().toISOString().slice(0, 10)}.json`, S.preMigrationBackup); note('Sicherung vor der Umstellung heruntergeladen'); }
+    else if (act === 'export') { download(`pai-sicherung-${new Date().toISOString().slice(0, 10)}.json`, await S.mem.exportBackup()); note('Sicherung erstellt'); }
     else if (act === 'verify') { const r = await S.mem.verify(); $('verifyOut').textContent = r.ok ? `In Ordnung: ${r.hands} Hände, Profile und Index stimmen mit den Rohdaten überein.` : `Abweichungen: ${JSON.stringify({ hash: r.hashErrors.length, ungültig: r.invalid.length, profile: r.profileMismatches.length, fehlend: r.missingProfiles.length, index: r.indexErrors.length, population: r.populationMismatch })}`; }
-    else if (act === 'verify-sample') { const r = await S.mem.verifySample({ every: 5 }); $('verifyOut').textContent = r.ok ? `Stichprobe in Ordnung: ${r.sampled} von ${r.profiles} Profilen aus ${r.hands} Händen neu berechnet und gleich.` : `Stichprobe mit Abweichungen: ${r.mismatches.length} Profile, ${r.indexErrors.length} Indexfehler.`; }
+    else if (act === 'verify-sample') { const r = await S.mem.verifySample({ every: 5 }); $('verifyOut').textContent = r.ok ? `Stichprobe in Ordnung: ${r.sampled} von ${r.profiles} Profilen (Versatz ${r.offset}) aus ${r.hands} Händen neu berechnet und gleich.` : `Stichprobe mit Abweichungen: ${r.mismatches.length} Profile, ${r.indexErrors.length} Indexfehler, ${r.corrupt.length} beschädigte Hände.`; }
     else if (act === 'wipe') {
       if (!confirm('Alle PAI-Daten in diesem Browser löschen (Gegnergedächtnis, Coach-Verlauf, Einstellungen)? Vorher eine Sicherung herunterladen. Nicht rückgängig zu machen.')) return;
       try { await S.mem.close(); } catch { /* bereits geschlossen */ }
@@ -421,10 +427,10 @@ async function onFile(el) {
   try {
     const f = await readFile(el); if (!f) return;
     if (act === 'import-pt') {
-      const { hands, errors } = fromPokerTrainerBackup(f.json, { file: f.name });
+      const { hands, errors, meta } = fromPokerTrainerBackup(f.json, { file: f.name });
       const r = await S.mem.ingest(hands);
       S.playersCache = null;
-      note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), ${r.rejected.length + errors.length} abgelehnt`);
+      note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), ${r.rejected.length + errors.length} abgelehnt${meta.trainingSkipped ? `, ${meta.trainingSkipped} Trainingshände nicht übernommen` : ''}`);
       if (S.settings.useMl) call('observe', { hands, selfKey: SELF_KEY }).catch(() => {});
     } else if (act === 'import-pai') { const r = await S.mem.importBackup(f.json); note(`PAI-Sicherung wiederhergestellt: ${r.hands} Hände`); }
     else if (act === 'replay-file') {

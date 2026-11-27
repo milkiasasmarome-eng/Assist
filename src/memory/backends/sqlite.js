@@ -11,7 +11,8 @@
 
 import { DatabaseSync } from 'node:sqlite';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
-import { copyFileSync, existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, basename, join } from 'node:path';
 import { DICT_V1 } from './dict-v1.js';
 
 export const LAYOUT = 2;
@@ -29,7 +30,7 @@ export function decodeBody(buf) {
 
 const SCHEMA_V2 = `
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS players (pid INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS players (pid INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS hands (rid INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, ts REAL NOT NULL, hash BLOB NOT NULL, body BLOB NOT NULL);
 CREATE INDEX IF NOT EXISTS hands_ts ON hands(ts, id);
 CREATE TABLE IF NOT EXISTS hand_players (pid INTEGER NOT NULL, ts REAL NOT NULL, rid INTEGER NOT NULL, PRIMARY KEY (pid, ts, rid)) WITHOUT ROWID;
@@ -63,19 +64,32 @@ export class SqliteBackend {
   async init() {
     this.db = new DatabaseSync(this.path);
     this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON; PRAGMA busy_timeout = 60000;');
+    // Schutz vor neueren Layouts (Prüfbefund C-13): nie herabstufen
+    const uv = Number(this.db.prepare('PRAGMA user_version').get().user_version);
+    if (uv > LAYOUT) { this.db.close(); this.db = null; throw new Error(`Datenbank-Layout ${uv} ist neuer als diese Software (Layout ${LAYOUT}); bitte aktuelle Version verwenden`); }
     const hasOld = this.db.prepare("SELECT 1 AS x FROM pragma_table_info('hands') WHERE name = 'json'").get();
     if (hasOld) this._migrateLayout1();
     this.db.exec(SCHEMA_V2);
-    this.db.exec(`PRAGMA user_version = ${LAYOUT}`);
     this._prepare();
+    if (uv !== LAYOUT) this.db.exec(`PRAGMA user_version = ${LAYOUT}`); // erst nach erfolgreichem Aufbau
     return this;
   }
   /** Layout 1 → 2: Sicherungskopie der Datei, dann Umbau in einer Transaktion, danach VACUUM. */
   _migrateLayout1() {
-    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
-    const bak = `${this.path}.layout1.bak`;
-    if (this.path !== ':memory:' && !existsSync(bak)) copyFileSync(this.path, bak);
-    this.migratedFromLayout1 = { backup: this.path === ':memory:' ? null : bak };
+    // Sicherung als konsistente Kopie über VACUUM INTO (enthält auch Inhalte der WAL-Datei; Prüfbefund C-3); eine ältere
+    // Sicherung wird nie überschrieben, sondern mit Zeitstempel ergänzt. Scheitert die Sicherung, unterbleibt die Migration.
+    let bak = null;
+    if (this.path !== ':memory:') {
+      bak = `${this.path}.layout1.bak`;
+      if (existsSync(bak)) bak = `${this.path}.layout1-${new Date().toISOString().replace(/[:.]/g, '-')}.bak`;
+      this.db.prepare('VACUUM INTO ?').run(bak);
+      const chk = new DatabaseSync(bak, { readOnly: true });
+      try {
+        const a = chk.prepare('SELECT COUNT(*) AS n FROM hands').get().n, b = this.db.prepare('SELECT COUNT(*) AS n FROM hands').get().n;
+        if (a !== b) throw new Error(`Sicherung vor der Layout-Migration unvollständig (${a}/${b} Hände)`);
+      } finally { chk.close(); }
+    }
+    this.migratedFromLayout1 = { backup: bak };
     this.db.exec('BEGIN IMMEDIATE');
     try {
       this.db.exec(`ALTER TABLE hands RENAME TO hands_l1; ALTER TABLE hand_players RENAME TO hand_players_l1; ALTER TABLE profiles RENAME TO profiles_l1;
@@ -139,7 +153,7 @@ export class SqliteBackend {
   _tx(fn) {
     if (this.inLock) { fn(); return; } // bereits in der Schreibtransaktion des Sperrabschnitts
     this.db.exec('BEGIN');
-    try { fn(); this.db.exec('COMMIT'); } catch (e) { this.db.exec('ROLLBACK'); throw e; }
+    try { fn(); this.db.exec('COMMIT'); } catch (e) { this.db.exec('ROLLBACK'); this.pids = new Map(); throw e; }
   }
   /**
    * Exklusiver Schreibabschnitt über Prozessgrenzen: BEGIN IMMEDIATE hält die Schreibsperre der Datei bis zum Ende;
@@ -149,15 +163,18 @@ export class SqliteBackend {
     const run = async () => {
       this.db.exec('BEGIN IMMEDIATE');
       this.inLock = true;
+      // Spieler-IDs nur innerhalb eines Schreibabschnitts zwischenspeichern (Prüfbefund C-1): andere Instanzen können
+      // Spieler gelöscht oder angelegt haben; nach ROLLBACK sind zwischengespeicherte IDs ungültig.
+      this.pids = new Map();
       try {
         const out = await fn(); this.inLock = false; this.db.exec('COMMIT');
         if (this.pendingCompact) {
           this.pendingCompact = false;
-          try { await this.compact(); this.lastCompactError = null; } catch (e) { this.lastCompactError = e; }
+          try { this.lastCompact = await this.compact(); } catch (e) { this.lastCompact = { ok: false, error: e.message }; }
         }
         return out;
       }
-      catch (e) { this.inLock = false; try { this.db.exec('ROLLBACK'); } catch { /* bereits beendet */ } throw e; }
+      catch (e) { this.inLock = false; this.pids = new Map(); try { this.db.exec('ROLLBACK'); } catch { /* bereits beendet */ } throw e; }
     };
     const prev = PATH_LOCKS.get(this.path) || Promise.resolve();
     const p = prev.then(run, run);
@@ -183,15 +200,29 @@ export class SqliteBackend {
   async countHands() { return Number(this.s.count.get().n); }
   async deleteHand(id) { this._tx(() => { const r = this.s.ridOf.get(id); if (r) this.s.delHP.run(r.rid); this.s.delHand.run(id); }); }
   async putProfiles(list) { this._tx(() => { for (const p of list) this.s.putProfile.run(p.key, encodeBody(JSON.stringify(p))); }); }
-  async getProfile(key) { const r = this.s.getProfile.get(key); return r ? JSON.parse(decodeBody(r.body)) : null; }
-  async allProfiles() { return this.s.allProfiles.all().map((r) => JSON.parse(decodeBody(r.body))); }
+  // Beschädigte Profile gelten als fehlend (abgeleitete Daten; verify() meldet die Abweichung, rebuild() stellt sie her; C-9)
+  async getProfile(key) { const r = this.s.getProfile.get(key); if (!r) return null; try { return JSON.parse(decodeBody(r.body)); } catch { return null; } }
+  /** Nur die Schlüssel aller Profile (ohne Dekodierung; Stichprobenprüfung bei großen Speichern). */
+  async profileKeys() { return this.db.prepare('SELECT key FROM profiles ORDER BY key').all().map((r) => r.key); }
+  async allProfiles() { const out = []; for (const r of this.s.allProfiles.all()) { try { out.push(JSON.parse(decodeBody(r.body))); } catch { /* beschädigt */ } } return out; }
   async deleteProfile(key) { this.s.delProfile.run(key); }
   /** Spieler physisch vergessen: Indexeinträge und Zeile in der Spieler-Tabelle (nach der Pseudonymisierung der Rohdaten). */
   async forgetPlayer(key) {
     const pid = this._pid(key, false);
     if (pid === null) return;
-    this._tx(() => { this.s.delHPPlayer.run(pid); this.db.prepare('DELETE FROM players WHERE pid = ?').run(pid); });
-    this.pids.delete(key);
+    this._tx(() => {
+      this.s.delHPPlayer.run(pid);
+      this.db.prepare('DELETE FROM players WHERE pid = ?').run(pid);
+      // verwaiste Schlüssel (z. B. Mitspieler, deren Hände mit „remove-hands“ gelöscht wurden; Prüfbefund C-14)
+      this.db.prepare('DELETE FROM players WHERE pid NOT IN (SELECT DISTINCT pid FROM hand_players)').run();
+    });
+    this.pids = new Map();
+  }
+  /** Vorhandene Sicherungsdateien der Layout-Migration (enthalten gelöschte Spieler weiterhin). */
+  backupFiles() {
+    if (this.path === ':memory:') return [];
+    const dir = dirname(this.path), base = basename(this.path);
+    try { return readdirSync(dir).filter((f) => f.startsWith(`${base}.layout1`) && f.endsWith('.bak')).map((f) => join(dir, f)); } catch { return []; }
   }
   async putHypotheses(list) { this._tx(() => { for (const h of list) this.s.putHyp.run(h.id, h.player, JSON.stringify(h)); }); }
   async hypothesesOf(key) { return this.s.hypsOf.all(key).map((r) => JSON.parse(r.json)); }
@@ -207,8 +238,18 @@ export class SqliteBackend {
   }
   /** Physisch verdichten: freigegebene Seiten überschreiben (secure_delete), WAL leeren, Datei neu aufbauen. */
   async compact() {
-    if (this.inLock) { this.pendingCompact = true; return; } // VACUUM nicht innerhalb einer Transaktion: nach COMMIT
-    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE); VACUUM; PRAGMA wal_checkpoint(TRUNCATE);');
+    if (this.inLock) { this.pendingCompact = true; return { deferred: true }; } // VACUUM nicht in einer Transaktion: nach COMMIT
+    // Ergebnis des Checkpoints prüfen (Prüfbefund C-2): bei offenen Lesern anderer Verbindungen bleibt die WAL-Datei stehen.
+    // Kurze Wartezeit statt 60 s Blockade.
+    this.db.exec('PRAGMA busy_timeout = 2000');
+    try {
+      const c1 = this.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get();
+      let vacuum = true;
+      try { this.db.exec('VACUUM'); } catch { vacuum = false; }
+      const c2 = this.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get();
+      const ok = Number(c1.busy) === 0 && Number(c2.busy) === 0 && vacuum;
+      return { ok, busy: Number(c2.busy), vacuum };
+    } finally { this.db.exec('PRAGMA busy_timeout = 60000'); }
   }
   async close() { if (this.db) { this.db.close(); this.db = null; } }
 }

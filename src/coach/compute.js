@@ -19,7 +19,11 @@ export function computeDecision(ev, o = {}) {
   const hyps = o.hypotheses ? new Map(Object.entries(o.hypotheses)) : null;
   const result = decide(view, { mode: ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : 'robust', profiles, samples, seed: String(ev.decisionId), explain: true, ml: o.ml || null, extraTo: o.extraTo || null,
     hypotheses: hyps, now: o.now ?? (Number.isFinite(ev.ts) ? ev.ts : Date.now()), robustRule: o.robustRule || STANDARD.robustRule, reraise: STANDARD.reraise, foldCalibration: o.calibration === false ? null : CAL });
-  result.config = { robustRule: o.robustRule || STANDARD.robustRule, reraise: STANDARD.reraise, calibration: CAL && o.calibration !== false ? CAL.version : null, targeted: hyps ? [...hyps.keys()].length : 0 };
+  // Zählt die belastbaren Muster, die das Range-Modell tatsächlich nutzt: nur Gegner noch im Pot, nicht im Basismodus (C-12)
+  const mode = ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : 'robust';
+  const live = new Set(view.players.filter((p) => p.seat !== view.hero && !p.folded).map((p) => p.key));
+  const used = mode === 'base' || !hyps ? 0 : [...hyps.entries()].filter(([k]) => live.has(k)).reduce((a, [, c]) => a + Object.keys(c || {}).length, 0);
+  result.config = { robustRule: o.robustRule || STANDARD.robustRule, reraise: STANDARD.reraise, calibration: CAL && o.calibration !== false ? CAL.version : null, targeted: used };
   return {
     result,
     view: {

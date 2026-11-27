@@ -10,3 +10,5 @@ __pycache__/
 pai-sicherung-*.json
 pokertrainer-sicherung-*.json
 *.jsonl.gz
+# Referenzdatensatz Modul J wird versioniert (Prüfbefund C-5)
+!tests/results/benchmark/referenz-v1.jsonl.gz
