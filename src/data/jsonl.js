@@ -17,14 +17,16 @@ export function handsToJsonl(hands, header = {}) {
 
 /**
  * JSON Lines → geprüfte Hände. Herkunft wird ergänzt (file, importedAt), vorhandene Angaben bleiben.
- * @returns {{header:object|null, hands:object[], errors:{line:number, id:string|null, error:string}[]}}
+ * @returns {{header:object|null, hands:object[], errors:{line:number, id:string|null, error:string}[], lines:number}}
  */
-export function parseHandsJsonl(text, { file = null, importedAt = Date.now(), validate = true } = {}) {
-  const out = { header: null, hands: [], errors: [] };
+export function parseHandsJsonl(text, { file = null, importedAt = Date.now(), validate = true, maxLineChars = Infinity } = {}) {
+  const out = { header: null, hands: [], errors: [], lines: 0 };
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i].trim();
     if (!l) continue;
+    out.lines++;
+    if (l.length > maxLineChars) { out.errors.push({ line: i + 1, id: null, error: `Zeile zu lang (${l.length} > ${maxLineChars} Zeichen)` }); continue; }
     let o;
     try { o = JSON.parse(l); } catch (e) { out.errors.push({ line: i + 1, id: null, error: `kein gültiges JSON (${e.message})` }); continue; }
     if (o && o.kind === 'header') { if (!out.header) out.header = o; else out.errors.push({ line: i + 1, id: null, error: 'zweite Kopfzeile' }); continue; }

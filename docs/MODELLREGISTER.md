@@ -1,20 +1,29 @@
 # Modellregister (Modul F)
 
-Erzeugt aus `models/registry.json` am 2026-11-27. Aktiv: **ensemble-v8**. Verlauf aktiver Modelle: bayes-v1 → sequence-v2 → logreg-v3 → ensemble-v8.
+Erzeugt von `tools/ml/registry-doc.js` aus `models/registry.json` (Stand 2026-11-27T11:18:14.287Z). Aktiv: **gbm-v6**. Verlauf aktiver Modelle: bayes-v1 → sequence-v2 → logreg-v3 → gbm-v6.
 
-| Version | Modell | Status | Log Loss bekannt | Log Loss unbekannte Strategien | Log Loss Strategiewechsel | Brier (bekannt) | ECE (bekannt) | Datensatz-Hash |
-|---|---|---|---|---|---|---|---|---|
-| bayes-v1 | Bayes-Basismodell (Dirichlet je Situation und Spieler) | archived | 0.6721 | 0.6931 | 0.7132 | 0.4175 | 0.0069 | ef40ef2e297e |
-| sequence-v2 | Sequenzmodell (Markov 1. Ordnung, Back-off, Vergessen) | archived | 0.6521 | 0.6879 | 0.6651 | 0.4017 | 0.0100 | ef40ef2e297e |
-| logreg-v3 | Multinomiale logistische Regression (L2) | archived | 0.6405 | 0.6939 | 0.6629 | 0.3940 | 0.0089 | ef40ef2e297e |
-| tree-v4 | Entscheidungsbaum | candidate | 0.6507 | 0.7233 | 0.6867 | 0.3993 | 0.0122 | ef40ef2e297e |
-| forest-v5 | Random Forest | candidate | 0.6399 | 0.6943 | 0.6691 | 0.3925 | 0.0081 | ef40ef2e297e |
-| gbm-v6 | Gradient Boosting (Softmax, kleine Bäume) | candidate | 0.6379 | 0.6939 | 0.6609 | 0.3921 | 0.0099 | ef40ef2e297e |
-| mlp-v7 | Neuronales Netz (MLP, Adam) | candidate | 0.6397 | 0.6998 | 0.6711 | 0.3935 | 0.0095 | ef40ef2e297e |
-| ensemble-v8 | Ensemble (Mittel kalibrierter Modelle) | active | 0.6337 | 0.6890 | 0.6595 | 0.3893 | 0.0051 | ef40ef2e297e |
+Log Loss je Datensatz (Abschlusslauf Modul F 0.3.0, Seed `ml-v03-1`): `bekannt` = neue Spieler der Trainingstypen, `unbekannt` = Strategien außerhalb des Trainings (0.2.0-Gruppe), `Wechsel` = Strategiewechsel, `calib` = Gruppe für die Temperatur-Kalibrierung, `neu` = **neue Gegnerfamilien** (nur berichtet, nie für Auswahl oder Kalibrierung genutzt).
 
-Regeln: Ein Modell ersetzt das aktive nur bei nachgewiesenem Gewinn auf unabhängigen Testdaten nach den vorab festgelegten Kriterien (`tools/ml/criteria.js`); Rücksetzung auf frühere Versionen über das Register (`ModelRegistry`, Verlauf `activeHistory`). Das System arbeitet ohne neuronales Netz und ohne trainiertes Modell (Bayes-Rückfall). Einzelheiten: `docs/module/F_Machine_Learning.md`, `tests/results/ml/REPORT.md`. Alle Daten synthetisch (Simulation), keine echten Spieler.
+| Version | Modell | Status | bekannt | unbekannt | Wechsel | calib | neu | Übernahmeprüfung (gegen) | Prüfsumme Gewichte |
+|---|---|---|---|---|---|---|---|---|---|
+| bayes-v1 | Bayes-Basismodell (Dirichlet je Situation und Spieler) | archived | 0.6614 | 0.6898 | 0.7146 | 0.6568 | 0.6720 | – (Basis) | 04a2a5d591f0 |
+| sequence-v2 | Sequenzmodell (Markov 1. Ordnung, Back-off, Vergessen) | archived | 0.6417 | 0.6836 | 0.6852 | 0.6454 | 0.6596 | bestanden (bayes-v1) | 89dabbffee23 |
+| logreg-v3 | Multinomiale logistische Regression (L2) | archived | 0.6308 | 0.6822 | 0.6669 | 0.6420 | 0.6567 | bestanden (sequence-v2) | 73efbb3f12c7 |
+| tree-v4 | Entscheidungsbaum | candidate | 0.6420 | 0.7248 | 0.6986 | 0.6588 | 0.6758 | nicht bestanden (logreg-v3) | 59040ab89228 |
+| forest-v5 | Random Forest | candidate | 0.6320 | 0.6879 | 0.6725 | 0.6458 | 0.6610 | nicht bestanden (logreg-v3) | keine Gewichte |
+| gbm-v6 | Gradient Boosting (Softmax, kleine Bäume) | active | 0.6260 | 0.6828 | 0.6639 | 0.6423 | 0.6560 | bestanden (logreg-v3) | ff37568c6623 |
+| mlp-v7 | Neuronales Netz (MLP, Adam) | candidate | 0.6312 | 0.7034 | 0.6748 | 0.6548 | 0.6695 | nicht bestanden (gbm-v6) | a6068fb80201 |
+| ensemble-v8 | Ensemble (Mittel kalibrierter Modelle) | candidate | 0.6233 | 0.6810 | 0.6630 | 0.6387 | 0.6530 | nicht bestanden (gbm-v6) | keine Gewichte |
+
+Nicht bestandene Prüfungen je Kandidat (vorab festgelegte Kriterien `tools/ml/criteria.js`, Kriterienversion 1):
+
+- tree-v4 gegen logreg-v3: bekannte Typen: obere 95-%-Grenze ΔLL < 0: 0.0161 (Grenze 0); bekannte Typen: ΔLL ≤ −0,003: 0.0112 (Grenze -0.003); unbekannte Strategien: obere Grenze ΔLL < 0.03: 0.0501 (Grenze 0.03); Strategiewechsel: obere Grenze ΔLL < 0.03: 0.0413 (Grenze 0.03)
+- forest-v5 gegen logreg-v3: bekannte Typen: obere 95-%-Grenze ΔLL < 0: 0.0036 (Grenze 0); bekannte Typen: ΔLL ≤ −0,003: 0.0012 (Grenze -0.003)
+- mlp-v7 gegen gbm-v6: bekannte Typen: obere 95-%-Grenze ΔLL < 0: 0.0090 (Grenze 0); bekannte Typen: ΔLL ≤ −0,003: 0.0053 (Grenze -0.003)
+- ensemble-v8 gegen gbm-v6: bekannte Typen: ΔLL ≤ −0,003: -0.0027 (Grenze -0.003)
+
+Regeln: Ein Modell ersetzt das aktive nur, wenn es die vorab festgelegten Kriterien gegen das jeweils aktive Modell erfüllt; Rücksetzung über das Register (`ModelRegistry`, Verlauf `activeHistory`). Das System arbeitet ohne neuronales Netz und ohne trainiertes Modell (Bayes-Rückfall). Einzelheiten: `docs/module/F_Machine_Learning.md`, `tests/results/ml-v03/NEUE_GEGNER.md`.
 
 ## Verwendung in Strategie und Coach
 
-Die Strategie-Engine nutzt das aktive Modell nur als Fold-Schätzung mit einem Unsicherheitsband von mindestens ±0,10 innerhalb der Robustheitsregel. Im präregistrierten Lauf R2c (Pool `test2`, 100.000 Hände je Variante) war `pai-robust-ml` um +20,1 BB/100 [12,8; 27,4] besser als `pai-robust` (K6 erfüllt, [Strategie-Bericht](STRATEGIE_BERICHT.md)); seit 27.11.2026 ist die ML-Fold-Schätzung deshalb im Coach standardmäßig eingeschaltet und in „Machine Learning“ abschaltbar. Einschränkungen: in R1b/R1c nicht signifikant, Training und Test auf denselben Simulator-Grundtypen, Fold-Vorhersage nicht kalibriert (K8).
+Die Strategie-Engine nutzt das aktive Modell nur als Fold-Schätzung mit Unsicherheitsband innerhalb der Robustheitsregel; die Vorhersagen werden mit dem validierten Kalibrator `adaptiveMl` korrigiert (`docs/KALIBRIERUNG_BERICHT_0.3.md`). Ob die ML-Schätzung im Standard 0.3.0 bleibt, entscheidet das präregistrierte Kriterium K8 auf `test3` (`docs/STRATEGIE_VALIDIERUNG_0.3.md`, Ergebnis in `docs/STRATEGIE_BERICHT_0.3.md`).

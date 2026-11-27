@@ -1,7 +1,7 @@
 {
- "date": "2026-11-27T11:35:59.970Z",
- "passed": 35,
- "total": 35,
+ "date": "2026-11-27T12:36:11.139Z",
+ "passed": 37,
+ "total": 37,
  "checks": [
   {
    "name": "Dashboard gerendert",
@@ -11,12 +11,12 @@
   {
    "name": "Beispielsituation berechnet",
    "ok": true,
-   "info": "{\"status\":\"angezeigt\",\"ms\":500.5,\"best\":\"Raise auf 2,5 BB\"}"
+   "info": "{\"status\":\"angezeigt\",\"ms\":440.29999999981374,\"best\":\"Raise auf 6,3 BB\"}"
   },
   {
    "name": "Latenz ≤ 2 s",
    "ok": true,
-   "info": "501 ms"
+   "info": "440 ms"
   },
   {
    "name": "ML-Fold-Schätzung standardmäßig aktiv und geladen",
@@ -36,7 +36,7 @@
   {
    "name": "Schnittstellen-Latenz p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 125 ms, max 556 ms"
+   "info": "Median 131 ms, max 343 ms"
   },
   {
    "name": "Nach der Aktion keine „Empfehlung“ mehr für die alte Situation",
@@ -146,17 +146,27 @@
   {
    "name": "Import Trainer-Sicherung",
    "ok": true,
-   "info": "12:35:39 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
+   "info": "13:35:46 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
+  },
+  {
+   "name": "Import Handhistorie ohne Bestätigung abgelehnt",
+   "ok": true,
+   "info": "Fehler: Bitte zuerst bestätigen, dass diese Handdaten analysiert werden dürfen."
+  },
+  {
+   "name": "Import Handhistorie pseudonymisiert",
+   "ok": true,
+   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 6b36bb63db38"
   },
   {
    "name": "Integritätsprüfung",
    "ok": true,
-   "info": "In Ordnung: 45 Hände, Profile und Index stimmen mit den Rohdaten überein."
+   "info": "In Ordnung: 165 Hände, Profile und Index stimmen mit den Rohdaten überein."
   },
   {
    "name": "Stichprobenprüfung",
    "ok": true,
-   "info": "Stichprobe in Ordnung: 3 von 11 Profilen aus 75 Händen neu berechnet und gleich."
+   "info": "Stichprobe in Ordnung: 4 von 17 Profilen aus 195 Händen neu berechnet und gleich."
   },
   {
    "name": "Nachanalyse",
@@ -166,7 +176,7 @@
   {
    "name": "Nach Neustart: Gedächtnis und Fehlerprofil erhalten",
    "ok": true,
-   "info": "{\"hands\":45,\"err\":2}"
+   "info": "{\"hands\":165,\"err\":2}"
   },
   {
    "name": "Smartphone mit Inhalt: kein horizontaler Überlauf (alle Ansichten, beide Darstellungen)",

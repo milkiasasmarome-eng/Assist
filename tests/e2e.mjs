@@ -4,6 +4,10 @@ import { chromium } from 'playwright-core';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
+import { tmpdir } from 'node:os';
+import { generate } from '../src/sim/generate.js';
+import { publicView } from '../src/data/hand.js';
+import { handsToJsonl } from '../src/data/jsonl.js';
 const ROOT = new URL('../', import.meta.url).pathname;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.md': 'text/plain; charset=utf-8' };
 const server = createServer((req, res) => {
@@ -99,6 +103,22 @@ await page.click('button[data-view="data"]');
 await page.setInputFiles('input[data-action="import-pt"]', join(ROOT, 'tests/fixtures/pokertrainer-sicherung.json'));
 await page.waitForFunction(() => window.__pai.log.some((l) => l.includes('Import')), null, { timeout: 15000 });
 ok('Import Trainer-Sicherung', true, await page.evaluate(() => window.__pai.log.find((l) => l.includes('Import'))));
+// 0.3.0 (AP 10): Import einer Handhistorie (JSON Lines) nur mit Bestätigung der Berechtigung, standardmäßig pseudonymisiert
+{
+  const HP = [...Array(6)].map((_, i) => ({ id: `e2eh${i}`, name: `Klar${i}`, type: ['tag', 'fish', 'lag', 'calling', 'nit', 'maniac'][i] }));
+  const jl = handsToJsonl(generate({ seed: 'e2e-hist', players: HP, hands: 120, fixedTable: HP.map((p) => p.id), muckLoser: true }).hands.map(publicView));
+  const f1 = join(tmpdir(), 'pai-e2e-hist-1.jsonl'), f2 = join(tmpdir(), 'pai-e2e-hist-2.jsonl');
+  writeFileSync(f1, jl); writeFileSync(f2, jl);
+  await page.setInputFiles('input[data-action="import-jsonl"]', f1);
+  await page.waitForFunction(() => (document.getElementById('importOut')?.textContent || '').includes('bestätigen'), null, { timeout: 15000 });
+  ok('Import Handhistorie ohne Bestätigung abgelehnt', true, await page.locator('#importOut').innerText());
+  await page.check('#impAuth');
+  await page.setInputFiles('input[data-action="import-jsonl"]', f2);
+  await page.waitForFunction(() => (document.getElementById('importOut')?.textContent || '').includes('pseudonymisiert'), null, { timeout: 30000 });
+  const impTxt = await page.locator('#importOut').innerText();
+  const keys = await page.evaluate(async () => (await window.__pai.mem.players()).map((p) => p.key));
+  ok('Import Handhistorie pseudonymisiert', /120 gültig/.test(impTxt) && /120 neu/.test(impTxt) && !keys.some((k) => k.includes('e2eh')), impTxt);
+}
 await page.click('button[data-action="verify"]');
 await page.waitForFunction(() => document.getElementById('verifyOut') && document.getElementById('verifyOut').textContent.length > 5, null, { timeout: 30000 });
 ok('Integritätsprüfung', (await page.locator('#verifyOut').innerText()).startsWith('In Ordnung'), await page.locator('#verifyOut').innerText());

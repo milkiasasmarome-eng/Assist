@@ -14,6 +14,7 @@ import { PROFILE_VERSION } from '../src/memory/profile.js';
 import { STANDARD } from '../src/strategy/config.js';
 import { CALIBRATION_DATA } from '../src/strategy/calibration.js';
 import { targetedFor } from '../src/patterns/targeted.js';
+import { importHistory } from '../src/memory/import-history.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -327,7 +328,12 @@ VIEWS.data = async () => {
   try { const e = await navigator.storage.estimate(); est = `${num(e.usage / 1048576, 1)} MB von ${num(e.quota / 1048576, 0)} MB`; } catch { est = 'unbekannt'; }
   return `<div class="grid">
     <div class="card"><h3>Speicher</h3>${S.storageError ? `<p class="g2" role="alert">Fehler beim Öffnen: ${esc(S.storageError)}</p>` : ''}<p>${esc(S.backend)}</p><p>${hands} Hände · belegt ${esc(est)}</p><p class="note">Speicherversion ${SCHEMA.store}, Handformat ${esc(SCHEMA.hand)}. Rohdaten sind unveränderlich; Profile werden daraus berechnet.</p></div>
-    <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung <input type="file" accept=".json" data-action="import-pt"></label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p></div>
+    <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung <input type="file" accept=".json" data-action="import-pt"></label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p>
+      <h4>Handhistorie (JSON Lines <code>pai.hands.jsonl/1</code>, auch gzip)</h4>
+      <div class="row"><label><input type="checkbox" id="impAuth"> Ich bestätige, dass ich diese Handdaten analysieren darf (eigene oder zur Analyse berechtigte Daten, keine fremden Plattformen)</label></div>
+      <div class="row"><label><input type="checkbox" id="impPseud" checked> pseudonymisieren (Spieler-IDs, Namen, Dateiname)</label><label><input type="checkbox" id="impDry"> nur prüfen (nichts speichern)</label></div>
+      <div class="row"><label>Datei <input type="file" accept=".jsonl,.gz,.txt" data-action="import-jsonl"></label></div>
+      <div id="importOut" class="note"></div></div>
     <div class="card"><h3>Sicherung und Prüfung</h3><div class="row"><button data-action="export">Sicherung herunterladen</button><button data-action="verify">Integrität prüfen</button><button data-action="verify-sample">Stichprobe prüfen</button></div><div id="verifyOut" class="note"></div></div>
     <div class="card"><h3>Löschen</h3><div class="row"><button class="danger" data-action="wipe">Datenbank dieses Browsers löschen …</button></div><p class="note">Einzelne Spieler: Ansicht „Gegnergedächtnis“. Heruntergeladene Sicherungen bleiben davon unberührt.</p></div>
   </div><div class="card mt"><h3>Protokoll</h3><pre class="log">${esc(S.log.join('\n')) || '–'}</pre></div>`;
@@ -400,8 +406,18 @@ async function onAction(el) {
   } catch (e) { note(`Fehler: ${e.message}`); alert(`Fehler: ${e.message}`); }
 }
 
+/** Salz für die Pseudonymisierung beim Import: einmal je Browser zufällig erzeugt, damit dieselbe Person über mehrere Importe dasselbe Pseudonym erhält. */
+function importSalt() {
+  try {
+    let s = localStorage.getItem('pai-import-salt');
+    if (!s) { s = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('pai-import-salt', s); }
+    return s;
+  } catch { return [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+}
+
 async function onFile(el) {
   const act = el.dataset.action;
+  if (act === 'import-jsonl') return onImportJsonl(el);
   try {
     const f = await readFile(el); if (!f) return;
     if (act === 'import-pt') {
@@ -419,6 +435,21 @@ async function onFile(el) {
     }
   } catch (e) { note(`Fehler: ${e.message}`); alert(`Fehler: ${e.message}`); if (S.replay && S.replay.running) S.replay = null; }
   render();
+}
+
+async function onImportJsonl(el) {
+  const out = document.getElementById('importOut');
+  const file = el.files && el.files[0]; if (!file) return;
+  try {
+    if (!document.getElementById('impAuth').checked) throw new Error('Bitte zuerst bestätigen, dass diese Handdaten analysiert werden dürfen.');
+    const pseud = document.getElementById('impPseud').checked, dry = document.getElementById('impDry').checked;
+    const r = await importHistory(S.mem, new Uint8Array(await file.arrayBuffer()), { authorized: true, file: file.name, dryRun: dry, salt: pseud ? importSalt() : null, purpose: 'Import über die Oberfläche' });
+    S.playersCache = null;
+    const msg = `${dry ? 'Prüflauf' : 'Import'} ${pseud ? '(pseudonymisiert)' : file.name}: ${r.lines} Zeilen, ${r.valid} gültig, ${r.invalid} abgelehnt` +
+      (dry ? `, davon bereits gespeichert ${r.alreadyStored}` : `, ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte`) + ` · Prüfsumme ${r.fileSha256.slice(0, 12)}`;
+    note(msg);
+    if (out) out.innerHTML = `${esc(msg)}${r.warnings.length ? `<br>Hinweise: ${esc(r.warnings.join('; '))}` : ''}${r.errors.length ? `<br>Abgelehnt (erste ${Math.min(5, r.errors.length)}): ${esc(r.errors.slice(0, 5).map((e) => `${e.line ? `Zeile ${e.line}` : e.id}: ${e.error}`).join(' · '))}` : ''}`;
+  } catch (e) { note(`Fehler: ${e.message}`); if (out) out.textContent = `Fehler: ${e.message}`; }
 }
 
 function onSetting(el) {

@@ -2,7 +2,7 @@
 
 | Nr. | Punkt | Inhalt |
 |---|---|---|
-| 1 | Bezeichnung, ID | Machine Learning, `PAI-F`, Version **0.2.0** (Formate `pai.mlspec/1`, `pai.mlprofile/1`, `pai.mldataset/1`, `pai.mlmodel/1`, `pai.mlregistry/1`, `pai.mlcompare/1`) |
+| 1 | Bezeichnung, ID | Machine Learning, `PAI-F`, Version **0.3.0** (Entwicklungsfassung) (Formate `pai.mlspec/1`, `pai.mlprofile/1`, `pai.mldataset/1`, `pai.mlmodel/1`, `pai.mlregistry/1`, `pai.mlcompare/1`) |
 | 2 | Aufgabe | Wahrscheinlichkeit der nächsten Aktion eines Gegners (fold/check/call/bet/raise) zur Entscheidungszeit schätzen – nur aus öffentlichen Informationen und seinem Profil aus früheren Händen; Modelle vergleichen, kalibrieren, versionieren und nur bei nachgewiesenem Vorteil übernehmen. Zusätzlich: Spielertyp aus Profilkennzahlen (Verhaltensklassifizierung). |
 | 3 | Stand | Implementiert und getestet: Datensatz, Merkmalsvektor, 8 Modellarten, Bewertung, Modellregister mit Rollback, Vorhersage-API, Verhaltensklassifizierung. Noch nicht an die Strategie-Engine (Modul G) angebunden. |
 | 4 | Nutzungsumfang | **Nur Simulation und eigene Trainingsdaten.** Trainiert und geprüft ausschließlich auf synthetischen Händen des eigenen Simulators (`src/sim`). Keine Daten echter Mitspieler, keine Anwendung auf fremde Plattformen (AGENTS.md, Grundsatz 1). Ausgaben sind Modellschätzungen (`method: "model"`), keine Solver- oder GTO-Ergebnisse. |
@@ -272,3 +272,55 @@ Neuronales Netz gegen einfachere Verfahren (ΔLL bekannt): bayes -0.0324 [-0.038
 ## 15. Für Nichtprogrammierer
 
 Dieses Modul lernt aus vielen simulierten Händen, wie wahrscheinlich ein Gegner in einer bestimmten Lage foldet, callt oder erhöht. Es sieht dabei nur, was am Tisch jeder sieht, und das, was der Gegner in **früheren** Händen getan hat – nie seine verdeckten Karten und nie die Zukunft. Mehrere Verfahren treten gegeneinander an, vom einfachen Zählen („in dieser Lage hat er bisher 7 von 10 Mal gefoldet") bis zum neuronalen Netz. Gewertet wird an Spielern, die das System vorher nie gesehen hat, auch an ganz neuen Spielweisen und an Spielern, die mitten drin ihren Stil wechseln. Ein aufwendigeres Verfahren wird nur übernommen, wenn es nachweisbar besser ist; die Regeln dafür wurden vor dem entscheidenden Test aufgeschrieben. Jede Modellversion wird mit Prüfsumme abgelegt; geht etwas schief, kehrt das System zur letzten geprüften Version zurück, und ohne Modell arbeitet es mit einfachen Häufigkeiten weiter.
+
+## 16. Änderungen und Ergebnisse 0.3.0 (Arbeitspaket 7, 27.11.2026)
+
+**Fragestellung:** Funktionieren die Modelle auch gegen Gegnergruppen, die nie für Training, Auswahl oder Kalibrierung verwendet
+wurden, und ist das neuronale Netz besser als einfachere Verfahren?
+
+**Datentrennung (Modus `v03`, Seed `ml-v03-1`, `tools/ml/config.js`):**
+
+| Gruppe | Spieler | Verwendung |
+|---|---|---|
+| train | gestörte Grundtypen (6 Typen × 6) | Anpassung der Gewichte |
+| val | gestörte Grundtypen (6 × 2) | Hyperparameter, frühes Stoppen, Übernahmeprüfung „bekannt“ |
+| testKnown / unseen / shift | wie 0.2.0 | Übernahmeprüfung nach den Kriterien 0.2.0 (unverändert, `tools/ml/criteria.js`) |
+| calib | Familien `eq`, `polar` (Kalibrierungsparameter) + stark gestörte Grundtypen (25) | **nur** Temperatur-Kalibrierung |
+| testNew | Familien `spr`, `mimic`, `tilt` (je 6, nie in Modul F verwendet) und `eq`/`polar` mit neuen Parametern (je 4); 26 Spieler, 50.583 Entscheidungen | **nur berichtet**, genau einmal ausgewertet |
+
+`test2` aus 0.2.0 wird nicht wieder als unberührter Test verwendet (Befund A0-3).
+
+**Ergebnisse auf `testNew`** (Log Loss, gepaarte Differenz zum Bayes-Basismodell mit 95-%-Intervall über Spieler; vollständig in
+`tests/results/ml-v03/NEUE_GEGNER.md`, Rohdaten `compare.json`):
+
+| Modell | LL neu | ΔLL gegen Bayes |
+|---|---|---|
+| bayes | 0,6720 | – |
+| sequence | 0,6596 | −0,0124 [−0,0170; −0,0079] |
+| logreg | 0,6567 | −0,0153 [−0,0233; −0,0070] |
+| tree | 0,6758 | +0,0038 [−0,0066; +0,0147] |
+| forest | 0,6610 | −0,0110 [−0,0201; −0,0017] |
+| **gbm (aktiv)** | 0,6560 | −0,0160 [−0,0260; −0,0059] |
+| mlp (neuronales Netz) | 0,6695 | −0,0024 [−0,0178; +0,0140] |
+| ensemble | 0,6530 | −0,0190 [−0,0289; −0,0092] |
+
+**Neuronales Netz:** auf neuen Gegnern signifikant schlechter als logistische Regression (+0,0128 [0,0047; 0,0212]), Gradient
+Boosting (+0,0135 [0,0069; 0,0210]) und Ensemble (+0,0166 [0,0101; 0,0236]); gegen Bayes nicht unterscheidbar. **Das neuronale Netz
+bietet keinen Vorteil** gegenüber einfacheren Verfahren und wird nicht verwendet. Auch die Übernahmeprüfung (bekannte Typen) bestand
+es nicht.
+
+**Aktives Modell:** `gbm-v6` (Übernahme gegen `logreg-v3` nach den unveränderten Kriterien). Das Ensemble wäre auf `testNew`
+leicht besser, erfüllt aber die vorab festgelegte Mindestverbesserung gegen `gbm-v6` auf bekannten Typen nicht (ΔLL −0,0027 statt
+≤ −0,003) und wird ohne Gewichte registriert (nicht übernehmbar). Die Auswahl wurde nicht nachträglich anhand von `testNew` geändert.
+Register: [MODELLREGISTER.md](../MODELLREGISTER.md).
+
+**Kalibrierung in der Strategie:** Die Fold-Vorhersagen des adaptiven Modells mit ML werden mit dem auf `dev03` gewählten und auf
+`val03` validierten Kalibrator `adaptiveMl` (isoton je Straße) korrigiert: Log Loss 0,6148 → 0,5808, ECE 0,091 → 0,035
+([Kalibrierungsbericht](../KALIBRIERUNG_BERICHT_0.3.md)).
+
+**Strategischer Nutzen:** wird im präregistrierten Abschlusstest `test3` über Kriterium K8 geprüft (ML bleibt nur bei unterer
+Grenze > 0 im Standard) – Ergebnis im [Strategie-Bericht 0.3.0](../STRATEGIE_BERICHT_0.3.md).
+
+**Grenzen:** 26 Spieler ergeben breite Intervalle; mit 27 Spielern (inkl. Füllspieler) wiederholen sich die Tischbesetzungen öfter als in den übrigen Gruppen (der Code-Kommentar in `tools/ml/config.js` nennt fälschlich „31 Spieler, teilerfremd zu 6“; er bleibt unverändert, weil die Prüfsumme der Datei im Ergebnis `compare.json` steht). Alle Gruppen sind Programme des eigenen Simulators; die „neuen Familien“ wurden vom selben Entwickler entworfen
+und sind daher nicht völlig unabhängig. Die Modellnummern behalten in `models/registry.json` das Feld `moduleVersion: 0.2.0` (Format der
+Einträge unverändert); maßgeblich ist das Erzeugungsdatum.
