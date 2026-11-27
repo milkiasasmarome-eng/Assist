@@ -351,7 +351,7 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
     const hs = sim('S14', { id: 'x', type: 'nit' }, 600, { startTs: t0 });
     const mo = await old.OpponentMemory.open(new oldSql.SqliteBackend(file));
     await mo.ingest(hs);
-    const oldStats = canonical((await mo.rawProfile(KEY)).stats);
+    const oldRaw = (await mo.rawProfile(KEY)).stats;
     const oldHashes = (await mo.handsOf(KEY)).length;
     await mo.close();
     let backup = null;
@@ -359,7 +359,10 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
     const p = await m.rawProfile(KEY);
     const sv = await m.b.getMeta('storeVersion');
     const v = await m.verify();
-    res = { storeVersion: sv, backupHands: backup ? backup.payload.hands.length : 0, rawHands: (await m.handsOf(KEY)).length, oldRawHands: oldHashes, lifetimeEqual: canonical(p.stats) === oldStats, hasRelevance: !!(p.rel && p.rel.vpip), verifyOk: v.ok };
+    // Vergleich über die Kennzahlen von 0.2.0 (0.3.0 ergänzt raiseVsBet; L-42: Prüfcode nach dem ersten Lauf präzisiert)
+    const same = Object.keys(oldRaw).every((k) => canonical(oldRaw[k]) === canonical(p.stats[k]));
+    const added = Object.keys(p.stats).filter((k) => !(k in oldRaw));
+    res = { storeVersion: sv, backupHands: backup ? backup.payload.hands.length : 0, rawHands: (await m.handsOf(KEY)).length, oldRawHands: oldHashes, lifetimeEqual: same, newStatKeys: added, hasRelevance: !!(p.rel && p.rel.vpip), verifyOk: v.ok };
     await m.close();
     rmSync(dir, { recursive: true, force: true });
     res.passed = res.storeVersion === 2 && res.backupHands === 600 && res.rawHands === 600 && res.lifetimeEqual && res.hasRelevance && res.verifyOk;
