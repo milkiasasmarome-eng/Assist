@@ -55,6 +55,14 @@ ok('Hände über die Schnittstelle im Gedächtnis', n >= 30, `${n}`);
 lat.sort((a, b) => a - b);
 ok('Schnittstellen-Latenz p95 ≤ 2 s', lat[Math.floor(lat.length * 0.95)] < 2000, `Median ${Math.round(lat[6])} ms, max ${Math.round(lat.at(-1))} ms`);
 const graded = await page.evaluate(() => window.__pai.session.history.filter((h) => h.grade).length);
+// Coach-Karte nach der eigenen Aktion nicht mehr „Empfehlung“ (Prüfrunde 3, H-2)
+await page.click('button[data-view="coach"]'); await page.waitForTimeout(400);
+const head = await page.locator('#main .card h3').first().innerText();
+ok('Nach der Aktion keine „Empfehlung“ mehr für die alte Situation', !head.startsWith('Empfehlung'), head.slice(0, 70));
+ok('Live-Region für Screenreader gefüllt', (await page.locator('#live').innerText()).startsWith('Empfehlung:'), await page.locator('#live').innerText());
+await page.click('button[data-view="dashboard"]'); await page.waitForTimeout(400);
+const gtxt = await page.locator('#main').innerText();
+ok('Eigener Spieler nicht als Gegner gezählt (5 Gegner)', /5 Gegner/.test(gtxt), (gtxt.match(/\d+ Gegner/) || [''])[0]);
 ok('Nachbewertung nach „acted“', graded >= 12, `${graded}`);
 // veraltete Empfehlung: acted sofort nach decision
 const d2 = { ...fx.decisions[20].event, decisionId: 'stale-test' };
@@ -90,14 +98,23 @@ await page.reload();
 await page.waitForFunction(() => window.__pai && window.__pai.session);
 const after = await page.evaluate(async () => ({ hands: await window.__pai.mem.b.countHands(), err: window.__pai.session.errorProfile().length }));
 ok('Nach Neustart: Gedächtnis und Fehlerprofil erhalten', after.hands >= 30 && after.err > 0, JSON.stringify(after));
-// Smartphone-Breite
-const m = await browser.newPage({ viewport: { width: 390, height: 844 } });
+// Smartphone-Breite mit Inhalt (gleiches Browserprofil ⇒ Gedächtnis vorhanden), alle Ansichten, beide Darstellungen
+const m = await ctx.newPage();
+await m.setViewportSize({ width: 390, height: 844 });
 await m.goto(`${BASE}/app/index.html`);
 await m.waitForFunction(() => window.__pai && window.__pai.session);
 await m.click('button[data-view="coach"]');
+await m.click('button[data-action="demo"] >> nth=0');
+await m.waitForFunction(() => { const h = window.__pai.session.history; return h.length && h[h.length - 1].status !== 'rechnet'; }, null, { timeout: 15000 });
 await m.screenshot({ path: join(SHOTS, '4-mobil.png'), fullPage: true });
-const overflow = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-ok('Smartphone: kein horizontaler Überlauf der Seite', overflow <= 1, `${overflow}px`);
+const over = [];
+for (const v of ['dashboard', 'coach', 'analyse', 'memory', 'ml', 'data', 'system']) for (const expert of [false, true]) {
+  await m.evaluate((x) => { window.__pai.settings.expert = x; }, expert);
+  await m.click(`button[data-view="${v}"]`); await m.waitForTimeout(350);
+  const w = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (w > 1) over.push(`${v}${expert ? '/Experte' : ''}: ${w}px`);
+}
+ok('Smartphone mit Inhalt: kein horizontaler Überlauf (alle Ansichten, beide Darstellungen)', over.length === 0, over.join(', ') || '0 px');
 await browser.close();
 ok('Keine Konsolenfehler', out.errors.length === 0, out.errors.slice(0, 3).join(' | '));
 for (const c of out.checks) console.log(`${c.ok ? 'BESTANDEN' : 'FEHLER   '} ${c.name}${c.info ? ` – ${c.info}` : ''}`);

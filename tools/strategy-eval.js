@@ -50,6 +50,7 @@ class Pai010Agent {
   observe() {}
 }
 
+let mlInfo = null;
 async function makeHero(variant, seed) {
   if (variant === 'tag') return { agent: null, type: 'tag' };
   if (variant === 'pai-010') return { agent: 'pai-010' };
@@ -59,6 +60,8 @@ async function makeHero(variant, seed) {
     if (variant.endsWith('-ml')) {
       const mod = await import('../src/strategy/ml-bridge.js');
       ml = await mod.createMlFold();
+      if (ml.source !== 'active') throw new Error(`ML-Modell nicht geladen (${ml.version}, ${ml.loadError || ml.reason})`);
+      mlInfo = { version: ml.version, source: ml.source };
     }
     return { agent: new PaiAgent({ mode, selfId: 'hero', samples: SAMPLES, seed, log: true, ml }) };
   }
@@ -69,7 +72,7 @@ function riverErrors(hand, log, heroSeat) {
   // Fehler am River: gegen die tatsächlichen Karten der noch aktiven Gegner (nur nachträglich!)
   let decisions = 0, errors = 0;
   for (const d of log) {
-    if (d.street !== 3 || !d.toCall || d.ts !== hand.ts) continue;
+    if (d.street !== 3 || !d.toCall || d.ts !== hand.ts || !(d.action === 'call' || d.action === 'fold')) continue; // nur Call/Fold-Entscheidungen
     const board = parseCards(hand.board);
     if (board.length !== 5) continue;
     const hs = evaluate([...parseCards(hand.oracle.holes[heroSeat]), ...board]);
@@ -190,6 +193,8 @@ for (const v of VARIANTS) {
       decisionMs: ms.length ? { median: +ms[Math.floor(ms.length / 2)].toFixed(2), p95: +ms[Math.floor(ms.length * 0.95)].toFixed(2), max: +ms[ms.length - 1].toFixed(1) } : null },
     riverCallFold: r.river.decisions ? { decisions: r.river.decisions, errors: r.river.errors, errorRate: +(r.river.errors / r.river.decisions).toFixed(4) } : null,
     foldCalibration: calibration(r.folds),
+    ml: v.endsWith('-ml') ? mlInfo : null,
+    engine: v.startsWith('pai-') && v !== 'pai-010' ? (await import('../src/strategy/engine.js')).ENGINE_VERSION : null,
     perTable: r.perTable.map((x) => ({ table: x.table, opponents: x.opponents, bb100: +x.bb100.toFixed(2), ci95: x.ci95.map((y) => +y.toFixed(2)) })),
     seconds: +((Date.now() - tv) / 1000).toFixed(1),
   };
@@ -200,6 +205,9 @@ for (const v of VARIANTS.slice(1)) out.paired[`${v} − ${ref}`] = paired(raw[v]
 if (VARIANTS.includes('pai-robust') && VARIANTS.includes('pai-base')) out.paired['pai-robust − pai-base'] = paired(raw['pai-robust'], raw['pai-base']);
 if (VARIANTS.includes('pai-adaptive') && VARIANTS.includes('pai-base')) out.paired['pai-adaptive − pai-base'] = paired(raw['pai-adaptive'], raw['pai-base']);
 if (VARIANTS.includes('pai-robust-ml') && VARIANTS.includes('pai-robust')) out.paired['pai-robust-ml − pai-robust'] = paired(raw['pai-robust-ml'], raw['pai-robust']);
+// K5 und K7 (Prüfrunde 3: fehlten in der Ausgabe)
+if (VARIANTS.includes('pai-robust') && VARIANTS.includes('pai-adaptive')) out.paired['pai-robust − pai-adaptive'] = paired(raw['pai-robust'], raw['pai-adaptive']);
+if (VARIANTS.includes('pai-robust') && VARIANTS.includes('pai-010')) out.paired['pai-robust − pai-010'] = paired(raw['pai-robust'], raw['pai-010']);
 out.seconds = +((Date.now() - t0) / 1000).toFixed(1);
 const json = JSON.stringify(out, null, 1);
 if (outFile) writeFileSync(outFile, json);

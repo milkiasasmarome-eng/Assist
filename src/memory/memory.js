@@ -18,9 +18,13 @@ export class OpponentMemory {
   static async open(backend, o = {}) {
     const m = new OpponentMemory(backend, o);
     await backend.init();
-    await m._migrate(o.onBeforeMigration, o.migrations || MIGRATIONS);
-    m.population = (await backend.getMeta('population')) || {};
+    m.migrations = o.migrations || MIGRATIONS;
     m.cache = new Map();
+    m.population = {};
+    m.generation = -1;
+    // Migration unter der Schreibsperre: zwei gleichzeitig öffnende Instanzen migrieren nicht doppelt (Prüfrunde 3)
+    await m._write(() => m._migrate(o.onBeforeMigration, m.migrations));
+    m.population = (await backend.getMeta('population')) || {};
     m.generation = (await backend.getMeta('generation')) ?? 0;
     if (await backend.getMeta('needsRebuild')) await m._write(async () => { await m._rebuild(); await backend.setMeta('needsRebuild', false); });
     const pend = await backend.getMeta('pendingDelete');
@@ -35,16 +39,46 @@ export class OpponentMemory {
    */
   async _write(fn) {
     const lock = this.b.withWriteLock ? (f) => this.b.withWriteLock(f) : (f) => f();
-    const run = () => lock(async () => {
-      await this._sync();
-      const out = await fn();
-      this.generation = (this.generation || 0) + 1;
-      await this.b.setMeta('generation', this.generation);
-      return out;
-    });
+    const run = async () => {
+      try {
+        return await lock(async () => {
+          await this._sync();
+          const out = await fn();
+          this.generation = (this.generation || 0) + 1;
+          await this.b.setMeta('generation', this.generation);
+          return out;
+        });
+      } catch (e) {
+        // Nach einem Fehler (SQLite: ROLLBACK; andere Speicher: evtl. Teilschreibungen) den eigenen Cache verwerfen und
+        // den Zähler erhöhen, damit auch andere Instanzen neu laden (Prüfrunde 3, Gedächtnis-Befunde).
+        this.cache = new Map();
+        this.generation = -1;
+        try { await lock(async () => { const g = (await this.b.getMeta('generation')) ?? 0; await this.b.setMeta('generation', g + 1); }); } catch { /* Speicher nicht erreichbar */ }
+        throw e;
+      }
+    };
     const p = (this._queue || Promise.resolve()).then(run, run);
     this._queue = p.catch(() => {});
     return p;
+  }
+
+  /** Lesender Abschnitt mit konsistentem Stand (keine gleichzeitigen Schreibvorgänge), ohne Zählererhöhung. */
+  async _read(fn) {
+    const lock = this.b.withWriteLock ? (f) => this.b.withWriteLock(f) : (f) => f();
+    const run = () => lock(async () => { await this._sync(); return fn(); });
+    const p = (this._queue || Promise.resolve()).then(run, run);
+    this._queue = p.catch(() => {});
+    return p;
+  }
+
+  /** Alle Daten dieses Speichers löschen (unter der Sperre; Speicherversion bleibt gesetzt). */
+  async clearAll() {
+    return this._write(async () => {
+      await this.b.clear();
+      await this.b.setMeta('storeVersion', SCHEMA.store);
+      this.cache = new Map();
+      this.population = {};
+    });
   }
 
   /** Cache verwerfen, wenn eine andere Instanz auf denselben Speicher geschrieben hat. */
@@ -71,7 +105,7 @@ export class OpponentMemory {
     const target = Math.max(SCHEMA.store, ...migrations.map((x) => x.to));
     if (v > target) throw new Error(`Speicherversion ${v} ist neuer als diese Software (${target})`);
     if (v >= target) return;
-    if (onBefore) await onBefore(await this.exportBackup({ raw: true }));
+    if (onBefore) await onBefore(await this._exportBackup({ raw: true }));
     while (v < target) {
       const step = migrations.find((x) => x.from === v);
       if (!step) throw new Error(`Keine Migration von Version ${v}`);
@@ -88,7 +122,18 @@ export class OpponentMemory {
    * angewandten Hand eines Spielers, wird dessen Profil chronologisch neu berechnet.
    * @returns {Promise<{added:number, duplicates:number, conflicts:{id:string}[], rejected:{id:any,error:string}[], rebuilt:string[]}>}
    */
-  async ingest(hands, o = {}) { return this._write(() => this._ingest(hands, o)); }
+  async ingest(hands, o = {}) {
+    // große Lieferungen in Teilen à 5.000 Hände, damit die Sperre andere Prozesse nicht zu lange blockiert
+    const B = 5000;
+    if (hands.length <= B) return this._write(() => this._ingest(hands, o));
+    const sorted = [...hands].sort(byTsId);
+    const tot = { added: 0, duplicates: 0, conflicts: [], rejected: [], rebuilt: [] };
+    for (let i = 0; i < sorted.length; i += B) {
+      const r = await this._write(() => this._ingest(sorted.slice(i, i + B), o));
+      tot.added += r.added; tot.duplicates += r.duplicates; tot.conflicts.push(...r.conflicts); tot.rejected.push(...r.rejected); tot.rebuilt.push(...r.rebuilt);
+    }
+    return tot;
+  }
 
   async _ingest(hands, { validate = true, allowTombstones = false } = {}) {
     // Nach einem Schreibfehler in diesem Prozess zuerst aus Rohdaten heilen (Prüfbefund M-4)
@@ -235,7 +280,9 @@ export class OpponentMemory {
    * Integritätsprüfung: Prüfsumme und Gültigkeit jeder Hand, vollständiger Vergleich jedes Profils mit einer
    * Neuberechnung aus den Rohdaten, fehlende Profile, Spieler-Index und Populationswerte.
    */
-  async verify({ profiles = true } = {}) {
+  async verify(o = {}) { return this._read(() => this._verify(o)); }
+
+  async _verify({ profiles = true } = {}) {
     const report = { hands: 0, hashErrors: [], invalid: [], profileMismatches: [], missingProfiles: [], indexErrors: [], populationMismatch: false };
     const ids = await this.b.allHandIds();
     const rebuilt = new Map();
@@ -284,7 +331,11 @@ export class OpponentMemory {
    * Danach wird der Speicher verdichtet (SQLite: secure_delete, Checkpoint, VACUUM). Ältere Sicherungsdateien
    * enthalten den Spieler weiterhin und müssen gesondert gelöscht werden.
    */
-  async deletePlayer(key, o = {}) { return this._write(() => this._deletePlayer(key, o)); }
+  async deletePlayer(key, o = {}) {
+    const r = await this._write(() => this._deletePlayer(key, o));
+    if (this.b.lastCompactError) { r.compacted = false; r.warning = `Physische Verdichtung nicht möglich (${this.b.lastCompactError.message}); Reste können bis zur nächsten Verdichtung in Nebendateien liegen.`; this.b.lastCompactError = null; }
+    return r;
+  }
 
   async _deletePlayer(key, { mode = 'pseudonymize' } = {}) {
     if (!['pseudonymize', 'remove-hands'].includes(mode)) throw new Error(`Unbekannter Löschmodus ${mode}`);
@@ -307,15 +358,20 @@ export class OpponentMemory {
     await this._rebuild(); // Populationswerte (und bei remove-hands die Profile anderer Spieler) neu
     await this.b.setMeta('pendingDelete', null);
     await this.b.appendLog({ ts: Date.now(), kind: 'delete-player', mode, hands: ids.length });
-    if (this.b.compact) await this.b.compact();
-    return { hands: ids.length, mode };
+    let compacted = true, warning = null;
+    if (this.b.compact) {
+      try { await this.b.compact(); } catch (e) { compacted = false; warning = `Physische Verdichtung nicht möglich (${e.message}); Reste können bis zur nächsten Verdichtung in Nebendateien liegen.`; }
+    }
+    return { hands: ids.length, mode, compacted, warning };
   }
 
   /**
    * Vollständige Sicherung (Rohdaten + Hypothesen) mit Prüfsumme. Profile sind ableitbar und nicht enthalten.
    * raw: Rohform {id, ts, hash, json} (vor Migrationen, ohne erneute Prüfung wiederherstellbar).
    */
-  async exportBackup({ raw = false } = {}) {
+  async exportBackup(o = {}) { return this._read(() => this._exportBackup(o)); }
+
+  async _exportBackup({ raw = false } = {}) {
     const ids = await this.b.allHandIds();
     const hands = [];
     for (const id of ids) {
@@ -338,6 +394,11 @@ export class OpponentMemory {
     if (!json || json.format !== 'PAI-Backup' || json.version !== 1) throw new Error('Keine PAI-Sicherung (Version 1)');
     if ((await sha256(canonical(json.payload))) !== json.checksum) throw new Error('Prüfsumme der Sicherung stimmt nicht');
     if ((await this.b.countHands()) > 0) throw new Error('Wiederherstellung nur in einen leeren Speicher');
+    const sv = json.payload.storeVersion;
+    const target = Math.max(SCHEMA.store, ...(this.migrations || MIGRATIONS).map((x) => x.to));
+    if (!Number.isInteger(sv) || sv < 0) throw new Error('Sicherung ohne gültige Speicherversion');
+    if (sv > target) throw new Error(`Sicherung stammt aus einer neueren Version (Speicherversion ${sv}, diese Software ${target}) und kann nicht übernommen werden`);
+    for (let v = sv; v < target; v++) if (!(this.migrations || MIGRATIONS).some((x) => x.from === v)) throw new Error(`Keine Migration von Speicherversion ${v}`);
     const entries = json.payload.hands || [];
     const ids = new Set();
     const prepared = [];

@@ -27,10 +27,21 @@ export function mlContext(view, v, to) {
   const cost = Math.min(to - v.commit, v.stack);
   const lastRaise = [...pre].reverse().find((a) => a.type === 'raise');
   const mine = view.actions.filter((a) => a.seat === v.seat && !['sb', 'bb', 'ante'].includes(a.type));
+  // Raise-Recht wie in der Regel-Engine (Prüfrunde 3, F-1): eigener Stack über dem Einsatz, mindestens ein weiterer
+  // handlungsfähiger Spieler nach der Aktion des Helden, voller Raise oder noch nicht gehandelt
+  const heroAllIn = hero.stack - (to - hero.commit) <= 0;
+  const others = live.filter((p) => p.seat !== v.seat && !(p.seat === view.hero ? heroAllIn : p.allIn || p.stack === 0)).length;
+  const fullRaise = view.legal ? to >= view.legal.minTo : true;
+  const actedThisStreet = view.actions.some((a) => a.st === st && a.seat === v.seat && !['sb', 'bb', 'ante'].includes(a.type));
+  const canRaise = v.stack > cost && others > 0 && (fullRaise || !actedThisStreet);
+  // effektiver Stack und Limper wie in extract.js (F-2): gegen den tiefsten anderen aktiven Spieler, Limper vor dem ersten Raise
+  const otherMax = Math.max(...live.filter((p) => p.seat !== v.seat).map((p) => p.stack + p.commit));
+  const firstRaise = pre.findIndex((a) => a.type === 'raise');
+  const limpers = (firstRaise < 0 ? pre : pre.slice(0, firstRaise)).filter((a) => a.type === 'call').length;
   const ctx = {
-    st, facing, canCheck: false, canRaise: v.stack > cost,
-    pos: v.pos, stack: stackBucket(Math.min(v.stack + v.commit, hero.stack + hero.commit) / view.bb),
-    nOpp: live.length - 1, limpers: st === 0 && raisesPre === 0 ? pre.filter((a) => a.type === 'call').length : 0,
+    st, facing, canCheck: false, canRaise,
+    pos: v.pos, stack: stackBucket(Math.min(v.stack + v.commit, otherMax) / view.bb),
+    nOpp: live.length - 1, limpers: st === 0 ? limpers : 0,
     prev: mine.length ? mine[mine.length - 1].type : 'none',
   };
   if (st > 0) {
@@ -55,16 +66,22 @@ function isLastToAct(view, seat) {
  * Erzeugt die Brücke. registryDir: Verzeichnis mit registry.json (Node); im Browser: store mit read(name).
  * @returns {Promise<{predictFold:Function, observe:Function, version:string, source:string}>}
  */
-export async function createMlFold({ registryDir = new URL('../../models/', import.meta.url).pathname, store = null } = {}) {
-  let reg = null;
+export async function createMlFold({ registryDir = null, store = null } = {}) {
+  let reg = null, loadError = null;
   try {
+    if (!store) {
+      // Dateipfad korrekt aus der URL (Leerzeichen, Windows; Prüfrunde 3, F-5) – nur in Node
+      const { fileURLToPath } = await import('node:url');
+      registryDir = registryDir || fileURLToPath(new URL('../../models/', import.meta.url));
+    }
     reg = await ModelRegistry.open(store || createFileStore(registryDir));
     await reg.loadActive();
-  } catch { reg = null; }
+    if (reg.loadError) loadError = reg.loadError;
+  } catch (e) { reg = null; loadError = e.message; }
   const pred = createPredictor(reg);
   const profiles = new Map();
   return {
-    version: pred.version, source: pred.source, method: 'model',
+    version: pred.version, source: pred.source, method: 'model', loadError, reason: pred.reason,
     /** P(fold) des Gegners v gegen den Einsatz auf to (Standardgrößen-Rate, Skalierung übernimmt die Engine). */
     predictFold(v, { view, to }) {
       const p = profiles.get(v.key) || newMLProfile();

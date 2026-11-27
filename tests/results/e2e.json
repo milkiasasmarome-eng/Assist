@@ -1,7 +1,7 @@
 {
- "date": "2026-11-26T23:59:52.370Z",
- "passed": 27,
- "total": 27,
+ "date": "2026-11-27T00:46:08.646Z",
+ "passed": 30,
+ "total": 30,
  "checks": [
   {
    "name": "Dashboard gerendert",
@@ -11,12 +11,12 @@
   {
    "name": "Beispielsituation berechnet",
    "ok": true,
-   "info": "{\"status\":\"angezeigt\",\"ms\":105,\"best\":\"Raise auf 2,5 BB\"}"
+   "info": "{\"status\":\"angezeigt\",\"ms\":84.90000000037253,\"best\":\"Raise auf 8,8 BB\"}"
   },
   {
    "name": "Latenz ≤ 2 s",
    "ok": true,
-   "info": "105 ms"
+   "info": "85 ms"
   },
   {
    "name": "Hände über die Schnittstelle im Gedächtnis",
@@ -26,7 +26,22 @@
   {
    "name": "Schnittstellen-Latenz p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 34 ms, max 52 ms"
+   "info": "Median 36 ms, max 51 ms"
+  },
+  {
+   "name": "Nach der Aktion keine „Empfehlung“ mehr für die alte Situation",
+   "ok": true,
+   "info": "Vergangen – du hast gehandelt (Gut, EV-Verlust 0,00 BB) · Preflop · ge"
+  },
+  {
+   "name": "Live-Region für Screenreader gefüllt",
+   "ok": true,
+   "info": "Empfehlung: Fold"
+  },
+  {
+   "name": "Eigener Spieler nicht als Gegner gezählt (5 Gegner)",
+   "ok": true,
+   "info": "5 Gegner"
   },
   {
    "name": "Nachbewertung nach „acted“",
@@ -41,12 +56,12 @@
   {
    "name": "Ansicht dashboard (Kompakt)",
    "ok": true,
-   "info": "Gegnergedächtnis 30 Hände · 6 Gegner Coach-Entscheidungen 14"
+   "info": "Gegnergedächtnis 30 Hände · 5 Gegner Coach-Entscheidungen 14"
   },
   {
    "name": "Ansicht dashboard (Experte)",
    "ok": true,
-   "info": "Gegnergedächtnis 30 Hände · 6 Gegner Coach-Entscheidungen 14"
+   "info": "Gegnergedächtnis 30 Hände · 5 Gegner Coach-Entscheidungen 14"
   },
   {
    "name": "Ansicht coach (Kompakt)",
@@ -71,12 +86,12 @@
   {
    "name": "Ansicht memory (Kompakt)",
    "ok": true,
-   "info": "6 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1970, 01:00:00 Alm"
+   "info": "5 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1970, 01:00:00 Alm"
   },
   {
    "name": "Ansicht memory (Experte)",
    "ok": true,
-   "info": "6 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1970, 01:00:00 Alm"
+   "info": "5 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1970, 01:00:00 Alm"
   },
   {
    "name": "Ansicht ml (Kompakt)",
@@ -111,7 +126,7 @@
   {
    "name": "Import Trainer-Sicherung",
    "ok": true,
-   "info": "00:59:42 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 abgelehnt"
+   "info": "01:45:53 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
   },
   {
    "name": "Integritätsprüfung",
@@ -129,9 +144,9 @@
    "info": "{\"hands\":45,\"err\":2}"
   },
   {
-   "name": "Smartphone: kein horizontaler Überlauf der Seite",
+   "name": "Smartphone mit Inhalt: kein horizontaler Überlauf (alle Ansichten, beide Darstellungen)",
    "ok": true,
-   "info": "0px"
+   "info": "0 px"
   },
   {
    "name": "Keine Konsolenfehler",

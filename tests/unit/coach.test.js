@@ -119,3 +119,14 @@ test('C8 Nachanalyse: Entscheidungspunkte aus gespeicherten Trainer-Händen werd
   }
   assert.ok(n >= 15, `${n} Entscheidungen`);
 });
+
+test('C9 Coach-Karte: nach der eigenen Aktion „gehandelt“, eine abgelehnte neue Entscheidung wird angezeigt (Prüfrunde 3, H-2)', async () => {
+  const { s } = mk();
+  await s.onEvent(decs[0]);
+  assert.equal(s.displayEntry().status, 'angezeigt');
+  await s.onEvent({ v: 1, type: 'acted', decisionId: decs[0].decisionId, handId: decs[0].handId, ts: 1, action: { t: 'fold', a: 0 } });
+  assert.equal(s.displayEntry().status, 'gehandelt');
+  await s.onEvent({ ...decs[1], decisionId: 'kaputt', heroSeat: (decs[1].heroSeat + 1) % 6 });
+  assert.equal(s.displayEntry().status, 'abgelehnt');
+  assert.equal(s.displayEntry().id, 'kaputt');
+});

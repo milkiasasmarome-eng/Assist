@@ -22,7 +22,7 @@ self.onmessage = async (e) => {
     if (m.cmd === 'decide') {
       await ensureMl(!!m.useMl);
       const t0 = performance.now();
-      const out = computeDecision(m.event, { profiles: m.profiles, mode: m.mode, samples: m.samples, ml });
+      const out = computeDecision(m.event, { profiles: m.profiles, mode: m.mode, samples: m.samples, ml, extraTo: m.extraTo });
       self.postMessage({ id: m.id, ok: true, out, workerMs: performance.now() - t0, ml: mlState });
     } else if (m.cmd === 'replay') {
       // Nachanalyse gespeicherter Hände (Batch), Fortschritt je Hand

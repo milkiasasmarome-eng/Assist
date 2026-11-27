@@ -17,6 +17,9 @@
 //       bis 1 (kein Geld mehr hinter dem Pot): R = 1 − (1 − R0) · min(1, SPR danach).
 //     Aktionsabstraktion: All-in wird nur angeboten, wenn es eine übliche Größe ist (Postflop ≤ 1,5 Pot,
 //       Preflop ab einem 3-Bet-Pot oder bei ≤ 25 BB effektiv) oder die einzige Raise-Größe ist.
+//     Je Stichprobe Side-Pot-Abrechnung über die Endbeiträge (nicht gecallter Überschuss zurück, Side Pots nur für
+//     Berechtigte); Gegner, die den offenen Einsatz noch bringen müssen, entscheiden auch bei Check/Call des Helden;
+//     all-in befindliche Gegner bleiben immer im Pot.
 //     Nicht modelliert: Re-Raises der Gegner nach eigenem Bet, Aktionen späterer Straßen außer über R.
 //  4. Entscheidungsregel "robust": Die adaptive Wahl ersetzt die Basiswahl nur, wenn ihr Vorteil unter dem
 //     Mittelwert UND unter beiden Grenzen der Parameter-Unsicherheit größer als eine Mindestschwelle und als
@@ -31,7 +34,7 @@ import { opponentParams, pickBound } from './opponent-model.js';
 import { preflopLine, preflopRange, updateRange, strength, preflopStrength, bandRange } from './range-model.js';
 import { BASE } from './opponent-model.js';
 
-export const ENGINE_VERSION = 'pai-g-0.2.0';
+export const ENGINE_VERSION = 'pai-g-0.2.1';
 export const MODEL_NOTE = 'Vereinfachtes Modell (Monte Carlo über modellierte Gegner-Ranges), keine gelöste GTO-Strategie.';
 
 /** Equity Realization (Annahme): Anteil der rohen Equity, der ohne All-in im Mittel realisiert wird. */
@@ -84,10 +87,13 @@ export function decide(view, ctx = {}) {
   const hero = view.players.find((p) => p.seat === view.hero);
   const villains = view.players.filter((p) => p.seat !== view.hero && !p.folded);
   const options = legalOptions(view, L);
+  // zusätzliche Größen (z. B. tatsächlich gewählte Größe für die Nachbewertung)
+  if (L.canRaise && Array.isArray(ctx.extraTo)) for (const t of ctx.extraTo) {
+    const to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(t)));
+    if (!options.some((o) => o.to === to)) options.push({ type: L.type, to, allIn: to === L.maxTo, extra: true });
+  }
   const ip = isInPosition(view);
   const R0 = (ip ? REALIZATION.ip : REALIZATION.oop)[view.street];
-  // Stetige Realisierung: SPR nach der Aktion (Geld hinter ÷ Pot); 0 ⇒ volle Equity
-  const R = (spr) => 1 - (1 - R0) * Math.min(1, Math.max(0, spr));
   const profiles = ctx.profiles || new Map();
   const variants = mode === 'base' ? ['base'] : ['base', 'mean', 'lo', 'hi'];
   const paramsBy = {};
@@ -111,7 +117,7 @@ export function decide(view, ctx = {}) {
   const evs = {};
   for (const vr of variants) {
     const S = sample(view, villains, ranges[vr], N, new Rng(ctx.seed ?? 1));
-    evs[vr] = evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R, ctx);
+    evs[vr] = evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, ctx);
   }
   // Entscheidung
   const bestOf = (vr) => evs[vr].reduce((b, o) => (o.ev > b.ev ? o : b), evs[vr][0]);
@@ -134,17 +140,23 @@ export function decide(view, ctx = {}) {
   const table = options.map((opt, i) => ({
     ...describe(opt, view),
     evBase: evs.base[i].ev / view.bb, seBase: evs.base[i].se / view.bb, foldProb: evs.base[i].foldProb,
-    evAdaptive: mode === 'base' ? null : evs.mean[i].ev / view.bb,
+    evAdaptive: mode === 'base' ? null : evs.mean[i].ev / view.bb, foldProbAdaptive: mode === 'base' ? null : evs.mean[i].foldProb,
     evAdaptiveLo: mode === 'base' ? null : evs.lo[i].ev / view.bb, evAdaptiveHi: mode === 'base' ? null : evs.hi[i].ev / view.bb,
   }));
   const eqBase = evs.base.eqAll;
-  const po = L.toCall > 0 ? potOdds(L.pot, L.toCall) : null;
+  // Pot Odds über den gewinnbaren Pot: Beiträge anderer nur bis zur eigenen Gesamtsumme nach dem Call (S-H1)
+  let po = null, winnable = null;
+  if (L.toCall > 0) {
+    const c = Math.min(L.toCall, hero.stack), cap = hero.total + c;
+    winnable = view.players.reduce((a, p) => a + Math.min(p.seat === view.hero ? cap : p.total, cap), 0);
+    po = potOdds(winnable - c, c);
+  }
   const res = {
     method: 'model', note: MODEL_NOTE, engine: ENGINE_VERSION, mode,
     action: { type: chosen.opt.type, to: chosen.opt.to },
     best: describe(chosen.opt, view), options: table, adaptation,
     equity: { value: eqBase.mean, se: eqBase.se, method: 'monte-carlo', samples: N, versus: villains.length },
-    potOdds: po, mdf: L.toCall > 0 ? mdf(L.pot - L.toCall, L.toCall) : null, inPosition: ip, realization: R0,
+    potOdds: po, mdf: L.toCall > 0 ? mdf(winnable - 2 * Math.min(L.toCall, hero.stack), Math.min(L.toCall, hero.stack)) : null, inPosition: ip, realization: R0,
     opponents: villains.map((v) => ({ seat: v.seat, key: v.key, pos: v.pos, params: summarizeParams(paramsBy[v.seat].info), rangeCombos: round2(ranges.base[v.seat].count([...view.hole, ...view.board])) })),
     ms: 0,
   };
@@ -293,89 +305,149 @@ function share(heroScore, scores) {
   return 1 / cnt;
 }
 
-/** Erwartungswert jeder Option unter einer Modellvariante (Chips, relativ zum Folden). */
-function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R, ctx) {
+/**
+ * Auszahlung an den Helden für Endbeiträge aller Spieler (Side-Pot-Abrechnung wie HandState.settle).
+ * contrib: [{total, eligible, score}] – Index 0 ist der Held. Rückgabe: {won, returned} (won ohne Rückgabe).
+ */
+function heroPayout(contrib) {
+  // nicht gecallter Überschuss des höchsten Beitrags zurück an diesen Spieler
+  let i1 = -1, t1 = -1, t2 = -1;
+  for (let i = 0; i < contrib.length; i++) { const t = contrib[i].total; if (t > t1) { t2 = t1; t1 = t; i1 = i; } else if (t > t2) t2 = t; }
+  const excess = t2 >= 0 && t1 > t2 ? t1 - t2 : 0;
+  const tot = (i) => contrib[i].total - (i === i1 ? excess : 0);
+  const levels = [];
+  for (let i = 0; i < contrib.length; i++) if (contrib[i].eligible) levels.push(tot(i));
+  levels.sort((a, b) => a - b);
+  let prev = 0, won = 0, lastWinShare = 0;
+  const uniq = [...new Set(levels)];
+  for (const lv of uniq) {
+    let amount = 0;
+    for (let i = 0; i < contrib.length; i++) amount += Math.max(0, Math.min(tot(i), lv) - prev);
+    if (amount > 0) {
+      let best = -Infinity, cnt = 0, heroIn = false;
+      for (let i = 0; i < contrib.length; i++) {
+        if (!contrib[i].eligible || tot(i) < lv) continue;
+        const sc = contrib[i].score;
+        if (sc > best) { best = sc; cnt = 1; heroIn = i === 0; } else if (sc === best) { cnt++; if (i === 0) heroIn = true; }
+      }
+      lastWinShare = heroIn ? 1 / cnt : 0;
+      won += amount * lastWinShare;
+    }
+    prev = lv;
+  }
+  // tote Einsätze oberhalb der höchsten Stufe berechtigter Spieler gehen in den letzten Pot
+  let rest = 0;
+  for (let i = 0; i < contrib.length; i++) rest += Math.max(0, tot(i) - prev);
+  won += rest * lastWinShare;
+  return { won, returned: i1 === 0 ? excess : 0 };
+}
+
+/**
+ * Erwartungswert jeder Option unter einer Modellvariante (Chips, relativ zum Folden).
+ * Je Stichprobe: Reaktion jedes Gegners (verteidigen oder folden; all-in befindliche Gegner bleiben immer im Pot;
+ * Gegner, die den offenen Einsatz noch nicht gebracht haben, entscheiden auch bei Check/Call des Helden), dann
+ * Side-Pot-Abrechnung über die Endbeiträge (Prüfrunde 3, S-H1–S-H3, S-M1).
+ */
+function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, ctx) {
   const N = S.length;
-  // Stärke der gesampelten Gegnerhände auf dem aktuellen Board (für Verteidigungsschwellen)
   const strengthOf = new Map();
   const sOf = (c) => {
     let s = strengthOf.get(c.idx);
     if (s === undefined) { s = view.board.length ? strength(c.a, c.b, view.board) : preflopStrength(c.a, c.b); strengthOf.set(c.idx, s); }
     return s;
   };
-  let sum = 0, sq = 0;
-  for (const x of S) { const sh = share(x.heroScore, x.vScores); sum += sh; sq += sh * sh; }
-  const eqAll = { mean: sum / N, se: Math.sqrt(Math.max(0, sq / N - (sum / N) ** 2) / N) };
   const pot = L.pot;
-  const res = options.map((opt) => {
-    let acc = 0, acc2 = 0, foldAll = 0;
-    if (opt.type === 'fold') return { opt, ev: 0, se: 0, foldProb: null };
-    if (opt.type === 'check' || opt.type === 'call') {
-      const call = opt.type === 'call' ? Math.min(L.toCall, hero.stack) : 0;
-      const behind = Math.min(hero.stack - call, Math.max(0, ...villains.map((v) => Math.max(0, v.stack - Math.max(0, L.currentBet - v.commit)))));
-      const r = R(behind / (pot + call));
-      for (const x of S) { const g = r * share(x.heroScore, x.vScores) * (pot + call) - call; acc += g; acc2 += g * g; }
-      return { opt, ev: acc / N, se: Math.sqrt(Math.max(0, acc2 / N - (acc / N) ** 2) / N), foldProb: null };
-    }
-    // Bet/Raise
-    const A = opt.to - L.commit;
-    const facing = L.toCall > 0;
-    const phase = view.street === 0 ? 'pre' : 'post';
-    const sz = Math.max(0, (opt.to - L.currentBet) / Math.max(1, pot));
-    const maxReach = Math.max(...villains.map((v) => v.commit + v.stack));
-    const Aeff = Math.min(A, maxReach - L.commit);
-    // Zwei Verteidigungsregeln, ein Gegner spielt weiter, wenn eine davon zutrifft:
-    //  (q) Anteil seiner Range nach MDF-Verhältnis (kalibriert an der Fold-Rate f0 bei Standardgröße);
-    //  (e) seine Hand schlägt mindestens den nach Pot Odds nötigen Anteil der wahrgenommenen Hero-Range
-    //      (Preflop nur bei All-in: Klassen-Equity aus EQ169; Postflop: Stärke-Perzentil in der Hero-Range).
-    const eqRulePre = view.street === 0 && opt.allIn;
-    const eqVs = eqRulePre ? classEquityVs(heroPerceivedPre(view)) : null;
-    const heroStr = view.street > 0 ? heroRangeStrengths(view, L) : null;
-    const rules = villains.map((v, vi) => {
-      const cost = Math.min(opt.to - v.commit, v.stack);
-      const potIfCall = pot + Aeff + cost;
-      const sprV = Math.max(0, Math.min(v.stack - cost, hero.stack - Aeff)) / potIfCall;
-      const need = Math.min(0.95, (cost / potIfCall) / (1 - 0.15 * Math.min(1, sprV)));
+  const phase = view.street === 0 ? 'pre' : 'post';
+  const dead = view.players.filter((p) => p.folded && p.seat !== view.hero).map((p) => p.total);
+  const R = (spr) => 1 - (1 - R0) * Math.min(1, Math.max(0, spr));
+  // Regeln für Gegner, die einem Einsatz bis "to" gegenüberstehen (eigener Bet/Raise oder bestehender Einsatz)
+  const rulesFor = (to, own) => {
+    const sz = Math.max(0, (to - L.currentBet) / Math.max(1, pot));
+    const eqVs = own && view.street === 0 && to === L.maxTo ? classEquityVs(heroPerceivedPre(view)) : null;
+    const heroStr = own && view.street > 0 ? heroRangeStrengths(view, L) : null;
+    return villains.map((v, vi) => {
+      const cost = Math.min(to - v.commit, v.stack);
+      if (v.stack === 0 || cost <= 0) return { always: true, cost: Math.max(0, cost) };
       const p = paramsBy[v.seat][vr];
-      let f0 = foldParam(view, v, p, facing);
-      // ML (Modul F) ersetzt den Punktschätzer der Fold-Rate; die Unsicherheitsgrenzen (lo/hi) behalten den Abstand
-      // des Beta-Posteriors zum Mittel, damit die Robustheitsregel weiter greift. Nur in adaptiven Varianten.
-      const mlF = ctx.ml && vr !== 'base' ? ctx.ml.predictFold(v, { view, to: opt.to, size: sz }) : null;
-      if (mlF != null) f0 = Math.min(0.98, Math.max(0.02, mlF + (f0 - foldParam(view, v, paramsBy[v.seat].mean, facing))));
-      const d = defendShare(f0, sz, phase);
-      return {
-        theta: quantileThreshold(S.map((x) => sOf(x.vh[vi])), 1 - d),
-        need, thetaEq: heroStr ? weightedQuantileSorted(heroStr, need) : Infinity,
-      };
+      let f0, d;
+      if (own) {
+        f0 = foldParam(view, v, p, L.toCall > 0);
+        const mlF = ctx.ml && vr !== 'base' ? ctx.ml.predictFold(v, { view, to, size: sz }) : null;
+        // ML ersetzt den Punktschätzer; die Grenzen behalten mindestens ±0,10 Unsicherheit (Prüfrunde 3, S-M2)
+        if (mlF != null) { const off = f0 - foldParam(view, v, paramsBy[v.seat].mean, L.toCall > 0); f0 = mlF + (vr === 'lo' ? Math.min(off, -0.1) : vr === 'hi' ? Math.max(off, 0.1) : 0); }
+        f0 = Math.min(0.98, Math.max(0.02, f0));
+        d = defendShare(f0, sz, phase);
+      } else {
+        f0 = foldParamExisting(view, v, p);
+        d = defendShare(f0, Math.max(0, (L.currentBet - v.commit) / Math.max(1, pot - (L.currentBet - v.commit))), phase);
+      }
+      const potIfCall = pot + cost + (own ? to - L.commit : 0);
+      const sprV = Math.max(0, Math.min(v.stack - cost, hero.stack)) / potIfCall;
+      const need = Math.min(0.95, (cost / potIfCall) / (1 - 0.15 * Math.min(1, sprV)));
+      return { cost, theta: quantileThreshold(S.map((x) => sOf(x.vh[vi])), 1 - d), need, eqVs, thetaEq: heroStr ? weightedQuantileSorted(heroStr, need) : Infinity };
     });
-    const defends = (i, c) => {
-      const r = rules[i], s0 = sOf(c);
-      if (s0 >= r.theta) return true;
-      if (eqVs) return eqVs[COMBO_CLASS[c.idx]] >= r.need;
-      return s0 >= r.thetaEq;
-    };
+  };
+  const defends = (r, c) => {
+    if (r.always) return true;
+    const s0 = sOf(c);
+    if (s0 >= r.theta) return true;
+    if (r.eqVs) return r.eqVs[COMBO_CLASS[c.idx]] >= r.need;
+    return s0 >= r.thetaEq;
+  };
+  // Check/Call: Gegner, die den offenen Einsatz noch bringen müssen, entscheiden; die anderen bleiben im Pot
+  const pendingRules = rulesFor(L.currentBet, false).map((r, i) => (villains[i].commit >= L.currentBet ? { always: true, cost: 0 } : r));
+  let eqSum = 0, eqSq = 0;
+  const res = options.map((opt) => {
+    if (opt.type === 'fold') return { opt, ev: 0, se: 0, foldProb: null };
+    const own = opt.type === 'bet' || opt.type === 'raise';
+    const add = own ? Math.min(opt.to - L.commit, hero.stack) : opt.type === 'call' ? Math.min(L.toCall, hero.stack) : 0;
+    const heroTotal = hero.total + add;
+    const rules = own ? rulesFor(opt.to, true) : pendingRules;
+    let acc = 0, acc2 = 0, foldAll = 0;
+    const isShowdownRef = !own && (opt.type === 'call' || (opt.type === 'check' && L.toCall === 0));
     for (const x of S) {
-      const def = [];
-      for (let i = 0; i < villains.length; i++) if (defends(i, x.vh[i])) def.push(i);
+      const contrib = [{ total: heroTotal, eligible: true, score: x.heroScore }];
+      let anyIn = false, behindV = 0, inScores = [];
+      for (let i = 0; i < villains.length; i++) {
+        const v = villains[i], r = rules[i];
+        const d = defends(r, x.vh[i]);
+        if (d) {
+          const t = v.total + r.cost;
+          contrib.push({ total: t, eligible: true, score: x.vScores[i] });
+          anyIn = true; inScores.push(x.vScores[i]);
+          behindV = Math.max(behindV, v.stack - r.cost);
+        } else contrib.push({ total: v.total, eligible: false, score: 0 });
+      }
+      for (const t of dead) contrib.push({ total: t, eligible: false, score: 0 });
+      const { won, returned } = heroPayout(contrib);
       let g;
-      if (!def.length) { g = pot; foldAll++; }
+      if (!anyIn) { g = won + returned - add; if (own) foldAll++; }
       else {
-        let newPot = pot + Aeff, behindV = 0;
-        for (const i of def) {
-          const c = Math.min(opt.to - villains[i].commit, villains[i].stack);
-          newPot += c;
-          behindV = Math.max(behindV, villains[i].stack - c);
-        }
-        const sh = share(x.heroScore, def.map((i) => x.vScores[i]));
-        const behind = Math.min(hero.stack - Aeff, behindV);
-        g = R(behind / newPot) * sh * newPot - Aeff;
+        let newPot = 0; for (const c of contrib) newPot += c.total;
+        const behind = Math.min(hero.stack - add, behindV);
+        g = R(behind / Math.max(1, newPot)) * won + returned - add;
       }
       acc += g; acc2 += g * g;
+      if (isShowdownRef) { const sh = anyIn ? share(x.heroScore, inScores) : 1; eqSum += sh; eqSq += sh * sh; }
     }
-    return { opt, ev: acc / N, se: Math.sqrt(Math.max(0, acc2 / N - (acc / N) ** 2) / N), foldProb: foldAll / N };
+    return { opt, ev: acc / N, se: Math.sqrt(Math.max(0, acc2 / N - (acc / N) ** 2) / N), foldProb: own ? foldAll / N : null };
   });
-  res.eqAll = eqAll;
+  // Angezeigte Equity: gegen die Gegner, die im Check-/Call-Zweig tatsächlich im Pot bleiben
+  const ref = res.filter((r) => r.opt.type === 'check' || r.opt.type === 'call').length || 1;
+  const n = N * ref;
+  res.eqAll = { mean: eqSum / n, se: Math.sqrt(Math.max(0, eqSq / n - (eqSum / n) ** 2) / N) };
   return res;
+}
+
+/** Fold-Rate eines Gegners gegen den bereits bestehenden Einsatz (er muss noch handeln, Held checkt/callt). */
+function foldParamExisting(view, v, p) {
+  if (view.street === 0) {
+    const raises = view.actions.filter((a) => a.st === 0 && a.type === 'raise').length;
+    if (raises === 0) return 0.6; // gegen Big Blind/Limps: die meisten folden, der Rest limpt mit
+    if (raises === 1) return Math.min(0.98, Math.max(0.5, 1 - (p.callOpen + p.threeBet)));
+    return 0.9;
+  }
+  return view.street === 1 ? p.foldToCbetFlop : p.foldToCbetTurn;
 }
 
 /**

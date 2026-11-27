@@ -22,6 +22,10 @@ export function gradeLoss(lossBB, seBB = 0) {
  */
 export function matchOption(options, action) {
   const t = action.t;
+  if (t === 'fold' && !options.some((x) => x.type === 'fold') && options.some((x) => x.type === 'check')) {
+    // Fold, obwohl Check möglich war: EV 0 (Prüfrunde 3, C-M1)
+    return { option: { type: 'fold', to: null, label: 'Fold (Check war möglich)', evBase: 0, seBase: 0, evAdaptive: 0 }, exact: true };
+  }
   if (t === 'fold' || t === 'check' || t === 'call') {
     const o = options.find((x) => x.type === t);
     return o ? { option: o, exact: true } : null;
@@ -42,6 +46,10 @@ const usedEv = (res, o) => (res.adaptation && res.adaptation.applied && o.evAdap
 export function gradeDecision(res, action) {
   const m = matchOption(res.options, action);
   if (!m) return null;
+  // Größe weit weg von jeder bewerteten Option: nicht raten (Prüfrunde 3, C-M2) – der Coach rechnet die Größe nach
+  if (!m.exact && Math.abs(m.option.to - action.a) > 0.25 * Math.max(m.option.to, action.a)) {
+    return { grade: 'Größe nicht bewertet', level: null, lossBB: null, seBB: null, matched: `${m.option.type === 'bet' ? 'Bet' : 'Raise auf'} ${action.a}`, exactSize: false, recommended: res.best.label };
+  }
   const bestOpt = res.options.find((o) => o.type === res.best.type && (o.to ?? null) === (res.best.to ?? null)) || res.options[0];
   const loss = Math.max(0, usedEv(res, bestOpt) - usedEv(res, m.option));
   const se = Math.hypot(bestOpt.seBase || 0, m.option.seBase || 0);
@@ -96,7 +104,7 @@ export class CoachSession {
     this.stats.decisions++;
     this.cancelSpeech();
     if (this.current && this.current.status === 'rechnet') { this.current.status = 'veraltet'; this.stats.stale++; }
-    const entry = { id: String(ev.decisionId), handId: String(ev.handId), receivedAt: this.now(), status: 'rechnet', result: null, view: null, chosen: null, grade: null, error: null, latencyMs: null };
+    const entry = { id: String(ev.decisionId), handId: String(ev.handId), event: ev, receivedAt: this.now(), status: 'rechnet', result: null, view: null, chosen: null, grade: null, error: null, latencyMs: null };
     this.current = entry;
     this._push(entry);
     this.onUpdate(this);
@@ -131,6 +139,7 @@ export class CoachSession {
     this.stats.acted++;
     if (!entry) return;
     entry.chosen = ev.action;
+    if (entry.status === 'angezeigt') entry.status = 'gehandelt'; // nicht mehr aktuell (Prüfrunde 3, H-2)
     if (this.current === entry) { this.cancelSpeech(); this.current = null; }
     if (entry.result) this._grade(entry);
     this.onUpdate(this);
@@ -138,9 +147,18 @@ export class CoachSession {
 
   _grade(entry) {
     if (entry.grade || !entry.result || !entry.chosen) return;
-    const g = gradeDecision(entry.result, entry.chosen);
+    const c = entry.chosen;
+    const sized = (c.t === 'bet' || c.t === 'raise') && !entry.result.options.some((o) => o.to === c.a);
+    if (sized && !entry.regraded) {
+      // gewählte Größe zusätzlich durchrechnen (gleicher Seed), dann exakt bewerten
+      entry.regraded = true;
+      Promise.resolve(this.compute(entry.event, { extraTo: [c.a] })).then((out) => { entry.result = out.result; this._grade(entry); this.onUpdate(this); }, () => { entry.grade = gradeDecision(entry.result, c); this.onUpdate(this); });
+      return;
+    }
+    const g = gradeDecision(entry.result, c);
     if (!g) return;
     entry.grade = g;
+    if (g.level == null) return; // nicht bewertbar ⇒ nicht ins Fehlerprofil
     const key = situationKey(entry.view);
     const e = this.errors.get(key) || { key, n: 0, lossSum: 0, mistakes: 0, big: 0 };
     e.n++; e.lossSum += g.lossBB; if (g.level >= 2) e.mistakes++; if (g.level === 3) e.big++;
@@ -152,6 +170,9 @@ export class CoachSession {
     this.byId.set(entry.id, entry);
     while (this.history.length > this.maxHistory) { const old = this.history.shift(); this.byId.delete(old.id); }
   }
+
+  /** Eintrag für die Coach-Karte: immer der neueste (auch „abgelehnt“), nie ein älterer „angezeigt“-Eintrag. */
+  displayEntry() { return this.history.length ? this.history[this.history.length - 1] : null; }
 
   /** Fehlerprofil: Situationen nach mittlerem EV-Verlust (nur mit mindestens minN Entscheidungen). */
   errorProfile(minN = 1) {

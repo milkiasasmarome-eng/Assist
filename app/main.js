@@ -3,9 +3,9 @@
 import { OpponentMemory } from '../src/memory/memory.js';
 import { IndexedDbBackend } from '../src/memory/backends/indexeddb.js';
 import { MemoryBackend } from '../src/memory/backends/memory.js';
-import { convertHand, fromPokerTrainerBackup } from '../src/data/adapters/pokertrainer.js';
+import { fromPokerTrainerBackup } from '../src/data/adapters/pokertrainer.js';
 import { CoachSession, CHANNEL, TARGET_MS, situationKey } from '../src/coach/session.js';
-import { opponentKeys } from '../src/coach/compute.js';
+import { opponentKeys, bridgeHandToPai } from '../src/coach/compute.js';
 import { ENGINE_VERSION, MODEL_NOTE } from '../src/strategy/engine.js';
 import { VERSION, SCHEMA } from '../src/core/version.js';
 import { cardStr } from '../src/core/cards.js';
@@ -22,11 +22,23 @@ const SELF_KEY = `${NS}/hero`;
 const PT_URL = 'https://milkiasasmarome-eng.github.io/pokertrainer/';
 
 // ---------------------------------------------------------------- Einstellungen (nur Komfort, pro Browser)
+const VIEWS_LIST = ['dashboard', 'coach', 'analyse', 'memory', 'ml', 'data', 'system'];
 const DEFAULTS = { expert: false, speech: false, rate: 1.05, mode: 'robust', samples: 1500, useMl: false, view: 'dashboard' };
-function loadSettings() { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('pai-settings') || '{}') }; } catch { return { ...DEFAULTS }; } }
+function loadSettings() {
+  let st;
+  try { st = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('pai-settings') || '{}') }; } catch { st = { ...DEFAULTS }; }
+  // ungeprüfte Werte aus dem Speicher begrenzen (Prüfrunde 3, N-7)
+  if (!['robust', 'base', 'adaptive'].includes(st.mode)) st.mode = 'robust';
+  st.samples = Math.min(20000, Math.max(200, Number(st.samples) || 1500));
+  st.rate = Math.min(1.5, Math.max(0.7, Number(st.rate) || 1.05));
+  if (!VIEWS_LIST.includes(st.view)) st.view = 'dashboard';
+  for (const k of ['expert', 'speech', 'useMl']) st[k] = !!st[k];
+  return st;
+}
 function saveSettings() { try { localStorage.setItem('pai-settings', JSON.stringify(S.settings)); } catch { /* ohne Speicher weiter */ } }
 
-const S = { settings: loadSettings(), mem: null, backend: '–', session: null, worker: null, lastEventAt: null, events: 0, replay: null, mlInfo: null, registry: null, log: [] };
+const S = { settings: loadSettings(), mem: null, backend: '–', storageError: null, session: null, worker: null, lastEventAt: null, events: 0, replay: null, mlInfo: null, registry: null, log: [], playersCache: null };
+const DB_NAME = 'pai-memory';
 
 function note(msg) { S.log.unshift(`${new Date().toLocaleTimeString('de-DE')} ${msg}`); S.log.length = Math.min(S.log.length, 50); }
 
@@ -68,14 +80,24 @@ function cancelSpeech() { try { if (typeof speechSynthesis !== 'undefined') spee
 
 // ---------------------------------------------------------------- Gedächtnis und Coach
 async function openMemory() {
-  try { S.mem = await OpponentMemory.open(new IndexedDbBackend('pai-memory')); S.backend = 'IndexedDB (dieser Browser)'; }
-  catch (e) { S.mem = await OpponentMemory.open(new MemoryBackend()); S.backend = `nur Arbeitsspeicher (${e.message})`; }
+  try { S.mem = await OpponentMemory.open(new IndexedDbBackend(DB_NAME)); S.backend = 'IndexedDB (dieser Browser)'; S.storageError = null; }
+  catch (e) {
+    // Nicht still weiterarbeiten (Prüfrunde 3, H-1): Fehler sichtbar, Daten werden NICHT dauerhaft gespeichert
+    S.storageError = e.message;
+    S.mem = await OpponentMemory.open(new MemoryBackend());
+    S.backend = 'nur Arbeitsspeicher – Daten gehen beim Schließen verloren';
+    note(`Speicher konnte nicht geöffnet werden: ${e.message}`);
+  }
+}
+/** Datenbank dieses Browsers vollständig löschen (auch wenn sie sich nicht öffnen lässt). */
+function deleteDatabase() {
+  return new Promise((res, rej) => { const r = indexedDB.deleteDatabase(DB_NAME); r.onsuccess = () => res(); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('Datenbank ist in einem anderen Tab geöffnet – diesen bitte schließen')); });
 }
 
-async function compute(ev) {
+async function compute(ev, opts = {}) {
   const profiles = {};
   for (const k of opponentKeys(ev, NS)) { const p = await S.mem.rawProfile(k); if (p) profiles[k] = p; }
-  const r = await call('decide', { event: ev, profiles, mode: S.settings.mode, samples: S.settings.samples, useMl: S.settings.useMl });
+  const r = await call('decide', { event: ev, profiles, mode: S.settings.mode, samples: S.settings.samples, useMl: S.settings.useMl, extraTo: opts.extraTo || null });
   S.mlInfo = r.ml;
   return r.out;
 }
@@ -87,14 +109,17 @@ function scheduleSave() {
 }
 
 async function onHand(record) {
-  const h = convertHand(record, { app: 'pokertrainer-bridge' });
+  let h;
+  try { h = bridgeHandToPai(record); } catch (e) { note(`Hand abgelehnt: ${e.message}`); return; }
   const r = await S.mem.ingest([h]);
   if (r.rejected.length) note(`Hand abgelehnt: ${r.rejected[0].error}`);
+  if (r.conflicts.length) note(`Hand ${h.id}: Konflikt mit gespeicherter Fassung (nicht übernommen)`);
+  S.playersCache = null;
   if (S.settings.useMl) call('observe', { hands: [h], selfKey: SELF_KEY }).catch(() => {});
 }
 
 function initSession() {
-  S.session = new CoachSession({ compute, speak, cancelSpeech, onHand, onUpdate: () => { scheduleSave(); if (['coach', 'dashboard', 'analyse', 'memory'].includes(S.settings.view)) render(); } });
+  S.session = new CoachSession({ compute, speak, cancelSpeech, onHand, onUpdate: () => { scheduleSave(); announce(); if (['coach', 'dashboard', 'analyse', 'memory'].includes(S.settings.view)) renderSoon(); } });
 }
 
 function listen() {
@@ -110,11 +135,31 @@ function updateStatus() {
   el.classList.toggle('on', age != null && age < 120);
 }
 
+// ---------------------------------------------------------------- Live-Region (Screenreader) und gedrosseltes Neuzeichnen
+let lastAnnounced = null;
+function announce() {
+  const e = S.session.displayEntry();
+  if (!e || e === lastAnnounced || e.status !== 'angezeigt') return;
+  lastAnnounced = e;
+  const el = $('live'); if (el) el.textContent = `Empfehlung: ${e.result.best.label}`;
+}
+let renderTimer = null, lastRender = 0;
+function renderSoon() {
+  const wait = Math.max(0, 250 - (Date.now() - lastRender));
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, wait);
+}
+async function playersList() {
+  if (!S.playersCache) S.playersCache = (await S.mem.players({ ns: NS })).filter((p) => !p.self && p.key !== SELF_KEY);
+  return S.playersCache;
+}
+const wrap = (table) => `<div class="tablewrap">${table}</div>`;
+
 // ---------------------------------------------------------------- Ansichten
 const VIEWS = {};
 
 VIEWS.dashboard = async () => {
-  const players = (await S.mem.players({ ns: NS })).filter((p) => !p.self);
+  const players = await playersList();
   const hands = await S.mem.b.countHands();
   const lat = S.session.latency();
   const prof = S.session.errorProfile();
@@ -122,9 +167,10 @@ VIEWS.dashboard = async () => {
   const loss = graded ? prof.reduce((a, e) => a + e.lossSum, 0) / graded : null;
   const empty = !hands && !S.session.history.length;
   return `
+  ${S.storageError ? `<div class="card alert" role="alert"><h3>Speicher nicht verfügbar</h3><p>Das Gegnergedächtnis dieses Browsers ließ sich nicht öffnen: ${esc(S.storageError)}. PAI arbeitet nur im Arbeitsspeicher; neue Daten gehen beim Schließen verloren.</p><p>Abhilfe unter „Datenverwaltung“: Datenbank dieses Browsers löschen und neu beginnen (vorhandene Sicherungen danach wieder einspielen).</p></div>` : ''}
   ${empty ? `<div class="card"><h3>Erste Schritte</h3><ol>
     <li>PokerTrainer öffnen: <a href="${PT_URL}" target="_blank" rel="noopener">${PT_URL}</a> (gleiche Website wie diese Seite).</li>
-    <li>Dort unter Einstellungen „PAI-Schnittstelle“ einschalten (ab PokerTrainer 2.1.0).</li>
+    <li>Dort unter Einstellungen „PAI-Schnittstelle“ einschalten (ab PokerTrainer 2.1.0; diese Version ist derzeit eine Entwicklungsfassung und noch nicht veröffentlicht).</li>
     <li>Diese Seite offen lassen: PAI rechnet jede deiner Entscheidungen selbst und lernt die Gegner aus abgeschlossenen Händen.</li>
   </ol><p class="note">Ohne Trainer zum Ausprobieren: Ansicht „Coach“ → „Beispielsituation analysieren“.</p></div>` : ''}
   <div class="grid">
@@ -138,43 +184,44 @@ VIEWS.dashboard = async () => {
 
 function errorTable(prof) {
   if (!prof.length) return '<div class="empty">Noch keine bewerteten Entscheidungen.</div>';
-  return `<table><thead><tr><th>Situation</th><th class="num">Entscheidungen</th><th class="num">Ø EV-Verlust</th><th class="num">Fehlerquote</th><th class="num expert-only">Große Fehler</th></tr></thead><tbody>
-    ${prof.map((e) => `<tr><td>${esc(e.key)}</td><td class="num">${e.n}</td><td class="num">${num(e.meanLossBB)} BB</td><td class="num">${pct(e.mistakeRate)}</td><td class="num expert-only">${e.big}</td></tr>`).join('')}</tbody></table>
+  return `<div class="tablewrap"><table><thead><tr><th>Situation</th><th class="num">Entscheidungen</th><th class="num">Ø EV-Verlust</th><th class="num">Fehlerquote</th><th class="num expert-only">Große Fehler</th></tr></thead><tbody>
+    ${prof.map((e) => `<tr><td>${esc(e.key)}</td><td class="num">${e.n}</td><td class="num">${num(e.meanLossBB)} BB</td><td class="num">${pct(e.mistakeRate)}</td><td class="num expert-only">${e.big}</td></tr>`).join('')}</tbody></table></div>
     <p class="note">Fehler = EV-Verlust über 0,5 BB gegenüber der eigenen Empfehlung; Werte unter zwei Standardfehlern gelten als „Gut“. Modellschätzung.</p>`;
 }
 
 VIEWS.coach = async () => {
   const H = S.session.history;
-  const cur = [...H].reverse().find((h) => h.status === 'angezeigt' || h.status === 'rechnet') || H[H.length - 1];
+  const cur = S.session.displayEntry();
   let main = `<div class="card empty">Keine Entscheidung. Warte auf den PokerTrainer … <div class="row center"><button data-action="demo">Beispielsituation analysieren</button></div></div>`;
   if (cur) {
     if (cur.status === 'rechnet') main = `<div class="card"><h3>Entscheidung ${esc(cur.id)}</h3><div class="rec">rechnet …</div></div>`;
     else if (cur.status === 'abgelehnt') main = `<div class="card"><h3>Ereignis abgelehnt</h3><p>${esc(cur.error)}</p><p class="note">Widersprüchliche oder unvollständige Ereignisse werden nie geraten oder ergänzt.</p></div>`;
     else main = recommendationCard(cur);
   }
-  const rows = [...H].reverse().slice(0, 30).map((h) => `<tr class="${h.status === 'veraltet' ? 'stale' : ''}"><td>${esc(h.status)}</td><td>${h.view ? esc(situationKey(h.view)) : '–'}</td><td>${h.result ? esc(h.result.best.label) : '–'}</td><td>${h.grade ? esc(h.grade.matched) : h.chosen ? esc(h.chosen.t) : '–'}</td><td class="g${h.grade ? h.grade.level : ''}">${h.grade ? esc(h.grade.grade) : '–'}</td><td class="num">${h.grade ? num(h.grade.lossBB) : '–'}</td><td class="num">${h.latencyMs != null ? Math.round(h.latencyMs) : '–'}</td></tr>`).join('');
+  const rows = [...H].reverse().slice(0, 30).map((h) => `<tr class="${h.status === 'veraltet' || h.status === 'gehandelt' ? 'stale' : ''}"><td>${esc(h.status)}</td><td>${h.view ? esc(situationKey(h.view)) : '–'}</td><td>${h.result ? esc(h.result.best.label) : '–'}</td><td>${h.grade ? esc(h.grade.matched) : h.chosen ? esc(h.chosen.t) : '–'}</td><td class="g${h.grade ? h.grade.level : ''}">${h.grade ? esc(h.grade.grade) : '–'}</td><td class="num">${h.grade ? num(h.grade.lossBB) : '–'}</td><td class="num">${h.latencyMs != null ? Math.round(h.latencyMs) : '–'}</td></tr>`).join('');
   return `<div class="row"><label><input type="checkbox" data-setting="speech" ${S.settings.speech ? 'checked' : ''}> Sprachausgabe</label>
     <label class="expert-only">Tempo <input type="range" min="0.7" max="1.5" step="0.05" data-setting="rate" value="${S.settings.rate}"></label>
     <label>Modell <select data-setting="mode"><option value="robust" ${S.settings.mode === 'robust' ? 'selected' : ''}>robust (Standard)</option><option value="base" ${S.settings.mode === 'base' ? 'selected' : ''}>nur Basismodell</option><option value="adaptive" ${S.settings.mode === 'adaptive' ? 'selected' : ''}>adaptiv ohne Robustheitsprüfung</option></select></label>
     <button data-action="speak-test">Sprache testen</button><button data-action="demo">Beispielsituation</button></div>
     ${main}
-    <div class="card mt"><h3>Verlauf (eigene Nachbewertung)</h3>${rows ? `<table><thead><tr><th>Status</th><th>Situation</th><th>Empfehlung</th><th>Gewählt</th><th>Bewertung</th><th class="num">EV-Verlust (BB)</th><th class="num">ms</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty">Noch kein Verlauf.</div>'}</div>`;
+    <div class="card mt"><h3>Verlauf (eigene Nachbewertung)</h3>${rows ? `<div class="tablewrap"><table><thead><tr><th>Status</th><th>Situation</th><th>Empfehlung</th><th>Gewählt</th><th>Bewertung</th><th class="num">EV-Verlust (BB)</th><th class="num">ms</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">Noch kein Verlauf.</div>'}</div>`;
 };
 
 function recommendationCard(h) {
-  const r = h.result, v = h.view, stale = h.status === 'veraltet';
+  const r = h.result, v = h.view, stale = h.status === 'veraltet' || h.status === 'gehandelt';
   const bestKey = (o) => o.type === r.best.type && (o.to ?? null) === (r.best.to ?? null);
-  const opts = r.options.map((o) => `<tr class="${bestKey(o) ? 'best' : ''}"><td>${esc(o.label)}</td><td class="num">${signed(o.evBase)}</td><td class="num expert-only">± ${num(1.96 * o.seBase)}</td><td class="num">${o.evAdaptive == null ? '–' : signed(o.evAdaptive)}</td><td class="num expert-only">${o.evAdaptiveLo == null ? '–' : `${signed(o.evAdaptiveLo)} … ${signed(o.evAdaptiveHi)}`}</td><td class="num">${o.foldProb == null ? '–' : pct(o.foldProb)}</td></tr>`).join('');
+  const opts = r.options.map((o) => `<tr class="${bestKey(o) ? 'best' : ''}"><td>${esc(o.label)}</td><td class="num">${signed(o.evBase)}</td><td class="num expert-only">± ${num(1.96 * o.seBase)}</td><td class="num">${o.evAdaptive == null ? '–' : signed(o.evAdaptive)}</td><td class="num expert-only">${o.evAdaptiveLo == null ? '–' : `${signed(Math.min(o.evAdaptiveLo, o.evAdaptiveHi))} … ${signed(Math.max(o.evAdaptiveLo, o.evAdaptiveHi))}`}</td><td class="num">${o.foldProb == null ? '–' : pct(o.foldProb)}</td></tr>`).join('');
   const a = r.adaptation;
   return `<div class="card ${stale ? 'stale' : ''}">
-    <h3>${stale ? 'Veraltet – du hast bereits gehandelt' : 'Empfehlung'} · ${esc(situationKey(v))} · ${Math.round(h.latencyMs)} ms</h3>
+    <h3>${h.status === 'gehandelt' ? `Vergangen – du hast gehandelt${h.grade ? ` (${esc(h.grade.grade)}, EV-Verlust ${num(h.grade.lossBB)} BB)` : ''}` : h.status === 'veraltet' ? 'Veraltet – du hast gehandelt, bevor die Berechnung fertig war' : 'Empfehlung'} · ${esc(situationKey(v))} · ${Math.round(h.latencyMs)} ms</h3>
+    ${stale ? '<p class="stalebadge">Nicht mehr aktuell</p>' : ''}
     <div class="row"><span class="cards">${cardsHtml(v.hole)}</span>${v.board.length ? `<span class="muted">Board</span> <span class="cards">${cardsHtml(v.board)}</span>` : ''}</div>
     <div class="rec">${esc(r.best.label)}</div>
     <div class="row"><span class="chip">Equity ${pct(r.equity.value)} ± ${pct(1.96 * r.equity.se, 1)}</span>${r.potOdds ? `<span class="chip">nötig ${pct(r.potOdds.breakEven)}</span>` : ''}<span class="chip">Pot ${num(v.legal.pot / v.bb, 1)} BB</span><span class="chip">${r.inPosition ? 'in Position' : 'out of Position'}</span><span class="chip">${a.applied ? 'an Gegner angepasst' : 'Basismodell'}</span></div>
     <p>${esc(S.settings.expert ? r.text.long : r.text.long.split('. ').slice(0, 3).join('. ') + '.')}</p>
-    <table><thead><tr><th>Option</th><th class="num">EV Basis (BB)</th><th class="num expert-only">95 % MC</th><th class="num">EV adaptiv</th><th class="num expert-only">Unsicherheit (lo … hi)</th><th class="num">alle folden</th></tr></thead><tbody>${opts}</tbody></table>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th class="num">EV Basis (BB)</th><th class="num expert-only">95 % MC</th><th class="num">EV adaptiv</th><th class="num expert-only">Unsicherheit (lo … hi)</th><th class="num">alle folden</th></tr></thead><tbody>${opts}</tbody></table></div>
     <p class="note">${esc(MODEL_NOTE)} Anpassung: ${esc(a.reason)}${a.applied ? ` (Vorteil ${num(a.benefit / v.bb)} BB)` : ''}.</p>
-    <div class="expert-only">${r.opponents.map((o) => `<span class="chip">${esc(o.pos)}: ${o.rangeCombos} Kombos, Fold vs C-Bet ${pct(o.params.foldToCbetFlop.mean)} (n ${o.params.foldToCbetFlop.n}, ${esc(o.params.foldToCbetFlop.source)})</span>`).join(' ')}</div>
+    <div class="expert-only">${r.opponents.map((o) => `<span class="chip">${esc(o.pos)}: ${num(o.rangeCombos, 0)} Kombos, Fold vs C-Bet ${pct(o.params.foldToCbetFlop.mean)} (n ${o.params.foldToCbetFlop.n}, ${esc(o.params.foldToCbetFlop.source)})</span>`).join(' ')}</div>
   </div>`;
 }
 
@@ -192,17 +239,17 @@ VIEWS.analyse = async () => {
     for (const x of ok) { const k = `${['Preflop', 'Flop', 'Turn', 'River'][x.street]} · ${x.toCall > 0 ? 'gegen Einsatz' : 'ohne Einsatz'}`; const e = by.get(k) || { k, n: 0, loss: 0, m: 0 }; e.n++; e.loss += x.lossBB; if (x.lossBB > 0.5) e.m++; by.set(k, e); }
     const worst = [...ok].sort((a, b) => b.lossBB - a.lossBB).slice(0, 10);
     rep += `<p>${ok.length} Entscheidungen bewertet${rp.rows.length - ok.length ? `, ${rp.rows.length - ok.length} nicht zuordenbar oder abgelehnt` : ''}.</p>
-      <table><thead><tr><th>Situation</th><th class="num">n</th><th class="num">Ø EV-Verlust</th><th class="num">Fehlerquote</th></tr></thead><tbody>${[...by.values()].sort((a, b) => b.loss / b.n - a.loss / a.n).map((e) => `<tr><td>${esc(e.k)}</td><td class="num">${e.n}</td><td class="num">${num(e.loss / e.n)} BB</td><td class="num">${pct(e.m / e.n)}</td></tr>`).join('')}</tbody></table>
-      <h4>Größte Abweichungen</h4><table><thead><tr><th>Hand</th><th>Empfehlung</th><th>Gewählt</th><th class="num">EV-Verlust</th></tr></thead><tbody>${worst.map((x) => `<tr><td>${esc(x.hand)}</td><td>${esc(x.rec)}</td><td>${esc(x.chosen)}</td><td class="num">${num(x.lossBB)} BB</td></tr>`).join('')}</tbody></table>`;
+      <div class="tablewrap"><table><thead><tr><th>Situation</th><th class="num">n</th><th class="num">Ø EV-Verlust</th><th class="num">Fehlerquote</th></tr></thead><tbody>${[...by.values()].sort((a, b) => b.loss / b.n - a.loss / a.n).map((e) => `<tr><td>${esc(e.k)}</td><td class="num">${e.n}</td><td class="num">${num(e.loss / e.n)} BB</td><td class="num">${pct(e.m / e.n)}</td></tr>`).join('')}</tbody></table></div>
+      <h4>Größte Abweichungen</h4><div class="tablewrap"><table><thead><tr><th>Hand</th><th>Empfehlung</th><th>Gewählt</th><th class="num">EV-Verlust</th></tr></thead><tbody>${worst.map((x) => `<tr><td>${esc(x.hand)}</td><td>${esc(x.rec)}</td><td>${esc(x.chosen)}</td><td class="num">${num(x.lossBB)} BB</td></tr>`).join('')}</tbody></table></div>`;
   }
-  return `<div class="grid"><div class="card"><h3>Bewertungen dieser Sitzung</h3>${Object.keys(dist).length ? Object.entries(dist).map(([g, n]) => `<div class="row"><span class="lbl">${esc(g)}</span><meter min="0" max="${H.length}" value="${n}"></meter><span class="num">${n}</span></div>`).join('') : '<div class="empty">Noch keine Bewertungen.</div>'}</div>
+  return `<div class="grid"><div class="card"><h3>Bewertungen dieser Sitzung</h3>${Object.keys(dist).length ? Object.entries(dist).map(([g, n]) => `<div class="row"><span class="lbl">${esc(g)}</span><meter min="0" max="${H.length}" value="${n}" aria-label="${esc(g)}: ${n} von ${H.length}"></meter><span class="num">${n}</span></div>`).join('') : '<div class="empty">Noch keine Bewertungen.</div>'}</div>
     <div class="card"><h3>Persönliches Fehlerprofil</h3>${errorTable(prof)}</div></div>
     <div class="card mt"><h3>Nachanalyse einer Trainings-Sicherung</h3><div class="row"><input type="file" accept="application/json,.json" data-action="replay-file"></div>${rep}</div>`;
 };
 
 const KEY_STATS = ['vpip', 'pfr', 'threeBet', 'foldTo3Bet', 'cbetFlop', 'foldToCbetFlop', 'wtsd', 'afq'];
 VIEWS.memory = async () => {
-  const players = (await S.mem.players({ ns: NS })).filter((p) => !p.self).sort((a, b) => b.hands - a.hands);
+  const players = [...(await playersList())].sort((a, b) => b.hands - a.hands);
   if (!players.length) return '<div class="card empty">Noch keine Gegner. Hände kommen über die Schnittstelle oder per Import (Datenverwaltung).</div>';
   const sel = S.memSel && players.find((p) => p.key === S.memSel) ? S.memSel : players[0].key;
   const pv = await S.mem.profile(sel, { detail: true });
@@ -210,9 +257,9 @@ VIEWS.memory = async () => {
   const list = players.slice(0, 200).map((p) => `<tr class="${p.key === sel ? 'best' : ''}"><td><button class="ghost" data-action="mem-select" data-key="${esc(p.key)}">${esc(name(p))}</button></td><td class="num">${p.hands}</td><td>${dt(p.lastSeen)}</td></tr>`).join('');
   const rows = Object.values(pv.stats).filter((s) => s.kind !== 'ratio' && (S.settings.expert || KEY_STATS.includes(s.key))).map((s) => `<tr><td>${esc(s.label)}</td><td class="num">${s.n}</td><td class="num">${pct(s.rate)}</td><td class="num">${s.ci95 ? `${pct(s.ci95.lo)} – ${pct(s.ci95.hi)}` : '–'}</td><td class="num">${pct(s.smoothed)}</td><td class="num expert-only">${s.recent && s.recent.rate != null ? `${pct(s.recent.rate)} (n≈${Math.round(s.recent.effN)})` : '–'}</td><td>${esc(s.reliability)}</td></tr>`).join('');
   return `<div class="grid split">
-    <div class="card"><h3>${players.length} Gegner</h3><table><thead><tr><th>Name</th><th class="num">Hände</th><th>zuletzt</th></tr></thead><tbody>${list}</tbody></table></div>
+    <div class="card"><h3>${players.length} Gegner</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th class="num">Hände</th><th>zuletzt</th></tr></thead><tbody>${list}</tbody></table></div></div>
     <div class="card"><h3>${esc(name(pv))} · ${pv.hands} Hände · seit ${dt(pv.firstSeen)}</h3>
-      <table><thead><tr><th>Kennzahl</th><th class="num">Gelegenheiten</th><th class="num">beobachtet</th><th class="num">95-%-Intervall</th><th class="num">geglättet</th><th class="num expert-only">jüngst</th><th>Belastbarkeit</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="tablewrap"><table><thead><tr><th>Kennzahl</th><th class="num">Gelegenheiten</th><th class="num">beobachtet</th><th class="num">95-%-Intervall</th><th class="num">geglättet</th><th class="num expert-only">jüngst</th><th>Belastbarkeit</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="note">Beobachtet = bestätigte Zählung; geglättet = Schätzung mit Populationswert als Prior. Aufgedeckte Hände: ${pv.shownCount}. Kein Kausalnachweis, nur Häufigkeiten.</p>
       <div class="expert-only"><h4>Häufigste Linien</h4>${pv.lines.map((l) => `<span class="chip">${esc(l.line)} × ${l.count}</span>`).join(' ')}</div>
       <div class="row"><button class="danger" data-action="mem-delete" data-key="${esc(sel)}">Diesen Spieler löschen …</button></div></div></div>`;
@@ -224,7 +271,7 @@ VIEWS.ml = async () => {
   if (R.error) return `<div class="card">Modellregister nicht ladbar: ${esc(R.error)}</div>`;
   const rows = R.entries.map((m) => `<tr class="${m.id === R.active ? 'best' : ''}"><td>${esc(m.id)}</td><td>${esc(m.label || m.kind)}</td><td>${esc(m.status)}</td><td class="num">${m.metrics && m.metrics.testKnown ? num(m.metrics.testKnown.logLoss, 3) : '–'}</td><td class="num">${m.metrics && m.metrics.testUnseen ? num(m.metrics.testUnseen.logLoss, 3) : '–'}</td><td class="num">${m.metrics && m.metrics.testShift ? num(m.metrics.testShift.logLoss, 3) : '–'}</td><td class="num expert-only">${m.metrics && m.metrics.testKnown ? num(m.metrics.testKnown.ece, 4) : '–'}</td></tr>`).join('');
   return `<div class="card"><h3>Modellregister (Modul F) · aktiv: ${esc(R.active)}</h3>
-    <table><thead><tr><th>Version</th><th>Modell</th><th>Status</th><th class="num">Log Loss bekannt</th><th class="num">unbekannt</th><th class="num">Wechsel</th><th class="num expert-only">ECE</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="tablewrap"><table><thead><tr><th>Version</th><th>Modell</th><th>Status</th><th class="num">Log Loss bekannt</th><th class="num">unbekannt</th><th class="num">Wechsel</th><th class="num expert-only">ECE</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">Ein Modell ersetzt das aktive nur bei nachgewiesenem Gewinn auf unabhängigen Testdaten (vorab festgelegte Kriterien). Verlauf aktiver Modelle: ${esc((R.activeHistory || []).join(' → '))}. Synthetische Trainingsdaten, keine echten Spieler.</p>
     <div class="row"><label><input type="checkbox" data-setting="useMl" ${S.settings.useMl ? 'checked' : ''}> ML-Fold-Schätzung im Coach verwenden (experimentell)</label><span class="muted">${esc(S.mlInfo || '')}</span></div>
     <p class="note">Ob die ML-Schätzung die Strategie verbessert, entscheidet Kriterium K6 der strategischen Validierung; bis dahin ist sie standardmäßig aus.</p></div>`;
@@ -235,10 +282,10 @@ VIEWS.data = async () => {
   let est = '';
   try { const e = await navigator.storage.estimate(); est = `${num(e.usage / 1048576, 1)} MB von ${num(e.quota / 1048576, 0)} MB`; } catch { est = 'unbekannt'; }
   return `<div class="grid">
-    <div class="card"><h3>Speicher</h3><p>${esc(S.backend)}</p><p>${hands} Hände · belegt ${esc(est)}</p><p class="note">Speicherversion ${SCHEMA.store}, Handformat ${esc(SCHEMA.hand)}. Rohdaten sind unveränderlich; Profile werden daraus berechnet.</p></div>
+    <div class="card"><h3>Speicher</h3>${S.storageError ? `<p class="g2" role="alert">Fehler beim Öffnen: ${esc(S.storageError)}</p>` : ''}<p>${esc(S.backend)}</p><p>${hands} Hände · belegt ${esc(est)}</p><p class="note">Speicherversion ${SCHEMA.store}, Handformat ${esc(SCHEMA.hand)}. Rohdaten sind unveränderlich; Profile werden daraus berechnet.</p></div>
     <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung <input type="file" accept=".json" data-action="import-pt"></label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p></div>
     <div class="card"><h3>Sicherung und Prüfung</h3><div class="row"><button data-action="export">Sicherung herunterladen</button><button data-action="verify">Integrität prüfen</button></div><div id="verifyOut" class="note"></div></div>
-    <div class="card"><h3>Löschen</h3><div class="row"><button class="danger" data-action="wipe">Alle PAI-Daten in diesem Browser löschen …</button></div><p class="note">Einzelne Spieler: Ansicht „Gegnergedächtnis“. Heruntergeladene Sicherungen bleiben davon unberührt.</p></div>
+    <div class="card"><h3>Löschen</h3><div class="row"><button class="danger" data-action="wipe">Datenbank dieses Browsers löschen …</button></div><p class="note">Einzelne Spieler: Ansicht „Gegnergedächtnis“. Heruntergeladene Sicherungen bleiben davon unberührt.</p></div>
   </div><div class="card mt"><h3>Protokoll</h3><pre class="log">${esc(S.log.join('\n')) || '–'}</pre></div>`;
 };
 
@@ -254,7 +301,7 @@ VIEWS.system = async () => {
     <div class="card"><h3>Versionen</h3><p>PAI ${esc(VERSION)} (Entwicklungsfassung) · Engine ${esc(ENGINE_VERSION)} · Speicher v${SCHEMA.store}</p><p>Worker: ${cap(!!S.worker)} · BroadcastChannel: ${cap(typeof BroadcastChannel === 'function')} · Sprachausgabe: ${cap(typeof speechSynthesis !== 'undefined')} (deutsche Stimme: ${cap(!!voiceDe())}) · IndexedDB: ${cap(!!globalThis.indexedDB)} · Web Locks: ${cap(!!(navigator.locks && navigator.locks.request))}</p></div>
     <div class="card"><h3>Datenfluss</h3><p class="note">PokerTrainer (System A) → Ereignis „decision“ (eigene Karten + öffentliche Aktionen) → PAI (System B): eigene Regel-Engine spielt nach → Strategie-Engine im Worker → Anzeige/Sprache → Ereignis „acted“ → Nachbewertung → Ereignis „hand“ → Gegnergedächtnis. PAI sendet nichts zurück.</p></div>
   </div>
-  <div class="card mt"><h3>Module</h3><table><thead><tr><th>Modul</th><th>Inhalt</th><th>Stand</th></tr></thead><tbody>${mods.map((m) => `<tr><td>${m[0]}</td><td>${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`).join('')}</tbody></table>
+  <div class="card mt"><h3>Module</h3><div class="tablewrap"><table><thead><tr><th>Modul</th><th>Inhalt</th><th>Stand</th></tr></thead><tbody>${mods.map((m) => `<tr><td>${m[0]}</td><td>${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`).join('')}</tbody></table></div>
   <p class="note">Dokumentation, Testprotokolle und Quellcode: <a href="https://github.com/milkiasasmarome-eng/Assist" target="_blank" rel="noopener">github.com/milkiasasmarome-eng/Assist</a></p></div>`;
 };
 
@@ -263,13 +310,19 @@ let renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
   const v = S.settings.view;
-  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  document.querySelectorAll('.tabs button').forEach((b) => { const sel = b.dataset.view === v; b.setAttribute('aria-selected', String(sel)); b.tabIndex = sel ? 0 : -1; });
   document.body.classList.toggle('expert', !!S.settings.expert);
-  $('bExpert').textContent = S.settings.expert ? 'Experte' : 'Kompakt';
+  $('bExpert').textContent = 'Expertenansicht';
   $('bExpert').setAttribute('aria-pressed', String(!!S.settings.expert));
   let html;
   try { html = await VIEWS[v](); } catch (e) { html = `<div class="card">Fehler in der Ansicht: ${esc(e.message)}</div>`; }
-  if (seq === renderSeq) $('main').innerHTML = html;
+  if (seq !== renderSeq) return;
+  // Fokus über das Neuzeichnen erhalten (Prüfrunde 3, M-10)
+  const a = document.activeElement, main = $('main');
+  const key = a && main.contains(a) ? (a.dataset.action ? `[data-action="${a.dataset.action}"]${a.dataset.key ? `[data-key="${CSS.escape(a.dataset.key)}"]` : ''}` : a.dataset.setting ? `[data-setting="${a.dataset.setting}"]` : null) : null;
+  main.innerHTML = html;
+  lastRender = Date.now();
+  if (key) { const el = main.querySelector(key); if (el) el.focus(); }
 }
 
 async function readFile(input) { const f = input.files && input.files[0]; if (!f) return null; return { name: f.name, json: JSON.parse(await f.text()) }; }
@@ -290,12 +343,13 @@ async function onAction(el) {
     else if (act === 'mem-select') { S.memSel = el.dataset.key; render(); }
     else if (act === 'mem-delete') {
       if (!confirm(`Spieler ${el.dataset.key} löschen? Profil und Hypothesen werden entfernt, in den Rohdaten wird er pseudonymisiert. Das lässt sich nicht rückgängig machen.`)) return;
-      const r = await S.mem.deletePlayer(el.dataset.key); note(`Spieler gelöscht (${r.hands} Hände pseudonymisiert)`); S.memSel = null; render();
+      const r = await S.mem.deletePlayer(el.dataset.key); S.playersCache = null; note(`Spieler gelöscht (${r.hands} Hände pseudonymisiert)${r.warning ? ` – ${r.warning}` : ''}`); S.memSel = null; render();
     } else if (act === 'export') { download(`pai-sicherung-${new Date().toISOString().slice(0, 10)}.json`, await S.mem.exportBackup()); note('Sicherung erstellt'); }
     else if (act === 'verify') { const r = await S.mem.verify(); $('verifyOut').textContent = r.ok ? `In Ordnung: ${r.hands} Hände, Profile und Index stimmen mit den Rohdaten überein.` : `Abweichungen: ${JSON.stringify({ hash: r.hashErrors.length, ungültig: r.invalid.length, profile: r.profileMismatches.length, fehlend: r.missingProfiles.length, index: r.indexErrors.length, population: r.populationMismatch })}`; }
     else if (act === 'wipe') {
       if (!confirm('Alle PAI-Daten in diesem Browser löschen (Gegnergedächtnis, Coach-Verlauf, Einstellungen)? Vorher eine Sicherung herunterladen. Nicht rückgängig zu machen.')) return;
-      await S.mem.b.clear(); try { localStorage.removeItem('pai-settings'); } catch { /* egal */ } location.reload();
+      try { await S.mem.close(); } catch { /* bereits geschlossen */ }
+      await deleteDatabase(); try { localStorage.removeItem('pai-settings'); } catch { /* egal */ } location.reload();
     }
   } catch (e) { note(`Fehler: ${e.message}`); alert(`Fehler: ${e.message}`); }
 }
@@ -305,13 +359,14 @@ async function onFile(el) {
   try {
     const f = await readFile(el); if (!f) return;
     if (act === 'import-pt') {
-      const { hands, errors } = fromPokerTrainerBackup(f.json, f.name);
+      const { hands, errors } = fromPokerTrainerBackup(f.json, { file: f.name });
       const r = await S.mem.ingest(hands);
-      note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten, ${r.rejected.length + errors.length} abgelehnt`);
+      S.playersCache = null;
+      note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), ${r.rejected.length + errors.length} abgelehnt`);
       if (S.settings.useMl) call('observe', { hands, selfKey: SELF_KEY }).catch(() => {});
     } else if (act === 'import-pai') { const r = await S.mem.importBackup(f.json); note(`PAI-Sicherung wiederhergestellt: ${r.hands} Hände`); }
     else if (act === 'replay-file') {
-      const { hands } = fromPokerTrainerBackup(f.json, f.name);
+      const { hands } = fromPokerTrainerBackup(f.json, { file: f.name });
       S.replay = { running: true, progress: 0 }; render();
       const r = await call('replay', { hands: hands.filter((h) => h.hero != null && h.heroCards), samples: 600 }, (p) => { S.replay.progress = p; render(); });
       S.replay = { rows: r.rows }; note(`Nachanalyse: ${r.rows.length} Entscheidungen`);
@@ -336,7 +391,14 @@ async function main() {
   try { S.session.restore(await S.mem.b.getMeta('coachSnapshot')); } catch { /* ohne frühere Daten */ }
   listen();
   document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (!b) return; S.settings.view = b.dataset.view; saveSettings(); render(); });
+  document.querySelector('.tabs').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const tabs = [...document.querySelectorAll('.tabs button')], i = tabs.findIndex((t) => t.dataset.view === S.settings.view);
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    S.settings.view = n.dataset.view; saveSettings(); render().then(() => n.focus()); e.preventDefault();
+  });
   $('bExpert').addEventListener('click', () => { S.settings.expert = !S.settings.expert; saveSettings(); render(); });
+  if (S.storageError) S.settings.view = S.settings.view || 'dashboard';
   $('main').addEventListener('click', (e) => { const el = e.target.closest('[data-action]'); if (el && el.tagName !== 'INPUT') onAction(el); });
   $('main').addEventListener('change', (e) => { const el = e.target; if (el.dataset.setting) onSetting(el); else if (el.dataset.action && el.type === 'file') onFile(el); });
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.onvoiceschanged = () => { if (S.settings.view === 'system') render(); };

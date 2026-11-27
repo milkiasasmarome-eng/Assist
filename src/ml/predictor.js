@@ -29,6 +29,10 @@ export function createPredictor(registry, o = {}) {
     try {
       const f = featurize(ctx, profileStats, model.spec || DEFAULT_SPEC);
       model.predictInto(f, out);
+      // Ausgabe prüfen (Prüfrunde 3, F-4): endlich, nicht negativ, Summe 1, nur legale Aktionen
+      let sum = 0;
+      for (let k = 0; k < K; k++) { if (!Number.isFinite(out[k]) || out[k] < 0 || (out[k] > 0 && !(f.mask & (1 << k)))) throw new Error('ungültige Modellausgabe'); sum += out[k]; }
+      if (Math.abs(sum - 1) > 1e-6) throw new Error('ungültige Modellausgabe (Summe ≠ 1)');
     } catch (err) {
       if (err instanceof TypeError && /featurize/.test(err.message)) throw err; // ungültige Eingabe: nicht verschleiern
       stats.errors++; stats.lastError = err.message;

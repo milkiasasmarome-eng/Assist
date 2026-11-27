@@ -43,7 +43,8 @@ export class PaiAgent {
     if (r.adaptation && r.adaptation.applied) this.adapted++;
     const chosen = r.options.find((o) => o.type === r.action.type && (o.to ?? null) === (r.action.to ?? null));
     if (this.log) this.log.push({ ts: v.ts, idx: v.actions.length, street: v.street, action: r.action.type, label: r.best.label, toCall: v.legal.toCall, pot: v.legal.pot,
-      foldProb: chosen && chosen.foldProb != null ? chosen.foldProb : null,
+      // Fold-Vorhersage des Modells, das entschieden hat (Prüfrunde 3, V-M2)
+      foldProb: chosen ? (r.adaptation && r.adaptation.applied && chosen.foldProbAdaptive != null ? chosen.foldProbAdaptive : chosen.foldProb) ?? null : null,
       live: v.players.filter((p) => !p.folded && p.seat !== v.seat).map((p) => p.seat), adapted: r.adaptation.applied, benefit: r.adaptation.benefit });
     return { type: r.action.type, to: r.action.to ?? undefined };
   }

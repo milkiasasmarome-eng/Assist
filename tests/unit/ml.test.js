@@ -252,8 +252,10 @@ test('F9: Modellregister – Übernahme nur mit bestandenen Tests, Rollback, Pr�
   // Beschädigte frühere Version wird beim Rollback übersprungen
   const manip = JSON.parse(store._map.get(good2.file)); manip.T = 0.5; store._map.set(good2.file, JSON.stringify(manip));
   rb = await reg.rollback();
-  assert.equal(rb.to, b.id, 'gbm-Version beschädigt ⇒ Rückkehr zum Basismodell');
-  assert.deepEqual(rb.skipped.map((s) => s.id), [good2.id]);
+  assert.equal(rb.to, b.id, 'zurückgenommene gbm-Version wird nie wieder aktiviert ⇒ Rückkehr zum Basismodell');
+  // Seit Prüfrunde 3 (F-3) wird eine zurückgenommene Version gar nicht mehr betrachtet; das Überspringen beschädigter
+  // Versionen prüft tests/unit/review3-ml.test.js (R6).
+  assert.deepEqual(rb.skipped.map((s) => s.id), []);
   await assert.rejects(reg.loadModel(good2.id), /Prüfsumme/);
   // Register wieder öffnen: Zustand bleibt erhalten
   const reg2 = await ModelRegistry.open(store);

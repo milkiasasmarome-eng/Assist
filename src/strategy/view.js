@@ -28,6 +28,25 @@ const PT_TYPES = new Set(['sb', 'bb', 'fold', 'check', 'call', 'bet', 'raise']);
 export function fromTrainerDecision(e, ns = 'pokertrainer') {
   const allowed = new Set(['v', 'type', 'decisionId', 'handId', 'ts', 'heroSeat', 'heroCards', 'board', 'button', 'sb', 'bb', 'seats', 'actions', 'street']);
   for (const k of Object.keys(e)) if (!allowed.has(k)) throw new Error(`Unzulässiges Feld im Ereignis: ${k}`);
+  // Prüfung auch der verschachtelten Felder und der Werte (Prüfrunde 3, M-6/N-8): nichts wird geraten oder ergänzt
+  const SEAT_KEYS = new Set(['seat', 'id', 'name', 'start']), ACT_KEYS = new Set(['st', 's', 't', 'a']);
+  const safe = (x, lo, hi) => Number.isSafeInteger(x) && x >= lo && x <= hi;
+  if (!Array.isArray(e.seats) || e.seats.length < 2 || e.seats.length > 9) throw new Error('Ungültige Plätze im Ereignis');
+  for (const s of e.seats) {
+    if (!s || typeof s !== 'object') throw new Error('Ungültiger Platz im Ereignis');
+    for (const k of Object.keys(s)) if (!SEAT_KEYS.has(k)) throw new Error(`Unzulässiges Feld in seats: ${k}`);
+    if (!safe(s.seat, 0, 8) || !safe(s.start, 0, 1e12) || typeof s.id !== 'string' || !/^[A-Za-z0-9_\-]{1,40}$/.test(s.id)) throw new Error('Ungültige Platzangaben im Ereignis');
+  }
+  if (!Array.isArray(e.actions) || e.actions.length > 400) throw new Error('Ungültige Aktionen im Ereignis');
+  for (const a of e.actions) {
+    if (!a || typeof a !== 'object') throw new Error('Ungültige Aktion im Ereignis');
+    for (const k of Object.keys(a)) if (!ACT_KEYS.has(k)) throw new Error(`Unzulässiges Feld in actions: ${k}`);
+    if (!safe(a.st, 0, 3) || !safe(a.s, 0, 8) || !safe(a.a ?? 0, 0, 1e12)) throw new Error('Ungültige Aktionswerte im Ereignis');
+  }
+  if (!safe(e.sb, 1, 1e12) || !safe(e.bb, e.sb, 1e12) || !safe(e.button, 0, 8) || !safe(e.heroSeat, 0, 8)) throw new Error('Ungültige Blinds, Button oder Platz im Ereignis');
+  const holeChk = parseCards(e.heroCards || ''), boardChk = parseCards((e.board || []).join(''));
+  if (holeChk.length !== 2) throw new Error('Genau zwei eigene Karten erforderlich');
+  if (new Set([...holeChk, ...boardChk]).size !== holeChk.length + boardChk.length) throw new Error('Karten doppelt (eigene Karten und Board)');
   const st = new HandState({ seats: e.seats.map((s) => ({ seat: s.seat, stack: s.start })), button: e.button, sb: e.sb, bb: e.bb });
   st.postForced();
   const commit = new Map();

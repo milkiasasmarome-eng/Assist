@@ -15,7 +15,7 @@ const ev = (o) => ({ v: 1, type: 'decision', heroSeat: o.hero, heroCards: o.card
 const run = (o, ctx = {}) => decide(fromTrainerDecision(ev(o)), { mode: 'base', samples: 1500, seed: 7, ...ctx });
 const F = (s, st = 0) => ({ st, s, t: 'fold', a: 0 });
 const C = (s, st = 0) => ({ st, s, t: 'call', a: 0 });
-const K = (s, st) => ({ st, s, t: 'check', a: 0 });
+const K = (s, st = 0) => ({ st, s, t: 'check', a: 0 });
 const R = (s, to, st = 0) => ({ st, s, t: 'raise', a: to });
 const B = (s, to, st) => ({ st, s, t: 'bet', a: to });
 

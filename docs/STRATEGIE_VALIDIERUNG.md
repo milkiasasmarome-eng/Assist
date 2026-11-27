@@ -63,3 +63,34 @@ wird nicht als Erfolg dargestellt.
 
 Alle Gegner stammen aus dem eigenen Simulator (parametrische Bots). Die Ergebnisse sagen nichts über Spielstärke gegen
 Menschen oder starke Programme aus. BB/100 sind Spielgeld-Werte in der Simulation.
+
+## Nachtrag 1 (27.11.2026, nach der dritten Prüfrunde, vor den Läufen R1b, R1c, R2b)
+
+**Anlass.** Die unabhängige Prüfung der Strategie (Prüfrunde 3) fand Rechenfehler in der Engine 0.2.0, die nicht aus den
+Testergebnissen, sondern aus der Prüfung des Codes stammen: fehlende Side-Pot-Abrechnung und überzählter Pot bei kurzem
+eigenem Stack (S-H1, S-H2), Spieler hinter dem Helden ohne Entscheidung (S-H3), foldende All-in-Gegner (S-M1), ML ohne
+Unsicherheitsband (S-M2), Kalibrierung des falschen Modells (V-M2). Außerdem überschneidet sich der Test-Pool mit der
+Entwicklung (V-M1: t5 = devshift s5, t4 in den ersten 1.500 Händen = Standard-Fish, u2 = Phasen aus devshift).
+Der laufende R2 (Engine 0.2.0) wurde deshalb abgebrochen; Teilergebnisse stehen in `tests/results/strategy/R2*-abgebrochen.log`.
+R1 (Engine 0.2.0) bleibt unverändert gültig und wird berichtet.
+
+**Änderungen (vor den neuen Läufen festgelegt):**
+1. Engine `pai-g-0.2.1` mit den Korrekturen (Regressionstests `tests/unit/review3-strategy.test.js`).
+2. Messwerkzeug: Fold-Vorhersage des entscheidenden Modells (K8), River-Fehlerrate nur über Call/Fold-Entscheidungen
+   (K9), K5 und K7 direkt ausgegeben, ML-Version im Ergebnis, Abbruch, falls das ML-Modell nicht geladen ist.
+3. Zusätzlicher Test-Pool `test2` (`tools/strategy-pools.js`), vor jedem Lauf damit festgelegt: keine Typ-/Parameterkombination
+   aus `dev`, `devshift` oder `test`; Strategiewechsel innerhalb der ersten 1.000 Hände.
+
+**Kriterien K1–K9 unverändert.** Primärer Nachweis (K3) für Engine 0.2.1 ist der Pool `test2`; `test` wird zum Vergleich mit
+R1 ebenfalls gemessen und als „nicht vollständig unabhängig“ gekennzeichnet.
+
+| Lauf | Pool | Engine | Tische × Hände | Status |
+|---|---|---|---|---|
+| R1 | test | 0.2.0 | 10 × 1.000 | ausgeführt (vor Nachtrag) |
+| R2 | test | 0.2.0 | 10 × 10.000 | abgebrochen (Engine-Fehler) |
+| R1b | test | 0.2.1 | 10 × 1.000 | Pflicht |
+| R1c | test2 | 0.2.1 | 10 × 1.000 | Pflicht |
+| R2c | test2 | 0.2.1 | 10 × 10.000 | soweit die Rechenzeit reicht |
+
+Bekannte, nicht behebbare Einschränkung: Die Basiswerte der Engine liegen nahe an den Standardparametern des Simulators,
+und das ML-Modell wurde auf denselben Grundtypen trainiert; das begünstigt PAI gegenüber dem Referenzbot.

@@ -16,11 +16,15 @@ CREATE INDEX IF NOT EXISTS hyp_player ON hypotheses(player);
 CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL);
 `;
 
+// Sperre je Datei innerhalb eines Prozesses: mehrere Verbindungen auf dieselbe Datei warten aufeinander, statt sich mit
+// BEGIN IMMEDIATE gegenseitig synchron zu blockieren (Prüfrunde 3). Über Prozesse hinweg wirkt busy_timeout.
+const PATH_LOCKS = new Map();
+
 export class SqliteBackend {
   constructor(path) { this.kind = 'sqlite'; this.path = path; }
   async init() {
     this.db = new DatabaseSync(this.path);
-    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON; PRAGMA busy_timeout = 15000;');
+    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON; PRAGMA busy_timeout = 60000;');
     this.db.exec(SCHEMA);
     const q = (sql) => this.db.prepare(sql);
     this.s = {
@@ -57,13 +61,17 @@ export class SqliteBackend {
       this.inLock = true;
       try {
         const out = await fn(); this.inLock = false; this.db.exec('COMMIT');
-        if (this.pendingCompact) { this.pendingCompact = false; await this.compact(); }
+        if (this.pendingCompact) {
+          this.pendingCompact = false;
+          try { await this.compact(); this.lastCompactError = null; } catch (e) { this.lastCompactError = e; }
+        }
         return out;
       }
       catch (e) { this.inLock = false; try { this.db.exec('ROLLBACK'); } catch { /* bereits beendet */ } throw e; }
     };
-    const p = (this._lock || Promise.resolve()).then(run, run);
-    this._lock = p.catch(() => {});
+    const prev = PATH_LOCKS.get(this.path) || Promise.resolve();
+    const p = prev.then(run, run);
+    PATH_LOCKS.set(this.path, p.catch(() => {}));
     return p;
   }
   async getMeta(k) { const r = this.s.getMeta.get(k); return r ? JSON.parse(r.v) : undefined; }

@@ -131,6 +131,7 @@ export class ModelRegistry {
     const e = this.get(id);
     if (!e) throw new Error(`Version ${id} unbekannt`);
     if (e.status === 'active') return e;
+    if (e.rolledBack) throw new Error(`Übernahme von ${id} abgelehnt: Version wurde zurückgenommen, erneute Prüfung nötig`);
     const cur = this.activeEntry();
     if (e.baseline && !cur) {
       // Basismodell ohne Vorgänger: zulässig
@@ -159,7 +160,7 @@ export class ModelRegistry {
       const id = hist[i];
       if (id === cur.id) continue;
       const e = this.get(id);
-      if (!e || !e.validated) continue;
+      if (!e || !e.validated || e.rolledBack) continue; // zurückgenommene Versionen nie wieder aktivieren (F-3)
       try { await this.loadModel(id); } catch (err) { skipped.push({ id, error: err.message }); continue; }
       cur.status = 'archived'; cur.rolledBack = true;
       this._event(cur, 'archived', `Rollback auf ${id}${note ? `: ${note}` : ''}`);

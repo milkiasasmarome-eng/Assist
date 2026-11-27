@@ -8,6 +8,7 @@ import { decide } from '../../src/strategy/engine.js';
 import { convertHand } from '../../src/data/adapters/pokertrainer.js';
 import { validateHand } from '../../src/data/hand.js';
 import { OpponentMemory } from '../../src/memory/memory.js';
+import { bridgeHandToPai } from '../../src/coach/compute.js';
 import { MemoryBackend } from '../../src/memory/backends/memory.js';
 
 const fx = JSON.parse(readFileSync(new URL('../fixtures/pt-events.json', import.meta.url)));
@@ -52,12 +53,43 @@ test('H4 Widersprüchliche Ereignisse werden abgelehnt (falscher Platz am Zug, f
 
 test('H5 Abgeschlossene Hände: gültiges pai.hand/1, Übernahme ins Gedächtnis, Duplikate erkannt', async () => {
   const mem = await OpponentMemory.open(new MemoryBackend());
-  const hands = fx.hands.map((ev) => convertHand(ev.record, { app: 'pokertrainer-bridge' }));
+  const hands = fx.hands.map((ev) => bridgeHandToPai(ev.record));
   for (const h of hands) { const v = validateHand(h); assert.ok(v.ok, v.errors && v.errors.join('; ')); }
   const r = await mem.ingest(hands);
   assert.equal(r.added, fx.hands.length);
   assert.equal(r.rejected.length, 0);
-  const again = await mem.ingest([convertHand(fx.hands[0].record, { app: 'pokertrainer-bridge' })]);
+  const again = await mem.ingest([bridgeHandToPai(fx.hands[0].record)]);
   assert.equal(again.added, 0);
   assert.equal(again.duplicates, 1);
+});
+
+test('H6 Eigener Spieler wird als „self“ erkannt und nicht als Gegner geführt; Trainer-Sicherung derselben Hand ist Dublette', async () => {
+  const mem = await OpponentMemory.open(new MemoryBackend());
+  await mem.ingest(fx.hands.slice(0, 20).map((ev) => bridgeHandToPai(ev.record)));
+  const me = (await mem.players()).find((p) => p.key === 'pokertrainer/hero');
+  assert.ok(me && me.self === true);
+  // Datensatz wie in einer Trainer-Sicherung (zusätzliche Felder, die der Adapter nicht verwendet)
+  const r0 = fx.hands[0].record;
+  const backupLike = { ...r0, session: 1, seed: 7, training: null, decisions: [], tags: [], heroNet: 0, sawFlop: [], pots: [], seats: r0.seats.map((s) => ({ ...s, hero: s.seat === r0.heroSeat, typ: null })) };
+  const r = await mem.ingest([convertHand(backupLike, { app: 'PokerTrainer', file: 'sicherung.json' })]);
+  assert.equal(r.duplicates, 1);
+  assert.equal(r.conflicts.length, 0);
+});
+
+test('H7 Widersprüchliche oder erweiterte Ereignisse werden abgelehnt (Prüfrunde 3, M-5/M-6/N-8)', () => {
+  const e = structuredClone(fx.decisions.find((d) => d.event.street >= 1).event);
+  const card = (c) => c;
+  assert.throws(() => fromTrainerDecision({ ...e, heroCards: card(e.board[0]) + e.heroCards.slice(2) }), /doppelt/);
+  assert.throws(() => fromTrainerDecision({ ...e, heroCards: e.heroCards.slice(0, 2) }), /zwei eigene Karten/);
+  assert.throws(() => fromTrainerDecision({ ...e, seats: e.seats.map((s, i) => (i === 0 ? { ...s, start: 2 ** 53 + 1 } : s)) }), /Platzangaben/);
+  assert.throws(() => fromTrainerDecision({ ...e, seats: e.seats.map((s, i) => (i === 1 ? { ...s, cards: 'AhAd' } : s)) }), /Unzulässiges Feld in seats/);
+  assert.throws(() => fromTrainerDecision({ ...e, actions: e.actions.map((a, i) => (i === 0 ? { ...a, coach: 'Fold' } : a)) }), /Unzulässiges Feld in actions/);
+  const rec = structuredClone(fx.hands[0].record);
+  assert.throws(() => bridgeHandToPai({ ...rec, holes: {} }), /Unzulässiges Feld/);
+  assert.throws(() => bridgeHandToPai({ ...rec, seats: rec.seats.map((s) => ({ ...s, typ: 'nit' })) }), /Unzulässiges Feld in seats/);
+  // aufgedeckte Karten eines gefoldeten Spielers
+  const ev = fx.hands.find((x) => x.record.actions.some((a) => a.t === 'fold'));
+  const folded = ev.record.actions.find((a) => a.t === 'fold').s;
+  const bad = convertHand({ ...ev.record, shown: [...ev.record.shown.filter((x) => x.seat !== folded), { seat: folded, cards: '2c2d' }] }, {});
+  assert.equal(validateHand(bad).ok, false);
 });

@@ -107,6 +107,8 @@ export function validateHand(h, { allowTombstones = false } = {}) {
   if (sumC + (r.rake ?? 0) !== st.potTotal()) return fail(`Chips nicht erhalten: ausgezahlt ${sumC} + Rake ${r.rake ?? 0} ≠ Pot ${st.potTotal()}`);
   const live = st.players.filter((p) => !p.folded).map((p) => p.seat);
   if (Boolean(r.showdown) !== live.length > 1) return fail('Showdown-Kennzeichen widerspricht dem Verlauf');
+  // Aufgedeckte Karten nur von Spielern, die den Showdown erreicht haben (Grundsatz 3; Prüfrunde 3, M-5)
+  for (const x of h.shown) if (!r.showdown || !live.includes(x.seat)) return fail(`Aufgedeckte Karten von Platz ${x.seat} ohne Showdown-Teilnahme`);
   // Abrechnung prüfen. Ohne Showdown ist die Auszahlung eindeutig; mit Showdown werden Pot-Zerlegung,
   // Rückgabe und Berechtigung geprüft und – wenn alle Karten bekannt sind – die Gewinner exakt.
   const rake = r.rake ?? 0;
