@@ -29,6 +29,36 @@ jobs:
       - run: npm ci
       - name: Oberflächentest (Chrome headless)
         run: CHROME="$(which google-chrome || which google-chrome-stable)" npm run test:e2e
+  integration:
+    # 0.3.0: gemeinsamer End-to-End-Test mit dem PokerTrainer (Zweig mit der Schnittstelle), gleiche Herkunft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: milkiasasmarome-eng/pokertrainer
+          ref: pai-schnittstelle-2.1
+          path: _pokertrainer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: PokerTrainer ↔ PAI (Chrome headless)
+        run: PT_DIR="$GITHUB_WORKSPACE/_pokertrainer" CHROME="$(which google-chrome || which google-chrome-stable)" node tests/e2e-integration.mjs
+  scenarios:
+    # 0.3.0: Gedächtnisszenarien (S1–S14) und Reproduzierbarkeit des Benchmark-Referenzdatensatzes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Referenzzweig 0.2.0 für den Migrationstest S14
+        run: git fetch --depth 1 origin referenz/v0.2.0 && git worktree add "$RUNNER_TEMP/pai-0.2.0" FETCH_HEAD && ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/pai-0.2.0/node_modules"
+      - run: PAI_020_ROOT="$RUNNER_TEMP/pai-0.2.0" node tools/memory-scenarios.js /tmp/memory-scenarios.json
+      - run: node -e "const r=require('/tmp/memory-scenarios.json'); if (r.definition030.passed !== r.definition030.total) { console.error('0.3.0-Szenarien nicht alle bestanden'); process.exit(1); }"
+      - run: node tools/benchmark-reference.js --verify
   reference:
     runs-on: ubuntu-latest
     steps:

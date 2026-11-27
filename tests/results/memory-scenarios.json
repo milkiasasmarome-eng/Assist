@@ -1,5 +1,5 @@
 {
- "date": "2026-11-27T11:52:59.833Z",
+ "date": "2026-11-27T12:12:05.284Z",
  "version": "0.3.0-dev",
  "definition020": {
   "criteria": {
@@ -627,13 +627,21 @@
     "backupHands": 600,
     "rawHands": 600,
     "oldRawHands": 600,
-    "lifetimeEqual": false,
+    "lifetimeEqual": true,
+    "newStatKeys": [
+     "raiseVsBet",
+     "raiseVsBet@BTN",
+     "raiseVsBet@BB",
+     "raiseVsBet@CO",
+     "raiseVsBet@HJ",
+     "raiseVsBet@UTG"
+    ],
     "hasRelevance": true,
     "verifyOk": true,
-    "passed": false
+    "passed": true
    }
   },
-  "passed": 12,
+  "passed": 13,
   "total": 13,
   "descriptive": [
    "S8e"
