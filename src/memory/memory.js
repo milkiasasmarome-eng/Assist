@@ -169,8 +169,11 @@ export class OpponentMemory {
         // Arbeitskopien: Cache und Populationswerte werden erst nach erfolgreichem Schreiben ersetzt
         let p = touched.get(o.key);
         if (!p) {
+          // 0.3.0 (Arbeitspaket 9): zwischengespeicherte Profile werden direkt fortgeschrieben statt kopiert (halbiert
+          // Arbeitsspeicher und Rechenzeit beim Import). Sicherheit bei Schreibfehlern: _write verwirft dann den ganzen
+          // Cache, dirty erzwingt die Neuberechnung aus den Rohdaten – ein halb fortgeschriebenes Profil wird nie weiterverwendet.
           const cached = this.cache.get(o.key);
-          p = cached ? structuredClone(cached) : await this.b.getProfile(o.key);
+          p = cached || await this.b.getProfile(o.key);
           if (!p) p = newProfile(o.key, h.source.ns, o.key.slice(h.source.ns.length + 1));
           touched.set(o.key, p);
         }

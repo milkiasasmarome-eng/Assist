@@ -24,10 +24,10 @@ export const PROFILE_VERSION = 2;
 export const DEFAULTS = {
   halfLifeHands: 300, halfLifeDays: 30, sessionGapMs: 4 * 3600 * 1000, priorStrength: 10, maxLines: 400,
   // Relevanz nach Pausen (0.3.0): neuer Abschnitt ab 12 h Pause, Untergrenze 0,2, Prior-Konzentration κ = 2
-  epochMinGapMs: 12 * 3600 * 1000, relevanceFloor: 0.2, relevanceKappa: 2, maxEpochs: 100,
-  // Speicher (0.3.0, Arbeitspaket 9): im Profil nur die letzten maxShown aufgedeckten Hände (Gesamtzahl in shownTotal);
+  epochMinGapMs: 12 * 3600 * 1000, relevanceFloor: 0.2, relevanceKappa: 2, maxEpochs: 20,
+  // Speicher (0.3.0, Arbeitspaket 9): im Profil nur die letzten maxShown (30) aufgedeckten Hände und die letzten 20 Pausen (Gesamtzahl in shownTotal);
   // alle aufgedeckten Hände bleiben in den Rohdaten und sind über handsOf() vollständig abrufbar.
-  maxShown: 100,
+  maxShown: 30,
 };
 
 /** Vorwert des Gewichts älterer Beobachtungen nach einer Pause (in ms). */

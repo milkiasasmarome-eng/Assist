@@ -1,0 +1,96 @@
+{
+ "n": 100000,
+ "players": 5000,
+ "date": "2026-11-27T11:30:32.673Z",
+ "node": "v22.23.5",
+ "generateSeconds": 9.8,
+ "ingestSeconds": 177.8,
+ "ingestHandsPerSecond": 562,
+ "added": 100000,
+ "outOfOrderRebuilds": 0,
+ "layout": 2,
+ "tableBytes": {
+  "profiles": 50782208,
+  "hands": 27717632,
+  "hp_rid": 13492224,
+  "hand_players": 12947456,
+  "hands_ts": 4296704,
+  "sqlite_autoindex_hands_1": 3137536,
+  "sqlite_autoindex_profiles_1": 94208,
+  "sqlite_autoindex_players_1": 94208,
+  "players": 86016,
+  "sqlite_sequence": 4096,
+  "sqlite_schema": 4096,
+  "sqlite_autoindex_meta_1": 4096,
+  "sqlite_autoindex_hypotheses_1": 4096,
+  "meta": 4096,
+  "log": 4096,
+  "hypotheses": 4096,
+  "hyp_player": 4096
+ },
+ "profilesStored": 4800,
+ "profileMs": {
+  "median": 1.506,
+  "p95": 10.344
+ },
+ "handHistoryMs": {
+  "median": 6.27,
+  "p95": 171.83
+ },
+ "verify": {
+  "full": true,
+  "ok": true,
+  "seconds": 188.7,
+  "hashErrors": 0,
+  "invalid": 0,
+  "profileMismatches": 0
+ },
+ "verifySample": {
+  "ok": true,
+  "sampled": 240,
+  "of": 4800,
+  "handsRecomputed": 30000,
+  "mismatches": 0,
+  "indexErrors": 0,
+  "seconds": 30.5
+ },
+ "dbMB": 107.5,
+ "jsonl": {
+  "hands": 2000,
+  "rawMB": 2.86,
+  "gzipMB": 0.16,
+  "ratio": 18.2,
+  "roundTripOk": true,
+  "seconds": 0.49
+ },
+ "extrapolatedGzipMBPerMillion": 80,
+ "peakRssMB": 2703,
+ "memoryByPhase": {
+  "import": {
+   "rssMB": 2674,
+   "heapMB": 1187,
+   "peakSoFarMB": 2674
+  },
+  "nach Import": {
+   "rssMB": 2674,
+   "heapMB": 1187,
+   "peakSoFarMB": 2674
+  },
+  "Abfragen": {
+   "rssMB": 2703,
+   "heapMB": 769,
+   "peakSoFarMB": 2703
+  },
+  "verify": {
+   "rssMB": 2101,
+   "heapMB": 1717,
+   "peakSoFarMB": 2703
+  },
+  "Stichprobe": {
+   "rssMB": 2104,
+   "heapMB": 1294,
+   "peakSoFarMB": 2703
+  }
+ },
+ "passed": true
+}
