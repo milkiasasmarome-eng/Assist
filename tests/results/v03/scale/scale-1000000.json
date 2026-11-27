@@ -1,11 +1,11 @@
 {
  "n": 1000000,
  "players": 5000,
- "date": "2026-11-27T11:48:40.428Z",
+ "date": "2026-11-27T13:23:28.436Z",
  "node": "v22.23.5",
- "generateSeconds": 192.6,
- "ingestSeconds": 2894.1,
- "ingestHandsPerSecond": 346,
+ "generateSeconds": 180.2,
+ "ingestSeconds": 3363,
+ "ingestHandsPerSecond": 297,
  "added": 1000000,
  "outOfOrderRebuilds": 0,
  "layout": 2,
@@ -13,7 +13,7 @@
   "hands": 281022464,
   "hand_players": 139255808,
   "hp_rid": 137023488,
-  "profiles": 78393344,
+  "profiles": 78557184,
   "hands_ts": 44998656,
   "sqlite_autoindex_hands_1": 33464320,
   "sqlite_autoindex_profiles_1": 94208,
@@ -30,17 +30,17 @@
  },
  "profilesStored": 4800,
  "profileMs": {
-  "median": 1.678,
-  "p95": 10.317
+  "median": 2.077,
+  "p95": 10.666
  },
  "handHistoryMs": {
-  "median": 46.11,
-  "p95": 61.3
+  "median": 41.23,
+  "p95": 59.42
  },
  "verify": {
   "full": false,
   "ok": true,
-  "seconds": 228.7,
+  "seconds": 265.5,
   "hashErrors": 0,
   "invalid": 0,
   "profileMismatches": 0
@@ -52,44 +52,44 @@
   "handsRecomputed": 300000,
   "mismatches": 0,
   "indexErrors": 0,
-  "seconds": 94.8
+  "seconds": 154.5
  },
- "dbMB": 681.4,
+ "dbMB": 681.6,
  "jsonl": {
   "hands": 2000,
   "rawMB": 2.86,
   "gzipMB": 0.16,
   "ratio": 18.2,
   "roundTripOk": true,
-  "seconds": 0.31
+  "seconds": 0.5
  },
  "extrapolatedGzipMBPerMillion": 80,
- "peakRssMB": 3627,
+ "peakRssMB": 2446,
  "memoryByPhase": {
   "import": {
-   "rssMB": 1702,
-   "heapMB": 728,
-   "peakSoFarMB": 1703
+   "rssMB": 1970,
+   "heapMB": 1638,
+   "peakSoFarMB": 2195
   },
   "nach Import": {
-   "rssMB": 1702,
-   "heapMB": 728,
-   "peakSoFarMB": 1703
+   "rssMB": 1971,
+   "heapMB": 1638,
+   "peakSoFarMB": 2195
   },
   "Abfragen": {
-   "rssMB": 1980,
-   "heapMB": 1428,
-   "peakSoFarMB": 1980
+   "rssMB": 2180,
+   "heapMB": 1782,
+   "peakSoFarMB": 2195
   },
   "verify": {
-   "rssMB": 1665,
-   "heapMB": 790,
-   "peakSoFarMB": 1980
+   "rssMB": 2229,
+   "heapMB": 1910,
+   "peakSoFarMB": 2229
   },
   "Stichprobe": {
-   "rssMB": 3627,
-   "heapMB": 3302,
-   "peakSoFarMB": 3627
+   "rssMB": 2446,
+   "heapMB": 1173,
+   "peakSoFarMB": 2446
   }
  },
  "passed": true

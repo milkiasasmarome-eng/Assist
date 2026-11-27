@@ -1,42 +1,57 @@
 # Projektstand
 
-Stand 27.11.2026, Version 0.2.0 (Entwicklungsfassung auf Zweig `entwicklung/0.2.0`, **nicht freigegeben**; `main` enthält 0.1.0).
+Stand 27.11.2026, Version 0.3.0 (Entwicklungsfassung auf Zweig `entwicklung/0.3.0`, **nicht freigegeben**; `main` enthält 0.1.0,
+`entwicklung/0.2.0` = Referenz 0.2.0, lokal zusätzlich als `referenz/v0.2.0` gesichert).
 
 ## Auftrag und Rahmen
 
-- Master-Prompt 2.0 („RTA“, 26.11.2026) in diesem Umfang abgelehnt: allgemeine Live-Bildschirmauslesung beliebiger Poker-Clients mit Echtzeit-Empfehlungen wird nicht gebaut.
-- Umgesetzt: „Adaptive Poker Intelligence“ (Module A–K) für eigene Trainings- und Forschungsumgebungen; 0.1.0 am 26.11., Entwicklungsauftrag 0.2.0 (zwölf Arbeitspakete) am 27.11.2026.
-- Repositorys: `milkiasasmarome-eng/Assist` (PAI), `milkiasasmarome-eng/pokertrainer` (System A; Schnittstelle auf Zweig `pai-schnittstelle`, Version 2.1.0).
+- Master-Prompt 2.0 („RTA“, 26.11.2026) in diesem Umfang abgelehnt: allgemeine Live-Bildschirmauslesung beliebiger Poker-Clients mit
+  Echtzeit-Empfehlungen wird nicht gebaut. Umgesetzt wird „Adaptive Poker Intelligence“ (Module A–K) für eigene Trainings- und
+  Forschungsumgebungen (AGENTS.md).
+- 0.1.0 am 26.11., 0.2.0 am 27.11.; **Entwicklungsauftrag 0.3.0** (19 Abschnitte) am 27.11.2026, Basis 0.2.0 (Commit 8f64825,
+  Qualität ≈ 7,5/10), Ziel ≥ 9,0.
+- Repositorys: `milkiasasmarome-eng/Assist` (PAI), `milkiasasmarome-eng/pokertrainer` (System A; Schnittstelle auf Zweig
+  `pai-schnittstelle-2.1`, Entwurfs-Pull-Request #1).
 
-## Arbeitspakete 0.2.0
+## Arbeitspakete 0.3.0
 
-| AP | Inhalt | Stand |
-|---|---|---|
-| 1 | Sicherung 0.1.0, unabhängige Nachprüfung, Fehlerbehebung | Zweig `referenz/v0.1.0`; 2. Prüfung (1 hoch, 4 mittel, 14 niedrig) – hoch/mittel behoben, Regressionstests ([AUDIT2](AUDIT2.md)) |
-| 2 | Strategie-Engine | Engine `pai-g-0.2.1` vollständig implementiert, 3 hohe Befunde der Prüfrunde 3 behoben; R2c: besser als Referenzbot, Anpassung nützlich, Robustheitsregel kostet 11 BB/100 gegenüber ungeprüfter Anpassung; Fälle mit schlechterer Anpassung untersucht ([Bericht](STRATEGIE_BERICHT.md)) |
-| 3 | Machine Learning | acht Modellfamilien, Register, aktiv `ensemble-v8`; strategischer Nutzen in R2c belegt (K6), daher im Coach Standard (abschaltbar); System arbeitet ohne ML und ohne neuronales Netz |
-| 4 | Gegnergedächtnis/Muster | Szenarien S1–S9: 7/9 bestanden (S7, S8 nicht), Selection Bias ausgewiesen, Mehrfachtests kontrolliert |
-| 5 | Visuelle Offline-Forschung | Modul B, 12/14 Kriterien, nicht freigegeben, nicht an Coach gekoppelt |
-| 6 | Coach im PokerTrainer | Schnittstelle `pai-events-v1`, Coach mit Veraltung, Nachbewertung, Fehlerprofil, Sprache; Latenz Median 35 ms |
-| 7 | Oberfläche | `app/` mit sieben Bereichen, Kompakt/Experte, E2E 30/30 |
-| 8 | Import historischer Daten | JSON Lines, Pseudonymisierung, gzip, Fehler je Zeile; Skalierung 30.000, 100.000 und 1.000.000 Hände bestanden |
-| 9 | Benchmark-Schnittstelle | `pai.benchmark/2` mit versiegeltem Entscheidungsteil |
-| 10 | Wissenschaftliche Validierung | präregistriert (mit Nachtrag); R1, R1b, R1c und R2c (100.000 Hände je Variante, maßgeblich) ausgeführt; R3 (1 Mio. je Variante, ≈ 28 CPU-Stunden) nicht ausgeführt |
-| 11 | Dokumentation | Steckbriefe A–K, Architektur mit erzeugter Matrix, Anleitung, einfache Erklärung, Modellregister, Prüfberichte |
-| 12 | GitHub, CI/CD, Pages | CI grün (Unit, E2E, Referenz, scikit-learn); Pages-Workflow nur für Release-Tags; Tags/Release und Pages-Aktivierung durch den Nutzer |
+| § | Inhalt | Stand | Nachweis |
+|---|---|---|---|
+| 2 | Sicherung und Prüfung von 0.2.0 | erledigt: R2c-Statistik über Tische (K5 „kostet“ nicht belegt), Leckage/Generalisierung, Regressionen, Lernprotokoll-Abgleich | [AUDIT_0.2.0](AUDIT_0.2.0.md), V3-A1–A3 |
+| 3 | S7 (Rückkehr nach Pausen) und S8 (seltene Muster) | erledigt: Relevanz-Sicht, gezielte Muster mit E-Werten; Szenarien 0.3.0 13/13 | [Kriterien](GEDAECHTNIS_KRITERIEN_0.3.md), Testprotokoll §5 |
+| 4 | Fold-Kalibrierung | erledigt: Ursachen je Kontext, fünf Methoden, Validierung; nach der verschärften Regel nur der Kalibrator „adaptiv mit ML“ übernommen | [Bericht](KALIBRIERUNG_BERICHT_0.3.md) |
+| 5 | Gegner-Re-Raises | erledigt: Re-Raise-Modell mit Rollen, Referenzsituationen V3-RR*, V3-B4–B9 | Modul G |
+| 6 | Robustheitsregel | erledigt: Regel `ctx`, Robustheitsstudie mit 6 Gegnerkategorien | [Strategie-Bericht 0.3.0](STRATEGIE_BERICHT_0.3.md) |
+| 7 | ML gegen neue Gegnergruppen | erledigt: getrennte Gruppen, neuronales Netz ohne Vorteil, aktiv `gbm-v6` | Modul F, [Register](MODELLREGISTER.md) |
+| 8 | Modul B | erledigt mit offenen Kriterien: Glyphen- und Lückenprüfung, zwei neue Splits, 18/21 | Modul B |
+| 9 | Datenbank/Arbeitsspeicher | erledigt: Layout 2, Migration, 30k/100k/1 Mio. neu gemessen | [Datenbankbericht](DATENBANK_BERICHT_0.3.md) |
+| 10 | Import historischer Daten | erledigt: Berechtigung, Prüfung, Pseudonymisierung, Dubletten, Herkunft, Prüflauf | Modul A, V3-I1–I6 |
+| 11 | Oberfläche | erledigt (ohne Hör- und Screenreader-Test): Relevanz, Verlauf, Muster, Diagnose, Import, Modellvergleich | Modul H, E2E 37/37 |
+| 12 | PokerTrainer-Integration | erledigt: Port auf aktuellen `main`, gemeinsamer E2E 15/15, Entwurfs-PR; Zusammenführung erst nach Freigabe | PR #1 |
+| 13 | Strategischer Vergleich | erledigt: präregistriert, neuer Pool `test3`, 100.000 Hände je Variante, nach Prüfrunde neu gemessen | [Strategie-Bericht 0.3.0](STRATEGIE_BERICHT_0.3.md) |
+| 14 | Modul J / System C | erledigt: reproduzierbarer Referenzdatensatz | Modul J |
+| 15 | Pages, CI/CD, Release-Vorbereitung | vorbereitet: CI-Jobs, Pages mit Referenzdatensatz; Push/Release durch den Nutzer | `.github/workflows` |
+| 16 | Qualitätsbewertung (Matrix unverändert) | erledigt | [QUALITAET](QUALITAET.md) |
+| 17 | Unabhängige Prüfagenten | erledigt: drei Prüfer, alle bestätigten hohen und mittleren Befunde behoben (außer C-8), Messungen wiederholt | [Prüfrunde 0.3](PRUEFRUNDE_0.3.md) |
+| 18 | Lieferung | erledigt (diese Dokumente, Bündel) | – |
 
-## Entwicklungszyklen 0.2.0
+## Entwicklungszyklen 0.3.0
 
 | Zyklus | Inhalt | Ergebnis |
 |---|---|---|
-| 1 | Engine, ML, Vision, Coach, App; Shove-Fehler der Engine (L-19) | Entwicklungspool von −281 auf +32 BB/100 |
-| 2 | 2. unabhängige Prüfung von 0.1.0, Präregistrierung, R1 | P2-Befunde behoben; R1: robust besser als Referenz |
-| 3 | Prüfrunde 3 (drei Prüfagenten), Korrekturen, Nachtrag, R1b/R1c/R2c, Skalierung bis 1 Mio. | 5 hohe Befunde behoben; neuer Test-Pool; R2c: K1–K4, K6, K7 erfüllt, K5 „kostet“, K8 nicht kalibriert; ML im Coach Standard |
+| 1 | Audit 0.2.0, S7/S8, Re-Raise-Modell, Kalibrierungsschnittstelle, Familien, Pools, Präregistrierungen | Szenarien 13/13; Kalibrierung (erste Fassung) übernommen |
+| 2 | Gleichstands-Fehler (L-39), Kalibrierungsdaten neu, ML gegen neue Gegner, SQLite-Layout 2, Oberfläche, Integration, Modul B, Modul J | test3 gestartet |
+| 3 | Prüfrunde mit drei Agenten: 4 hohe und 8 mittlere Befunde zu Mathematik, Gedächtnis, Engine und Modellen, 1 hoher und 6 mittlere zu Datenbank und Oberfläche | test3 abgebrochen, Korrekturen mit Regressionstests, Kalibrierung neu (verschärfte Regel), alle betroffenen Messungen neu |
 
 ## Offene Punkte
 
-Siehe [SPAETER.md](SPAETER.md) und [Prüfrunde 3](PRUEFRUNDE3.md). Zwingend vom Nutzer:
+Siehe [SPAETER.md](SPAETER.md) und die Liste der Nutzerhandlungen unten. Insbesondere offen: Hör- und Screenreader-Test, Langläufer
+in 0.3.0, C-8 (Modul B), Zeitkriterium K11 ohne Parallellast, Release und Pages.
 
-1. Prüfen und Freigabeentscheidung: Final Acceptance Test nach [ABNAHMETEST.md](ABNAHMETEST.md) (Kriterien: [ABNAHMEKRITERIEN.md](ABNAHMEKRITERIEN.md), Bedienung: [Anleitung](ANLEITUNG.md)).
-2. PokerTrainer: Zweig `pai-schnittstelle` (2.1.0) prüfen und in `main` übernehmen (veröffentlicht automatisch).
-3. Assist: nach Freigabe `entwicklung/0.2.0` in `main` übernehmen, Release-Tag `v0.2.0` setzen, Settings → Pages → Source „GitHub Actions“.
+## Zwingend vom Nutzer
+
+1. Bündel `pai-0.3.0.bundle` in das Repository Assist übertragen (Zweige `entwicklung/0.3.0` und `referenz/v0.2.0`); aus dieser
+   Sitzung war der Push nicht erlaubt.
+2. Abnahmetest nach [ABNAHMETEST.md](ABNAHMETEST.md) durchführen (inklusive Hör- und Screenreader-Test) und über die Freigabe entscheiden.
+3. Nach Freigabe: PokerTrainer-Pull-Request #1 übernehmen; Assist `entwicklung/0.3.0` in `main` übernehmen, Tag `v0.3.0` setzen,
+   Settings → Pages → Source „GitHub Actions“.

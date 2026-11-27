@@ -1,20 +1,22 @@
 # Später (offene Aufgaben, priorisiert)
 
-Stand 27.11.2026 (0.2.0, Entwicklungsfassung).
+Stand 27.11.2026 (0.3.0, Entwicklungsfassung). Erledigte Punkte aus 0.2.0 sind entfernt (Kalibrierung untersucht, Robustheitsregel
+neu, Re-Raise-Modell, S7/S8, Handverlauf bei 1 Mio. Händen, Profil-Stichprobe bei 1 Mio.).
 
 | Prio | Aufgabe | Modul | Hinweis |
 |---|---|---|---|
-| 1 | Fold-Raten der Strategie kalibrieren (K8 nicht erfüllt: vorhergesagt ≈ 0,40–0,44, beobachtet ≈ 0,26–0,37) – nur auf Entwicklungsdaten, danach neuer, unberührter Test-Pool | G | Präregistrierung erneut |
-| 1 | Robustheitsregel nachschärfen: kostet in R2c −11,4 BB/100 [−22,2; −0,6] gegenüber ungeprüfter Anpassung (K5); Schwelle aus den Intervallbreiten auf Entwicklungsdaten ableiten, Schutz gegen Strategiewechsel mit eigener Präregistrierung messen | G | `test2` ist jetzt verbraucht – neuer Pool nötig |
-| 1 | Gegner-Re-Raises im Bet-Zweig modellieren; Entscheidungsregel mit Unsicherheitsschwelle gegenüber Fold (marginale Opens) | G | |
-| 1 | Freigabe: Abnahmetest durch den Nutzer, Release-Tag, GitHub Pages einschalten, PokerTrainer-Zweig `pai-schnittstelle` übernehmen | K, H | Nutzerhandlung |
-| 2 | Modul B: Pot-Lesen (K8/K9), Kalibrierung mit fehlerhaltigen Daten, Windows/macOS-Aufnahmen der eigenen Oberfläche | B | weiterhin offline |
+| 1 | Freigabe: Abnahmetest durch den Nutzer (inkl. Hör- und Screenreader-Test), Bündel übertragen, Release-Tag, Pages, PokerTrainer-PR #1 übernehmen | K, H | Nutzerhandlung |
+| 1 | Fold-Kalibrierung für Basis- und adaptives Modell: Validierungsdaten mit ≥ 30 verschiedenen Gegnern erheben (val03 hat 10; die Gegner-Cluster-Regel war deshalb nicht erfüllbar), Kalibrierung je Gegnertyp statt Population prüfen | G | neue Präregistrierung |
+| 1 | Kalibrierungsdaten unabhängig von der gewählten Option erheben (alle Optionen bewerten, Reaktion nur für die gespielte beobachtbar ⇒ Auswahlgewichtung) | G | methodisch |
+| 1 | Langläufer (`npm run test:long`) für 0.3.0 erneut ausführen | K | in dieser Sitzung aus Zeitgründen nicht |
+| 2 | Modul B: führende Ziffer (C-8), Ziffernverwechslung in fremden Schriften (K19), Laufzeit ohne Parallellast (K11), neuer unabhängiger Split | B | weiterhin offline |
+| 2 | Relevanzgewicht je Kennzahl beim letzten Beobachtungszeitpunkt festschreiben (A-6) | D | Profilversion + Migration |
+| 2 | `flatPremium` mit mehr Trennschärfe (z. B. getrennte Linien Call vs. Cold-Call), untere Auswahlgrenze ρmin für „verändert“ (M-2/M-3); Auswahlkalibrierung nach A-4 neu berechnen | E | neue Kriterien vorab |
+| 2 | Import beschleunigen (Kompression je Stapel, weniger Kopien) und Spitzen-RSS der vollständigen Prüfung senken | I | Messung unter Ruhe |
 | 2 | Raise-Gelegenheiten ohne Raise-Recht bei `limpRaise`, `rfi`, `ats` (P2-N3) | D | neue Profilversion mit Migration |
 | 2 | Zweite Prüfsumme über den vollständigen gespeicherten Datensatz (P2-N7) | I | Formatänderung mit Migration |
 | 2 | Monte Carlo bei stark überlappenden Ranges (4 × AK, P2-N9); `betaQuantile` an den Rändern (P2-N8) | C | |
-| 2 | Aktionszähler je Situation im Profil (für Modul F, 12 fehlende Merkmale) | D, F | Profilversion + Migration |
+| 2 | Spielbaum für spätere Straßen statt Equity Realization; variable Re-Raise-Größen | G | größere Arbeit |
 | 3 | Hand-History-Adapter TXT/CSV/XML für später berechtigte Daten | A | Format noch unbekannt |
-| 3 | Kriterien zur Rückkehr nach Pausen aus der Halbwertszeit ableiten (S7), Mindeststichproben seltener Muster (S8) | D, E | |
-| 3 | Mehrfach-Bruchpunkte (PELT), Korrektur des Selection Bias | E | |
-| 3 | 1.000.000-Hände-Lauf der strategischen Validierung (R3) | K | ≈ 28 CPU-Stunden (zehnmal R2c); je Variante eigener Prozess (L-37) |
-| 3 | Handverlauf eines Spielers bei 1 Mio. Händen 125 ms Median (Index nach Spieler und Zeit, Seitenweise Abfrage); vollständige Profil-Neuberechnung bei 1 Mio. nicht geprüft | I | |
+| 3 | Strategische Validierung mit 1 Mio. Händen je Variante | K | ≈ 60 CPU-Stunden; nur mit mehr Rechenkernen sinnvoll |
+| 3 | Mehrfach-Bruchpunkte (PELT) | E | |

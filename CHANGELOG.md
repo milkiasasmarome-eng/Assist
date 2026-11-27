@@ -1,5 +1,32 @@
 # Änderungen
 
+## 0.3.0 – 27.11.2026 (Entwicklungsfassung, nicht freigegeben; Zweig `entwicklung/0.3.0`)
+
+- **Prüfung von 0.2.0** (`docs/AUDIT_0.2.0.md`): R2c über Tische ausgewertet – „Robustheitsregel kostet“ ist nicht belegt; zwei
+  Besetzungen reichen nicht für Aussagen über Gegnergruppen; `test2` ist verbraucht; Regressionstests V3-A1–A3.
+- **Gegnergedächtnis (S7):** Relevanz-Sicht nach Pausen mit bayesianischem Gewicht älterer Beobachtungen, Langzeitgedächtnis bleibt
+  vollständig; Speicherformat 2 mit Migration; Szenarien 0.3.0 (S7a–d, S8a–e, S10–S14) 13/13.
+- **Gezielte Muster (S8):** vorab benannte Familie, E-Werte, Auswahlkorrektur am Showdown, Bestätigung nur aus späteren Daten; nur
+  belastbare Schlussfolgerungen erreichen das Range-Modell.
+- **Strategie-Engine `pai-g-0.3.0`:** Re-Raise-Modell mit Preflop-Rollen, exakte Gleichstandsbehandlung, Fold-Kalibrierung je Gegner,
+  kontextabhängige Robustheitsregel `ctx`; Standard nach präregistrierten Regeln (`src/strategy/config.js`).
+- **Fold-Kalibrierung:** Ursachen je Kontext, Methodenvergleich (Platt, logistisch mit Kontext, isoton), Validierung auf getrennten
+  Daten; nach verschärfter Regel nur „adaptiv mit ML“ übernommen (`docs/KALIBRIERUNG_BERICHT_0.3.md`).
+- **Neue Gegnerfamilien** (eq, polar, tilt, spr, mimic) und Pools `dev03`/`val03`/`test3`/`robstudy`; präregistrierter Abschlusstest
+  auf `test3` (100.000 Hände je Variante) und Robustheitsstudie (`docs/STRATEGIE_BERICHT_0.3.md`).
+- **Modul F:** Validierung gegen neue Gegnergruppen mit getrennter Kalibrierungsgruppe; neuronales Netz ohne Vorteil; aktiv `gbm-v6`.
+- **Datenbank:** SQLite-Layout 2 (normalisiert, komprimiert, Migration mit geprüfter Sicherung), Stichprobenprüfung; Skalierung
+  30.000/100.000/1.000.000 Hände neu gemessen (`docs/DATENBANK_BERICHT_0.3.md`).
+- **Import historischer Daten:** `importHistory` mit Berechtigung, Prüfung je Zeile, Pseudonymisierung, Dubletten, Herkunftsprotokoll.
+- **Oberfläche:** Langzeitgedächtnis und Relevanz, zeitliche Entwicklung, gezielte Muster, Diagnose, Import, Modellvergleich.
+- **PokerTrainer-Integration:** Schnittstelle auf aktuellen `main` portiert (Zweig `pai-schnittstelle-2.1`, Entwurfs-PR #1),
+  gemeinsamer End-to-End-Test.
+- **Modul B:** Glyphen- und Lückenprüfung, neue unabhängige Splits `test2`/`test2b`; 18/21 Kriterien, weiterhin nicht freigegeben.
+- **Modul J:** reproduzierbarer Offline-Referenzdatensatz `pai-referenz-v1` für System C.
+- **Prüfrunde 0.3.0** mit drei unabhängigen Prüfagenten (`docs/PRUEFRUNDE_0.3.md`): 5 hohe und 14 mittlere Befunde bestätigt,
+  alle bis auf C-8 behoben, je mit Regressionstest; betroffene Messungen vollständig wiederholt.
+- **Qualitätssicherung:** `npm run check`, CI-Jobs für Integration und Szenarien, Lernprotokoll L-38–L-55.
+
 ## 0.2.0 – 27.11.2026 (Entwicklungsfassung, nicht freigegeben; Zweig `entwicklung/0.2.0`)
 
 - **Modul G:** Strategie-Engine `pai-g-0.2.0` für alle Straßen, Heads-up und Mehrwege: EV je legaler Option über modellierte Ranges (Monte Carlo), Basis-, adaptives und robustes Modell, MDF-Verteidigung und Equity-Regel gegen die wahrgenommene Hero-Range, stetige Equity Realization, Aktionsabstraktion, Klassen-Equity-Tabelle 169×169, deutsche Erklärung. Präregistrierte Validierung auf unbekannten Gegnerstrategien.
