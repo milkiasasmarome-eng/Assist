@@ -1,0 +1,70 @@
+// Modul A/I – Massenformat für Handhistorien: JSON Lines (eine Hand pai.hand/1 je Zeile), optional gzip-komprimiert,
+// Pseudonymisierung vor der Weitergabe und Herkunftsangaben. Für spätere, zur Analyse berechtigte Handdaten.
+//
+// Grundsätze: Fehlerhafte oder unvollständige Datensätze werden mit Zeilennummer und Grund gemeldet, nie stillschweigend
+// repariert. Die Herkunft (source.origin, app, file, importedAt) bleibt erhalten. Keine Live-Profile realer Spieler:
+// Daten anderer Plattformen sind nicht vorgesehen (AGENTS.md, Grundsatz 1).
+
+import { validateHand } from './hand.js';
+import { sha256 } from '../core/hash.js';
+import { SCHEMA } from '../core/version.js';
+
+/** Hände → JSON Lines mit Kopfzeile. */
+export function handsToJsonl(hands, header = {}) {
+  return [JSON.stringify({ kind: 'header', format: 'pai.hands.jsonl/1', hand: SCHEMA.hand, count: hands.length, created: new Date().toISOString(), ...header }),
+    ...hands.map((h) => JSON.stringify(h))].join('\n') + '\n';
+}
+
+/**
+ * JSON Lines → geprüfte Hände. Herkunft wird ergänzt (file, importedAt), vorhandene Angaben bleiben.
+ * @returns {{header:object|null, hands:object[], errors:{line:number, id:string|null, error:string}[]}}
+ */
+export function parseHandsJsonl(text, { file = null, importedAt = Date.now(), validate = true } = {}) {
+  const out = { header: null, hands: [], errors: [] };
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+    if (!l) continue;
+    let o;
+    try { o = JSON.parse(l); } catch (e) { out.errors.push({ line: i + 1, id: null, error: `kein gültiges JSON (${e.message})` }); continue; }
+    if (o && o.kind === 'header') { if (!out.header) out.header = o; else out.errors.push({ line: i + 1, id: null, error: 'zweite Kopfzeile' }); continue; }
+    if (!o || o.schema !== SCHEMA.hand) { out.errors.push({ line: i + 1, id: o && o.id ? String(o.id).slice(0, 80) : null, error: `unbekanntes oder fehlendes Format (erwartet ${SCHEMA.hand})` }); continue; }
+    const h = { ...o, source: { ...(o.source || {}), file: o.source && o.source.file ? o.source.file : file, importedAt: o.source && o.source.importedAt ? o.source.importedAt : importedAt } };
+    if (validate) {
+      const v = validateHand(h);
+      if (!v.ok) { out.errors.push({ line: i + 1, id: String(h.id ?? '').slice(0, 80) || null, error: v.errors.join('; ') }); continue; }
+    }
+    out.hands.push(h);
+  }
+  return out;
+}
+
+/**
+ * Pseudonymisierung für die Weitergabe: Spieler-IDs werden durch einen geheimen, gesalzenen Hash ersetzt (gleiche
+ * Person ⇒ gleiches Pseudonym innerhalb eines Salzes), Namen entfernt, Dateinamen entfernt; optional eigene Karten
+ * und aufgedeckte Karten entfernt. Hinweis: Das ist eine Pseudonymisierung, keine Anonymisierung – über Zeitpunkte,
+ * Stacks und Abläufe können Hände verknüpft werden. Das Salz nicht mitveröffentlichen.
+ */
+export async function pseudonymizeHand(h, salt, { dropHeroCards = false, dropShown = false } = {}) {
+  if (!salt || String(salt).length < 16) throw new Error('Salz mit mindestens 16 Zeichen erforderlich');
+  const map = new Map();
+  for (const s of h.seats) map.set(s.player, `p${(await sha256(`${salt}|${h.source.ns}|${s.player}`)).slice(0, 16)}`);
+  const out = structuredClone(h);
+  out.seats = out.seats.map((s) => ({ ...s, player: map.get(s.player), name: '' }));
+  out.source = { ns: h.source.ns, handId: h.source.handId, origin: h.source.origin };
+  if (dropHeroCards) { out.heroCards = null; }
+  if (dropShown) out.shown = [];
+  return out;
+}
+
+/** gzip (CompressionStream, Browser und Node ≥ 18). */
+export async function gzipText(text) {
+  const cs = new CompressionStream('gzip');
+  const stream = new Blob([text]).stream().pipeThrough(cs);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+export async function gunzipText(bytes) {
+  const ds = new DecompressionStream('gzip');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return new Response(stream).text();
+}

@@ -25,6 +25,7 @@ export class PaiAgent {
     this.ms = [];
     this.adapted = 0;
     this.log = o.log ? [] : null;
+    this.onDecision = o.onDecision || null; // (view, result, simView) – z. B. Benchmark-Export (Modul J)
   }
 
   act(v) {
@@ -38,6 +39,7 @@ export class PaiAgent {
       return v.legal.canCheck ? { type: 'check' } : { type: 'fold' };
     }
     this.ms.push(r.ms);
+    if (this.onDecision) this.onDecision(view, r, v);
     if (r.adaptation && r.adaptation.applied) this.adapted++;
     const chosen = r.options.find((o) => o.type === r.action.type && (o.to ?? null) === (r.action.to ?? null));
     if (this.log) this.log.push({ ts: v.ts, idx: v.actions.length, street: v.street, action: r.action.type, label: r.best.label, toCall: v.legal.toCall, pot: v.legal.pot,

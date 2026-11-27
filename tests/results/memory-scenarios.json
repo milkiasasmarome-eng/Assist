@@ -1,0 +1,87 @@
+{
+ "date": "2026-11-27T00:06:12.928Z",
+ "criteria": {
+  "S1": "stabil: kein Wechselalarm in 9 Kennzahlen; |jüngst − gesamt| ≤ 0,05 für VPIP und PFR",
+  "S2": "abrupter Wechsel bei Hand 1.000: Alarm bei VPIP oder PFR, Bruchstelle innerhalb ±150 Händen; 600 Hände danach liegt die jüngste Rate näher am neuen Verhalten als die Gesamtrate",
+  "S3": "allmählicher Wechsel über 2.000 Hände: am Ende liegt die jüngste PFR-Rate näher an der Rate des letzten Viertels als die Gesamtrate",
+  "S4": "Zufallsspieler (2.000 Hände): kein Wechselalarm in 9 Kennzahlen",
+  "S5": "sehr wenige Beobachtungen (10 Hände): alle Modellparameter bleiben beim Basiswert, keine Kennzahl „belastbar“",
+  "S6": "widersprüchliche Historie (Nit 800 Hände, dann Maniac): Alarm bei PFR; jüngste PFR 400 Hände nach dem Wechsel > 2 × Gesamt-PFR der ersten Phase",
+  "S7": "Rückkehr nach 120 Tagen Pause mit neuem Verhalten: Sitzungszähler ≥ 2, zeitgewichtete Gelegenheiten vor der Rückkehr ≤ 5 % der Gesamtzahl; nach 300 neuen Händen liegt die zeitgewichtete VPIP näher am neuen Verhalten als die Gesamtrate",
+  "S8": "erweitertes Limp-Szenario (Premium-Limps 85 %): Mustersuche findet „Limp ⇒ starke Hand“ (FDR 5 %), Hypothese im Holdout „gestützt“, Range-Modell gewichtet AA nach Limp mit ≥ 0,5",
+  "S9": "Selektionsverzerrung: Hypothese über Starthände nennt den Anteil bekannter Karten (< 1) und einen Hinweis"
+ },
+ "results": {
+  "S1": {
+   "alarms": [],
+   "diffVpip": 0.007,
+   "diffPfr": 0.002,
+   "passed": true
+  },
+  "S2": {
+   "alarms": [
+    "vpip@1000",
+    "pfr@993"
+   ],
+   "vpipAfter": 0.254,
+   "recent": 0.214,
+   "lifetime": 0.166,
+   "passed": true
+  },
+  "S3": {
+   "lastQuarterPfr": 0.215,
+   "recent": 0.195,
+   "lifetime": 0.14,
+   "alarms": [
+    "vpip",
+    "pfr",
+    "rfi",
+    "threeBet"
+   ],
+   "passed": true
+  },
+  "S4": {
+   "alarms": [],
+   "passed": true
+  },
+  "S5": {
+   "hands": 10,
+   "adaptedParams": 0,
+   "strong": [],
+   "passed": true
+  },
+  "S6": {
+   "alarmPfr": true,
+   "pfrPhase1": 0.098,
+   "recentPfr": 0.229,
+   "lifetimePfr": 0.166,
+   "passed": true
+  },
+  "S7": {
+   "sessions": 6,
+   "timedShareBeforeReturn": 0.0617,
+   "newVpip": 0.422,
+   "timed": 0.389,
+   "lifetime": 0.22,
+   "passed": false
+  },
+  "S8": {
+   "tests": 2718,
+   "limpFindings": [
+    "c⇒strong: 0.110 gegen 0.286",
+    "c⇒medium: 0.553 gegen 0.325"
+   ],
+   "finding": null,
+   "holdoutStatus": null,
+   "rangeWeightAA": 0.85,
+   "passed": false
+  },
+  "S9": {
+   "knownShare": 0.157,
+   "selectionBias": "Nur 34 von 217 relevanten Fällen haben bekannte Karten; Aussagen über die übrigen 183 Fälle sind nicht belegt.",
+   "passed": true
+  }
+ },
+ "passed": 7,
+ "total": 9
+}
