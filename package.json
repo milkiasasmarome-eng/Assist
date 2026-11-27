@@ -16,10 +16,12 @@
     "ml:prior": "node tools/ml/build-prior.js",
     "ml:compare": "nice -n 10 node tools/ml/compare.js --mode final",
     "ml:report": "node tools/ml/report.js",
-    "precompute:eq169": "node tools/precompute-eq169.js 3000"
+    "precompute:eq169": "node tools/precompute-eq169.js 3000",
+    "test:e2e": "node tests/e2e.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {
-    "fake-indexeddb": "^6.2.8"
+    "fake-indexeddb": "^6.2.8",
+    "playwright-core": "^1.65.1"
   }
 }

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PAI – Adaptive Poker Intelligence</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><strong>PAI</strong> <span class="muted">Adaptive Poker Intelligence</span> <span id="ver" class="badge"></span></div>
+  <div class="status" id="bridgeStatus" role="status" aria-live="polite">Schnittstelle: wartet</div>
+  <div class="toggles">
+    <button id="bExpert" class="ghost" aria-pressed="false" title="Kompakte oder Expertenansicht">Kompakt</button>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="dashboard" aria-selected="true">Dashboard</button>
+  <button role="tab" data-view="coach">Coach</button>
+  <button role="tab" data-view="analyse">Trainingsanalyse</button>
+  <button role="tab" data-view="memory">Gegnergedächtnis</button>
+  <button role="tab" data-view="ml">Machine Learning</button>
+  <button role="tab" data-view="data">Datenverwaltung</button>
+  <button role="tab" data-view="system">Systemübersicht</button>
+</nav>
+<main id="main" tabindex="-1"></main>
+<footer class="foot muted">Nur für eigene Trainings- und Forschungsumgebungen (PokerTrainer, Simulation). Empfehlungen sind Modellschätzungen (Methode „model“), keine gelöste GTO-Strategie. Daten bleiben in diesem Browser.</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>

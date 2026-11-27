@@ -5,12 +5,12 @@ import { decide } from '../strategy/engine.js';
 
 /**
  * @param {object} ev  Entscheidungsereignis "pai-events-v1"
- * @param {{profiles?:Object<string,object>, mode?:string, samples?:number}} o  profiles: rohe PAI-Profile je Schlüssel
+ * @param {{profiles?:Object<string,object>, mode?:string, samples?:number, ml?:object}} o  profiles: rohe PAI-Profile je Schlüssel
  */
 export function computeDecision(ev, o = {}) {
   const view = fromTrainerDecision(ev);
   const profiles = new Map(Object.entries(o.profiles || {}));
-  const result = decide(view, { mode: o.mode || 'robust', profiles, samples: o.samples ?? 1500, seed: String(ev.decisionId), explain: true });
+  const result = decide(view, { mode: o.mode || 'robust', profiles, samples: o.samples ?? 1500, seed: String(ev.decisionId), explain: true, ml: o.ml || null });
   return {
     result,
     view: {

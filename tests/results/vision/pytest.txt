@@ -1,0 +1,20 @@
+rootdir: /home/claude/assist
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 14 items
+
+vision/test_vision.py::test_generator_reproduzierbar PASSED              [  7%]
+vision/test_vision.py::test_robust_bedingungen_reproduzierbar PASSED     [ 14%]
+vision/test_vision.py::test_manifest_aufbau_und_trennung PASSED          [ 21%]
+vision/test_vision.py::test_manifest_pruefsummen PASSED                  [ 28%]
+vision/test_vision.py::test_manifest_neu_erzeugt_identisch PASSED        [ 35%]
+vision/test_vision.py::test_betragsformat PASSED                         [ 42%]
+vision/test_vision.py::test_stadion_anpassung_bei_verdeckten_enden PASSED [ 50%]
+vision/test_vision.py::test_kein_tisch_im_bild PASSED                    [ 57%]
+vision/test_vision.py::test_karten_und_rueckseiten_gefunden PASSED       [ 64%]
+vision/test_vision.py::test_erkennung_saubere_bilder PASSED              [ 71%]
+vision/test_vision.py::test_vollstaendig_verdeckte_karte_nicht_erkannt PASSED [ 78%]
+vision/test_vision.py::test_rueckseiten_ohne_wert PASSED                 [ 85%]
+vision/test_vision.py::test_ergebnisformat_und_kennzeichnung PASSED      [ 92%]
+vision/test_vision.py::test_pot_gelesen_oder_nicht_erkannt PASSED        [100%]
+
+============================== 14 passed in 4.43s ==============================

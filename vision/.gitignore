@@ -1,0 +1,7 @@
+# Modul B: lokale Artefakte, nicht ins Repository
+__pycache__/
+*.pyc
+.pytest_cache/
+# Bilder und Modelle entstehen reproduzierbar unter tests/results/vision/tmp/ (dort eigene .gitignore)
+dataset/images/
+dataset/*.tmp

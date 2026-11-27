@@ -100,3 +100,22 @@ test('C7 Abgeschlossene Hand wird an das Gedächtnis weitergereicht', async () =
   assert.equal(hands.length, 1);
   assert.equal(hands[0].id, fx.hands[0].record.id);
 });
+
+test('C8 Nachanalyse: Entscheidungspunkte aus gespeicherten Trainer-Händen werden nachgespielt und bewertet', async () => {
+  const { decisionEventsFromHand } = await import('../../src/coach/replay.js');
+  const { fromPokerTrainerBackup } = await import('../../src/data/adapters/pokertrainer.js');
+  const backup = JSON.parse(readFileSync(new URL('../fixtures/pokertrainer-sicherung.json', import.meta.url)));
+  const { hands } = fromPokerTrainerBackup(backup, 'sicherung.json');
+  let n = 0;
+  for (const h of hands) {
+    for (const { event, actual } of decisionEventsFromHand(h)) {
+      const out = computeDecision(event, { samples: 300 });
+      assert.equal(out.view.hero, h.hero);
+      assert.equal(event.board.length, [0, 3, 4, 5][out.view.street]);
+      const g = gradeDecision(out.result, actual);
+      assert.ok(g && g.lossBB >= 0);
+      n++;
+    }
+  }
+  assert.ok(n >= 15, `${n} Entscheidungen`);
+});

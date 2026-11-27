@@ -1,0 +1,3059 @@
+{
+ "format": "pai.vision.report/1",
+ "module_version": "0.2.0",
+ "created": "2026-11-27T00:53:39+01:00",
+ "mode": "abschluss",
+ "dataset": {
+  "manifest": "vision/dataset/manifest-v1.json",
+  "manifest_sha256": "0945a4db885c1a4c322b64344710cdb871f56d03100008087329090e631192e9",
+  "counts": {
+   "train": 400,
+   "val": 150,
+   "test": 250,
+   "robust": 300
+  },
+  "sha_check": {
+   "ok": 1088,
+   "mismatch": 0,
+   "missing": 0
+  }
+ },
+ "settings": {
+  "TARGET_RISK": 0.001,
+  "TAU_FLOOR": 0.8,
+  "UNOCC": 0.02,
+  "FULLOCC": 0.95,
+  "PLAUS_Q": 0.001,
+  "plausibility": {
+   "rank": 0.8335,
+   "suit": 0.7549,
+   "pot": 0.3987
+  },
+  "LOGREG_C": [
+   0.05,
+   0.5
+  ],
+  "KNN_K": 5,
+  "MAP": 20,
+  "RANK_SPLIT": 0.42
+ },
+ "training": {
+  "n": {
+   "rank": 2021,
+   "suit": 2021,
+   "pot": 2621
+  },
+  "pot_lines_skipped": {
+   "train": 22,
+   "val": 6
+  },
+  "models": {
+   "rank": {
+    "template": {
+     "T": 0.00316,
+     "val_nll": 0.0,
+     "train_s": 0.02,
+     "n_train": 2021,
+     "n_val": 786
+    },
+    "logreg": {
+     "C": 0.05,
+     "val_top1": 1.0,
+     "T": 0.00316,
+     "val_nll": -0.0,
+     "train_s": 0.7,
+     "n_train": 2021,
+     "n_val": 786
+    },
+    "knn": {
+     "T": 0.00316,
+     "val_nll": -0.0,
+     "train_s": 0.03,
+     "n_train": 2021,
+     "n_val": 786
+    },
+    "plausibility_min_ncc": 0.8335
+   },
+   "suit": {
+    "template": {
+     "T": 0.00316,
+     "val_nll": 1e-05,
+     "train_s": 0.01,
+     "n_train": 2021,
+     "n_val": 786
+    },
+    "logreg": {
+     "C": 0.05,
+     "val_top1": 1.0,
+     "T": 0.00316,
+     "val_nll": -0.0,
+     "train_s": 0.07,
+     "n_train": 2021,
+     "n_val": 786
+    },
+    "knn": {
+     "T": 0.00316,
+     "val_nll": -0.0,
+     "train_s": 0.03,
+     "n_train": 2021,
+     "n_val": 786
+    },
+    "plausibility_min_ncc": 0.7549
+   },
+   "pot": {
+    "template": {
+     "T": 0.03415,
+     "val_nll": 0.14275,
+     "train_s": 0.02,
+     "n_train": 2621,
+     "n_val": 1062
+    },
+    "logreg": {
+     "C": 0.05,
+     "val_top1": 0.99906,
+     "T": 0.63096,
+     "val_nll": 0.00864,
+     "train_s": 0.25,
+     "n_train": 2621,
+     "n_val": 1062
+    },
+    "knn": {
+     "T": 0.42987,
+     "val_nll": 0.02474,
+     "train_s": 0.06,
+     "n_train": 2621,
+     "n_val": 1062
+    },
+    "plausibility_min_ncc": 0.3987
+   }
+  }
+ },
+ "thresholds": {
+  "rank": {
+   "template": 0.8,
+   "logreg": 0.8,
+   "knn": 0.8
+  },
+  "suit": {
+   "template": 0.8,
+   "logreg": 0.8,
+   "knn": 0.8
+  },
+  "pot": {
+   "template": 0.8,
+   "logreg": 0.8,
+   "knn": 0.8
+  }
+ },
+ "selection": {
+  "on": "val",
+  "selected": "logreg",
+  "per_method": {
+   "template": {
+    "full_ok_unocc": 0.98987,
+    "max_err_rate": 0.0,
+    "ece_max": 5e-05,
+    "pot_correct_unocc": 0.52273
+   },
+   "logreg": {
+    "full_ok_unocc": 0.98987,
+    "max_err_rate": 0.0,
+    "ece_max": 0.00251,
+    "pot_correct_unocc": 0.93182
+   },
+   "knn": {
+    "full_ok_unocc": 0.98987,
+    "max_err_rate": 0.0,
+    "ece_max": 0.00314,
+    "pot_correct_unocc": 0.93182
+   }
+  },
+  "rule": "höchste Summe aus Quote vollständig richtig erkannter unverdeckter Karten und Quote richtig gelesener unverdeckter Pots, unter Einhaltung des Zielrisikos; bei Gleichstand kleinere ECE",
+  "excluded_dev_seen": [
+   "robust-00000",
+   "robust-00001",
+   "robust-00030",
+   "robust-00031",
+   "robust-00060",
+   "robust-00090",
+   "robust-00120",
+   "robust-00150",
+   "robust-00180",
+   "robust-00210",
+   "robust-00240",
+   "robust-00270"
+  ]
+ },
+ "results": {
+  "test": {
+   "template": {
+    "cards": {
+     "n_face": 1469,
+     "n_face_unocc": 1293,
+     "n_face_partial": 174,
+     "n_face_full": 2,
+     "n_back": 1040,
+     "full_ok_unocc": 0.98685,
+     "found_unocc": 0.99691,
+     "full_ok_partial": 0.06897,
+     "wrong_any_partial": 1,
+     "accepted_full_occ": 0,
+     "rank_accepted": 1295,
+     "suit_accepted": 1296,
+     "rank_wrong": 0,
+     "suit_wrong": 1,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.00077,
+     "cards_wrong": 1,
+     "back_found": 1.0,
+     "abstain_unocc": 0.01005,
+     "notfound_unocc": 0.00309
+    },
+    "features": {
+     "rank": {
+      "n": 1303,
+      "top1": 0.99923
+     },
+     "suit": {
+      "n": 1303,
+      "top1": 0.9977
+     }
+    },
+    "invented": 0,
+    "back_misread": 0,
+    "pot": {
+     "n": 250,
+     "n_unocc": 217,
+     "correct_unocc": 0.59447,
+     "accepted": 133,
+     "wrong": 0,
+     "err_rate": 0.0,
+     "abstain_unocc": 0.40553
+    },
+    "calibration": {
+     "rank": {
+      "n": 1303,
+      "ece": 0.00077,
+      "brier": 0.00153,
+      "brier_top": 0.00077,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1303,
+        "mean_conf": 1.0,
+        "accuracy": 0.9992
+       }
+      ]
+     },
+     "suit": {
+      "n": 1303,
+      "ece": 0.00229,
+      "brier": 0.0046,
+      "brier_top": 0.0023,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1303,
+        "mean_conf": 1.0,
+        "accuracy": 0.9977
+       }
+      ]
+     }
+    },
+    "time_ms": {
+     "median": 81.1,
+     "p95": 234.7,
+     "mean": 102.7
+    },
+    "clean": {
+     "n_face": 95,
+     "n_face_unocc": 80,
+     "n_face_partial": 15,
+     "n_face_full": 0,
+     "n_back": 88,
+     "full_ok_unocc": 1.0,
+     "found_unocc": 1.0,
+     "full_ok_partial": 0.0,
+     "wrong_any_partial": 0,
+     "accepted_full_occ": 0,
+     "rank_accepted": 80,
+     "suit_accepted": 80,
+     "rank_wrong": 0,
+     "suit_wrong": 0,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.0,
+     "cards_wrong": 0,
+     "back_found": 1.0,
+     "abstain_unocc": 0.0,
+     "notfound_unocc": 0.0
+    }
+   },
+   "logreg": {
+    "cards": {
+     "n_face": 1469,
+     "n_face_unocc": 1293,
+     "n_face_partial": 174,
+     "n_face_full": 2,
+     "n_back": 1040,
+     "full_ok_unocc": 0.98685,
+     "found_unocc": 0.99691,
+     "full_ok_partial": 0.06897,
+     "wrong_any_partial": 1,
+     "accepted_full_occ": 0,
+     "rank_accepted": 1295,
+     "suit_accepted": 1296,
+     "rank_wrong": 0,
+     "suit_wrong": 1,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.00077,
+     "cards_wrong": 1,
+     "back_found": 1.0,
+     "abstain_unocc": 0.01005,
+     "notfound_unocc": 0.00309
+    },
+    "features": {
+     "rank": {
+      "n": 1303,
+      "top1": 0.99923
+     },
+     "suit": {
+      "n": 1303,
+      "top1": 0.9977
+     }
+    },
+    "invented": 0,
+    "back_misread": 0,
+    "pot": {
+     "n": 250,
+     "n_unocc": 217,
+     "correct_unocc": 0.92627,
+     "accepted": 207,
+     "wrong": 0,
+     "err_rate": 0.0,
+     "abstain_unocc": 0.07373
+    },
+    "calibration": {
+     "rank": {
+      "n": 1303,
+      "ece": 0.00077,
+      "brier": 0.00153,
+      "brier_top": 0.00077,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1303,
+        "mean_conf": 1.0,
+        "accuracy": 0.9992
+       }
+      ]
+     },
+     "suit": {
+      "n": 1303,
+      "ece": 0.0023,
+      "brier": 0.0046,
+      "brier_top": 0.0023,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1303,
+        "mean_conf": 1.0,
+        "accuracy": 0.9977
+       }
+      ]
+     }
+    },
+    "time_ms": {
+     "median": 81.1,
+     "p95": 234.6,
+     "mean": 102.6
+    },
+    "clean": {
+     "n_face": 95,
+     "n_face_unocc": 80,
+     "n_face_partial": 15,
+     "n_face_full": 0,
+     "n_back": 88,
+     "full_ok_unocc": 1.0,
+     "found_unocc": 1.0,
+     "full_ok_partial": 0.0,
+     "wrong_any_partial": 0,
+     "accepted_full_occ": 0,
+     "rank_accepted": 80,
+     "suit_accepted": 80,
+     "rank_wrong": 0,
+     "suit_wrong": 0,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.0,
+     "cards_wrong": 0,
+     "back_found": 1.0,
+     "abstain_unocc": 0.0,
+     "notfound_unocc": 0.0
+    },
+    "conditions": {
+     "Auflösung (DPR)": {
+      "DPR 1.00": {
+       "n_face_unocc": 452,
+       "full_ok_unocc": 0.97788,
+       "notfound_unocc": 0.00221,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "DPR 1.25": {
+       "n_face_unocc": 246,
+       "full_ok_unocc": 1.0,
+       "notfound_unocc": 0.0,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.00403,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      },
+      "DPR 1.50": {
+       "n_face_unocc": 260,
+       "full_ok_unocc": 0.98846,
+       "notfound_unocc": 0.00385,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "DPR 2.00": {
+       "n_face_unocc": 335,
+       "full_ok_unocc": 0.98806,
+       "notfound_unocc": 0.00597,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      }
+     },
+     "Skalierung": {
+      "unskaliert": {
+       "n_face_unocc": 941,
+       "full_ok_unocc": 0.98937,
+       "notfound_unocc": 0.00425,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.00106,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      },
+      "vergrößert": {
+       "n_face_unocc": 162,
+       "full_ok_unocc": 0.98148,
+       "notfound_unocc": 0.0,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "verkleinert": {
+       "n_face_unocc": 190,
+       "full_ok_unocc": 0.97895,
+       "notfound_unocc": 0.0,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      }
+     },
+     "JPEG": {
+      "JPEG 70–82": {
+       "n_face_unocc": 329,
+       "full_ok_unocc": 0.98176,
+       "notfound_unocc": 0.00304,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "JPEG 83–95": {
+       "n_face_unocc": 331,
+       "full_ok_unocc": 0.99396,
+       "notfound_unocc": 0.00302,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.003,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      },
+      "PNG": {
+       "n_face_unocc": 633,
+       "full_ok_unocc": 0.98578,
+       "notfound_unocc": 0.00316,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      }
+     },
+     "Unschärfe": {
+      "keine": {
+       "n_face_unocc": 744,
+       "full_ok_unocc": 0.98253,
+       "notfound_unocc": 0.00269,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "σ 0,2–0,45": {
+       "n_face_unocc": 251,
+       "full_ok_unocc": 0.99602,
+       "notfound_unocc": 0.00398,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "σ 0,45–0,7": {
+       "n_face_unocc": 298,
+       "full_ok_unocc": 0.98993,
+       "notfound_unocc": 0.00336,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.00331,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      }
+     },
+     "Rauschen": {
+      "kein": {
+       "n_face_unocc": 628,
+       "full_ok_unocc": 0.99045,
+       "notfound_unocc": 0.0,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.00158,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      },
+      "σ 1–3": {
+       "n_face_unocc": 326,
+       "full_ok_unocc": 0.98773,
+       "notfound_unocc": 0.00613,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "σ 3–5": {
+       "n_face_unocc": 339,
+       "full_ok_unocc": 0.97935,
+       "notfound_unocc": 0.0059,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      }
+     },
+     "Kontrast": {
+      "höher (1,05–1,15)": {
+       "n_face_unocc": 349,
+       "full_ok_unocc": 0.98854,
+       "notfound_unocc": 0.00573,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "niedriger (0,85–0,95)": {
+       "n_face_unocc": 436,
+       "full_ok_unocc": 0.99083,
+       "notfound_unocc": 0.00229,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "normal": {
+       "n_face_unocc": 508,
+       "full_ok_unocc": 0.98228,
+       "notfound_unocc": 0.00197,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.00196,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      }
+     },
+     "Verdeckung (Szene)": {
+      "mit Verdeckungselement": {
+       "n_face_unocc": 164,
+       "full_ok_unocc": 0.97561,
+       "notfound_unocc": 0.0061,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.00595,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      },
+      "ohne": {
+       "n_face_unocc": 1129,
+       "full_ok_unocc": 0.98849,
+       "notfound_unocc": 0.00266,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      }
+     },
+     "Layout": {
+      "desktop": {
+       "n_face_unocc": 829,
+       "full_ok_unocc": 0.99035,
+       "notfound_unocc": 0.00121,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "mobile": {
+       "n_face_unocc": 464,
+       "full_ok_unocc": 0.9806,
+       "notfound_unocc": 0.00647,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.00215,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      }
+     },
+     "Darstellung": {
+      "dark": {
+       "n_face_unocc": 673,
+       "full_ok_unocc": 0.98663,
+       "notfound_unocc": 0.00446,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "light": {
+       "n_face_unocc": 620,
+       "full_ok_unocc": 0.9871,
+       "notfound_unocc": 0.00161,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.00161,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      }
+     },
+     "Deck": {
+      "vierfarbig": {
+       "n_face_unocc": 384,
+       "full_ok_unocc": 0.98698,
+       "notfound_unocc": 0.0,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0,
+       "cards_wrong": 0,
+       "back_found": 1.0
+      },
+      "zweifarbig": {
+       "n_face_unocc": 909,
+       "full_ok_unocc": 0.9868,
+       "notfound_unocc": 0.0044,
+       "rank_err_rate": 0.0,
+       "suit_err_rate": 0.0011,
+       "cards_wrong": 1,
+       "back_found": 1.0
+      }
+     }
+    },
+    "confusion": {
+     "rank": {
+      "labels": [
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "T",
+       "J",
+       "Q",
+       "K",
+       "A"
+      ],
+      "columns": [
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "T",
+       "J",
+       "Q",
+       "K",
+       "A",
+       "n.e.",
+       "n.g."
+      ],
+      "matrix": [
+       [
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        10
+       ],
+       [
+        0,
+        108,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        12
+       ],
+       [
+        0,
+        0,
+        104,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        7
+       ],
+       [
+        0,
+        0,
+        0,
+        97,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        97,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        10
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        98,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        19
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        11
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        87,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        10
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        103,
+        0,
+        0,
+        0,
+        0,
+        6,
+        8
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        96,
+        0,
+        0,
+        0,
+        5,
+        13
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        0,
+        0,
+        4,
+        7
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        96,
+        0,
+        3,
+        12
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        96,
+        4,
+        13
+       ]
+      ],
+      "note": "Zeilen Sollwert, Spalten Ausgabe nach Schwelle; n.e. = nicht erkannt (Sicherheit zu gering/keine Glyphen), n.g. = Karte nicht gefunden"
+     },
+     "suit": {
+      "labels": [
+       "c",
+       "d",
+       "h",
+       "s"
+      ],
+      "columns": [
+       "c",
+       "d",
+       "h",
+       "s",
+       "n.e.",
+       "n.g."
+      ],
+      "matrix": [
+       [
+        329,
+        0,
+        0,
+        0,
+        11,
+        34
+       ],
+       [
+        0,
+        312,
+        0,
+        0,
+        8,
+        31
+       ],
+       [
+        0,
+        0,
+        318,
+        0,
+        11,
+        43
+       ],
+       [
+        0,
+        1,
+        0,
+        336,
+        6,
+        29
+       ]
+      ],
+      "note": "Zeilen Sollwert, Spalten Ausgabe nach Schwelle; n.e. = nicht erkannt (Sicherheit zu gering/keine Glyphen), n.g. = Karte nicht gefunden"
+     }
+    },
+    "errors": [
+     {
+      "id": "test-00032",
+      "group": "board",
+      "truth": "2s",
+      "pred": [
+       "2",
+       "d"
+      ],
+      "occ": 0.076
+     }
+    ]
+   },
+   "knn": {
+    "cards": {
+     "n_face": 1469,
+     "n_face_unocc": 1293,
+     "n_face_partial": 174,
+     "n_face_full": 2,
+     "n_back": 1040,
+     "full_ok_unocc": 0.98531,
+     "found_unocc": 0.99691,
+     "full_ok_partial": 0.06897,
+     "wrong_any_partial": 1,
+     "accepted_full_occ": 0,
+     "rank_accepted": 1293,
+     "suit_accepted": 1296,
+     "rank_wrong": 0,
+     "suit_wrong": 1,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.00077,
+     "cards_wrong": 1,
+     "back_found": 1.0,
+     "abstain_unocc": 0.0116,
+     "notfound_unocc": 0.00309
+    },
+    "features": {
+     "rank": {
+      "n": 1303,
+      "top1": 0.9977
+     },
+     "suit": {
+      "n": 1303,
+      "top1": 0.99847
+     }
+    },
+    "invented": 0,
+    "back_misread": 0,
+    "pot": {
+     "n": 250,
+     "n_unocc": 217,
+     "correct_unocc": 0.90323,
+     "accepted": 204,
+     "wrong": 0,
+     "err_rate": 0.0,
+     "abstain_unocc": 0.09677
+    },
+    "calibration": {
+     "rank": {
+      "n": 1303,
+      "ece": 0.00192,
+      "brier": 0.00345,
+      "brier_top": 0.00173,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 1,
+        "mean_conf": 0.5,
+        "accuracy": 0.0
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1302,
+        "mean_conf": 1.0,
+        "accuracy": 0.9985
+       }
+      ]
+     },
+     "suit": {
+      "n": 1303,
+      "ece": 0.00153,
+      "brier": 0.00307,
+      "brier_top": 0.00153,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1303,
+        "mean_conf": 1.0,
+        "accuracy": 0.9985
+       }
+      ]
+     }
+    },
+    "time_ms": {
+     "median": 84.1,
+     "p95": 237.7,
+     "mean": 105.7
+    },
+    "clean": {
+     "n_face": 95,
+     "n_face_unocc": 80,
+     "n_face_partial": 15,
+     "n_face_full": 0,
+     "n_back": 88,
+     "full_ok_unocc": 1.0,
+     "found_unocc": 1.0,
+     "full_ok_partial": 0.0,
+     "wrong_any_partial": 0,
+     "accepted_full_occ": 0,
+     "rank_accepted": 80,
+     "suit_accepted": 80,
+     "rank_wrong": 0,
+     "suit_wrong": 0,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.0,
+     "cards_wrong": 0,
+     "back_found": 1.0,
+     "abstain_unocc": 0.0,
+     "notfound_unocc": 0.0
+    }
+   }
+  },
+  "robust": {
+   "template": {
+    "cards": {
+     "n_face": 1691,
+     "n_face_unocc": 1488,
+     "n_face_partial": 190,
+     "n_face_full": 13,
+     "n_back": 1206,
+     "full_ok_unocc": 0.86089,
+     "found_unocc": 0.91129,
+     "full_ok_partial": 0.05263,
+     "wrong_any_partial": 0,
+     "accepted_full_occ": 0,
+     "rank_accepted": 1298,
+     "suit_accepted": 1358,
+     "rank_wrong": 0,
+     "suit_wrong": 3,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.00221,
+     "cards_wrong": 3,
+     "back_found": 0.86567,
+     "abstain_unocc": 0.04839,
+     "notfound_unocc": 0.08871
+    },
+    "features": {
+     "rank": {
+      "n": 1365,
+      "top1": 0.99634
+     },
+     "suit": {
+      "n": 1365,
+      "top1": 0.99414
+     }
+    },
+    "invented": 0,
+    "back_misread": 0,
+    "pot": {
+     "n": 288,
+     "n_unocc": 253,
+     "correct_unocc": 0.55731,
+     "accepted": 147,
+     "wrong": 1,
+     "err_rate": 0.0068,
+     "abstain_unocc": 0.43874
+    },
+    "calibration": {
+     "rank": {
+      "n": 1365,
+      "ece": 0.00388,
+      "brier": 0.00751,
+      "brier_top": 0.00375,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 1,
+        "mean_conf": 0.6086,
+        "accuracy": 1.0
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1364,
+        "mean_conf": 0.9999,
+        "accuracy": 0.9963
+       }
+      ]
+     },
+     "suit": {
+      "n": 1365,
+      "ece": 0.00577,
+      "brier": 0.0115,
+      "brier_top": 0.00571,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1365,
+        "mean_conf": 0.9999,
+        "accuracy": 0.9941
+       }
+      ]
+     }
+    },
+    "time_ms": {
+     "median": 93.7,
+     "p95": 372.0,
+     "mean": 126.8
+    },
+    "by_condition": {
+     "aufloesung_hoch": {
+      "n_face": 156,
+      "n_face_unocc": 140,
+      "n_face_partial": 16,
+      "n_face_full": 0,
+      "n_back": 134,
+      "full_ok_unocc": 1.0,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 140,
+      "suit_accepted": 140,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     },
+     "aufloesung_niedrig": {
+      "n_face": 152,
+      "n_face_unocc": 140,
+      "n_face_partial": 12,
+      "n_face_full": 0,
+      "n_back": 100,
+      "full_ok_unocc": 0.87143,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 122,
+      "suit_accepted": 137,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.12857,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.11111,
+      "pot_wrong": 0
+     },
+     "einblenden": {
+      "n_face": 155,
+      "n_face_unocc": 136,
+      "n_face_partial": 19,
+      "n_face_full": 0,
+      "n_back": 148,
+      "full_ok_unocc": 0.24265,
+      "found_unocc": 0.24265,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 33,
+      "suit_accepted": 33,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.11486,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.75735,
+      "pot_correct_unocc": 0.84,
+      "pot_wrong": 0
+     },
+     "jpeg_stark": {
+      "n_face": 180,
+      "n_face_unocc": 166,
+      "n_face_partial": 14,
+      "n_face_full": 0,
+      "n_back": 110,
+      "full_ok_unocc": 0.98795,
+      "found_unocc": 0.99398,
+      "full_ok_partial": 0.07143,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 165,
+      "suit_accepted": 166,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.00602,
+      "notfound_unocc": 0.00602,
+      "pot_correct_unocc": 0.8,
+      "pot_wrong": 0
+     },
+     "kombiniert": {
+      "n_face": 157,
+      "n_face_unocc": 144,
+      "n_face_partial": 13,
+      "n_face_full": 0,
+      "n_back": 152,
+      "full_ok_unocc": 0.97222,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.07692,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 141,
+      "suit_accepted": 145,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.98684,
+      "abstain_unocc": 0.02778,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.22222,
+      "pot_wrong": 0
+     },
+     "kontrast_helligkeit": {
+      "n_face": 166,
+      "n_face_unocc": 146,
+      "n_face_partial": 20,
+      "n_face_full": 0,
+      "n_back": 140,
+      "full_ok_unocc": 0.99315,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.05,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 146,
+      "suit_accepted": 146,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.98571,
+      "abstain_unocc": 0.00685,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.81481,
+      "pot_wrong": 0
+     },
+     "rauschen_stark": {
+      "n_face": 184,
+      "n_face_unocc": 175,
+      "n_face_partial": 9,
+      "n_face_full": 0,
+      "n_back": 112,
+      "full_ok_unocc": 0.84571,
+      "found_unocc": 0.84571,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 148,
+      "suit_accepted": 148,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.76786,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.15429,
+      "pot_correct_unocc": 0.60714,
+      "pot_wrong": 0
+     },
+     "skalierung": {
+      "n_face": 176,
+      "n_face_unocc": 166,
+      "n_face_partial": 10,
+      "n_face_full": 0,
+      "n_back": 106,
+      "full_ok_unocc": 0.92771,
+      "found_unocc": 0.99398,
+      "full_ok_partial": 0.1,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 156,
+      "suit_accepted": 163,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.06627,
+      "notfound_unocc": 0.00602,
+      "pot_correct_unocc": 0.36,
+      "pot_wrong": 1
+     },
+     "unschaerfe_stark": {
+      "n_face": 185,
+      "n_face_unocc": 169,
+      "n_face_partial": 16,
+      "n_face_full": 0,
+      "n_back": 102,
+      "full_ok_unocc": 0.76331,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.25,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 133,
+      "suit_accepted": 172,
+      "rank_wrong": 0,
+      "suit_wrong": 3,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.01744,
+      "cards_wrong": 3,
+      "back_found": 0.9902,
+      "abstain_unocc": 0.21893,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.11538,
+      "pot_wrong": 0
+     },
+     "verdeckung_stark": {
+      "n_face": 180,
+      "n_face_unocc": 106,
+      "n_face_partial": 61,
+      "n_face_full": 13,
+      "n_back": 102,
+      "full_ok_unocc": 1.0,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.03279,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 114,
+      "suit_accepted": 108,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.8125,
+      "pot_wrong": 0
+     }
+    }
+   },
+   "logreg": {
+    "cards": {
+     "n_face": 1691,
+     "n_face_unocc": 1488,
+     "n_face_partial": 190,
+     "n_face_full": 13,
+     "n_back": 1206,
+     "full_ok_unocc": 0.86089,
+     "found_unocc": 0.91129,
+     "full_ok_partial": 0.05263,
+     "wrong_any_partial": 0,
+     "accepted_full_occ": 0,
+     "rank_accepted": 1298,
+     "suit_accepted": 1357,
+     "rank_wrong": 0,
+     "suit_wrong": 0,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.0,
+     "cards_wrong": 0,
+     "back_found": 0.86567,
+     "abstain_unocc": 0.0504,
+     "notfound_unocc": 0.08871
+    },
+    "features": {
+     "rank": {
+      "n": 1365,
+      "top1": 0.99707
+     },
+     "suit": {
+      "n": 1365,
+      "top1": 0.99634
+     }
+    },
+    "invented": 0,
+    "back_misread": 0,
+    "pot": {
+     "n": 288,
+     "n_unocc": 253,
+     "correct_unocc": 0.75494,
+     "accepted": 201,
+     "wrong": 3,
+     "err_rate": 0.01493,
+     "abstain_unocc": 0.2332
+    },
+    "calibration": {
+     "rank": {
+      "n": 1365,
+      "ece": 0.00293,
+      "brier": 0.00586,
+      "brier_top": 0.00293,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1365,
+        "mean_conf": 1.0,
+        "accuracy": 0.9971
+       }
+      ]
+     },
+     "suit": {
+      "n": 1365,
+      "ece": 0.00366,
+      "brier": 0.00733,
+      "brier_top": 0.00366,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1365,
+        "mean_conf": 1.0,
+        "accuracy": 0.9963
+       }
+      ]
+     }
+    },
+    "time_ms": {
+     "median": 93.7,
+     "p95": 371.9,
+     "mean": 126.8
+    },
+    "by_condition": {
+     "aufloesung_hoch": {
+      "n_face": 156,
+      "n_face_unocc": 140,
+      "n_face_partial": 16,
+      "n_face_full": 0,
+      "n_back": 134,
+      "full_ok_unocc": 1.0,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 140,
+      "suit_accepted": 140,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     },
+     "aufloesung_niedrig": {
+      "n_face": 152,
+      "n_face_unocc": 140,
+      "n_face_partial": 12,
+      "n_face_full": 0,
+      "n_back": 100,
+      "full_ok_unocc": 0.87143,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 122,
+      "suit_accepted": 137,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.12857,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.59259,
+      "pot_wrong": 0
+     },
+     "einblenden": {
+      "n_face": 155,
+      "n_face_unocc": 136,
+      "n_face_partial": 19,
+      "n_face_full": 0,
+      "n_back": 148,
+      "full_ok_unocc": 0.24265,
+      "found_unocc": 0.24265,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 33,
+      "suit_accepted": 33,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.11486,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.75735,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     },
+     "jpeg_stark": {
+      "n_face": 180,
+      "n_face_unocc": 166,
+      "n_face_partial": 14,
+      "n_face_full": 0,
+      "n_back": 110,
+      "full_ok_unocc": 0.98795,
+      "found_unocc": 0.99398,
+      "full_ok_partial": 0.07143,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 165,
+      "suit_accepted": 166,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.00602,
+      "notfound_unocc": 0.00602,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     },
+     "kombiniert": {
+      "n_face": 157,
+      "n_face_unocc": 144,
+      "n_face_partial": 13,
+      "n_face_full": 0,
+      "n_back": 152,
+      "full_ok_unocc": 0.97222,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.07692,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 141,
+      "suit_accepted": 145,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.98684,
+      "abstain_unocc": 0.02778,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.40741,
+      "pot_wrong": 0
+     },
+     "kontrast_helligkeit": {
+      "n_face": 166,
+      "n_face_unocc": 146,
+      "n_face_partial": 20,
+      "n_face_full": 0,
+      "n_back": 140,
+      "full_ok_unocc": 0.99315,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.05,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 146,
+      "suit_accepted": 146,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.98571,
+      "abstain_unocc": 0.00685,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.96296,
+      "pot_wrong": 0
+     },
+     "rauschen_stark": {
+      "n_face": 184,
+      "n_face_unocc": 175,
+      "n_face_partial": 9,
+      "n_face_full": 0,
+      "n_back": 112,
+      "full_ok_unocc": 0.84571,
+      "found_unocc": 0.84571,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 148,
+      "suit_accepted": 148,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.76786,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.15429,
+      "pot_correct_unocc": 0.82143,
+      "pot_wrong": 0
+     },
+     "skalierung": {
+      "n_face": 176,
+      "n_face_unocc": 166,
+      "n_face_partial": 10,
+      "n_face_full": 0,
+      "n_back": 106,
+      "full_ok_unocc": 0.92771,
+      "found_unocc": 0.99398,
+      "full_ok_partial": 0.1,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 156,
+      "suit_accepted": 163,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.06627,
+      "notfound_unocc": 0.00602,
+      "pot_correct_unocc": 0.68,
+      "pot_wrong": 3
+     },
+     "unschaerfe_stark": {
+      "n_face": 185,
+      "n_face_unocc": 169,
+      "n_face_partial": 16,
+      "n_face_full": 0,
+      "n_back": 102,
+      "full_ok_unocc": 0.76331,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.25,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 133,
+      "suit_accepted": 171,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.9902,
+      "abstain_unocc": 0.23669,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.19231,
+      "pot_wrong": 0
+     },
+     "verdeckung_stark": {
+      "n_face": 180,
+      "n_face_unocc": 106,
+      "n_face_partial": 61,
+      "n_face_full": 13,
+      "n_back": 102,
+      "full_ok_unocc": 1.0,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.03279,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 114,
+      "suit_accepted": 108,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     }
+    },
+    "errors": []
+   },
+   "knn": {
+    "cards": {
+     "n_face": 1691,
+     "n_face_unocc": 1488,
+     "n_face_partial": 190,
+     "n_face_full": 13,
+     "n_back": 1206,
+     "full_ok_unocc": 0.85954,
+     "found_unocc": 0.91129,
+     "full_ok_partial": 0.05263,
+     "wrong_any_partial": 0,
+     "accepted_full_occ": 0,
+     "rank_accepted": 1297,
+     "suit_accepted": 1356,
+     "rank_wrong": 0,
+     "suit_wrong": 4,
+     "rank_err_rate": 0.0,
+     "suit_err_rate": 0.00295,
+     "cards_wrong": 4,
+     "back_found": 0.86567,
+     "abstain_unocc": 0.04906,
+     "notfound_unocc": 0.08871
+    },
+    "features": {
+     "rank": {
+      "n": 1365,
+      "top1": 0.99341
+     },
+     "suit": {
+      "n": 1365,
+      "top1": 0.99267
+     }
+    },
+    "invented": 0,
+    "back_misread": 0,
+    "pot": {
+     "n": 288,
+     "n_unocc": 253,
+     "correct_unocc": 0.77075,
+     "accepted": 205,
+     "wrong": 2,
+     "err_rate": 0.00976,
+     "abstain_unocc": 0.22134
+    },
+    "calibration": {
+     "rank": {
+      "n": 1365,
+      "ece": 0.00549,
+      "brier": 0.01136,
+      "brier_top": 0.00495,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 3,
+        "mean_conf": 0.5,
+        "accuracy": 0.0
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1362,
+        "mean_conf": 1.0,
+        "accuracy": 0.9956
+       }
+      ]
+     },
+     "suit": {
+      "n": 1365,
+      "ece": 0.00733,
+      "brier": 0.01465,
+      "brier_top": 0.00733,
+      "bins": [
+       {
+        "bin": "0.0–0.1",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.1–0.2",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.2–0.3",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.3–0.4",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.4–0.5",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.5–0.6",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.6–0.7",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.7–0.8",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.8–0.9",
+        "n": 0,
+        "mean_conf": null,
+        "accuracy": null
+       },
+       {
+        "bin": "0.9–1.0",
+        "n": 1365,
+        "mean_conf": 1.0,
+        "accuracy": 0.9927
+       }
+      ]
+     }
+    },
+    "time_ms": {
+     "median": 96.7,
+     "p95": 375.2,
+     "mean": 129.5
+    },
+    "by_condition": {
+     "aufloesung_hoch": {
+      "n_face": 156,
+      "n_face_unocc": 140,
+      "n_face_partial": 16,
+      "n_face_full": 0,
+      "n_back": 134,
+      "full_ok_unocc": 1.0,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 140,
+      "suit_accepted": 140,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     },
+     "aufloesung_niedrig": {
+      "n_face": 152,
+      "n_face_unocc": 140,
+      "n_face_partial": 12,
+      "n_face_full": 0,
+      "n_back": 100,
+      "full_ok_unocc": 0.87143,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 122,
+      "suit_accepted": 137,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.12857,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.85185,
+      "pot_wrong": 0
+     },
+     "einblenden": {
+      "n_face": 155,
+      "n_face_unocc": 136,
+      "n_face_partial": 19,
+      "n_face_full": 0,
+      "n_back": 148,
+      "full_ok_unocc": 0.24265,
+      "found_unocc": 0.24265,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 33,
+      "suit_accepted": 33,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.11486,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.75735,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     },
+     "jpeg_stark": {
+      "n_face": 180,
+      "n_face_unocc": 166,
+      "n_face_partial": 14,
+      "n_face_full": 0,
+      "n_back": 110,
+      "full_ok_unocc": 0.98795,
+      "found_unocc": 0.99398,
+      "full_ok_partial": 0.07143,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 165,
+      "suit_accepted": 166,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.00602,
+      "notfound_unocc": 0.00602,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     },
+     "kombiniert": {
+      "n_face": 157,
+      "n_face_unocc": 144,
+      "n_face_partial": 13,
+      "n_face_full": 0,
+      "n_back": 152,
+      "full_ok_unocc": 0.97222,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.07692,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 141,
+      "suit_accepted": 145,
+      "rank_wrong": 0,
+      "suit_wrong": 1,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0069,
+      "cards_wrong": 1,
+      "back_found": 0.98684,
+      "abstain_unocc": 0.02083,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.37037,
+      "pot_wrong": 0
+     },
+     "kontrast_helligkeit": {
+      "n_face": 166,
+      "n_face_unocc": 146,
+      "n_face_partial": 20,
+      "n_face_full": 0,
+      "n_back": 140,
+      "full_ok_unocc": 0.99315,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.05,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 146,
+      "suit_accepted": 146,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.98571,
+      "abstain_unocc": 0.00685,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.96296,
+      "pot_wrong": 0
+     },
+     "rauschen_stark": {
+      "n_face": 184,
+      "n_face_unocc": 175,
+      "n_face_partial": 9,
+      "n_face_full": 0,
+      "n_back": 112,
+      "full_ok_unocc": 0.84571,
+      "found_unocc": 0.84571,
+      "full_ok_partial": 0.0,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 148,
+      "suit_accepted": 148,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 0.76786,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.15429,
+      "pot_correct_unocc": 0.82143,
+      "pot_wrong": 0
+     },
+     "skalierung": {
+      "n_face": 176,
+      "n_face_unocc": 166,
+      "n_face_partial": 10,
+      "n_face_full": 0,
+      "n_back": 106,
+      "full_ok_unocc": 0.92169,
+      "found_unocc": 0.99398,
+      "full_ok_partial": 0.1,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 155,
+      "suit_accepted": 162,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.07229,
+      "notfound_unocc": 0.00602,
+      "pot_correct_unocc": 0.6,
+      "pot_wrong": 2
+     },
+     "unschaerfe_stark": {
+      "n_face": 185,
+      "n_face_unocc": 169,
+      "n_face_partial": 16,
+      "n_face_full": 0,
+      "n_back": 102,
+      "full_ok_unocc": 0.7574,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.25,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 133,
+      "suit_accepted": 171,
+      "rank_wrong": 0,
+      "suit_wrong": 3,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.01754,
+      "cards_wrong": 3,
+      "back_found": 0.9902,
+      "abstain_unocc": 0.22485,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 0.19231,
+      "pot_wrong": 0
+     },
+     "verdeckung_stark": {
+      "n_face": 180,
+      "n_face_unocc": 106,
+      "n_face_partial": 61,
+      "n_face_full": 13,
+      "n_back": 102,
+      "full_ok_unocc": 1.0,
+      "found_unocc": 1.0,
+      "full_ok_partial": 0.03279,
+      "wrong_any_partial": 0,
+      "accepted_full_occ": 0,
+      "rank_accepted": 114,
+      "suit_accepted": 108,
+      "rank_wrong": 0,
+      "suit_wrong": 0,
+      "rank_err_rate": 0.0,
+      "suit_err_rate": 0.0,
+      "cards_wrong": 0,
+      "back_found": 1.0,
+      "abstain_unocc": 0.0,
+      "notfound_unocc": 0.0,
+      "pot_correct_unocc": 1.0,
+      "pot_wrong": 0
+     }
+    }
+   }
+  }
+ },
+ "model": {
+  "path": "tests/results/vision/tmp/model-v1.npz",
+  "sha256": "aac88e45ed56ca98adf511e68912db13a4883febd86a9e0081dcafd5e865597c",
+  "size_bytes": 7874439
+ },
+ "resources": {
+  "largest_test_image": {
+   "id": "test-00141",
+   "size": [
+    2243,
+    1338
+   ],
+   "time_ms_traced": 348.7,
+   "peak_mb": 85.9
+  },
+  "process_max_rss_mb": 366.4,
+  "cpu_s": 131.2,
+  "wall_s": 132.3,
+  "note": "Zeiten je Bild = Analyse + Entscheidung, ohne Laden des Bildes von der Festplatte; Rechner mit 2 Kernen, nice 10, parallel laufende andere Arbeiten"
+ },
+ "real": {
+  "status": "geprüft",
+  "source_dir": "/home/claude/milkiasasmarome-eng/pokertrainer",
+  "images": [
+   {
+    "file": "tests/results/screens/desktop-tisch.png",
+    "remark": "Desktop 1440×900, Darstellung hell, Preflop",
+    "positions": {
+     "hero": [
+      "8d",
+      "Kd"
+     ],
+     "s1": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s2": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s3": [
+      "verdeckt",
+      "verdeckt"
+     ]
+    },
+    "pot": {
+     "status": "erkannt",
+     "cents": 150,
+     "text": "1,50",
+     "conf": 0.9997,
+     "box": [
+      493,
+      363,
+      553,
+      374
+     ]
+    },
+    "warnings": [],
+    "timing_ms": 105.0,
+    "checks": [
+     "hero[0] 8d: richtig",
+     "hero[1] Kd: richtig"
+    ]
+   },
+   {
+    "file": "tests/results/screens/tablet-tisch.png",
+    "remark": "Tablet 820×1180 (einspaltiges Desktop-Layout), Preflop",
+    "positions": {
+     "hero": [
+      null,
+      null
+     ],
+     "s4": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s5": [
+      "verdeckt",
+      "verdeckt"
+     ]
+    },
+    "pot": {
+     "status": "erkannt",
+     "cents": 600,
+     "text": "6,00",
+     "conf": 0.9995,
+     "box": [
+      380,
+      399,
+      440,
+      410
+     ]
+    },
+    "warnings": [],
+    "timing_ms": 79.0,
+    "checks": [
+     "hero[0] 4d: nicht erkannt",
+     "hero[1] 9d: nicht erkannt"
+    ]
+   },
+   {
+    "file": "tests/results/screens/smartphone-tisch.png",
+    "remark": "Smartphone 390×844, Preflop",
+    "positions": {
+     "hero": [
+      "3c",
+      "2d"
+     ],
+     "s1": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s2": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s3": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s4": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s5": [
+      "verdeckt",
+      "verdeckt"
+     ]
+    },
+    "pot": {
+     "status": "erkannt",
+     "cents": 150,
+     "text": "1,50",
+     "conf": 0.9906,
+     "box": [
+      169,
+      429,
+      221,
+      438
+     ]
+    },
+    "warnings": [],
+    "timing_ms": 36.0,
+    "checks": [
+     "hero[0] 3c: richtig",
+     "hero[1] 2d: richtig"
+    ]
+   },
+   {
+    "file": "tests/results/screens/smartphone-klein-tisch.png",
+    "remark": "kleines Smartphone 360×740, Preflop",
+    "positions": {
+     "hero": [
+      "Jd",
+      "2c"
+     ],
+     "s1": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s2": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s3": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s4": [
+      "verdeckt",
+      "verdeckt"
+     ],
+     "s5": [
+      "verdeckt",
+      "verdeckt"
+     ]
+    },
+    "pot": {
+     "status": "erkannt",
+     "cents": 150,
+     "text": "1,50",
+     "conf": 0.9905,
+     "box": [
+      154,
+      429,
+      206,
+      438
+     ]
+    },
+    "warnings": [],
+    "timing_ms": 34.4,
+    "checks": [
+     "hero[0] Jd: richtig",
+     "hero[1] 2c: richtig"
+    ]
+   },
+   {
+    "file": "tests/results/screens/einzeldatei.png",
+    "remark": "Einzeldatei-Version 1280×720, Showdown; alle Karten mitten in der Einblende-Animation (halbtransparent) aufgenommen",
+    "positions": {},
+    "pot": {
+     "status": "erkannt",
+     "cents": 1100,
+     "text": "11,00",
+     "conf": 0.9992,
+     "box": [
+      409,
+      228,
+      478,
+      239
+     ]
+    },
+    "warnings": [
+     "keine eigenen Karten (hero) gefunden"
+    ],
+    "timing_ms": 75.5,
+    "checks": [
+     "hero[0] 3d: nicht erkannt",
+     "hero[1] 6c: nicht erkannt",
+     "board[0] 7h: nicht erkannt",
+     "board[1] 8h: nicht erkannt",
+     "board[2] Ks: nicht erkannt",
+     "board[3] 7s: nicht erkannt",
+     "board[4] Tc: nicht erkannt",
+     "s3[0] 9c: nicht erkannt",
+     "s3[1] 7d: nicht erkannt",
+     "s5[0] 4h: nicht erkannt",
+     "s5[1] 7c: nicht erkannt"
+    ]
+   }
+  ],
+  "totals": {
+   "expected_face": 19,
+   "correct": 6,
+   "wrong": 0,
+   "not_recognized": 13,
+   "backs_expected": 30,
+   "backs_found": 30,
+   "pot_correct": 5,
+   "pot_wrong": 0,
+   "pot_not": 0
+  }
+ },
+ "criteria": [
+  {
+   "id": "K1",
+   "text": "Saubere Testbilder: vollständig richtig erkannte unverdeckte offene Karten",
+   "op": ">=",
+   "threshold": 0.99,
+   "value": 1.0,
+   "passed": true
+  },
+  {
+   "id": "K2",
+   "text": "Standard-Testsplit: vollständig richtig erkannte unverdeckte offene Karten",
+   "op": ">=",
+   "threshold": 0.97,
+   "value": 0.98685,
+   "passed": true
+  },
+  {
+   "id": "K3",
+   "text": "Standard-Testsplit: Fehlerrate akzeptierter Merkmale (Maximum aus Rang und Farbe)",
+   "op": "<=",
+   "threshold": 0.005,
+   "value": 0.00077,
+   "passed": true
+  },
+  {
+   "id": "K4",
+   "text": "Test + Robustheit: erfundene Karten (akzeptierte Angaben ohne Sollkarte oder auf Rückseiten)",
+   "op": "<=",
+   "threshold": 0,
+   "value": 0,
+   "passed": true
+  },
+  {
+   "id": "K5",
+   "text": "Test + Robustheit: akzeptierte Angaben zu vollständig verdeckten Karten",
+   "op": "<=",
+   "threshold": 0,
+   "value": 0,
+   "passed": true
+  },
+  {
+   "id": "K6",
+   "text": "Standard-Testsplit: ECE der Sicherheit (Maximum aus Rang und Farbe)",
+   "op": "<=",
+   "threshold": 0.03,
+   "value": 0.0023,
+   "passed": true
+  },
+  {
+   "id": "K7",
+   "text": "Robustheitssplit: Fehlerrate akzeptierter Merkmale je Bedingung (Maximum)",
+   "op": "<=",
+   "threshold": 0.02,
+   "value": 0.0,
+   "passed": true
+  },
+  {
+   "id": "K8",
+   "text": "Pot (Standard-Testsplit, unverdeckt): richtig gelesen",
+   "op": ">=",
+   "threshold": 0.95,
+   "value": 0.92627,
+   "passed": false
+  },
+  {
+   "id": "K9",
+   "text": "Pot (Test + Robustheit): Fehlerrate akzeptierter Pot-Werte",
+   "op": "<=",
+   "threshold": 0.005,
+   "value": 0.00735,
+   "passed": false
+  },
+  {
+   "id": "K10",
+   "text": "Laufzeit je Bild (gewähltes Verfahren, Standard-Testsplit): Median in ms",
+   "op": "<=",
+   "threshold": 300,
+   "value": 81.1,
+   "passed": true
+  },
+  {
+   "id": "K11",
+   "text": "Laufzeit je Bild: 95-%-Quantil in ms",
+   "op": "<=",
+   "threshold": 1000,
+   "value": 234.6,
+   "passed": true
+  },
+  {
+   "id": "K12",
+   "text": "Speicher eines Erkennungsaufrufs (größtes Testbild, tracemalloc) in MB",
+   "op": "<=",
+   "threshold": 250,
+   "value": 85.9,
+   "passed": true
+  },
+  {
+   "id": "K13",
+   "text": "Reale Bildschirmfotos des eigenen Trainers: falsch akzeptierte Werte",
+   "op": "<=",
+   "threshold": 0,
+   "value": 0,
+   "passed": true
+  },
+  {
+   "id": "K14",
+   "text": "Prüfsummen: abweichende oder fehlende Bilder",
+   "op": "<=",
+   "threshold": 0,
+   "value": 0,
+   "passed": true
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "date": "2026-11-26T23:59:52.370Z",
+ "passed": 27,
+ "total": 27,
+ "checks": [
+  {
+   "name": "Dashboard gerendert",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Beispielsituation berechnet",
+   "ok": true,
+   "info": "{\"status\":\"angezeigt\",\"ms\":105,\"best\":\"Raise auf 2,5 BB\"}"
+  },
+  {
+   "name": "Latenz ≤ 2 s",
+   "ok": true,
+   "info": "105 ms"
+  },
+  {
+   "name": "Hände über die Schnittstelle im Gedächtnis",
+   "ok": true,
+   "info": "30"
+  },
+  {
+   "name": "Schnittstellen-Latenz p95 ≤ 2 s",
+   "ok": true,
+   "info": "Median 34 ms, max 52 ms"
+  },
+  {
+   "name": "Nachbewertung nach „acted“",
+   "ok": true,
+   "info": "12"
+  },
+  {
+   "name": "Veraltete Empfehlung wird nicht als aktuell angezeigt",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Ansicht dashboard (Kompakt)",
+   "ok": true,
+   "info": "Gegnergedächtnis 30 Hände · 6 Gegner Coach-Entscheidungen 14"
+  },
+  {
+   "name": "Ansicht dashboard (Experte)",
+   "ok": true,
+   "info": "Gegnergedächtnis 30 Hände · 6 Gegner Coach-Entscheidungen 14"
+  },
+  {
+   "name": "Ansicht coach (Kompakt)",
+   "ok": true,
+   "info": " Sprachausgabe Modell  robust (Standard) nur Basismodell ada"
+  },
+  {
+   "name": "Ansicht coach (Experte)",
+   "ok": true,
+   "info": " Sprachausgabe Tempo  Modell  robust (Standard) nur Basismod"
+  },
+  {
+   "name": "Ansicht analyse (Kompakt)",
+   "ok": true,
+   "info": "Bewertungen dieser Sitzung Fehler 3 Kleiner Fehler 3 Gut 7 P"
+  },
+  {
+   "name": "Ansicht analyse (Experte)",
+   "ok": true,
+   "info": "Bewertungen dieser Sitzung Fehler 3 Kleiner Fehler 3 Gut 7 P"
+  },
+  {
+   "name": "Ansicht memory (Kompakt)",
+   "ok": true,
+   "info": "6 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1970, 01:00:00 Alm"
+  },
+  {
+   "name": "Ansicht memory (Experte)",
+   "ok": true,
+   "info": "6 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1970, 01:00:00 Alm"
+  },
+  {
+   "name": "Ansicht ml (Kompakt)",
+   "ok": true,
+   "info": "Modellregister (Modul F) · aktiv: ensemble-v8 Version\tModell"
+  },
+  {
+   "name": "Ansicht ml (Experte)",
+   "ok": true,
+   "info": "Modellregister (Modul F) · aktiv: ensemble-v8 Version\tModell"
+  },
+  {
+   "name": "Ansicht data (Kompakt)",
+   "ok": true,
+   "info": "Speicher  IndexedDB (dieser Browser)  30 Hände · belegt 0,3 "
+  },
+  {
+   "name": "Ansicht data (Experte)",
+   "ok": true,
+   "info": "Speicher  IndexedDB (dieser Browser)  30 Hände · belegt 0,3 "
+  },
+  {
+   "name": "Ansicht system (Kompakt)",
+   "ok": true,
+   "info": "Versionen  PAI 0.2.0-dev (Entwicklungsfassung) · Engine pai-"
+  },
+  {
+   "name": "Ansicht system (Experte)",
+   "ok": true,
+   "info": "Versionen  PAI 0.2.0-dev (Entwicklungsfassung) · Engine pai-"
+  },
+  {
+   "name": "Import Trainer-Sicherung",
+   "ok": true,
+   "info": "00:59:42 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 abgelehnt"
+  },
+  {
+   "name": "Integritätsprüfung",
+   "ok": true,
+   "info": "In Ordnung: 45 Hände, Profile und Index stimmen mit den Rohdaten überein."
+  },
+  {
+   "name": "Nachanalyse",
+   "ok": true,
+   "info": "76 Zeilen"
+  },
+  {
+   "name": "Nach Neustart: Gedächtnis und Fehlerprofil erhalten",
+   "ok": true,
+   "info": "{\"hands\":45,\"err\":2}"
+  },
+  {
+   "name": "Smartphone: kein horizontaler Überlauf der Seite",
+   "ok": true,
+   "info": "0px"
+  },
+  {
+   "name": "Keine Konsolenfehler",
+   "ok": true,
+   "info": ""
+  }
+ ]
+}

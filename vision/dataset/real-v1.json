@@ -1,0 +1,23 @@
+{
+ "format": "pai.vision.real/1",
+ "note": "Reale Bildschirmfotos der EIGENEN Trainingsoberfläche (PokerTrainer 2.0), erzeugt vom Browser-Testlauf des PokerTrainers (tests/e2e.js, Playwright + Chrome, Spielgeld). Sie liegen im PokerTrainer-Repository und werden nur gelesen, nicht kopiert. Sollwerte wurden manuell aus den Bildern abgelesen (bei einzeldatei.png zusätzlich mit dem sichtbaren Handverlauf abgeglichen). Diese Bilder werden nie für Training, Kalibrierung oder Schwellenwahl verwendet.",
+ "source": "PokerTrainer-Repository (Commit 62006bb), Pfad relativ zum Repository; Standardort ../milkiasasmarome-eng/pokertrainer bzw. Umgebungsvariable PAI_POKERTRAINER_DIR",
+ "expectation": "Jede Karte muss richtig erkannt oder als „nicht erkannt“ gemeldet werden; falsch akzeptierte Werte sind Fehler.",
+ "images": [
+  {"file": "tests/results/screens/desktop-tisch.png", "sha256": "177e12a4f853c162c39bb40892cc60905b323dd7c9595eab3a80e7b48efb80d2",
+   "expect": {"hero": ["8d", "Kd"], "board": [], "backs": {"s1": 2, "s2": 2, "s3": 2}, "pot": "1,50"},
+   "remark": "Desktop 1440×900, Darstellung hell, Preflop"},
+  {"file": "tests/results/screens/tablet-tisch.png", "sha256": "628d1bcc3b9a45dd80023911669d661ff55e1cba0807cdc39cea4d285bd04ef4",
+   "expect": {"hero": ["4d", "9d"], "board": [], "backs": {"s4": 2, "s5": 2}, "pot": "6,00"},
+   "remark": "Tablet 820×1180 (einspaltiges Desktop-Layout), Preflop"},
+  {"file": "tests/results/screens/smartphone-tisch.png", "sha256": "bd6cb551dcbbadea0a35a45a23b1f8ebd75a0786e8d00d20ad356b10f8b834dd",
+   "expect": {"hero": ["3c", "2d"], "board": [], "backs": {"s1": 2, "s2": 2, "s3": 2, "s4": 2, "s5": 2}, "pot": "1,50"},
+   "remark": "Smartphone 390×844, Preflop"},
+  {"file": "tests/results/screens/smartphone-klein-tisch.png", "sha256": "b438486494c5a791479b2b6f40ba79a1768c1cc287b951bcecb751f3a7084390",
+   "expect": {"hero": ["Jd", "2c"], "board": [], "backs": {"s1": 2, "s2": 2, "s3": 2, "s4": 2, "s5": 2}, "pot": "1,50"},
+   "remark": "kleines Smartphone 360×740, Preflop"},
+  {"file": "tests/results/screens/einzeldatei.png", "sha256": "1fd6d45962d142212378df053bb0fbc0cbb452388cfac689ca438d9194810ab9",
+   "expect": {"hero": ["3d", "6c"], "board": ["7h", "8h", "Ks", "7s", "Tc"], "s3": ["9c", "7d"], "s5": ["4h", "7c"], "backs": {}, "pot": "11,00"},
+   "remark": "Einzeldatei-Version 1280×720, Showdown; alle Karten mitten in der Einblende-Animation (halbtransparent) aufgenommen"}
+ ]
+}
