@@ -3,12 +3,12 @@
  "module": "F",
  "moduleVersion": "0.2.0",
  "seq": 8,
- "active": "ensemble-v8",
+ "active": "gbm-v6",
  "activeHistory": [
   "bayes-v1",
   "sequence-v2",
   "logreg-v3",
-  "ensemble-v8"
+  "gbm-v6"
  ],
  "entries": [
   {
@@ -27,91 +27,105 @@
      50
     ]
    },
-   "temperature": 1.0121713659194604,
-   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "temperature": 1.0106485205279796,
+   "datasetHash": "4694f2365142f6a7a14426dde2a497978fa4bc04ee1542fdcc17e4619d835fbd",
    "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
    "metrics": {
-    "val": 0.660873,
+    "val": 0.659902,
     "testKnown": {
-     "logLoss": 0.672116,
-     "brier": 0.417488,
-     "accuracy": 0.694118,
-     "ece": 0.00692819,
-     "n": 24650
+     "logLoss": 0.66144,
+     "brier": 0.408497,
+     "accuracy": 0.705413,
+     "ece": 0.00791184,
+     "n": 23684
     },
     "testUnseen": {
-     "logLoss": 0.693147,
-     "brier": 0.428265,
-     "accuracy": 0.682177,
-     "ece": 0.00948601,
-     "n": 33204
+     "logLoss": 0.689779,
+     "brier": 0.425461,
+     "accuracy": 0.686185,
+     "ece": 0.0119081,
+     "n": 33182
     },
     "testShift": {
-     "logLoss": 0.713198,
-     "brier": 0.440108,
-     "accuracy": 0.678196,
-     "ece": 0.0107392,
-     "n": 27206
+     "logLoss": 0.714581,
+     "brier": 0.441121,
+     "accuracy": 0.679161,
+     "ece": 0.0121585,
+     "n": 26599
+    },
+    "calib": {
+     "logLoss": 0.656835,
+     "brier": 0.411219,
+     "accuracy": 0.701651,
+     "ece": 0.00353131,
+     "n": 54158
+    },
+    "testNew": {
+     "logLoss": 0.671991,
+     "brier": 0.418864,
+     "accuracy": 0.693059,
+     "ece": 0.00780759,
+     "n": 50583
     },
     "latency": {
      "calls": 6000,
-     "medianMs": 0.002901,
-     "p95Ms": 0.005615,
-     "maxMs": 1.22251,
+     "medianMs": 0.004754,
+     "p95Ms": 0.007798,
+     "maxMs": 7.30838,
      "equivalenceMaxAbsDiff": 0
     }
    },
    "acceptance": null,
    "baseline": true,
-   "trainMs": 153,
+   "trainMs": 610,
    "selection": [
     {
      "alpha": 1,
-     "valLogLoss": 0.6721731135277557
+     "valLogLoss": 0.6740026361556439
     },
     {
      "alpha": 2,
-     "valLogLoss": 0.6663768194548804
+     "valLogLoss": 0.667376067079998
     },
     {
      "alpha": 5,
-     "valLogLoss": 0.6616548165165022
+     "valLogLoss": 0.6615769090482996
     },
     {
      "alpha": 10,
-     "valLogLoss": 0.6608988237313719
+     "valLogLoss": 0.6599071639916028
     },
     {
      "alpha": 20,
-     "valLogLoss": 0.6632621561397558
+     "valLogLoss": 0.661129745138408
     },
     {
      "alpha": 50,
-     "valLogLoss": 0.6722158817611448
+     "valLogLoss": 0.6680216473116322
     }
    ],
    "notes": "Basismodell und Rückfallebene",
    "params": 111,
-   "bytes": 2691,
+   "bytes": 2696,
    "status": "archived",
    "validated": true,
-   "checksum": "0fe9184a7aeb58fc83dbb059b14a84a1b7744ae5627769c9cf78f1b245a62a51",
+   "checksum": "04a2a5d591f0383dd0f0996a08f97a02a3dc98e28a71f8fb02154d7b3a3b080a",
    "file": "bayes-v1.json",
    "weightsStored": true,
-   "createdAt": "2026-11-26T23:44:44.190Z",
+   "createdAt": "2026-11-27T11:18:13.962Z",
    "history": [
     {
-     "at": "2026-11-26T23:44:44.190Z",
+     "at": "2026-11-27T11:18:13.962Z",
      "status": "candidate",
      "note": "registriert"
     },
     {
-     "at": "2026-11-26T23:44:44.191Z",
+     "at": "2026-11-27T11:18:13.964Z",
      "status": "active",
      "note": "Basismodell"
     },
     {
-     "at": "2026-11-26T23:44:44.193Z",
+     "at": "2026-11-27T11:18:13.967Z",
      "status": "archived",
      "note": "ersetzt durch sequence-v2"
     }
@@ -140,37 +154,51 @@
      null
     ]
    },
-   "temperature": 1.0658035778201993,
-   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "temperature": 1.0313955596264204,
+   "datasetHash": "4694f2365142f6a7a14426dde2a497978fa4bc04ee1542fdcc17e4619d835fbd",
    "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
    "metrics": {
-    "val": 0.639966,
+    "val": 0.641494,
     "testKnown": {
-     "logLoss": 0.652068,
-     "brier": 0.401706,
-     "accuracy": 0.710345,
-     "ece": 0.00995111,
-     "n": 24650
+     "logLoss": 0.641735,
+     "brier": 0.392225,
+     "accuracy": 0.721922,
+     "ece": 0.0119387,
+     "n": 23684
     },
     "testUnseen": {
-     "logLoss": 0.687912,
-     "brier": 0.42445,
-     "accuracy": 0.688923,
-     "ece": 0.0148089,
-     "n": 33204
+     "logLoss": 0.683626,
+     "brier": 0.42052,
+     "accuracy": 0.696221,
+     "ece": 0.0129372,
+     "n": 33182
     },
     "testShift": {
-     "logLoss": 0.665065,
-     "brier": 0.405473,
-     "accuracy": 0.709366,
-     "ece": 0.0127044,
-     "n": 27206
+     "logLoss": 0.68522,
+     "brier": 0.417952,
+     "accuracy": 0.70341,
+     "ece": 0.00852735,
+     "n": 26599
+    },
+    "calib": {
+     "logLoss": 0.645447,
+     "brier": 0.401473,
+     "accuracy": 0.712951,
+     "ece": 0.00530493,
+     "n": 54158
+    },
+    "testNew": {
+     "logLoss": 0.659584,
+     "brier": 0.408794,
+     "accuracy": 0.70579,
+     "ece": 0.0087551,
+     "n": 50583
     },
     "latency": {
      "calls": 6000,
-     "medianMs": 0.002734,
-     "p95Ms": 0.004096,
-     "maxMs": 0.375045,
+     "medianMs": 0.004838,
+     "p95Ms": 0.007225,
+     "maxMs": 0.529153,
      "equivalenceMaxAbsDiff": 0
     }
    },
@@ -183,257 +211,257 @@
     "checks": [
      {
       "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
-      "value": -0.0150956,
+      "value": -0.0149341,
       "limit": 0,
       "ok": true
      },
      {
       "name": "bekannte Typen: ΔLL ≤ −0,003",
-      "value": -0.0200475,
+      "value": -0.0197055,
       "limit": -0.003,
       "ok": true
      },
      {
       "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
-      "value": -0.000586392,
+      "value": -0.00186466,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
-      "value": -0.037266,
+      "value": -0.0230863,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "ECE bekannte Typen ≤ 0,03",
-      "value": 0.00995111,
+      "value": 0.0119387,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Vorhersage-API Median ≤ 1 ms",
-      "value": 0.002734,
+      "value": 0.004838,
       "limit": 1,
       "ok": true
      },
      {
       "name": "Gewichte (JSON) ≤ 5 MB",
-      "value": 4835,
+      "value": 4870,
       "limit": 5000000,
       "ok": true
      }
     ],
     "deltaKnown": {
-     "delta": -0.0200475,
-     "lo": -0.0250512,
-     "hi": -0.0150956,
+     "delta": -0.0197055,
+     "lo": -0.0235504,
+     "hi": -0.0149341,
      "players": 18,
-     "playersBetter": 18
+     "playersBetter": 17
     },
     "deltaUnseen": {
-     "delta": -0.00523445,
-     "lo": -0.0101572,
-     "hi": -0.000586392,
+     "delta": -0.00615341,
+     "lo": -0.0106138,
+     "hi": -0.00186466,
      "players": 24,
-     "playersBetter": 18
+     "playersBetter": 16
     },
     "deltaShift": {
-     "delta": -0.0481334,
-     "lo": -0.0594493,
-     "hi": -0.037266,
+     "delta": -0.0293608,
+     "lo": -0.0356582,
+     "hi": -0.0230863,
      "players": 16,
      "playersBetter": 16
     }
    },
    "baseline": false,
-   "trainMs": 295,
+   "trainMs": 806,
    "selection": [
     {
      "beta": 2,
      "alpha": 5,
      "H": 100,
-     "valLogLoss": 0.6457782269886068
+     "valLogLoss": 0.646483215581217
     },
     {
      "beta": 2,
      "alpha": 5,
      "H": 400,
-     "valLogLoss": 0.6411343820677265
+     "valLogLoss": 0.6430944913932294
     },
     {
      "beta": 2,
      "alpha": 5,
      "H": null,
-     "valLogLoss": 0.642372723286885
+     "valLogLoss": 0.6437009059823009
     },
     {
      "beta": 2,
      "alpha": 20,
      "H": 100,
-     "valLogLoss": 0.654931545922189
+     "valLogLoss": 0.6519710643245307
     },
     {
      "beta": 2,
      "alpha": 20,
      "H": 400,
-     "valLogLoss": 0.6429093582369008
+     "valLogLoss": 0.6429188714529579
     },
     {
      "beta": 2,
      "alpha": 20,
      "H": null,
-     "valLogLoss": 0.6412244817975714
+     "valLogLoss": 0.6414286541389788
     },
     {
      "beta": 2,
      "alpha": 50,
      "H": 100,
-     "valLogLoss": 0.6711683050586503
+     "valLogLoss": 0.6649710659197728
     },
     {
      "beta": 2,
      "alpha": 50,
      "H": 400,
-     "valLogLoss": 0.6529620639291556
+     "valLogLoss": 0.6505909403190303
     },
     {
      "beta": 2,
      "alpha": 50,
      "H": null,
-     "valLogLoss": 0.6471525363126632
+     "valLogLoss": 0.6459952396970617
     },
     {
      "beta": 10,
      "alpha": 5,
      "H": 100,
-     "valLogLoss": 0.6456414722494817
+     "valLogLoss": 0.6464036015703594
     },
     {
      "beta": 10,
      "alpha": 5,
      "H": 400,
-     "valLogLoss": 0.6409346417503347
+     "valLogLoss": 0.643014731764309
     },
     {
      "beta": 10,
      "alpha": 5,
      "H": null,
-     "valLogLoss": 0.6421507822179386
+     "valLogLoss": 0.6436288366277813
     },
     {
      "beta": 10,
      "alpha": 20,
      "H": 100,
-     "valLogLoss": 0.6548743031958529
+     "valLogLoss": 0.6519064648086352
     },
     {
      "beta": 10,
      "alpha": 20,
      "H": 400,
-     "valLogLoss": 0.6427817984771467
+     "valLogLoss": 0.6428395706223754
     },
     {
      "beta": 10,
      "alpha": 20,
      "H": null,
-     "valLogLoss": 0.6410580967458741
+     "valLogLoss": 0.6413501872257138
     },
     {
      "beta": 10,
      "alpha": 50,
      "H": 100,
-     "valLogLoss": 0.671161358765987
+     "valLogLoss": 0.6649251286408241
     },
     {
      "beta": 10,
      "alpha": 50,
      "H": 400,
-     "valLogLoss": 0.6528937979279477
+     "valLogLoss": 0.6505255477707919
     },
     {
      "beta": 10,
      "alpha": 50,
      "H": null,
-     "valLogLoss": 0.6470404152444683
+     "valLogLoss": 0.6459245261796075
     },
     {
      "beta": 50,
      "alpha": 5,
      "H": 100,
-     "valLogLoss": 0.645620903976258
+     "valLogLoss": 0.6463960682375898
     },
     {
      "beta": 50,
      "alpha": 5,
      "H": 400,
-     "valLogLoss": 0.6407267212308276
+     "valLogLoss": 0.6429927098415
     },
     {
      "beta": 50,
      "alpha": 5,
      "H": null,
-     "valLogLoss": 0.6418733529989445
+     "valLogLoss": 0.6436320781887992
     },
     {
      "beta": 50,
      "alpha": 20,
      "H": 100,
-     "valLogLoss": 0.6551232172680203
+     "valLogLoss": 0.6519878535560208
     },
     {
      "beta": 50,
      "alpha": 20,
      "H": 400,
-     "valLogLoss": 0.6427944518529263
+     "valLogLoss": 0.6428438087936706
     },
     {
      "beta": 50,
      "alpha": 20,
      "H": null,
-     "valLogLoss": 0.6409479164803945
+     "valLogLoss": 0.6413469255453579
     },
     {
      "beta": 50,
      "alpha": 50,
      "H": 100,
-     "valLogLoss": 0.6715912017529302
+     "valLogLoss": 0.6650958782530805
     },
     {
      "beta": 50,
      "alpha": 50,
      "H": 400,
-     "valLogLoss": 0.6531044727014502
+     "valLogLoss": 0.650602166400401
     },
     {
      "beta": 50,
      "alpha": 50,
      "H": null,
-     "valLogLoss": 0.6471041702519752
+     "valLogLoss": 0.6459661412724854
     }
    ],
    "notes": null,
-   "params": 448,
-   "bytes": 4879,
+   "params": 453,
+   "bytes": 4914,
    "status": "archived",
    "validated": true,
-   "checksum": "1305f490178a4da62d7fd376edbe36f53e758f7576c027605d2747f7da408d88",
+   "checksum": "89dabbffee2340eb0362e44252383a9725cf5d2a973388e677732289f2d982f9",
    "file": "sequence-v2.json",
    "weightsStored": true,
-   "createdAt": "2026-11-26T23:44:44.193Z",
+   "createdAt": "2026-11-27T11:18:13.966Z",
    "history": [
     {
-     "at": "2026-11-26T23:44:44.193Z",
+     "at": "2026-11-27T11:18:13.966Z",
      "status": "candidate",
      "note": "registriert"
     },
     {
-     "at": "2026-11-26T23:44:44.193Z",
+     "at": "2026-11-27T11:18:13.967Z",
      "status": "active",
      "note": "angenommen gegen bayes-v1"
     },
     {
-     "at": "2026-11-26T23:44:44.195Z",
+     "at": "2026-11-27T11:18:13.970Z",
      "status": "archived",
      "note": "ersetzt durch logreg-v3"
     }
@@ -456,37 +484,51 @@
     "gtol": 0.00001,
     "ftol": 1e-9
    },
-   "temperature": 1.0128132734396578,
-   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "temperature": 1.0100777673909007,
+   "datasetHash": "4694f2365142f6a7a14426dde2a497978fa4bc04ee1542fdcc17e4619d835fbd",
    "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
    "metrics": {
-    "val": 0.62901,
+    "val": 0.627636,
     "testKnown": {
-     "logLoss": 0.640468,
-     "brier": 0.394032,
-     "accuracy": 0.718661,
-     "ece": 0.00891305,
-     "n": 24650
+     "logLoss": 0.630802,
+     "brier": 0.385888,
+     "accuracy": 0.726313,
+     "ece": 0.0119372,
+     "n": 23684
     },
     "testUnseen": {
-     "logLoss": 0.693918,
-     "brier": 0.430233,
-     "accuracy": 0.684104,
-     "ece": 0.0384991,
-     "n": 33204
+     "logLoss": 0.682177,
+     "brier": 0.41954,
+     "accuracy": 0.692996,
+     "ece": 0.0209157,
+     "n": 33182
     },
     "testShift": {
-     "logLoss": 0.662939,
-     "brier": 0.404075,
-     "accuracy": 0.711534,
-     "ece": 0.00672128,
-     "n": 27206
+     "logLoss": 0.66687,
+     "brier": 0.407534,
+     "accuracy": 0.70841,
+     "ece": 0.00372568,
+     "n": 26599
+    },
+    "calib": {
+     "logLoss": 0.641982,
+     "brier": 0.400407,
+     "accuracy": 0.707116,
+     "ece": 0.0101849,
+     "n": 54158
+    },
+    "testNew": {
+     "logLoss": 0.656711,
+     "brier": 0.408306,
+     "accuracy": 0.702469,
+     "ece": 0.00731763,
+     "n": 50583
     },
     "latency": {
      "calls": 6000,
-     "medianMs": 0.00284,
-     "p95Ms": 0.003961,
-     "maxMs": 0.349253,
+     "medianMs": 0.0049,
+     "p95Ms": 0.006844,
+     "maxMs": 0.587736,
      "equivalenceMaxAbsDiff": 0
     }
    },
@@ -499,124 +541,124 @@
     "checks": [
      {
       "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
-      "value": -0.00748879,
+      "value": -0.00785107,
       "limit": 0,
       "ok": true
      },
      {
       "name": "bekannte Typen: ΔLL ≤ −0,003",
-      "value": -0.0116007,
+      "value": -0.0109329,
       "limit": -0.003,
       "ok": true
      },
      {
       "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
-      "value": 0.0169174,
+      "value": 0.00570925,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
-      "value": 0.00306364,
+      "value": -0.0125969,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "ECE bekannte Typen ≤ 0,03",
-      "value": 0.00891305,
+      "value": 0.0119372,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Vorhersage-API Median ≤ 1 ms",
-      "value": 0.00284,
+      "value": 0.0049,
       "limit": 1,
       "ok": true
      },
      {
       "name": "Gewichte (JSON) ≤ 5 MB",
-      "value": 8914,
+      "value": 8902,
       "limit": 5000000,
       "ok": true
      }
     ],
     "deltaKnown": {
-     "delta": -0.0116007,
-     "lo": -0.0156855,
-     "hi": -0.00748879,
+     "delta": -0.0109329,
+     "lo": -0.014149,
+     "hi": -0.00785107,
      "players": 18,
-     "playersBetter": 17
+     "playersBetter": 18
     },
     "deltaUnseen": {
-     "delta": 0.00600542,
-     "lo": -0.00429155,
-     "hi": 0.0169174,
+     "delta": -0.00144927,
+     "lo": -0.00836002,
+     "hi": 0.00570925,
      "players": 24,
-     "playersBetter": 17
+     "playersBetter": 18
     },
     "deltaShift": {
-     "delta": -0.00212594,
-     "lo": -0.00795849,
-     "hi": 0.00306364,
+     "delta": -0.0183497,
+     "lo": -0.0250037,
+     "hi": -0.0125969,
      "players": 16,
-     "playersBetter": 9
+     "playersBetter": 15
     }
    },
    "baseline": false,
-   "trainMs": 33610,
+   "trainMs": 50828,
    "selection": [
     {
      "lambda": 0.001,
-     "valLogLoss": 0.6290400728629889,
+     "valLogLoss": 0.6275439632892345,
      "iters": 300,
      "converged": false,
-     "objective": 0.6263111399091379,
-     "gradNorm": 0.00008697729563703118,
-     "ms": 10411
+     "objective": 0.6299925277849768,
+     "gradNorm": 0.00009154535645109087,
+     "ms": 16409
     },
     {
      "lambda": 0.0001,
-     "valLogLoss": 0.6292459052092726,
-     "iters": 279,
+     "valLogLoss": 0.6276933509646136,
+     "iters": 252,
      "converged": true,
-     "objective": 0.624863749769378,
-     "gradNorm": 0.00011889387573143835,
-     "ms": 11117
+     "objective": 0.6285981860370511,
+     "gradNorm": 0.00013147230418497635,
+     "ms": 14909
     },
     {
      "lambda": 0.00001,
-     "valLogLoss": 0.6295713359394488,
+     "valLogLoss": 0.6277453716930167,
      "iters": 300,
      "converged": false,
-     "objective": 0.624611316125583,
-     "gradNorm": 0.00008202739078286466,
-     "ms": 11924
+     "objective": 0.6283501169418868,
+     "gradNorm": 0.00023671719951074628,
+     "ms": 18893
     }
    ],
    "notes": null,
    "params": 395,
-   "bytes": 8956,
+   "bytes": 8944,
    "status": "archived",
    "validated": true,
-   "checksum": "64e7543c5f3d129cf46fe386f978d20b800cbab17a3092599028a089a9a1db46",
+   "checksum": "73efbb3f12c7480c15c0b784515dced23a0c2faccc8ede023d72ba56aac134e6",
    "file": "logreg-v3.json",
    "weightsStored": true,
-   "createdAt": "2026-11-26T23:44:44.195Z",
+   "createdAt": "2026-11-27T11:18:13.969Z",
    "history": [
     {
-     "at": "2026-11-26T23:44:44.195Z",
+     "at": "2026-11-27T11:18:13.969Z",
      "status": "candidate",
      "note": "registriert"
     },
     {
-     "at": "2026-11-26T23:44:44.195Z",
+     "at": "2026-11-27T11:18:13.970Z",
      "status": "active",
      "note": "angenommen gegen sequence-v2"
     },
     {
-     "at": "2026-11-26T23:44:44.459Z",
+     "at": "2026-11-27T11:18:14.157Z",
      "status": "archived",
-     "note": "ersetzt durch ensemble-v8"
+     "note": "ersetzt durch gbm-v6"
     }
    ]
   },
@@ -646,37 +688,51 @@
      }
     ]
    },
-   "temperature": 1.0382029492064375,
-   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "temperature": 1.050282496835821,
+   "datasetHash": "4694f2365142f6a7a14426dde2a497978fa4bc04ee1542fdcc17e4619d835fbd",
    "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
    "metrics": {
-    "val": 0.639101,
+    "val": 0.641949,
     "testKnown": {
-     "logLoss": 0.650721,
-     "brier": 0.399284,
-     "accuracy": 0.715456,
-     "ece": 0.0122098,
-     "n": 24650
+     "logLoss": 0.642011,
+     "brier": 0.39177,
+     "accuracy": 0.721415,
+     "ece": 0.010847,
+     "n": 23684
     },
     "testUnseen": {
-     "logLoss": 0.723349,
-     "brier": 0.442557,
-     "accuracy": 0.666727,
-     "ece": 0.0471753,
-     "n": 33204
+     "logLoss": 0.724822,
+     "brier": 0.439988,
+     "accuracy": 0.686969,
+     "ece": 0.040534,
+     "n": 33182
     },
     "testShift": {
-     "logLoss": 0.686667,
-     "brier": 0.421102,
-     "accuracy": 0.69911,
-     "ece": 0.0267554,
-     "n": 27206
+     "logLoss": 0.698638,
+     "brier": 0.425327,
+     "accuracy": 0.704538,
+     "ece": 0.0296422,
+     "n": 26599
+    },
+    "calib": {
+     "logLoss": 0.658756,
+     "brier": 0.40849,
+     "accuracy": 0.708852,
+     "ece": 0.0183828,
+     "n": 54158
+    },
+    "testNew": {
+     "logLoss": 0.675785,
+     "brier": 0.417509,
+     "accuracy": 0.699504,
+     "ece": 0.0204366,
+     "n": 50583
     },
     "latency": {
      "calls": 6000,
-     "medianMs": 0.002579,
-     "p95Ms": 0.003721,
-     "maxMs": 0.282567,
+     "medianMs": 0.004179,
+     "p95Ms": 0.005989,
+     "maxMs": 0.510376,
      "equivalenceMaxAbsDiff": 0
     }
    },
@@ -689,103 +745,103 @@
     "checks": [
      {
       "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
-      "value": 0.0139018,
+      "value": 0.01609,
       "limit": 0,
       "ok": false
      },
      {
       "name": "bekannte Typen: ΔLL ≤ −0,003",
-      "value": 0.0102538,
+      "value": 0.0112091,
       "limit": -0.003,
       "ok": false
      },
      {
       "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
-      "value": 0.0384168,
+      "value": 0.050147,
       "limit": 0.03,
       "ok": false
      },
      {
       "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
-      "value": 0.0339044,
+      "value": 0.0412961,
       "limit": 0.03,
       "ok": false
      },
      {
       "name": "ECE bekannte Typen ≤ 0,03",
-      "value": 0.0122098,
+      "value": 0.010847,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Vorhersage-API Median ≤ 1 ms",
-      "value": 0.002579,
+      "value": 0.004179,
       "limit": 1,
       "ok": true
      },
      {
       "name": "Gewichte (JSON) ≤ 5 MB",
-      "value": 6386,
+      "value": 6749,
       "limit": 5000000,
       "ok": true
      }
     ],
     "deltaKnown": {
-     "delta": 0.0102538,
-     "lo": 0.00641112,
-     "hi": 0.0139018,
+     "delta": 0.0112091,
+     "lo": 0.00624761,
+     "hi": 0.01609,
      "players": 18,
      "playersBetter": 3
     },
     "deltaUnseen": {
-     "delta": 0.0294308,
-     "lo": 0.0219797,
-     "hi": 0.0384168,
+     "delta": 0.0426452,
+     "lo": 0.0343625,
+     "hi": 0.050147,
      "players": 24,
      "playersBetter": 0
     },
     "deltaShift": {
-     "delta": 0.0237286,
-     "lo": 0.014574,
-     "hi": 0.0339044,
+     "delta": 0.031768,
+     "lo": 0.0217485,
+     "hi": 0.0412961,
      "players": 16,
      "playersBetter": 1
     }
    },
    "baseline": false,
-   "trainMs": 948,
+   "trainMs": 1745,
    "selection": [
     {
      "maxDepth": 6,
      "minLeaf": 100,
-     "valLogLoss": 0.6393611180122526,
-     "nodes": 111
+     "valLogLoss": 0.6422899299612481,
+     "nodes": 119
     },
     {
      "maxDepth": 10,
      "minLeaf": 50,
-     "valLogLoss": 0.6627177041891041,
-     "nodes": 705
+     "valLogLoss": 0.6667510191750738,
+     "nodes": 725
     },
     {
      "maxDepth": 14,
      "minLeaf": 25,
-     "valLogLoss": 0.7688152466544482,
-     "nodes": 2141
+     "valLogLoss": 0.7426111822547555,
+     "nodes": 2117
     }
    ],
    "notes": null,
-   "params": 390,
-   "bytes": 6426,
+   "params": 418,
+   "bytes": 6789,
    "status": "candidate",
    "validated": false,
-   "checksum": "300e4b6c02e7cc7a967745acb1170d8d15639302bb9d1868fc1de61ef5ad3b5e",
+   "checksum": "59040ab89228341f32a93376a7f0c89249cbed4bb437519db404196308bbc06d",
    "file": "tree-v4.json",
    "weightsStored": true,
-   "createdAt": "2026-11-26T23:44:44.197Z",
+   "createdAt": "2026-11-27T11:18:13.972Z",
    "history": [
     {
-     "at": "2026-11-26T23:44:44.197Z",
+     "at": "2026-11-27T11:18:13.972Z",
      "status": "candidate",
      "note": "registriert"
     }
@@ -816,37 +872,51 @@
      }
     ]
    },
-   "temperature": 0.9451118915369853,
-   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "temperature": 0.9396593629355424,
+   "datasetHash": "4694f2365142f6a7a14426dde2a497978fa4bc04ee1542fdcc17e4619d835fbd",
    "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
    "metrics": {
-    "val": 0.626637,
+    "val": 0.628787,
     "testKnown": {
-     "logLoss": 0.639935,
-     "brier": 0.392539,
-     "accuracy": 0.721826,
-     "ece": 0.00805677,
-     "n": 24650
+     "logLoss": 0.632032,
+     "brier": 0.385613,
+     "accuracy": 0.726482,
+     "ece": 0.00671667,
+     "n": 23684
     },
     "testUnseen": {
-     "logLoss": 0.694321,
-     "brier": 0.428056,
-     "accuracy": 0.686604,
-     "ece": 0.0322684,
-     "n": 33204
+     "logLoss": 0.687875,
+     "brier": 0.421908,
+     "accuracy": 0.692906,
+     "ece": 0.0251126,
+     "n": 33182
     },
     "testShift": {
-     "logLoss": 0.669096,
-     "brier": 0.406874,
-     "accuracy": 0.711865,
-     "ece": 0.00937125,
-     "n": 27206
+     "logLoss": 0.672541,
+     "brier": 0.410267,
+     "accuracy": 0.70747,
+     "ece": 0.00513709,
+     "n": 26599
+    },
+    "calib": {
+     "logLoss": 0.645798,
+     "brier": 0.40196,
+     "accuracy": 0.711677,
+     "ece": 0.00859378,
+     "n": 54158
+    },
+    "testNew": {
+     "logLoss": 0.660992,
+     "brier": 0.410125,
+     "accuracy": 0.70587,
+     "ece": 0.0112442,
+     "n": 50583
     },
     "latency": {
      "calls": 6000,
-     "medianMs": 0.007378,
-     "p95Ms": 0.009907,
-     "maxMs": 0.061336,
+     "medianMs": 0.011648,
+     "p95Ms": 0.014398,
+     "maxMs": 0.564024,
      "equivalenceMaxAbsDiff": 0
     }
    },
@@ -859,97 +929,97 @@
     "checks": [
      {
       "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
-      "value": 0.00189852,
+      "value": 0.00358835,
       "limit": 0,
       "ok": false
      },
      {
       "name": "bekannte Typen: ΔLL ≤ −0,003",
-      "value": -0.000532743,
+      "value": 0.00122987,
       "limit": -0.003,
       "ok": false
      },
      {
       "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
-      "value": 0.00503336,
+      "value": 0.0096561,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
-      "value": 0.0120094,
+      "value": 0.0113204,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "ECE bekannte Typen ≤ 0,03",
-      "value": 0.00805677,
+      "value": 0.00671667,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Vorhersage-API Median ≤ 1 ms",
-      "value": 0.007378,
+      "value": 0.011648,
       "limit": 1,
       "ok": true
      },
      {
       "name": "Gewichte (JSON) ≤ 5 MB",
-      "value": 2099881,
+      "value": 2110688,
       "limit": 5000000,
       "ok": true
      }
     ],
     "deltaKnown": {
-     "delta": -0.000532743,
-     "lo": -0.00296945,
-     "hi": 0.00189852,
+     "delta": 0.00122987,
+     "lo": -0.00122277,
+     "hi": 0.00358835,
      "players": 18,
-     "playersBetter": 11
+     "playersBetter": 8
     },
     "deltaUnseen": {
-     "delta": 0.000402747,
-     "lo": -0.00424122,
-     "hi": 0.00503336,
+     "delta": 0.0056985,
+     "lo": 0.00152492,
+     "hi": 0.0096561,
      "players": 24,
-     "playersBetter": 10
+     "playersBetter": 8
     },
     "deltaShift": {
-     "delta": 0.00615696,
-     "lo": 0.000912114,
-     "hi": 0.0120094,
+     "delta": 0.0056712,
+     "lo": -0.000336081,
+     "hi": 0.0113204,
      "players": 16,
-     "playersBetter": 8
+     "playersBetter": 7
     }
    },
    "baseline": false,
-   "trainMs": 1268,
+   "trainMs": 2973,
    "selection": [
     {
      "maxDepth": 12,
      "minLeaf": 40,
-     "valLogLoss": 0.6308238987461418,
-     "nodes": 20262
+     "valLogLoss": 0.630881257699375,
+     "nodes": 21134
     },
     {
      "maxDepth": 16,
      "minLeaf": 20,
-     "valLogLoss": 0.6272191004763441,
-     "nodes": 47830
+     "valLogLoss": 0.6292920422411207,
+     "nodes": 48078
     }
    ],
    "notes": null,
-   "params": 167450,
-   "bytes": 2099923,
+   "params": 168318,
+   "bytes": 2110730,
    "status": "candidate",
    "validated": false,
-   "checksum": "465db4391c6f87376f842a071266736e4af930eb11fcfb52e0d758fea7fe84d4",
+   "checksum": "0382d032ab953c99534a52a77d5c90880ffc32f723e344e00880e8e9aff72682",
    "file": null,
    "weightsStored": false,
-   "createdAt": "2026-11-26T23:44:44.289Z",
+   "createdAt": "2026-11-27T11:18:14.117Z",
    "history": [
     {
-     "at": "2026-11-26T23:44:44.289Z",
+     "at": "2026-11-27T11:18:14.117Z",
      "status": "candidate",
      "note": "registriert (ohne Gewichte, nicht übernehmbar)"
     }
@@ -973,174 +1043,193 @@
     "patience": 50,
     "maxBins": 32
    },
-   "temperature": 0.9605467238389588,
-   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "temperature": 0.9729036040652914,
+   "datasetHash": "4694f2365142f6a7a14426dde2a497978fa4bc04ee1542fdcc17e4619d835fbd",
    "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
    "metrics": {
-    "val": 0.622615,
+    "val": 0.622891,
     "testKnown": {
-     "logLoss": 0.637904,
-     "brier": 0.392099,
-     "accuracy": 0.719473,
-     "ece": 0.00985231,
-     "n": 24650
+     "logLoss": 0.625982,
+     "brier": 0.382319,
+     "accuracy": 0.730029,
+     "ece": 0.00564417,
+     "n": 23684
     },
     "testUnseen": {
-     "logLoss": 0.693923,
-     "brier": 0.430705,
-     "accuracy": 0.683803,
-     "ece": 0.039614,
-     "n": 33204
+     "logLoss": 0.682778,
+     "brier": 0.421402,
+     "accuracy": 0.694081,
+     "ece": 0.0282714,
+     "n": 33182
     },
     "testShift": {
-     "logLoss": 0.660945,
-     "brier": 0.404318,
-     "accuracy": 0.711203,
-     "ece": 0.0180993,
-     "n": 27206
+     "logLoss": 0.663863,
+     "brier": 0.406452,
+     "accuracy": 0.710102,
+     "ece": 0.00946434,
+     "n": 26599
+    },
+    "calib": {
+     "logLoss": 0.642277,
+     "brier": 0.400865,
+     "accuracy": 0.711141,
+     "ece": 0.0138511,
+     "n": 54158
+    },
+    "testNew": {
+     "logLoss": 0.656021,
+     "brier": 0.407695,
+     "accuracy": 0.70757,
+     "ece": 0.0125038,
+     "n": 50583
     },
     "latency": {
      "calls": 6000,
-     "medianMs": 0.01187,
-     "p95Ms": 0.014488,
-     "maxMs": 0.851202,
+     "medianMs": 0.016334,
+     "p95Ms": 0.020407,
+     "maxMs": 0.166901,
      "equivalenceMaxAbsDiff": 0
     }
    },
    "acceptance": {
     "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
     "criteriaVersion": 1,
-    "passed": false,
+    "passed": true,
     "reference": "logreg-v3",
     "referenceKind": "logreg",
     "checks": [
      {
       "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
-      "value": -0.000482333,
+      "value": -0.00292381,
       "limit": 0,
       "ok": true
      },
      {
       "name": "bekannte Typen: ΔLL ≤ −0,003",
-      "value": -0.00256375,
+      "value": -0.00482012,
       "limit": -0.003,
-      "ok": false
+      "ok": true
      },
      {
       "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
-      "value": 0.00566351,
+      "value": 0.00298473,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
-      "value": 0.000349528,
+      "value": 0.000510003,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "ECE bekannte Typen ≤ 0,03",
-      "value": 0.00985231,
+      "value": 0.00564417,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Vorhersage-API Median ≤ 1 ms",
-      "value": 0.01187,
+      "value": 0.016334,
       "limit": 1,
       "ok": true
      },
      {
       "name": "Gewichte (JSON) ≤ 5 MB",
-      "value": 87748,
+      "value": 86485,
       "limit": 5000000,
       "ok": true
      }
     ],
     "deltaKnown": {
-     "delta": -0.00256375,
-     "lo": -0.00488841,
-     "hi": -0.000482333,
+     "delta": -0.00482012,
+     "lo": -0.00674186,
+     "hi": -0.00292381,
      "players": 18,
-     "playersBetter": 12
+     "playersBetter": 15
     },
     "deltaUnseen": {
-     "delta": 0.00000533731,
-     "lo": -0.00438341,
-     "hi": 0.00566351,
+     "delta": 0.000601495,
+     "lo": -0.00178547,
+     "hi": 0.00298473,
      "players": 24,
-     "playersBetter": 14
+     "playersBetter": 11
     },
     "deltaShift": {
-     "delta": -0.00199339,
-     "lo": -0.00460908,
-     "hi": 0.000349528,
+     "delta": -0.00300699,
+     "lo": -0.00654436,
+     "hi": 0.000510003,
      "players": 16,
-     "playersBetter": 10
+     "playersBetter": 12
     }
    },
    "baseline": false,
-   "trainMs": 7083,
+   "trainMs": 13079,
    "selection": [
     {
      "rounds": 0,
-     "valLogLoss": 0.8631543301196779
+     "valLogLoss": 0.8562705044525942
     },
     {
      "rounds": 10,
-     "valLogLoss": 0.6544415303036321
+     "valLogLoss": 0.6556687910063949
     },
     {
      "rounds": 20,
-     "valLogLoss": 0.6311315667109937
+     "valLogLoss": 0.6316211056154065
     },
     {
      "rounds": 30,
-     "valLogLoss": 0.6249825094352356
+     "valLogLoss": 0.625860506342696
     },
     {
      "rounds": 40,
-     "valLogLoss": 0.623958407242588
+     "valLogLoss": 0.6241308480991811
     },
     {
      "rounds": 50,
-     "valLogLoss": 0.622917398229341
+     "valLogLoss": 0.6230756529540933
     },
     {
      "rounds": 60,
-     "valLogLoss": 0.6231933008906787
+     "valLogLoss": 0.62311126837128
     },
     {
      "rounds": 70,
-     "valLogLoss": 0.6240454136630537
+     "valLogLoss": 0.6235543200239851
     },
     {
      "rounds": 80,
-     "valLogLoss": 0.6247958548121495
+     "valLogLoss": 0.624007518076778
     },
     {
      "rounds": 90,
-     "valLogLoss": 0.6249450700396122
+     "valLogLoss": 0.6246122287970218
     },
     {
      "rounds": 100,
-     "valLogLoss": 0.6253942782348283
+     "valLogLoss": 0.6250722214589987
     }
    ],
    "notes": null,
-   "params": 7277,
-   "bytes": 87787,
-   "status": "candidate",
-   "validated": false,
-   "checksum": "1486c3fa147f32c2e0ef780ec154118341dc94636838b93245d93bf6d462f9ff",
+   "params": 7157,
+   "bytes": 86524,
+   "status": "active",
+   "validated": true,
+   "checksum": "ff37568c6623686cac48f47dfdd6ac22170ae7221a8d7e244735804d2e85671d",
    "file": "gbm-v6.json",
    "weightsStored": true,
-   "createdAt": "2026-11-26T23:44:44.310Z",
+   "createdAt": "2026-11-27T11:18:14.152Z",
    "history": [
     {
-     "at": "2026-11-26T23:44:44.310Z",
+     "at": "2026-11-27T11:18:14.152Z",
      "status": "candidate",
      "note": "registriert"
+    },
+    {
+     "at": "2026-11-27T11:18:14.157Z",
+     "status": "active",
+     "note": "angenommen gegen logreg-v3"
     }
    ]
   },
@@ -1158,7 +1247,6 @@
     "weightDecay": 0.0001,
     "seed": 1,
     "hidden": [
-     64,
      32
     ],
     "grid": [
@@ -1175,37 +1263,51 @@
      }
     ]
    },
-   "temperature": 1.0204971702249979,
-   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "temperature": 1.1187610091453497,
+   "datasetHash": "4694f2365142f6a7a14426dde2a497978fa4bc04ee1542fdcc17e4619d835fbd",
    "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
    "metrics": {
-    "val": 0.625355,
+    "val": 0.623083,
     "testKnown": {
-     "logLoss": 0.639696,
-     "brier": 0.393485,
-     "accuracy": 0.716917,
-     "ece": 0.00953762,
-     "n": 24650
+     "logLoss": 0.631234,
+     "brier": 0.386286,
+     "accuracy": 0.725426,
+     "ece": 0.0265735,
+     "n": 23684
     },
     "testUnseen": {
-     "logLoss": 0.699787,
-     "brier": 0.432094,
-     "accuracy": 0.680581,
-     "ece": 0.0239812,
-     "n": 33204
+     "logLoss": 0.703355,
+     "brier": 0.433689,
+     "accuracy": 0.688928,
+     "ece": 0.0226061,
+     "n": 33182
     },
     "testShift": {
-     "logLoss": 0.671148,
-     "brier": 0.409628,
-     "accuracy": 0.703705,
-     "ece": 0.00846703,
-     "n": 27206
+     "logLoss": 0.674762,
+     "brier": 0.411748,
+     "accuracy": 0.709538,
+     "ece": 0.0207445,
+     "n": 26599
+    },
+    "calib": {
+     "logLoss": 0.65477,
+     "brier": 0.408291,
+     "accuracy": 0.701835,
+     "ece": 0.00984827,
+     "n": 54158
+    },
+    "testNew": {
+     "logLoss": 0.669547,
+     "brier": 0.41688,
+     "accuracy": 0.69464,
+     "ece": 0.0107497,
+     "n": 50583
     },
     "latency": {
      "calls": 6000,
-     "medianMs": 0.010361,
-     "p95Ms": 0.012247,
-     "maxMs": 0.401912,
+     "medianMs": 0.008679,
+     "p95Ms": 0.011654,
+     "maxMs": 0.543297,
      "equivalenceMaxAbsDiff": 0
     }
    },
@@ -1213,105 +1315,105 @@
     "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
     "criteriaVersion": 1,
     "passed": false,
-    "reference": "logreg-v3",
-    "referenceKind": "logreg",
+    "reference": "gbm-v6",
+    "referenceKind": "gbm",
     "checks": [
      {
       "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
-      "value": 0.00189311,
+      "value": 0.00903435,
       "limit": 0,
       "ok": false
      },
      {
       "name": "bekannte Typen: ΔLL ≤ −0,003",
-      "value": -0.000771221,
+      "value": 0.00525215,
       "limit": -0.003,
       "ok": false
      },
      {
       "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
-      "value": 0.00904796,
+      "value": 0.0279598,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
-      "value": 0.0149713,
+      "value": 0.0150352,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "ECE bekannte Typen ≤ 0,03",
-      "value": 0.00953762,
+      "value": 0.0265735,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Vorhersage-API Median ≤ 1 ms",
-      "value": 0.010361,
+      "value": 0.008679,
       "limit": 1,
       "ok": true
      },
      {
       "name": "Gewichte (JSON) ≤ 5 MB",
-      "value": 90859,
+      "value": 36210,
       "limit": 5000000,
       "ok": true
      }
     ],
     "deltaKnown": {
-     "delta": -0.000771221,
-     "lo": -0.00364733,
-     "hi": 0.00189311,
+     "delta": 0.00525215,
+     "lo": 0.00142343,
+     "hi": 0.00903435,
      "players": 18,
-     "playersBetter": 11
+     "playersBetter": 6
     },
     "deltaUnseen": {
-     "delta": 0.00586906,
-     "lo": 0.0025141,
-     "hi": 0.00904796,
+     "delta": 0.0205772,
+     "lo": 0.0136641,
+     "hi": 0.0279598,
      "players": 24,
-     "playersBetter": 4
+     "playersBetter": 0
     },
     "deltaShift": {
-     "delta": 0.00820902,
-     "lo": 0.00198459,
-     "hi": 0.0149713,
+     "delta": 0.0108985,
+     "lo": 0.00729053,
+     "hi": 0.0150352,
      "players": 16,
-     "playersBetter": 7
+     "playersBetter": 0
     }
    },
    "baseline": false,
-   "trainMs": 7792,
+   "trainMs": 14704,
    "selection": [
     {
      "hidden": [
       64,
       32
      ],
-     "valLogLoss": 0.6254278392647069,
-     "bestEpoch": 2
+     "valLogLoss": 0.6231444139059277,
+     "bestEpoch": 3
     },
     {
      "hidden": [
       32
      ],
-     "valLogLoss": 0.6258668899807339,
-     "bestEpoch": 8
+     "valLogLoss": 0.6213974139817082,
+     "bestEpoch": 10
     }
    ],
    "notes": null,
-   "params": 7301,
-   "bytes": 90898,
+   "params": 2693,
+   "bytes": 36249,
    "status": "candidate",
    "validated": false,
-   "checksum": "a830609e992de9595da857f95ac79034de0eec64ced4fb0f0609d9cc61793bf0",
+   "checksum": "a6068fb802017a469541239999d0d2a5b754779073cd807afd7e735b9df58cbc",
    "file": "mlp-v7.json",
    "weightsStored": true,
-   "createdAt": "2026-11-26T23:44:44.314Z",
+   "createdAt": "2026-11-27T11:18:14.162Z",
    "history": [
     {
-     "at": "2026-11-26T23:44:44.314Z",
+     "at": "2026-11-27T11:18:14.162Z",
      "status": "candidate",
      "note": "registriert"
     }
@@ -1332,229 +1434,238 @@
     ],
     "weighting": "gleich"
    },
-   "temperature": 0.9684487719841818,
-   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "temperature": 0.958021762657262,
+   "datasetHash": "4694f2365142f6a7a14426dde2a497978fa4bc04ee1542fdcc17e4619d835fbd",
    "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
    "metrics": {
-    "val": 0.619946,
+    "val": 0.618336,
     "testKnown": {
-     "logLoss": 0.633666,
-     "brier": 0.389273,
-     "accuracy": 0.720974,
-     "ece": 0.00507753,
-     "n": 24650
+     "logLoss": 0.623283,
+     "brier": 0.380643,
+     "accuracy": 0.731507,
+     "ece": 0.00814009,
+     "n": 23684
     },
     "testUnseen": {
-     "logLoss": 0.689012,
-     "brier": 0.426655,
-     "accuracy": 0.686604,
-     "ece": 0.033333,
-     "n": 33204
+     "logLoss": 0.680995,
+     "brier": 0.419675,
+     "accuracy": 0.695256,
+     "ece": 0.026202,
+     "n": 33182
     },
     "testShift": {
-     "logLoss": 0.659518,
-     "brier": 0.401886,
-     "accuracy": 0.713556,
-     "ece": 0.00650885,
-     "n": 27206
+     "logLoss": 0.663042,
+     "brier": 0.404696,
+     "accuracy": 0.711418,
+     "ece": 0.00621377,
+     "n": 26599
+    },
+    "calib": {
+     "logLoss": 0.638661,
+     "brier": 0.398098,
+     "accuracy": 0.710994,
+     "ece": 0.0106457,
+     "n": 54158
+    },
+    "testNew": {
+     "logLoss": 0.65299,
+     "brier": 0.405797,
+     "accuracy": 0.70672,
+     "ece": 0.0110157,
+     "n": 50583
     },
     "latency": {
      "calls": 6000,
-     "medianMs": 0.0255,
-     "p95Ms": 0.031121,
-     "maxMs": 0.53476,
+     "medianMs": 0.036158,
+     "p95Ms": 0.052052,
+     "maxMs": 2.1692,
      "equivalenceMaxAbsDiff": 0
     }
    },
    "acceptance": {
     "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
     "criteriaVersion": 1,
-    "passed": true,
-    "reference": "logreg-v3",
-    "referenceKind": "logreg",
+    "passed": false,
+    "reference": "gbm-v6",
+    "referenceKind": "gbm",
     "checks": [
      {
       "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
-      "value": -0.00520544,
+      "value": -0.00159533,
       "limit": 0,
       "ok": true
      },
      {
       "name": "bekannte Typen: ΔLL ≤ −0,003",
-      "value": -0.00680142,
+      "value": -0.00269916,
       "limit": -0.003,
-      "ok": true
+      "ok": false
      },
      {
       "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
-      "value": -0.0026401,
+      "value": -0.000332734,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
-      "value": -0.00106548,
+      "value": 0.00116825,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "ECE bekannte Typen ≤ 0,03",
-      "value": 0.00507753,
+      "value": 0.00814009,
       "limit": 0.03,
       "ok": true
      },
      {
       "name": "Vorhersage-API Median ≤ 1 ms",
-      "value": 0.0255,
+      "value": 0.036158,
       "limit": 1,
       "ok": true
      },
      {
       "name": "Gewichte (JSON) ≤ 5 MB",
-      "value": 2289160,
+      "value": 2244042,
       "limit": 5000000,
       "ok": true
      }
     ],
     "deltaKnown": {
-     "delta": -0.00680142,
-     "lo": -0.00860539,
-     "hi": -0.00520544,
+     "delta": -0.00269916,
+     "lo": -0.00380265,
+     "hi": -0.00159533,
      "players": 18,
-     "playersBetter": 18
+     "playersBetter": 15
     },
     "deltaUnseen": {
-     "delta": -0.00490552,
-     "lo": -0.007173,
-     "hi": -0.0026401,
+     "delta": -0.00178275,
+     "lo": -0.0032601,
+     "hi": -0.000332734,
      "players": 24,
-     "playersBetter": 19
+     "playersBetter": 15
     },
     "deltaShift": {
-     "delta": -0.00342073,
-     "lo": -0.00567823,
-     "hi": -0.00106548,
+     "delta": -0.000821336,
+     "lo": -0.0029508,
+     "hi": 0.00116825,
      "players": 16,
      "playersBetter": 12
     }
    },
    "baseline": false,
-   "trainMs": 607,
+   "trainMs": 2115,
    "selection": null,
    "notes": null,
-   "params": 182427,
-   "bytes": 2289204,
-   "status": "active",
-   "validated": true,
-   "checksum": "34a429ddef5b872333d18cad0ae99ee92d303e5cbbfecbafe347f65d9a80224c",
-   "file": "ensemble-v8.json",
-   "weightsStored": true,
-   "createdAt": "2026-11-26T23:44:44.400Z",
+   "params": 178567,
+   "bytes": 2244086,
+   "status": "candidate",
+   "validated": false,
+   "checksum": "2103f40dd32ec3e39b93fff711802505e46fb970f7eb2b217fcbcb133bf4d4ef",
+   "file": null,
+   "weightsStored": false,
+   "createdAt": "2026-11-27T11:18:14.287Z",
    "history": [
     {
-     "at": "2026-11-26T23:44:44.400Z",
+     "at": "2026-11-27T11:18:14.287Z",
      "status": "candidate",
-     "note": "registriert"
-    },
-    {
-     "at": "2026-11-26T23:44:44.459Z",
-     "status": "active",
-     "note": "angenommen gegen logreg-v3"
+     "note": "registriert (ohne Gewichte, nicht übernehmbar)"
     }
    ]
   }
  ],
  "log": [
   {
-   "at": "2026-11-26T23:44:44.190Z",
+   "at": "2026-11-27T11:18:13.962Z",
    "id": "bayes-v1",
    "status": "candidate",
    "note": "registriert"
   },
   {
-   "at": "2026-11-26T23:44:44.191Z",
+   "at": "2026-11-27T11:18:13.964Z",
    "id": "bayes-v1",
    "status": "active",
    "note": "Basismodell"
   },
   {
-   "at": "2026-11-26T23:44:44.193Z",
+   "at": "2026-11-27T11:18:13.966Z",
    "id": "sequence-v2",
    "status": "candidate",
    "note": "registriert"
   },
   {
-   "at": "2026-11-26T23:44:44.193Z",
+   "at": "2026-11-27T11:18:13.967Z",
    "id": "bayes-v1",
    "status": "archived",
    "note": "ersetzt durch sequence-v2"
   },
   {
-   "at": "2026-11-26T23:44:44.193Z",
+   "at": "2026-11-27T11:18:13.967Z",
    "id": "sequence-v2",
    "status": "active",
    "note": "angenommen gegen bayes-v1"
   },
   {
-   "at": "2026-11-26T23:44:44.195Z",
+   "at": "2026-11-27T11:18:13.969Z",
    "id": "logreg-v3",
    "status": "candidate",
    "note": "registriert"
   },
   {
-   "at": "2026-11-26T23:44:44.195Z",
+   "at": "2026-11-27T11:18:13.970Z",
    "id": "sequence-v2",
    "status": "archived",
    "note": "ersetzt durch logreg-v3"
   },
   {
-   "at": "2026-11-26T23:44:44.195Z",
+   "at": "2026-11-27T11:18:13.970Z",
    "id": "logreg-v3",
    "status": "active",
    "note": "angenommen gegen sequence-v2"
   },
   {
-   "at": "2026-11-26T23:44:44.197Z",
+   "at": "2026-11-27T11:18:13.972Z",
    "id": "tree-v4",
    "status": "candidate",
    "note": "registriert"
   },
   {
-   "at": "2026-11-26T23:44:44.289Z",
+   "at": "2026-11-27T11:18:14.117Z",
    "id": "forest-v5",
    "status": "candidate",
    "note": "registriert (ohne Gewichte, nicht übernehmbar)"
   },
   {
-   "at": "2026-11-26T23:44:44.310Z",
+   "at": "2026-11-27T11:18:14.152Z",
    "id": "gbm-v6",
    "status": "candidate",
    "note": "registriert"
   },
   {
-   "at": "2026-11-26T23:44:44.314Z",
+   "at": "2026-11-27T11:18:14.157Z",
+   "id": "logreg-v3",
+   "status": "archived",
+   "note": "ersetzt durch gbm-v6"
+  },
+  {
+   "at": "2026-11-27T11:18:14.157Z",
+   "id": "gbm-v6",
+   "status": "active",
+   "note": "angenommen gegen logreg-v3"
+  },
+  {
+   "at": "2026-11-27T11:18:14.162Z",
    "id": "mlp-v7",
    "status": "candidate",
    "note": "registriert"
   },
   {
-   "at": "2026-11-26T23:44:44.400Z",
+   "at": "2026-11-27T11:18:14.287Z",
    "id": "ensemble-v8",
    "status": "candidate",
-   "note": "registriert"
-  },
-  {
-   "at": "2026-11-26T23:44:44.459Z",
-   "id": "logreg-v3",
-   "status": "archived",
-   "note": "ersetzt durch ensemble-v8"
-  },
-  {
-   "at": "2026-11-26T23:44:44.459Z",
-   "id": "ensemble-v8",
-   "status": "active",
-   "note": "angenommen gegen logreg-v3"
+   "note": "registriert (ohne Gewichte, nicht übernehmbar)"
   }
  ],
- "updated": "2026-11-26T23:44:44.459Z"
+ "updated": "2026-11-27T11:18:14.287Z"
 }
