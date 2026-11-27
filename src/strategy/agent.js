@@ -7,6 +7,7 @@ import { fromSimView } from './view.js';
 import { extractHand } from '../memory/extract.js';
 import { newProfile, applyObservation } from '../memory/profile.js';
 import { publicView } from '../data/hand.js';
+import { TargetedTracker } from '../patterns/targeted.js';
 
 export class PaiAgent {
   /**
@@ -20,6 +21,10 @@ export class PaiAgent {
     this.selfId = o.selfId || null;
     this.ml = o.ml || null;
     this.profiles = new Map();
+    // Gezielte Muster (0.3.0): nur belastbare Schlussfolgerungen gehen an die Engine (abschaltbar mit targeted: false)
+    this.targetedOn = o.targeted !== false;
+    this.trackers = new Map();
+    this.hypotheses = new Map();
     this.decisions = 0;
     this.invalid = 0;
     this.ms = [];
@@ -33,7 +38,7 @@ export class PaiAgent {
     const view = fromSimView(v, this.ns);
     let r;
     try {
-      r = decide(view, { mode: this.mode, profiles: this.profiles, samples: this.samples, seed: `${this.seed}:${v.ts}:${v.actions.length}`, ml: this.ml });
+      r = decide(view, { mode: this.mode, profiles: this.profiles, hypotheses: this.hypotheses, samples: this.samples, seed: `${this.seed}:${v.ts}:${v.actions.length}`, ml: this.ml, now: v.ts });
     } catch (e) {
       this.invalid++;
       return v.legal.canCheck ? { type: 'check' } : { type: 'fold' };
@@ -58,6 +63,13 @@ export class PaiAgent {
       let p = this.profiles.get(o.key);
       if (!p) this.profiles.set(o.key, (p = newProfile(o.key, this.ns, o.key.slice(this.ns.length + 1))));
       applyObservation(p, o, h);
+      if (this.targetedOn) {
+        let t = this.trackers.get(o.key);
+        if (!t) this.trackers.set(o.key, (t = new TargetedTracker(o.key)));
+        t.observe(h);
+        const c = t.conclusions();
+        if (Object.keys(c).length) this.hypotheses.set(o.key, c); else this.hypotheses.delete(o.key);
+      }
     }
   }
 }

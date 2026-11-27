@@ -1,7 +1,18 @@
-// Arbeitspaket 4 – Verhalten des Gegnergedächtnisses über die Zeit (Szenarien S1–S9).
-// Kriterien sind in CRITERIA vor dem ersten Lauf festgelegt (27.11.2026) und werden nicht nachträglich geändert.
-// Aufruf: node tools/memory-scenarios.js [ausgabe.json]
-import { writeFileSync } from 'node:fs';
+// Verhalten des Gegnergedächtnisses über die Zeit.
+// 0.2.0: Szenarien S1–S9 (CRITERIA, festgelegt am 27.11.2026, unverändert; S7 und S8 in der Definition von 0.2.0
+//        werden zum Vergleich weiter ausgeführt).
+// 0.3.0: neue Definitionen S7 (Rückkehr nach 1, 5, 30, 90, 365 Tagen), S8 (gezielte Muster) und Szenarien S10–S14
+//        (CRITERIA_03, festgelegt vor dem ersten Lauf in docs/GEDAECHTNIS_KRITERIEN_0.3.md).
+// Aufruf: node tools/memory-scenarios.js [ausgabe.json] [--nur-03]
+import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { OpponentMemory } from '../src/memory/memory.js';
+import { SqliteBackend } from '../src/memory/backends/sqlite.js';
+import { MemoryBackend } from '../src/memory/backends/memory.js';
+import { pauseDiscount, DEFAULTS as PDEF } from '../src/memory/profile.js';
+import { trackPlayer, PREMIUM } from '../src/patterns/targeted.js';
+import { canonical } from '../src/core/hash.js';
 import { generate } from '../src/sim/generate.js';
 import { ParamAgent, makeParams } from '../src/sim/players.js';
 import { publicView } from '../src/data/hand.js';
@@ -130,7 +141,237 @@ const R = {};
     passed: !!f && status === 'gestützt' && wAA >= 0.5 };
   R.S9 = { knownShare: hyp9 ? +hyp9.knownShare.toFixed(3) : null, selectionBias: hyp9 ? hyp9.selectionBias : null, passed: !!hyp9 && hyp9.knownShare < 1 && !!hyp9.selectionBias };
 }
-const out = { date: new Date().toISOString(), criteria: CRITERIA, results: R, passed: Object.values(R).filter((x) => x.passed).length, total: Object.keys(R).length };
-writeFileSync(process.argv[2] || 'tests/results/memory-scenarios.json', JSON.stringify(out, null, 1));
-for (const [k, v] of Object.entries(R)) console.log(`${v.passed ? 'BESTANDEN' : 'FEHLER   '} ${k}: ${CRITERIA[k]}\n          ${JSON.stringify({ ...v, passed: undefined })}`);
-console.log(`${out.passed}/${out.total} bestanden`);
+
+// ---------------------------------------------------------------------------------------------------------------
+// 0.3.0 – neue Definitionen (Kriterien vor dem ersten Lauf festgelegt: docs/GEDAECHTNIS_KRITERIEN_0.3.md)
+export const CRITERIA_03 = {
+  S7a: 'Wiedererkennung und Erhalt (SQLite, Neustart zwischen den Phasen) für jede Pause 1/5/30/90/365 Tage: genau ein Profil, 900 Hände, firstSeen unverändert, alle 600 Hände der ersten Phase abrufbar, lifetime-Zähler = Summe beider Phasen, rebuild() reproduziert das Profil exakt, Sitzungen ≥ 2, Abschnitt mit Pausenlänge ±0,01 Tage',
+  S7b: 'Relevanz-Vorwert bei Rückkehr (vor neuen Händen): Gewicht der älteren Beobachtungen = d(Pause) aus der dokumentierten Formel (|Δ| ≤ 1e-9), ≥ 0,2, streng fallend über die fünf Pausen; lifetime unverändert',
+  S7c: 'gleiches Verhalten nach der Pause (Nit → Nit), 20 Seeds je Pause: nach 50 neuen Händen ist der mittlere absolute Fehler der Relevanz-VPIP gegen die wahre VPIP kleiner als der nur aus den neuen Händen – für jede Pause',
+  S7d: 'geändertes Verhalten nach der Pause (Nit → Fish), 20 Seeds je Pause: nach 300 neuen Händen ist der mittlere absolute Fehler der Relevanz-VPIP gegen die wahre VPIP des neuen Verhaltens kleiner als der der Gesamtrate – für jede Pause',
+  S8a: 'Referenzszenario (Seed S8, Fish mit Premium-Limps 85 %, 6.000 Hände, Verlierer decken nicht auf): gezielte Suche bildet die Hypothese „limpt Premium-Hände“ in den ersten 3.000 Händen, belastbar allein aus späteren Händen (Familie K = 2, α = 0,05 je Spieler); das Range-Modell gewichtet AA nach Limp automatisch mit ≥ 0,5',
+  S8b: 'Trennschärfe: 20 neue Seeds desselben Szenarios ⇒ belastbar innerhalb von 6.000 Händen in ≥ 16/20',
+  S8c: 'Fehlschlüsse: 8 Nulltypen ohne Muster bzw. an der Grenze π0 = 0,15 (tag, nit, lag, fish, calling, maniac; fish und calling mit 15 % Premium-Limps) × 20 Seeds × 6.000 Hände, neue Tischbesetzung: falsche belastbare Schlussfolgerungen „limpt Premium“ ≤ 8/160 (5 %) und je Typ ≤ 2/20',
+  S8d: 'Beleglage getrennt: Bericht nennt Beobachtungen, bestätigte Showdowns, unbekannte Karten, Hypothese und Schlussfolgerung; Gelegenheiten = bekannte Premium-Fälle + bekannte Nicht-Premium-Fälle + unbekannte Karten; unbekannte Karten > 0',
+  S10: 'Identität: gleicher Anzeigename ⇒ getrennte Profile; Namenswechsel bei gleicher ID ⇒ ein Profil mit beiden Namen; gleiche ID in anderem Namensraum ⇒ getrenntes Profil',
+  S11: 'Neustart: Profil und gezielte Muster (Beleglage, Schlussfolgerungen) nach Schließen und Öffnen der SQLite-Datei identisch',
+  S12: 'Mehrfache Pausen (4 × 90 Tage, je 150 Hände, gleiches Verhalten, 20 Seeds): lifetime = Summe aller Phasen, 4 Abschnitte; mittlerer absoluter Fehler der Relevanz-VPIP nach der letzten Phase kleiner als der nur aus der letzten Phase',
+  S13: 'Keine Löschung durch Pause oder Pflege: nach 365 Tagen Pause, verify(), rebuild(), Sicherung und Wiederherstellung ist das Profil mit allen Händen vorhanden; erst deletePlayer() entfernt es',
+  S14: 'Migration 0.2.0 → 0.3.0: ein mit dem Code von 0.2.0 angelegter SQLite-Speicher wird mit Sicherung davor auf Format 2 migriert; Rohdaten (Anzahl, Hashes) unverändert, lifetime-Zähler gleich, Profile haben die Relevanz-Sicht',
+};
+const only03 = process.argv.includes('--nur-03');
+const R3 = {};
+const DAY = 86400000;
+const PAUSES = [1, 5, 30, 90, 365];
+const SEEDS = 20;
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const sim = (seed, spec, hands, o = {}) => run(seed, table(spec, {}), hands, o);
+// wahre VPIP der Typen am Tisch (lange Referenzläufe, nur Messung)
+const truth = {};
+for (const t of ['nit', 'fish']) truth[t] = rateOf(sim(`S7truth-${t}`, { id: 'x', type: t }, 20000), 'vpip');
+const t0 = Date.UTC(2026, 0, 1);
+const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpip; return { rel: v.relevance.rate, life: v.rate, recent: v.recent.rate }; };
+{
+  // S7a/S7b: Speicherebene mit Neustart
+  const a = [], b = [];
+  for (const days of PAUSES) {
+    const dir = mkdtempSync(join(tmpdir(), 'pai-s7-'));
+    const file = join(dir, 'm.db');
+    const h1 = sim(`S7n-0-${days}-a`, { id: 'x', type: 'nit' }, 600, { startTs: t0 });
+    const back = h1[h1.length - 1].ts + days * DAY;
+    const h2 = sim(`S7n-0-${days}-b`, { id: 'x', type: 'fish' }, 300, { startTs: back });
+    let m = await OpponentMemory.open(new SqliteBackend(file));
+    await m.ingest(h1);
+    const life1 = (await m.rawProfile(KEY)).stats.vpip.slice();
+    await m.close();
+    m = await OpponentMemory.open(new SqliteBackend(file)); // Neustart
+    const atReturn = await m.profile(KEY, { now: back });
+    const w = atReturn.stats.vpip.relevance.priorWeightOld;
+    b.push({ days, priorWeightOld: w, expected: pauseDiscount(back - h1[h1.length - 1].ts, PDEF), lifetimeUnchanged: canonical(atReturn.stats.vpip.x) === canonical(life1[0]) && atReturn.stats.vpip.n === life1[1] });
+    await m.ingest(h2);
+    const p = await m.rawProfile(KEY);
+    const ids = new Set((await m.handsOf(KEY)).map((h) => h.id));
+    const life2 = rateOf(h2, 'vpip');
+    const sumX = life1[0] + h2.reduce((acc, h) => { const o = [...extractHand(h).values()].find((y) => y.key === KEY); return acc + (o && o.stats.vpip ? o.stats.vpip[0] : 0); }, 0);
+    const before = canonical(p);
+    await m.rebuild();
+    const after = canonical(await m.rawProfile(KEY));
+    const ep = p.epochs.find((e) => Math.abs(e.gapDays - days) <= 0.01);
+    const profiles = (await m.players()).filter((x) => x.key === KEY).length;
+    a.push({ days, profiles, hands: p.hands, firstSeenOk: p.firstSeen === h1[0].ts, phase1Retrievable: h1.every((h) => ids.has(h.id)), lifetimeSum: p.stats.vpip[0] === sumX, rebuildIdentical: before === after, sessions: p.sessions, epoch: ep || null, newVpip: +life2.toFixed(3) });
+    await m.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+  R3.S7a = { runs: a, passed: a.every((x) => x.profiles === 1 && x.hands === 900 && x.firstSeenOk && x.phase1Retrievable && x.lifetimeSum && x.rebuildIdentical && x.sessions >= 2 && x.epoch) };
+  R3.S7b = { runs: b, passed: b.every((x) => Math.abs(x.priorWeightOld - x.expected) <= 1e-9 && x.priorWeightOld >= 0.2 && x.lifetimeUnchanged) && b.every((x, i) => i === 0 || x.priorWeightOld < b[i - 1].priorWeightOld) };
+}
+{
+  // S7c/S7d: Schätzgüte über 20 Seeds je Pause
+  const c = [], d = [];
+  for (const days of PAUSES) {
+    const same = { rel: [], newOnly: [], life: [], recent: [] }, chg = { rel: [], life: [], newOnly: [], recent: [], rel50: [], life50: [] };
+    for (let s = 1; s <= SEEDS; s++) {
+      const h1 = sim(`S7n-${s}-${days}-a`, { id: 'x', type: 'nit' }, 600, { startTs: t0 });
+      const back = h1[h1.length - 1].ts + days * DAY;
+      const hs = sim(`S7n-${s}-${days}-same`, { id: 'x', type: 'nit' }, 50, { startTs: back });
+      const vs = vpipViews([...h1, ...hs]);
+      same.rel.push(Math.abs(vs.rel - truth.nit)); same.life.push(Math.abs(vs.life - truth.nit)); same.recent.push(Math.abs(vs.recent - truth.nit));
+      same.newOnly.push(Math.abs(rateOf(hs, 'vpip') - truth.nit));
+      const hc = sim(`S7n-${s}-${days}-chg`, { id: 'x', type: 'fish' }, 300, { startTs: back });
+      const vc = vpipViews([...h1, ...hc]), vc50 = vpipViews([...h1, ...hc.slice(0, 50)]);
+      chg.rel.push(Math.abs(vc.rel - truth.fish)); chg.life.push(Math.abs(vc.life - truth.fish)); chg.recent.push(Math.abs(vc.recent - truth.fish));
+      chg.newOnly.push(Math.abs(rateOf(hc, 'vpip') - truth.fish));
+      chg.rel50.push(Math.abs(vc50.rel - truth.fish)); chg.life50.push(Math.abs(vc50.life - truth.fish));
+    }
+    const m3 = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, +mean(v).toFixed(4)]));
+    c.push({ days, mae: m3(same) }); d.push({ days, mae: m3(chg) });
+  }
+  R3.S7c = { truthVpip: { nit: +truth.nit.toFixed(4), fish: +truth.fish.toFixed(4) }, byPause: c, passed: c.every((x) => x.mae.rel < x.mae.newOnly) };
+  R3.S7d = { byPause: d, passed: d.every((x) => x.mae.rel < x.mae.life) };
+}
+{
+  // S8: gezielte Muster
+  const trap = { limpStrong: { prob: 0.85, classes: ['AA', 'KK', 'QQ', 'AKs'] } };
+  const hs = run('S8', table({ id: 'x', type: 'fish', params: trap }), 6000, { muckLoser: true });
+  const tr = trackPlayer(hs, KEY);
+  const L = tr.states.limpPremium;
+  const conc = tr.conclusions();
+  const line = preflopLine([{ st: 0, seat: 3, type: 'call', amount: 100, to: 100 }], 3, new Map([[3, 'UTG']]));
+  const r = preflopRange(line, { rfi: { UTG: 0.06 }, openLimp: 0.3, threeBet: 0.02, callOpen: 0.3, foldTo3Bet: 0.5 }, conc);
+  const wAA = Math.min(...combosOfClass('AA').map(([x, y]) => r.w[comboIndex(x, y)]));
+  const hypIdx = L.hypothesisAt === null ? null : hs.findIndex((h) => h.ts >= L.hypothesisAt);
+  const concIdx = L.concludedAt === null ? null : hs.findIndex((h) => h.ts >= L.concludedAt);
+  R3.S8a = { status: L.status, hypothesisAtHand: hypIdx, concludedAtHand: concIdx, formation: L.formation, confirmation: L.confirmation, nullBoundary: +L.nullShifted.toFixed(4), classWeights: conc.limpPremium ? conc.limpPremium.classWeights : null, rangeWeightAA: wAA,
+    passed: hypIdx !== null && hypIdx < 3000 && L.status === 'belastbar' && concIdx !== null && wAA >= 0.5 };
+  const rep = tr.report().find((x) => x.id === 'limpPremium');
+  const sum = rep.confirmedShowdowns.premium + rep.confirmedShowdowns.nonPremium + rep.unknownCards;
+  R3.S8d = { report: rep, consistency: { opportunities: rep.observations.opportunities, knownPremium: rep.confirmedShowdowns.premium, knownNonPremium: rep.confirmedShowdowns.nonPremium, unknown: rep.unknownCards },
+    passed: ['observations', 'confirmedShowdowns', 'unknownCards', 'hypothesis', 'conclusion'].every((k) => k in rep) && sum === rep.observations.opportunities && rep.unknownCards > 0 };
+  let hits = 0; const det = [];
+  for (let i = 0; i < SEEDS; i++) {
+    const t = trackPlayer(run(`S8b-${i}`, table({ id: 'x', type: 'fish', params: trap }), 6000, { muckLoser: true }), KEY).states.limpPremium;
+    if (t.status === 'belastbar' || t.status === 'verändert') hits++;
+    det.push(t.status);
+  }
+  R3.S8b = { detected: hits, of: SEEDS, statuses: det, passed: hits >= 16 };
+  const C = ['lag', 'calling', 'nit', 'maniac', 'tag'];
+  const tableC = (target) => [target, ...C.map((type, i) => ({ id: `c${i}`, type }))];
+  const nulls = [['tag', {}], ['nit', {}], ['lag', {}], ['fish', {}], ['calling', {}], ['maniac', {}],
+    ['fish', { limpStrong: { prob: 0.15, classes: [...PREMIUM] } }], ['calling', { limpStrong: { prob: 0.15, classes: [...PREMIUM] } }]];
+  const fp = [], flat = [];
+  for (const [type, params] of nulls) {
+    let f = 0, fl = 0;
+    for (let i = 0; i < SEEDS; i++) {
+      const players = tableC({ id: 'x', type, params });
+      const t = trackPlayer(run(`S8c-${type}-${params.limpStrong ? 'g' : 'n'}-${i}`, players, 6000, { muckLoser: true }), KEY);
+      if (['belastbar', 'verändert'].includes(t.states.limpPremium.status)) f++;
+      if (['belastbar', 'verändert'].includes(t.states.flatPremium.status)) fl++;
+    }
+    fp.push({ type: params.limpStrong ? `${type} (15 % Premium-Limps)` : type, falseConclusions: f, of: SEEDS });
+    flat.push({ type: params.limpStrong ? `${type} (15 %)` : type, flatPremiumConclusions: fl, of: SEEDS });
+  }
+  const tot = fp.reduce((a, x) => a + x.falseConclusions, 0);
+  R3.S8c = { byType: fp, total: tot, of: nulls.length * SEEDS, flatPremiumDescriptive: flat, passed: tot <= 8 && fp.every((x) => x.falseConclusions <= 2) };
+  const weak = [];
+  for (const prob of [0.5, 0.3]) {
+    let k = 0;
+    for (let i = 0; i < SEEDS; i++) { const t = trackPlayer(run(`S8e-${prob}-${i}`, table({ id: 'x', type: 'fish', params: { limpStrong: { prob, classes: ['AA', 'KK', 'QQ', 'AKs'] } } }), 6000, { muckLoser: true }), KEY).states.limpPremium; if (['belastbar', 'verändert'].includes(t.status)) k++; }
+    weak.push({ prob, detected: k, of: SEEDS });
+  }
+  R3.S8e = { descriptive: true, weakTraps: weak, passed: null };
+}
+{
+  // S10 Identität
+  const players = [{ id: 'a', name: 'Max', type: 'tag' }, { id: 'b', name: 'Max', type: 'fish' }, { id: 'c', name: 'Erik', type: 'nit' }, ...['o1', 'o2', 'o3'].map((id) => ({ id, type: 'tag' }))];
+  const h1 = generate({ seed: 'S10a', players, hands: 200, fixedTable: players.map((p) => p.id) }).hands.map(publicView);
+  const players2 = players.map((p) => (p.id === 'c' ? { ...p, name: 'Erik2' } : p));
+  const h2 = generate({ seed: 'S10b', players: players2, hands: 200, fixedTable: players.map((p) => p.id), startTs: h1[h1.length - 1].ts + 5 * DAY }).hands.map(publicView);
+  const h3 = generate({ seed: 'S10c', players, hands: 100, fixedTable: players.map((p) => p.id), ns: 'trainer', startTs: h2[h2.length - 1].ts + DAY }).hands.map(publicView);
+  const m = await OpponentMemory.open(new MemoryBackend());
+  await m.ingest([...h1, ...h2, ...h3]);
+  const pa = await m.rawProfile('sim/a'), pb = await m.rawProfile('sim/b'), pc = await m.rawProfile('sim/c'), ta = await m.rawProfile('trainer/a');
+  R3.S10 = { sameName: { a: pa.hands, b: pb.hands }, renamed: { hands: pc.hands, names: pc.names }, otherNamespace: { trainerA: ta.hands, simA: pa.hands },
+    passed: pa.hands === 400 && pb.hands === 400 && pc.hands === 400 && Object.keys(pc.names).sort().join(',') === 'Erik,Erik2' && ta.hands === 100 && pa.hands === 400 };
+}
+{
+  // S11 Neustart: Profil und gezielte Muster identisch
+  const dir = mkdtempSync(join(tmpdir(), 'pai-s11-'));
+  const file = join(dir, 'm.db');
+  const hs = run('S8', table({ id: 'x', type: 'fish', params: { limpStrong: { prob: 0.85, classes: ['AA', 'KK', 'QQ', 'AKs'] } } }), 6000, { muckLoser: true });
+  let m = await OpponentMemory.open(new SqliteBackend(file));
+  await m.ingest(hs);
+  const t1 = canonical(await m.targeted(KEY)), p1 = canonical(await m.rawProfile(KEY));
+  await m.close();
+  m = await OpponentMemory.open(new SqliteBackend(file));
+  const t2 = canonical(await m.targeted(KEY)), p2 = canonical(await m.rawProfile(KEY));
+  const st = (await m.targeted(KEY)).report.find((x) => x.id === 'limpPremium').status;
+  await m.close();
+  rmSync(dir, { recursive: true, force: true });
+  R3.S11 = { targetedIdentical: t1 === t2, profileIdentical: p1 === p2, limpPremiumStatus: st, passed: t1 === t2 && p1 === p2 };
+}
+{
+  // S12 Mehrfache Pausen
+  const relE = [], lastE = [];
+  let checks = null;
+  for (let s = 1; s <= SEEDS; s++) {
+    let hs = sim(`S12-${s}-0`, { id: 'x', type: 'nit' }, 600, { startTs: t0 });
+    let last = null;
+    for (let k = 1; k <= 4; k++) { last = sim(`S12-${s}-${k}`, { id: 'x', type: 'nit' }, 150, { startTs: hs[hs.length - 1].ts + 90 * DAY }); hs = [...hs, ...last]; }
+    const p = profileOf(hs);
+    const v = viewProfile(p).stats.vpip;
+    relE.push(Math.abs(v.relevance.rate - truth.nit)); lastE.push(Math.abs(rateOf(last, 'vpip') - truth.nit));
+    if (s === 1) checks = { hands: p.hands, lifetimeN: p.stats.vpip[1], sumN: hs.reduce((a, h) => { const o = [...extractHand(h).values()].find((y) => y.key === KEY); return a + (o && o.stats.vpip ? o.stats.vpip[1] : 0); }, 0), epochs: p.epochs.filter((e) => e.gapDays >= 89).length, mergedWeights: p.epochs.filter((e) => e.gapDays >= 89).map((e) => e.mergedWeight) };
+  }
+  R3.S12 = { ...checks, maeRelevance: +mean(relE).toFixed(4), maeLastPhaseOnly: +mean(lastE).toFixed(4), passed: checks.lifetimeN === checks.sumN && checks.epochs === 4 && mean(relE) < mean(lastE) };
+}
+{
+  // S13 Keine Löschung durch Pause oder Pflege
+  const h1 = sim('S13a', { id: 'x', type: 'nit' }, 300, { startTs: t0 });
+  const h2 = sim('S13b', { id: 'x', type: 'nit' }, 100, { startTs: h1[h1.length - 1].ts + 365 * DAY });
+  const m = await OpponentMemory.open(new MemoryBackend());
+  await m.ingest(h1); await m.ingest(h2);
+  const ver = await m.verify(); await m.rebuild();
+  const backup = await m.exportBackup();
+  const m2 = await OpponentMemory.open(new MemoryBackend());
+  await m2.importBackup(backup);
+  const present = (await m2.rawProfile(KEY))?.hands;
+  await m2.deletePlayer(KEY);
+  const gone = await m2.rawProfile(KEY);
+  R3.S13 = { verifyOk: ver.ok, handsAfterRestore: present, deletedOnlyByRequest: gone === null || gone === undefined, passed: ver.ok && present === 400 && (gone === null || gone === undefined) };
+}
+{
+  // S14 Migration 0.2.0 → 0.3.0 (Code von 0.2.0 aus einem Arbeitsbaum des Referenzzweigs)
+  const root = process.env.PAI_020_ROOT || '/home/claude/pai-0.2.0';
+  let res;
+  try {
+    const old = await import(join(root, 'src/memory/memory.js'));
+    const oldSql = await import(join(root, 'src/memory/backends/sqlite.js'));
+    const dir = mkdtempSync(join(tmpdir(), 'pai-s14-'));
+    const file = join(dir, 'm.db');
+    const hs = sim('S14', { id: 'x', type: 'nit' }, 600, { startTs: t0 });
+    const mo = await old.OpponentMemory.open(new oldSql.SqliteBackend(file));
+    await mo.ingest(hs);
+    const oldStats = canonical((await mo.rawProfile(KEY)).stats);
+    const oldHashes = (await mo.handsOf(KEY)).length;
+    await mo.close();
+    let backup = null;
+    const m = await OpponentMemory.open(new SqliteBackend(file), { onBeforeMigration: (b) => { backup = b; } });
+    const p = await m.rawProfile(KEY);
+    const sv = await m.b.getMeta('storeVersion');
+    const v = await m.verify();
+    res = { storeVersion: sv, backupHands: backup ? backup.payload.hands.length : 0, rawHands: (await m.handsOf(KEY)).length, oldRawHands: oldHashes, lifetimeEqual: canonical(p.stats) === oldStats, hasRelevance: !!(p.rel && p.rel.vpip), verifyOk: v.ok };
+    await m.close();
+    rmSync(dir, { recursive: true, force: true });
+    res.passed = res.storeVersion === 2 && res.backupHands === 600 && res.rawHands === 600 && res.lifetimeEqual && res.hasRelevance && res.verifyOk;
+  } catch (e) { res = { error: e.message, passed: false }; }
+  R3.S14 = res;
+}
+const passedOf = (o) => Object.values(o).filter((x) => x.passed === true).length;
+const rated = (o) => Object.values(o).filter((x) => x.passed !== null).length;
+const out = { date: new Date().toISOString(), version: '0.3.0-dev',
+  definition020: { criteria: CRITERIA, results: R, passed: passedOf(R), total: Object.keys(R).length },
+  definition030: { criteria: CRITERIA_03, results: R3, passed: passedOf(R3), total: rated(R3), descriptive: Object.keys(R3).filter((k) => R3[k].passed === null) } };
+writeFileSync(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'tests/results/memory-scenarios.json', JSON.stringify(out, null, 1));
+for (const [k, v] of Object.entries(R)) console.log(`${v.passed ? 'BESTANDEN' : 'FEHLER   '} [0.2.0] ${k}: ${CRITERIA[k]}`);
+for (const [k, v] of Object.entries(R3)) console.log(`${v.passed === null ? 'BESCHREIB' : v.passed ? 'BESTANDEN' : 'FEHLER   '} [0.3.0] ${k}: ${CRITERIA_03[k]}\n          ${JSON.stringify({ ...v, passed: undefined }).slice(0, 600)}`);
+console.log(`0.2.0-Definitionen: ${out.definition020.passed}/${out.definition020.total}; 0.3.0-Definitionen: ${out.definition030.passed}/${out.definition030.total} (+ beschreibend: ${out.definition030.descriptive.join(', ')})`);

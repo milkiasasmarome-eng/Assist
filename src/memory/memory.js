@@ -7,6 +7,7 @@ import { newProfile, applyObservation, viewProfile, DEFAULTS, PROFILE_VERSION } 
 import { canonical, sha256 } from '../core/hash.js';
 import { SCHEMA, VERSION } from '../core/version.js';
 import { MIGRATIONS } from './migrate.js';
+import { trackPlayer } from '../patterns/targeted.js';
 
 export const TOMBSTONE = 'deleted-';
 
@@ -231,6 +232,15 @@ export class OpponentMemory {
     const out = [];
     for (const id of ids) out.push(JSON.parse((await this.b.getHand(id)).json));
     return out;
+  }
+
+  /**
+   * Gezielte Muster eines Spielers (0.3.0, S8) – immer aus den Rohdaten berechnet (zeitlich geordnet), daher über
+   * Neustarts, Migrationen und Modellwechsel identisch. Liefert Beleglage und belastbare Schlussfolgerungen.
+   */
+  async targeted(key) {
+    const t = trackPlayer(await this.handsOf(key), key);
+    return { report: t.report(), conclusions: t.conclusions() };
   }
 
   /** Profil eines Spielers vollständig aus Rohdaten neu berechnen (chronologisch). */

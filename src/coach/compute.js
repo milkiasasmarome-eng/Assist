@@ -11,7 +11,7 @@ export function computeDecision(ev, o = {}) {
   const view = fromTrainerDecision(ev);
   const profiles = new Map(Object.entries(o.profiles || {}));
   const samples = Math.min(20000, Math.max(200, Number(o.samples) || 1500)); // begrenzt (Prüfrunde 3, N-7)
-  const result = decide(view, { mode: ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : 'robust', profiles, samples, seed: String(ev.decisionId), explain: true, ml: o.ml || null, extraTo: o.extraTo || null });
+  const result = decide(view, { mode: ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : 'robust', profiles, samples, seed: String(ev.decisionId), explain: true, ml: o.ml || null, extraTo: o.extraTo || null, hypotheses: o.hypotheses || null, now: o.now ?? (Number.isFinite(ev.ts) ? ev.ts : Date.now()) });
   return {
     result,
     view: {

@@ -2,11 +2,13 @@
 //
 // Basismodell: feste, dokumentierte Populationswerte (unabhängig von Beobachtungen).
 // Adaptives Modell: Beta-Posterior je Parameter aus dem Profil (Prior = Basiswert, Stärke PRIOR_M),
-// aus der hand-gewichteten "recent"-Sicht (Halbwertszeit 300 Hände) – so folgt das Modell Strategiewechseln,
-// ohne alte Beobachtungen zu löschen. Für jeden Parameter werden Mittel und 95-%-Grenzen geliefert, damit die
+// aus der Relevanz-Sicht des Profils (0.3.0): nach Händen gewichtet (Halbwertszeit 300 Hände) wie "recent" in 0.2.0,
+// zusätzlich nach längeren Pausen mit verträglichkeitsabhängigem Gewicht der älteren Beobachtungen (profile.js,
+// Szenario S7) – so folgt das Modell Strategiewechseln, ohne alte Beobachtungen zu löschen. Für jeden Parameter werden Mittel und 95-%-Grenzen geliefert, damit die
 // Strategie-Engine prüfen kann, ob eine Anpassung über den ganzen plausiblen Bereich trägt (Robustheit).
 
 import { betaQuantile } from '../math/statistics.js';
+import { relevanceCounts, DEFAULTS as PROFILE_DEFAULTS } from '../memory/profile.js';
 
 export const PRIOR_M = 10;
 export const MIN_N = 15; // Mindestzahl (effektiver) Gelegenheiten, bevor ein Parameter überhaupt angepasst wird
@@ -48,16 +50,19 @@ function fixed(v) { return { mean: v, lo: v, hi: v, n: 0, source: 'basis' }; }
  * @param {'base'|'adaptive'} mode
  * @returns {object} je Parameter {mean, lo, hi, n, source}
  */
-export function opponentParams(raw, mode = 'base') {
+export function opponentParams(raw, mode = 'base', o = {}) {
   const out = { rfi: {} };
+  const pending = raw && o.now != null && raw.lastSeen != null ? Math.max(0, o.now - raw.lastSeen) : 0;
   const take = (stat, base) => {
     if (mode === 'base' || !raw) return fixed(base);
-    const R = raw.recent && raw.recent[stat];
     let x = 0, n = 0;
-    if (R) {
-      // recent ist lazy verzinst; gleicher Faktor für x und n, Verhältnis bleibt; effektive Anzahl = n·Faktor
-      const f = Math.pow(Math.pow(0.5, 1 / 300), raw.hands - R[2]);
-      x = R[0] * f; n = R[1] * f;
+    if (raw.rel) {
+      const r = relevanceCounts(raw.rel[stat], raw.hands, PROFILE_DEFAULTS, pending);
+      x = r.x; n = r.n;
+    } else {
+      // Profil im Format 0.2.0 (ohne Relevanz-Sicht): hand-gewichtete recent-Sicht
+      const R = raw.recent && raw.recent[stat];
+      if (R) { const f = Math.pow(Math.pow(0.5, 1 / 300), raw.hands - R[2]); x = R[0] * f; n = R[1] * f; }
     }
     if (n < MIN_N) return { ...fixed(base), n, source: 'basis (zu wenige Beobachtungen)' };
     return { ...posterior(x, n, base), source: 'profil' };

@@ -32,6 +32,12 @@ export function addClasses(range, classes, weight) {
   return range;
 }
 
+/** Belastbare Schlussfolgerung (gezielte Muster): Klassen mit eigenem Gewicht je Klasse oder gemeinsamem Gewicht p. */
+function addHypothesis(range, h) {
+  if (h.classWeights) { for (const [cls, w] of Object.entries(h.classWeights)) if (w > 0) addClasses(range, [cls], Math.min(1, w)); }
+  else addClasses(range, h.classes, h.p);
+}
+
 /**
  * Klassifiziert die Preflop-Linie eines Spielers aus den öffentlichen Aktionen.
  * @returns {{kind:string, level:number, pos:string, limpersBefore:number, facedSteal:boolean}}
@@ -58,7 +64,7 @@ export function preflopLine(actions, seat, positions) {
  * Preflop-Range aus Linie und Parametern (Zahlenwerte, z. B. pickBound(...,'mean')).
  * @param {object} line  aus preflopLine
  * @param {object} p     Parameter
- * @param {{limpPremium?:{classes:string[], p:number}}} [hyp] gestützte Hypothesen
+ * @param {{limpPremium?:{classes:string[], p?:number, classWeights?:object}, flatPremium?:object}} [hyp] belastbare Schlussfolgerungen
  */
 export function preflopRange(line, p, hyp = {}) {
   const rfi = p.rfi[line.pos] ?? 0.2;
@@ -68,7 +74,9 @@ export function preflopRange(line, p, hyp = {}) {
     case 'reraise': return line.level >= 3 ? bandRange(0, 0.03) : bandRange(0, Math.max(0.02, p.threeBet));
     case 'call-open': {
       const w = line.facedSteal ? p.callOpen * 1.6 : p.callOpen;
-      return bandRange(Math.min(p.threeBet, 0.1), Math.min(p.threeBet, 0.1) + w);
+      const r = bandRange(Math.min(p.threeBet, 0.1), Math.min(p.threeBet, 0.1) + w);
+      if (hyp.flatPremium) addHypothesis(r, hyp.flatPremium);
+      return r;
     }
     case 'call-3bet': {
       const cont = Math.max(0.02, rfi * (1 - p.foldTo3Bet));
@@ -77,7 +85,7 @@ export function preflopRange(line, p, hyp = {}) {
     case 'limp':
     case 'limp-call': {
       const r = bandRange(rfi, rfi + Math.max(0.03, p.openLimp));
-      if (hyp.limpPremium) addClasses(r, hyp.limpPremium.classes, hyp.limpPremium.p);
+      if (hyp.limpPremium) addHypothesis(r, hyp.limpPremium);
       return r;
     }
     case 'check': return bandRange(0.06, 1); // BB checkt: alles außer den Händen, die er raisen würde

@@ -99,7 +99,7 @@ export function decide(view, ctx = {}) {
   const paramsBy = {};
   for (const v of villains) {
     const raw = profiles.get(v.key) || null;
-    const adaptive = opponentParams(raw, 'adaptive');
+    const adaptive = opponentParams(raw, 'adaptive', { now: ctx.now ?? view.ts ?? null });
     paramsBy[v.seat] = {
       base: pickBound(opponentParams(null, 'base'), 'mean'),
       mean: pickBound(adaptive, 'mean'), lo: pickBound(adaptive, 'lo'), hi: pickBound(adaptive, 'hi'),

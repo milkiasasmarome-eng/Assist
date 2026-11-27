@@ -246,3 +246,31 @@ export function bernoulliChangePoint(seq, minSegment = 20) {
   }
   return best;
 }
+
+/** ln B(a, b) (Betafunktion). */
+export function lnBeta(a, b) { return lnGamma(a) + lnGamma(b) - lnGamma(a + b); }
+
+/**
+ * Log-Randwahrscheinlichkeit von x Erfolgen in n Versuchen unter Beta(a, b) (Beta-Binomial, ohne Binomialkoeffizient,
+ * der bei Vergleichen verschiedener a, b für dieselben Daten wegfällt). Reelle x, n zulässig (gewichtete Zähler).
+ */
+export function lnBetaBinomialKernel(x, n, a, b) { return lnBeta(a + x, b + n - x) - lnBeta(a, b); }
+
+/**
+ * E-Wert (Mischungs-Likelihoodquotient) für H0: p ≤ p0 gegen H1: p > p0 bei k Erfolgen in n Bernoulli-Versuchen.
+ * Mischung: Gleichverteilung auf (p0, 1]. Der Prozess E_n ist unter jedem p ≤ p0 ein nichtnegatives Supermartingal
+ * (jeder Faktor p1/p0 bzw. (1−p1)/(1−p0) mit p1 > p0 hat Erwartung ≤ 1); nach Villes Ungleichung gilt
+ * P(sup_n E_n ≥ 1/α) ≤ α – auch bei fortlaufender Prüfung nach jeder Hand (kein "optional stopping").
+ * E = ∫_{p0}^{1} p^k (1−p)^{n−k} dp / ((1 − p0) · p0^k (1 − p0)^{n−k})
+ */
+export function eValueBernoulliGreater(k, n, p0) {
+  if (!(p0 > 0 && p0 < 1)) throw new Error('p0 muss in (0, 1) liegen');
+  if (n === 0) return 1;
+  const a = k + 1, b = n - k + 1;
+  // ∫_{p0}^1 = B(a, b) · (1 − I_{p0}(a, b)); in Logarithmen gegen Unterlauf
+  const tail = 1 - betaInc(p0, a, b);
+  if (tail <= 0) return 0;
+  const lnNum = lnBeta(a, b) + Math.log(tail);
+  const lnDen = Math.log(1 - p0) + k * Math.log(p0) + (n - k) * Math.log(1 - p0);
+  return Math.exp(lnNum - lnDen);
+}

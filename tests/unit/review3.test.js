@@ -1,3 +1,4 @@
+import { SCHEMA } from '../../src/core/version.js';
 // Regressionstests zur dritten Prüfrunde (System/Sicherheit, ML-Schnittstelle) – siehe docs/PRUEFRUNDE3.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,7 +54,7 @@ test('R3-M2 clearAll unter der Sperre: eine zweite Instanz übernimmt keine gel�
   await m2.ingest(hands.slice(50, 60));
   assert.equal((await m2.rawProfile('sim/r0')).hands, 10);
   assert.equal((await m2.verify()).ok, true);
-  assert.equal(await b.getMeta('storeVersion'), 1);
+  assert.equal(await b.getMeta('storeVersion'), SCHEMA.store); // 0.3.0: Format 2
 });
 
 test('R3-N1 Zwei SQLite-Verbindungen im selben Prozess: kein Stillstand, keine verlorenen Aktualisierungen', async () => {

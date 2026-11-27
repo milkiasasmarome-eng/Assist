@@ -15,4 +15,11 @@ export const MIGRATIONS = [
       await backend.setMeta('needsRebuild', true);
     },
   },
+  {
+    from: 1, to: 2,
+    description: 'PAI 0.3.0: Profilformat 2 (Relevanz-Sicht nach Pausen, Abschnitte) – Profile aus Rohdaten neu berechnen; Rohdaten bleiben unverändert',
+    async up(backend) {
+      await backend.setMeta('needsRebuild', true);
+    },
+  },
 ];

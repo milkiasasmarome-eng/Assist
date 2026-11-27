@@ -1,3 +1,4 @@
+import { canonical } from '../../src/core/hash.js';
 // Modul G 0.2.0 – Szenario- und Gegenbeispieltests der Strategie-Engine.
 // Die Sichten entstehen über fromTrainerDecision (eigene Regel-Engine), also über denselben Weg wie die Coach-Brücke.
 import { test } from 'node:test';
@@ -125,8 +126,12 @@ test('G2-17 Unter MIN_N Beobachtungen bleibt das adaptive Modell beim Basiswert;
   const empty = opponentParams(newProfile('x/y', 'x', 'y'), 'adaptive');
   assert.equal(empty.foldToCbetFlop.mean, base.foldToCbetFlop.mean);
   assert.equal(empty.foldToCbetFlop.lo, empty.foldToCbetFlop.hi);
-  const p = newProfile('x/y', 'x', 'y'); p.hands = 40; p.recent.foldToCbetFlop = [36, 40, 40];
+  // 0.3.0: Relevanz-Sicht (Format 2); ohne Pause identisch mit der recent-Sicht aus 0.2.0
+  const p = newProfile('x/y', 'x', 'y'); p.hands = 40; p.rel.foldToCbetFlop = [0, 0, 36, 40, 40, 1];
   const fit = opponentParams(p, 'adaptive').foldToCbetFlop;
   assert.equal(fit.source, 'profil');
   assert.ok(fit.mean > 0.7 && fit.lo < fit.mean && fit.hi > fit.mean && fit.hi - fit.lo < 0.35);
+  // Profil im Format 0.2.0 (ohne rel) nutzt weiter recent
+  const old = newProfile('x/y', 'x', 'y'); delete old.rel; old.hands = 40; old.recent.foldToCbetFlop = [36, 40, 40];
+  assert.equal(canonical(opponentParams(old, 'adaptive').foldToCbetFlop), canonical(fit));
 });
