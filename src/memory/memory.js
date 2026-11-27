@@ -152,8 +152,8 @@ export class OpponentMemory {
         const v = validateHand(h, { allowTombstones });
         if (!v.ok) { res.rejected.push({ id: raw && raw.id, error: v.errors.join('; ') }); continue; }
       }
-      const json = canonical(h);
-      const hash = await contentHash(h);
+      const [json, hashText] = canonicalPair(h); // ein Durchlauf für beide Texte (0.4.0, identisch zu canonical/contentHash)
+      const hash = await sha256(hashText);
       if (seen.has(h.id) || (await this.b.hasHand(h.id))) {
         const oldHash = seen.has(h.id) ? seen.get(h.id) : (await this.b.getHand(h.id)).hash;
         if (oldHash === hash) res.duplicates++;
@@ -210,8 +210,12 @@ export class OpponentMemory {
     return res;
   }
 
-  /** Rohes Profil (gespeicherte Zähler). */
+  /**
+   * Rohes Profil (gespeicherte Zähler). Vor dem Zwischenspeicher wird der Zähler "generation" geprüft: Hat eine andere Instanz
+   * inzwischen geschrieben (z. B. den Spieler gelöscht), wird der Zwischenspeicher verworfen (0.4.0, Gegenbeispiel V4-D2).
+   */
   async rawProfile(key) {
+    await this._sync();
     if (this.cache.has(key)) return this.cache.get(key);
     const p = await this.b.getProfile(key);
     if (p) this.cache.set(key, p);
@@ -296,8 +300,10 @@ export class OpponentMemory {
    */
   async verify(o = {}) { return this._read(() => this._verify(o)); }
 
-  async _verify({ profiles = true } = {}) {
+  async _verify({ profiles = true, storage = true } = {}) {
     const report = { hands: 0, hashErrors: [], invalid: [], profileMismatches: [], missingProfiles: [], indexErrors: [], populationMismatch: false };
+    // Physische Integrität des Speichers (SQLite: quick_check, verwaiste Zuordnungen und Spieler; 0.4.0)
+    if (storage && this.b.integrity) report.storage = await this.b.integrity();
     const rebuilt = new Map();
     const handsOfKey = new Map();
     const pop = {};
@@ -308,7 +314,8 @@ export class OpponentMemory {
       report.hands++;
       let h;
       try { h = JSON.parse(r.json); } catch { report.hashErrors.push(id); continue; }
-      if ((await contentHash(h)) !== r.hash || canonical(h) !== r.json) { report.hashErrors.push(id); continue; }
+      const [json, hashText] = canonicalPair(h);
+      if ((await sha256(hashText)) !== r.hash || json !== r.json) { report.hashErrors.push(id); continue; }
       const v = validateHand(h, { allowTombstones: true });
       if (!v.ok) { report.invalid.push({ id, error: v.errors[0] }); continue; }
       if (profiles) for (const o of extractHand(h).values()) {
@@ -333,7 +340,7 @@ export class OpponentMemory {
       }
       report.populationMismatch = canonical(pop) !== canonical((await this.b.getMeta('population')) || {});
     }
-    report.ok = !report.hashErrors.length && !report.invalid.length && !report.profileMismatches.length && !report.missingProfiles.length && !report.indexErrors.length && !report.populationMismatch;
+    report.ok = !report.hashErrors.length && !report.invalid.length && !report.profileMismatches.length && !report.missingProfiles.length && !report.indexErrors.length && !report.populationMismatch && (!report.storage || report.storage.ok);
     return report;
   }
 
@@ -518,6 +525,28 @@ export function byTsId(a, b) {
 export async function contentHash(h) {
   const { file, importedAt, app, ...src } = h.source || {};
   return sha256(canonical({ ...h, source: src }));
+}
+
+const plain = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+/**
+ * [canonical(h), canonical(Inhalt ohne Import-Metadaten)] in einem Durchlauf (0.4.0, Arbeitspaket 9: Import und Prüfung
+ * berechneten die großen Teile einer Hand zweimal). Ergebnis zeichengleich zu canonical(h) und dem Text, über den
+ * contentHash(h) die Prüfsumme bildet (Test V4-E1); bei ungewöhnlicher Form Rückfall auf die beiden Einzelaufrufe.
+ */
+export function canonicalPair(h) {
+  if (!plain(h) || !plain(h.source)) {
+    const { file, importedAt, app, ...src } = (h && h.source) || {};
+    return [canonical(h), canonical({ ...h, source: src })];
+  }
+  const { file, importedAt, app, ...src } = h.source;
+  const keys = Object.keys(h).filter((k) => h[k] !== undefined).sort();
+  const a = [], b = [];
+  for (const k of keys) {
+    const kk = `${JSON.stringify(k)}:`;
+    if (k === 'source') { a.push(kk + canonical(h.source)); b.push(kk + canonical(src)); }
+    else { const c = kk + canonical(h[k]); a.push(c); b.push(c); }
+  }
+  return [`{${a.join(',')}}`, `{${b.join(',')}}`];
 }
 
 const isTombstone = (key) => key.slice(key.indexOf('/') + 1).startsWith(TOMBSTONE);
