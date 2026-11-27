@@ -17,7 +17,7 @@
 // Oracle-Karten dienen ausschließlich der Messung der wahren Rate und der Aufdeckwahrscheinlichkeiten; der Tracker sieht nur
 // die öffentliche Sicht (publicView) nach Anwendung der Aufdeckregel.
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { generate } from '../src/sim/generate.js';
@@ -190,6 +190,11 @@ function runPart(name, rangeArg) {
   if (rangeArg) { const [a, b] = rangeArg.split('-').map(Number); sel = all.slice(a, b + 1); }
   mkdirSync(join(OUT, 'teile'), { recursive: true });
   const file = partFile(name, rangeArg);
+  // Mehrere Warteschlangen: fertige Teile und Teile mit lebender Sperre (anderer Prozess) werden übersprungen
+  const lock = `${file}.lock`;
+  if (existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).complete) return { part: name, runs: [], cpuSeconds: 0, skipped: 'bereits vollständig' };
+  if (existsSync(lock)) { const pid = Number(readFileSync(lock, 'utf8')); let alive = false; try { process.kill(pid, 0); alive = true; } catch { alive = false; } if (alive) return { part: name, runs: [], cpuSeconds: 0, skipped: `läuft in Prozess ${pid}` }; }
+  writeFileSync(lock, String(process.pid));
   const cpu0 = process.cpuUsage(), w0 = Date.now();
   const res = { tool: 'tools/memory-power-04.js', part: name, range: rangeArg || null, node: process.version, date: new Date().toISOString(), hands: HANDS, checkpoints: CHECKPOINTS, policies: POLICIES, expectedRuns: sel.length, complete: false, runs: [] };
   for (const s of sel) {
@@ -201,6 +206,7 @@ function runPart(name, rangeArg) {
   }
   res.complete = true;
   writeFileSync(file, JSON.stringify(res));
+  rmSync(lock, { force: true });
   return res;
 }
 
@@ -327,6 +333,7 @@ function loadParts() {
     const exp = PARTS[name]().map((s) => s.seed);
     const got = p.runs.map((r) => r.seed);
     p.missing = exp.filter((s) => !got.includes(s)); p.duplicates = got.length - new Set(got).size;
+    p.complete = p.missing.length === 0 && p.duplicates === 0; // Teildateien mit Bereichen ergänzen sich
   }
   return byPart;
 }
@@ -340,6 +347,7 @@ function summarize() {
   const S = { tool: 'tools/memory-power-04.js --zusammenfassen', date: new Date().toISOString(), node: process.version,
     settings: { hands: HANDS, checkpoints: CHECKPOINTS, effects: EFFECTS, seeds: SEEDS, policies: POLICIES, lineupT: LINEUP_T, lineupC: LINEUP_C, onsetAt: ONSET_AT, offsetAt: OFFSET_AT, pauseDays: PAUSE_DAYS },
     parts: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, { files: v.files, runs: v.runs.length, complete: v.complete, missing: v.missing, duplicates: v.duplicates, cpuSeconds: +v.cpuSeconds.toFixed(1) }])),
+    notRun: Object.keys(PARTS).filter((k) => !parts[k]), plannedRuns: Object.values(PARTS).reduce((a, f) => a + f().length, 0), executedRuns: Object.values(parts).reduce((a, v) => a + v.runs.length, 0),
     cpuSecondsTotal: +Object.values(parts).reduce((a, v) => a + v.cpuSeconds, 0).toFixed(1), criteria: CRITERIA_04 };
   // Raster
   const grid = {};
@@ -440,6 +448,67 @@ function summarize() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Markdown-Tabellen für den Bericht (aus power-04.json erzeugt, nicht von Hand: L-55)
+const fmt = (x, d = 3) => (x === null || x === undefined ? '–' : Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '∞');
+const fint = (x) => (x === null || x === undefined ? '–' : Number.isFinite(x) ? Math.round(x).toLocaleString('de-DE') : '> Horizont');
+const fci = (c, d = 2) => `${fmt(c.rate, d)} [${fmt(c.lo, d)}; ${fmt(c.hi, d)}] (${c.x}/${c.n})`;
+// Median/Quartile: null = nicht erreicht (zensiert, „n. e.“); KI = verteilungsfreies 95-%-Intervall des Medians
+const fcen = (x) => (x === null || x === undefined ? 'n. e.' : fint(x));
+const fmed = (m) => (m ? `${fcen(m.median)} (Q1 ${fcen(m.q1)}, Q3 ${fcen(m.q3)}; KI ${m.ci95 ? `${fcen(m.ci95[0])} bis ${fcen(m.ci95[1])}` : '–'}; n = ${m.n})` : '–');
+export function tables(S) {
+  const L = [];
+  L.push(`<!-- Erzeugt mit node tools/memory-power-04.js --tabellen aus tests/results/v04/memory/power-04.json (${S.date}); nicht von Hand ändern -->`, '');
+  L.push('### T1 Kriterien P1–P7', '', '| Nr. | Ergebnis | bewertet |', '|---|---|---|');
+  const E = S.evaluation;
+  L.push(`| P1 | ${E.P1.streams} Vergleichsströme, ${E.P1.mismatchHands} abweichende Hände, ${E.P1.checkpointMismatches} abweichende Prüfpunkte | ${E.P1.passed ? 'bestanden' : 'nicht bestanden'} |`);
+  L.push(`| P2 | belastbar an der Grenze ${fmt(E.P2.belastbarAnDerGrenze.value, 5)} (≤ ${fmt(E.P2.belastbarAnDerGrenze.bound, 4)}), Bestätigung allein ${fmt(E.P2.bestaetigungAllein.value, 5)} (≤ ${fmt(E.P2.bestaetigungAllein.bound, 3)}), Ausschluss ${fmt(E.P2.ausschlussAnDerGrenze.value, 5)} (≤ ${fmt(E.P2.ausschlussAnDerGrenze.bound, 3)}) | ${E.P2.passed ? 'bestanden' : 'nicht bestanden'} |`);
+  L.push(`| P3 | falsche belastbare Schlüsse ${E.P3.x}/${E.P3.n}, Wilson ${fmt(E.P3.lo, 3)}–${fmt(E.P3.hi, 3)} | ${E.P3.passed === null ? 'offen' : E.P3.passed ? 'bestanden' : 'nicht bestanden'} |`);
+  L.push(`| P4 | gewinner ${E.P4.gewinner.x}/${E.P4.gewinner.n}, alle ${E.P4.alle.x}/${E.P4.alle.n}, keine ${E.P4.keine.x}/${E.P4.keine.n} | ${E.P4.passed === null ? 'offen' : E.P4.passed ? 'bestanden' : 'nicht bestanden'} |`);
+  L.push(`| P5 | jemals ausgeschlossen: gewinner ${E.P5.gewinner.x}/${E.P5.gewinner.n} (Wilson bis ${fmt(E.P5.gewinner.hi, 3)}), alle ${E.P5.alle.x}/${E.P5.alle.n} (bis ${fmt(E.P5.alle.hi, 3)}) | ${E.P5.passed === null ? 'offen' : E.P5.passed ? 'bestanden' : 'nicht bestanden'} |`);
+  L.push(`| P6 | ${E.P6.ok}/${E.P6.checkpoints} Prüfpunkte „beobachtet“ + „unzureichende Daten“ | ${E.P6.passed ? 'bestanden' : 'nicht bestanden'} |`);
+  L.push(`| P7 | ${E.P7.inCi}/${E.P7.cells} Zellen: Vorhersage im Wilson-Intervall | ${E.P7.passed === null ? 'offen' : E.P7.passed ? 'bestanden' : 'nicht bestanden'} |`, '');
+  for (const policy of ['gewinner', 'alle']) {
+    L.push(`### T2-${policy} Teststärke „belastbar“ (Regel „${policy}“): Anteil der Läufe [Wilson-95-%-Intervall] (erkannt/Läufe); in Klammern exakte Vorhersage`, '');
+    L.push(`| Effekt (gemessen) | ρ gemessen [95 %] | s beobachtet | ${CHECKPOINTS.map((h) => `${h.toLocaleString('de-DE')} Hände`).join(' | ')} |`, `|---|---|---|${CHECKPOINTS.map(() => '---').join('|')}|`);
+    for (const g of S.grid[policy]) if (g.byHands) L.push(`| ${fmt(g.effect, 2)} (${fmt(g.trueRate.rate, 3)}) | ${g.rho.rho === null ? '–' : `${fmt(g.rho.rho, 2)} [${fmt(g.rho.lo, 2)}; ${fmt(g.rho.hi, 2)}]`} | ${fmt(g.observedShare, 3)} | ${g.byHands.map((c) => `${fmt(c.power.rate, 2)} [${fmt(c.power.lo, 2)}; ${fmt(c.power.hi, 2)}] (${c.power.x}/${c.power.n}) · ${fmt(c.predicted, 2)}${c.predictedInCi ? '' : ' ⚠'}`).join(' | ')} |`);
+    L.push('', `Mittlere Zahl bekannter Premium-Fälle: ${S.grid[policy].filter((g) => g.byHands).map((g) => `p = ${fmt(g.effect, 2)}: ${g.byHands.map((c) => fmt(c.knownMean, 1)).join(' / ')}`).join('; ')} (je Prüfpunkt).`, '');
+    L.push(`### T3-${policy} Zeit bis „belastbar“ (Regel „${policy}“): Median (Quartile; 95-%-KI des Medians), nicht erkannt = zensiert`, '', '| Effekt | Hände | bekannte Fälle | Hypothese nach Händen |', '|---|---|---|---|');
+    for (const g of S.grid[policy]) if (g.byHands) L.push(`| ${fmt(g.effect, 2)} | ${fmed(g.timeToBelastbar.hands)} | ${fmed(g.timeToBelastbar.knownCases)} | ${fmed(g.timeToBelastbar.hypothesisHands)} |`);
+    L.push('');
+  }
+  L.push(`### T4 Bekannte Premium-Fälle je 1.000 Hände (λ, Raster) und Gelegenheiten`, '', `| Regel | λ |`, '|---|---|', ...POLICIES.map((p) => `| ${p} | ${fmt(S.knownPer1000[p], 2)} |`), '', `Gelegenheiten „limpPremium“ (alle Klassen) je 1.000 Hände: ${fmt(S.opportunitiesPer1000, 1)}.`, '');
+  L.push('### T5 Exakt benötigte bekannte Fälle für 50/80/90/95 % Teststärke „belastbar“ (exakt.json)', '', '| wahre Rate p | ρ = 1 | ρ̂ = 1,6052 | ρmax = 2,5923 |', '|---|---|---|---|');
+  for (const e of S.exactRef.effects) L.push(`| ${fmt(e.p, 2)} | ${['eins', 'rhoHat', 'rhoMax'].map((k) => { const v = e.byRho[k]; return `s = ${fmt(v.s, 3)}: ${[v.n50, v.n80, v.n90, v.n95].map((x) => (x === null ? '> 800' : x)).join(' / ')}`; }).join(' | ')} |`);
+  L.push('');
+  for (const [label, key] of [['T6 Grenztypen (nominelle Rate 0,15)', 'boundary'], ['T7 Nulltypen ohne Muster', 'nullTypes']]) {
+    L.push(`### ${label}`, '', '| Regel | Typ | wahre Rate | ρ gemessen | s beob. | falsch belastbar | Hypothese | jemals ausgeschlossen | ausgeschlossen bei 6.000 / 12.000 / 20.000 | Zeit bis Ausschluss (Hände) | bek. Fälle bei 20.000 |', '|---|---|---|---|---|---|---|---|---|---|---|');
+    for (const policy of POLICIES) for (const t of S[key][policy]) L.push(`| ${policy} | ${t.type} | ${fmt(t.trueRate.rate, 3)} | ${t.rho.rho === null ? '–' : fmt(t.rho.rho, 2)} | ${fmt(t.observedShare, 3)} | ${t.falseBelastbar.x}/${t.falseBelastbar.n} | ${t.hypothesis.x}/${t.hypothesis.n} | ${t.everExcluded.x}/${t.everExcluded.n} | ${t.excludedByHands.filter((c) => c.hands >= 6000).map((c) => `${c.excludedNow.x}/${c.excludedNow.n}`).join(' / ')} | ${fmed(t.timeToExclusion)} | ${fmt(t.excludedByHands[t.excludedByHands.length - 1].knownMean, 1)} |`);
+    L.push('');
+  }
+  if (S.onset) {
+    L.push(`### T8 Muster beginnt bei Hand ${ONSET_AT.toLocaleString('de-DE')}`, '', '| Effekt | Regel | wahre Rate vor / nach | Angabe bei Beginn | veraltete Ausschlüsse: Dauer (Hände) | erkannt nach 2.000 / 10.000 Händen | Verzögerung bis „belastbar“ (Hände nach Beginn) | Vergleich: von Beginn an, erkannt bis 10.000 |', '|---|---|---|---|---|---|---|---|');
+    for (const [e, v] of Object.entries(S.onset)) if (v) for (const [policy, o] of Object.entries(v)) {
+      const d = o.detectedBy.find((x) => x.afterOnset === 10000);
+      L.push(`| ${e} | ${policy} | ${fmt(o.trueRateBefore.rate, 3)} / ${fmt(o.trueRateAfter.rate, 3)} | ${Object.entries(o.evidenceAtOnset).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ')} | ${fmed(o.staleExclusionHands)} | ${o.detectedBy.filter((x) => x.afterOnset === 2000 || x.afterOnset === 10000).map((x) => fci(x.power)).join(' · ') || (d ? fci(d.power) : '–')} | ${fmed(o.delayAfterOnset)} | ${o.fromStartComparison ? fci(o.fromStartComparison.detectedWithin10000) : '–'} |`);
+    }
+    L.push('');
+  }
+  if (S.offset) {
+    L.push(`### T9 Muster endet bei Hand ${OFFSET_AT.toLocaleString('de-DE')}`, '', '| Regel | wahre Rate vor / nach | belastbar vor dem Ende | „verändert“ bis 20.000 | Hände bis „verändert“ nach dem Ende | Überwachungsfälle vor dem Ende | Angabe bei 20.000 |', '|---|---|---|---|---|---|---|');
+    for (const [policy, o] of Object.entries(S.offset)) L.push(`| ${policy} | ${fmt(o.trueRateBefore.rate, 3)} / ${fmt(o.trueRateAfter.rate, 3)} | ${fci(o.belastbarBeforeEnd)} | ${fci(o.changedBy20000)} | ${fmed(o.changedAfterEnd)} | ${fmed(o.monitorCasesBeforeEnd)} | ${Object.entries(o.evidenceAt20000).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ')} |`);
+    L.push('');
+  }
+  if (S.pause) {
+    const P = S.pause;
+    L.push(`### T10 Pause von ${P.pauseDays} Tagen nach Hand ${P.pauseAtHand.toLocaleString('de-DE')} (Muster endet dort)`, '', `Gezielte Muster mit und ohne Pause identisch (Status, Angabe, Prüfpunkte): ${P.invariantRuns}/${P.of} Läufe.`, '');
+    L.push('| Kennzahl | Hände nach der Pause | ohne Pause: lifetime / Relevanz | mit Pause: Relevanz | Gewicht älterer Beobachtungen (Vorwert → Posterior) |', '|---|---|---|---|---|');
+    for (const off of ['200', '2000']) for (const k of REL_KEYS) { const a = P.relevance[off][k].ohnePause, b = P.relevance[off][k].mitPause; L.push(`| ${k} | ${off} | ${fmt(a.lifetime, 4)} / ${fmt(a.relevance, 4)} | ${fmt(b.relevance, 4)} | ${fmt(b.priorWeightOld, 3)} → ${fmt(b.weightOld, 3)} |`); }
+    L.push('', `openLimp nach dem Ende des Musters (neue Phase, 2.000 Hände): ${fmt(P.openLimpNewPhase, 4)}.`, '');
+  }
+  L.push('### T11 Umfang und Rechenzeit', '', `Ausgeführt ${S.executedRuns} von ${S.plannedRuns} geplanten Läufen; nicht ausgeführt: ${S.notRun.length ? S.notRun.join(', ') : '–'}.`, '', '| Teil | Läufe | CPU-s | vollständig |', '|---|---|---|---|', ...Object.entries(S.parts).map(([k, v]) => `| ${k} | ${v.runs} | ${fmt(v.cpuSeconds, 0)} | ${v.complete ? 'ja' : `nein (fehlend ${v.missing.length}, doppelt ${v.duplicates})`} |`), `| gesamt | ${Object.values(S.parts).reduce((a, v) => a + v.runs, 0)} | ${fmt(S.cpuSecondsTotal, 0)} (${fmt(S.cpuSecondsTotal / 60, 1)} min) | |`, '');
+  return L.join('\n');
+}
+
 function golden() {
   const out = { tool: 'tools/memory-power-04.js --golden', date: new Date().toISOString(), note: 'Erzeugt mit src/patterns/targeted.js 0.3.0 (SHA-256 c020114a…), VOR der Ergänzung des Ausschluss-Status; Sicht = legacyView', every: 500, configs: [] };
   for (const c of GOLDEN_CONFIGS) out.configs.push({ name: c.name, seed: c.seed, ...fingerprint(goldenHands(c), TargetedTracker) });
@@ -462,9 +531,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const a = process.argv.slice(2);
   const arg = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
   if (a.includes('--golden')) console.log(JSON.stringify(golden(), null, 1));
-  else if (a.includes('--teil')) { const r = runPart(arg('--teil'), arg('--bereich')); console.log(`${r.part}: ${r.runs.length} Läufe, ${r.cpuSeconds} CPU-s`); }
+  else if (a.includes('--teil')) { const r = runPart(arg('--teil'), arg('--bereich')); console.log(r.skipped ? `${r.part}: übersprungen (${r.skipped})` : `${r.part}: ${r.runs.length} Läufe, ${r.cpuSeconds} CPU-s`); }
   else if (a.includes('--exakt')) { const r = exact(); console.log(JSON.stringify(r.ville, null, 1)); }
   else if (a.includes('--zusammenfassen')) { const r = summarize(); console.log(JSON.stringify(r.evaluation, null, 1)); }
+  else if (a.includes('--tabellen')) { const S = JSON.parse(readFileSync(join(OUT, 'power-04.json'), 'utf8')); const md = tables(S); writeFileSync(join(ROOT, 'docs/GEDAECHTNIS_BERICHT_0.4.tabellen.md'), `${md}\n`); console.log(md); }
   else if (a.includes('--probe')) { const r = probe(); console.log(JSON.stringify(r.map((x) => ({ seed: x.seed, cpu: x.cpuSeconds, legacy: Object.values(x.streams).map((s) => s.legacy), st: x.streams.gewinner.status, ev: x.streams.gewinner.evidence })), null, 1)); }
   else console.log('Aufruf: --golden | --teil <name> [--bereich a-b] | --exakt | --zusammenfassen | --probe');
 }

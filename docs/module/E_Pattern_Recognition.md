@@ -50,3 +50,14 @@ Schranke 2,5 %).
 „verändert“ bedeutet, dass der beobachtete Anteil unter die verschobene Grenze fällt – nicht, dass p < π0 (M-2). Die Annahme ρ ≤ ρmax
 stützt sich auf die Postflop-Logik des Simulators; Fallensteller, die nach dem Limp bis zum Showdown durchchecken, hätten ein höheres ρ.
 Die Range-Linie „check“ (BB) übernimmt `limpPremium` nicht, obwohl BB-Checks als Beleg zählen.
+
+## Änderungen in 0.4.0 (28.11.2026, Arbeitspaket 7)
+
+**„Nicht vorhanden“ vs. „zu wenig Daten“ (rein berichtend):** `targeted.js` ergänzt je Muster `evidence`/`evidenceState` mit den
+Angaben vorhanden · ausgeschlossen · verändert · unzureichende Daten. „Ausgeschlossen“ = gespiegelter E-Wert auf allen bekannten
+Premium-Fällen ≥ K/α = 40 gegen die Relevanzgrenze π0 (Auswahl am Showdown über ρmin = min(1, kleinste untere Kalibriergrenze));
+zeitgleichmäßig gültige obere Grenze der Rate; falsche Ausschlüsse ≤ 2,5 % je Muster. Status, E-Werte, Schwellen und
+`conclusions()` sind unverändert (eingefrorene Kopie 0.3.0, Fingerabdrücke, Vergleich nach jeder Hand in 414 Strömen).
+Teststärke, Fehlerraten, Erkennungszeit, Aufdeckregeln, Wechsel und Pausen: [Gedächtnisbericht 0.4](../GEDAECHTNIS_BERICHT_0.4.md)
+(exakte Rechnung per dynamischer Programmierung, Simulation mit reduziertem Umfang). Wichtigste neue Schwachstelle: Formation und
+Überwachung werten alle Fälle seit Beginn bzw. seit der Schlussfolgerung und reagieren auf Wechsel träge.

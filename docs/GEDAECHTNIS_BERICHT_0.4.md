@@ -122,4 +122,243 @@ für 80 %, p = 0,3 ⇒ 646 Fälle; p = 0,85 ⇒ 13 Fälle. Ausschluss bei s = 0 
 
 ## 4 Ergebnisse
 
-*Folgen nach dem Lauf.*
+### 4.0 Umfang: Abweichung vom Plan (dokumentiert vor der Auswertung der fehlenden Teile)
+
+Geplant waren 350 Läufe (≈ 44 CPU-Minuten nach dem Probelauf). Tatsächlich kostet ein Lauf nur ≈ 1,6 CPU-s
+(gesamt 221 CPU-s für 138 Läufe, T11); der Probelauf hatte den Aufwand durch den JIT-Warmlauf um den Faktor ≈ 3 überschätzt.
+Begrenzend war nicht die Rechenzeit, sondern der CPU-Anteil: Mit der vorgegebenen Priorität (`autogroup 15`, `nice 15`) neben
+den Strategie-Simulationen erhielten die Läufe zeitweise nur ≈ 1 % eines Kerns; ein Neustart der Umgebung beendete außerdem alle
+laufenden Teile. Auf Anweisung wurde der Umfang deshalb reduziert, **ohne die Kriterien zu ändern**:
+
+- vollständig: raster-0.3, raster-0.5 (je 40), beginn-0.5 (16); teilweise: raster-0.15 (17/40), raster-0.7 (15/40),
+  grenze (6/42, nur tag), null (4/60: tag und fish je 2 Seeds, gezielt für die Frage „ausgeschlossen vs. zu wenig Daten“);
+  nicht ausgeführt: raster-0.85, beginn-0.85, ende (einschließlich der Pausenvariante).
+- Kriterien, deren vorab festgelegte Basis nicht vollständig gerechnet wurde (P3, P4, P5, P7), sind **offen** (nicht „bestanden“);
+  die Teilergebnisse werden nur beschreibend berichtet. Die exakte Rechnung (P2, T5) ist vollständig und trägt die quantitativen
+  Aussagen zu Fallzahlen und Fehlerraten; die Simulation dient der Umrechnung auf Hände (λ, ρ) und der Prüfung der Modellannahmen.
+- Alle Teildateien liegen unverändert in `tests/results/v04/memory/teile/`; fehlende Seeds lassen sich mit
+  `--teil <name> --bereich a-b` ergänzen, die Zusammenfassung führt die Dateien zusammen und prüft auf Lücken und Dubletten.
+
+**Prüfstatus dieser Fassung:** `node tools/deps.js` keine Zyklen; `npm test` 208/211 (V4-M1a–M8 bestanden; nicht bestanden nur
+die Latenzgrenzen H2, C1, C5 ≤ 2 s, gemessen bei ≈ 1–4 % CPU-Anteil – lastbedingt, L-45; sie nutzen weder `TargetedTracker` noch
+den Bericht). `npm run scenarios` (13 Szenarien der Definition 0.3.0) wurde viermal begonnen (zweimal vor, zweimal nach der
+Änderung) und jedes Mal vor dem Ende abgebrochen (Zeitgrenzen, Neustart der Umgebung, 1–4 % CPU-Anteil) – **offen**. Die Szenarien, die gezielte Muster nutzen (S8a–S8e, S11), verwenden nur Status,
+Zeitpunkte und `conclusions()`; deren Unverändertheit belegen P1 und V4-M1b (u. a. Fingerabdruck des Referenzszenarios S8).
+
+### 4.1 Kriterien
+
+| Nr. | Ergebnis |
+|---|---|
+| P1 | **bestanden** – 414 Vergleichsströme (138 Läufe × 3 Aufdeckregeln), nach jeder Hand und an jedem Prüfpunkt 0 Abweichungen zur Kopie 0.3.0; zusätzlich V4-M1b (Fingerabdrücke vor der Änderung, 4 Konfigurationen mit „belastbar“, „Hypothese“, „beobachtet“) |
+| P2 | **bestanden** – exakt: belastbar an der Grenze 0,00135 ≤ 0,0025; Bestätigungsstufe allein 0,01679 ≤ 0,025; Ausschluss an der Grenze 0,02124 ≤ 0,025 |
+| P3 | **offen** (23 von 82 Läufen): 0/23 falsche belastbare Schlüsse (Wilson bis 0,143) |
+| P4 | **offen** (4 von 60 Läufen): 0/4 je Aufdeckregel |
+| P5 | **offen** (118 von 242 Läufen): 0/118 jemals fälschlich „ausgeschlossen“ je Regel (Wilson bis 0,032) |
+| P6 | **bestanden** – 706/706 Prüfpunkte bei „keine“: „beobachtet“ und „unzureichende Daten“ |
+| P7 | **offen** (20 von 25 Zellen; raster-0.85 fehlt): 20/20 Vorhersagen im Wilson-Intervall |
+
+### 4.2 Wichtigste Befunde
+
+1. **Benötigte Beobachtungen (exakt, T5).** Mit dem Auswahlverhältnis ρ̂ = 1,6052 braucht eine belastbare Erkennung mit 80 %
+   Teststärke 13 bekannte Premium-Fälle bei p = 0,85, 20 bei 0,7, 54 bei 0,5, 125 bei 0,4 und 646 bei 0,3; bei p = 0,2 und 0,15
+   mehr als 800. Gemessen wurde ρ = 1,82–1,91 (Regel „gewinner“) bzw. 1,81–1,97 („alle“), also zwischen ρ̂ und ρmax.
+2. **Umrechnung auf Hände.** Je 1.000 Hände fallen 157,7 Gelegenheiten, aber nur 5,36 bekannte Premium-Fälle an („gewinner“;
+   „alle“ 7,18). Teststärke „gewinner“ (T2): p = 0,5 ⇒ 0,20 [0,10; 0,35] nach 3.000, 0,65 [0,50; 0,78] nach 6.000 und 40/40 nach
+   12.000 Händen; p = 0,3 ⇒ 0,13 [0,05; 0,26] nach 20.000 Händen; p = 0,7 ⇒ 0,80 [0,55; 0,93] nach 3.000 Händen (15 Läufe);
+   p = 0,15 ⇒ 0/17. „Alle Showdowns“ erhöht die Teststärke nur mäßig (p = 0,5 nach 6.000: 0,80 [0,65; 0,90]).
+3. **Zeit bis „belastbar“ (T3).** Median p = 0,5: 4.799 Hände (95-%-KI 4.427 bis 6.473) bzw. 26 bekannte Fälle; p = 0,7:
+   2.020 Hände bzw. 13 Fälle (15 Läufe). Bei p = 0,3 wird der Median in 20.000 Händen nicht erreicht.
+4. **Simulation = exakte Rechnung.** In allen 20 gerechneten Zellen liegt die Vorhersage im Wilson-Intervall (P7 offen, da
+   unvollständig). Die Annahme unabhängiger Fälle mit konstantem Anteil s ist für stationäre Gegner damit gut gestützt; die
+   Teststärke für andere Effekte und Fallzahlen lässt sich aus T5 und λ ablesen.
+5. **Fehler 1. Art.** Exakt an der verschobenen Grenze 0,00135 (zweistufig) – deutlich unter α/K = 0,025, weil Formation und
+   Bestätigung beide bestehen müssen. In der Simulation keine falsche Schlussfolgerung (0/23 an der Grenze, 0/4 Nulltypen).
+6. **Aufdeckregeln.** Ohne Showdowns gibt es keine Belege: nie „belastbar“, nie „ausgeschlossen“ (P6). Die Kalibrierung ρmax
+   (nur „gewinner“ und „halb“ kalibriert) wird auch bei „alle Showdowns“ eingehalten (gemessen ≤ 1,97 < 2,59).
+7. **Muster beginnt mitten im Lauf (T8, p = 0,5 ab Hand 10.000).** Vor dem Beginn standen 11/16 („gewinner“) bzw. 16/16 („alle“)
+   Spieler auf „ausgeschlossen“; dieser veraltete Ausschluss endet nach median 176 bzw. 130 Händen (die ersten passiven Fälle
+   heben ihn auf). **Belastbar erkannt wurde das neue Muster in den folgenden 10.000 Händen in 0/16 bzw. 1/16 Läufen – gegenüber
+   40/40 innerhalb von 10.000 Händen, wenn es von Beginn an besteht.** Ursache: Die Formationsstufe wertet alle Fälle seit der
+   ersten Beobachtung; die nicht-passiven Fälle vor dem Beginn (median 36 bei „gewinner“, 48 bei „alle“) verdünnen den Anteil (gemessene wahre Rate vor/nach 0,000/0,505).
+8. **Muster endet mitten im Lauf (Teil „ende“ nicht gerechnet; exakte Rechnung).** Die Überwachung („verändert“) wertet alle Fälle
+   seit der Schlussfolgerung. Ohne Fälle zwischen Schlussfolgerung und Ende genügen 14 Fälle ohne Limp (≈ 2.600 Hände bei λ = 5,36);
+   nach 10 (davon 9 passiv) sind es 53 (≈ 9.900 Hände), nach 20 bereits 82 (≈ 15.300 Hände), nach 50 160 (≈ 29.900 Hände).
+   So lange gibt `conclusions()` die veraltete Schlussfolgerung an die Strategie weiter. Endet das Muster vor der Bestätigung,
+   bleibt der Status dauerhaft „Hypothese“ (Fingerabdruck-Konfiguration 4: Ende bei Hand 2.500, Status bei 6.000 „Hypothese“).
+9. **Pausen.** Gezielte Muster sind zeitunabhängig: 365 Tage Pause ändern Status, E-Werte und Ausschluss nicht (V4-M7). Die
+   Relevanz-Sicht der Kennzahlen (Vorwert 0,2 nach einem Jahr) wirkt auf gezielte Muster nicht. Die Messung der Relevanz-Sicht im
+   Teil „ende“ (B8) ist **offen** (nicht gerechnet).
+
+## 5 „Nicht vorhanden“ gegenüber „zu wenig Daten“
+
+| Lage | Angabe | Belege (T6, T7, T8) |
+|---|---|---|
+| Spieler limpt Premium-Hände nie (tag, wahre Rate 0,000) | „ausgeschlossen“ ab 33 bekannten Fällen ohne Limp (exakt) | 2/2 bis 12.000 Hände, Median 7.417 Hände („gewinner“) |
+| fast nie (fish, wahre Rate 0,020) | „ausgeschlossen“ etwas später (exakt bei s = 0,02: 80 % nach 62 Fällen) | 2/2 bis 20.000 Hände, Median 8.448 Hände |
+| knapp unter der Relevanzgrenze (tag mit 0,15, wahre Rate 0,141) | „unzureichende Daten“ – richtig, weil weder belegt noch ausschließbar (exakt bei s = 0,15: jemals ausgeschlossen 0,0212 in 4.000 Fällen) | 0/6 ausgeschlossen, 0/6 belastbar |
+| keine aufgedeckten Karten | „unzureichende Daten“, obere Grenze nicht angegeben | 706/706 Prüfpunkte |
+| Muster beginnt nach langer Phase ohne Limps | kurz „ausgeschlossen“ (veraltet, median 130–176 Hände), danach „unzureichende Daten“ | T8 |
+
+Die Angabe trennt damit, was sie trennen soll: Bei Spielern ohne Premium-Limps meldet sie nach rund 7.400–9.500 Händen
+(4 Läufe; exakt mindestens 33 bekannte Fälle) „ausgeschlossen“, bei Spielern nahe der Grenze bleibt sie zu Recht bei „unzureichende Daten“. Exakt (`exakt.json`): bei einer
+beobachteten Rate von 0,05 braucht der Ausschluss für 80 % 128 Fälle, bei 0,08 329, bei 0,10 736; ab ≈ 0,12 ist er praktisch
+nicht erreichbar. Das ist beabsichtigt – „ausgeschlossen“ ist eine Aussage mit kontrolliertem Fehler (≤ 2,5 % je Muster), keine
+Punktschätzung.
+
+## 6 Grenzen
+
+- Umfang reduziert (Abschnitt 4.0): P3, P4, P5, P7 offen; B7 (Ende) und B8 (Pause, Relevanz-Sicht) nur exakt bzw. per Unit-Test.
+- Alle Gegner sind Simulator-Typen; ρ (Auswahl am Showdown) gilt für deren Postflop-Logik. ρmin = 1 ist eine Annahme
+  (auf Entwicklungsdaten beobachtet ≥ 1,11): Ein Gegner, dessen passive Premium-Linien seltener aufgedeckt werden als aggressive,
+  könnte fälschlich „ausgeschlossen“ werden.
+- Die exakte Rechnung setzt unabhängige Fälle mit konstantem Anteil voraus; sie gilt nicht für Wechsel (Abschnitt 4.2, Punkte 7–8).
+- Der Ausschluss bezieht sich auf alle Fälle seit der ersten Beobachtung (wie die Formationsstufe). Er ist nicht haftend und
+  wird durch neue passive Fälle schnell aufgehoben, kann aber nach einem Strategiewechsel kurz veraltet sein.
+- Zeitmessungen dieser Sitzung liefen unter starker Last (L-45); die CPU-Angaben sind Prozess-CPU-Zeiten.
+
+## 7 Empfehlungen
+
+1. **Wechsel berücksichtigen (größter Befund):** Formations- und Überwachungsstufe sind bei Wechseln träge (0/16 Erkennungen nach
+   Beginn bei Hand 10.000; „verändert“ erst nach 53–160 Fällen ohne Limp). Für 0.5 vorschlagen und vorab gegen Nullsimulationen
+   prüfen: Neustart der Formation nach einem Bruchpunkt (Modul E, `detectChanges`) oder nach langen Pausen, bzw. ein
+   E-Prozess mit Vergessen (z. B. gleitendes Fenster mit gültiger Fehlerkontrolle). Bis dahin: veraltete Schlussfolgerungen
+   in der Oberfläche als solche kennzeichnen (Fälle seit der Schlussfolgerung, Zeit seit dem letzten bestätigenden Fall).
+2. **Erwartungen an seltene Muster:** Unter p ≈ 0,4 ist das Muster in praxisnahen Handzahlen (≤ 20.000) kaum belastbar
+   erkennbar (T5: ≥ 125 bekannte Fälle ≈ 23.000 Hände bei p = 0,4). Das ist eine Folge der strengen Fehlerkontrolle und der wenigen
+   aufgedeckten Premium-Hände, kein Fehler. Die Anforderungen nicht senken; stattdessen „unzureichende Daten“ deutlich anzeigen.
+3. **Studie vervollständigen,** sobald Rechenzeit frei ist (≈ 6 CPU-min für die fehlenden 212 Läufe): danach P3, P4, P5, P7
+   bewerten, ohne die Kriterien zu ändern.
+4. **Kalibrierung ρ für „alle Showdowns“** ergänzen (bisher nur „gewinner“/„halb“); gemessen ≤ 1,97, also derzeit unkritisch.
+
+## 8 Reproduktion
+
+```bash
+node tools/memory-power-04.js --exakt                      # exakte Rechnung → exakt.json
+node tools/memory-power-04.js --teil raster-0.5            # je Teil (Liste im Kopf des Werkzeugs), optional --bereich a-b
+node tools/memory-power-04.js --zusammenfassen             # → power-04.json mit Kriterien P1–P7
+node tools/memory-power-04.js --tabellen                   # → docs/GEDAECHTNIS_BERICHT_0.4.tabellen.md
+python3 tools/memory-power-04-plot.py                      # → docs/img/gedaechtnis-teststaerke-0.4.svg
+```
+
+![Teststärkekurven](img/gedaechtnis-teststaerke-0.4.svg)
+
+## Anhang: Tabellen (erzeugt)
+
+<!-- Erzeugt mit node tools/memory-power-04.js --tabellen aus tests/results/v04/memory/power-04.json (2026-11-27T23:01:22.467Z); nicht von Hand ändern -->
+
+#### T1 Kriterien P1–P7
+
+| Nr. | Ergebnis | bewertet |
+|---|---|---|
+| P1 | 414 Vergleichsströme, 0 abweichende Hände, 0 abweichende Prüfpunkte | bestanden |
+| P2 | belastbar an der Grenze 0,00135 (≤ 0,0025), Bestätigung allein 0,01679 (≤ 0,025), Ausschluss 0,02124 (≤ 0,025) | bestanden |
+| P3 | falsche belastbare Schlüsse 0/23, Wilson 0,000–0,143 | offen |
+| P4 | gewinner 0/4, alle 0/4, keine 0/4 | offen |
+| P5 | jemals ausgeschlossen: gewinner 0/118 (Wilson bis 0,032), alle 0/118 (bis 0,032) | offen |
+| P6 | 706/706 Prüfpunkte „beobachtet“ + „unzureichende Daten“ | bestanden |
+| P7 | 20/20 Zellen: Vorhersage im Wilson-Intervall | offen |
+
+#### T2-gewinner Teststärke „belastbar“ (Regel „gewinner“): Anteil der Läufe [Wilson-95-%-Intervall] (erkannt/Läufe); in Klammern exakte Vorhersage
+
+| Effekt (gemessen) | ρ gemessen [95 %] | s beobachtet | 1.000 Hände | 3.000 Hände | 6.000 Hände | 12.000 Hände | 20.000 Hände |
+|---|---|---|---|---|---|---|---|
+| 0,15 (0,151) | 1,91 [1,74; 2,10] | 0,254 | 0,00 [0,00; 0,18] (0/17) · 0,00 | 0,00 [0,00; 0,18] (0/17) · 0,00 | 0,00 [0,00; 0,18] (0/17) · 0,00 | 0,00 [0,00; 0,18] (0/17) · 0,00 | 0,00 [0,00; 0,18] (0/17) · 0,00 |
+| 0,30 (0,296) | 1,91 [1,82; 2,01] | 0,445 | 0,00 [0,00; 0,09] (0/40) · 0,00 | 0,00 [0,00; 0,09] (0/40) · 0,01 | 0,03 [0,00; 0,13] (1/40) · 0,02 | 0,05 [0,01; 0,17] (2/40) · 0,08 | 0,13 [0,05; 0,26] (5/40) · 0,18 |
+| 0,50 (0,501) | 1,82 [1,73; 1,92] | 0,647 | 0,00 [0,00; 0,09] (0/40) · 0,01 | 0,20 [0,10; 0,35] (8/40) · 0,20 | 0,65 [0,50; 0,78] (26/40) · 0,63 | 1,00 [0,91; 1,00] (40/40) · 0,96 | 1,00 [0,91; 1,00] (40/40) · 1,00 |
+| 0,70 (0,702) | 1,86 [1,68; 2,05] | 0,814 | 0,07 [0,01; 0,30] (1/15) · 0,08 | 0,80 [0,55; 0,93] (12/15) · 0,80 | 1,00 [0,80; 1,00] (15/15) · 1,00 | 1,00 [0,80; 1,00] (15/15) · 1,00 | 1,00 [0,80; 1,00] (15/15) · 1,00 |
+
+Mittlere Zahl bekannter Premium-Fälle: p = 0,15: 4,5 / 13,2 / 26,7 / 53,8 / 88,0; p = 0,30: 5,0 / 14,4 / 29,5 / 59,2 / 100,3; p = 0,50: 5,5 / 16,9 / 34,0 / 67,8 / 114,7; p = 0,70: 6,5 / 19,5 / 39,1 / 75,8 / 128,0 (je Prüfpunkt).
+
+#### T3-gewinner Zeit bis „belastbar“ (Regel „gewinner“): Median (Quartile; 95-%-KI des Medians), nicht erkannt = zensiert
+
+| Effekt | Hände | bekannte Fälle | Hypothese nach Händen |
+|---|---|---|---|
+| 0,15 | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 17) | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 17) | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 17) |
+| 0,30 | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 40) | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 40) | 14.425 (Q1 3.918, Q3 n. e.; KI 9.013 bis n. e.; n = 40) |
+| 0,50 | 4.799 (Q1 3.500, Q3 6.828; KI 4.427 bis 6.473; n = 40) | 26 (Q1 22, Q3 38; KI 23 bis 34; n = 40) | 1.324 (Q1 650, Q3 2.685; KI 864 bis 2.149; n = 40) |
+| 0,70 | 2.020 (Q1 1.153, Q3 2.557; KI 1.153 bis 2.557; n = 15) | 13 (Q1 11, Q3 15; KI 11 bis 15; n = 15) | 515 (Q1 281, Q3 883; KI 281 bis 883; n = 15) |
+
+#### T2-alle Teststärke „belastbar“ (Regel „alle“): Anteil der Läufe [Wilson-95-%-Intervall] (erkannt/Läufe); in Klammern exakte Vorhersage
+
+| Effekt (gemessen) | ρ gemessen [95 %] | s beobachtet | 1.000 Hände | 3.000 Hände | 6.000 Hände | 12.000 Hände | 20.000 Hände |
+|---|---|---|---|---|---|---|---|
+| 0,15 (0,151) | 1,97 [1,83; 2,11] | 0,259 | 0,00 [0,00; 0,18] (0/17) · 0,00 | 0,00 [0,00; 0,18] (0/17) · 0,00 | 0,00 [0,00; 0,18] (0/17) · 0,00 | 0,00 [0,00; 0,18] (0/17) · 0,00 | 0,00 [0,00; 0,18] (0/17) · 0,00 |
+| 0,30 (0,296) | 1,92 [1,84; 2,00] | 0,446 | 0,00 [0,00; 0,09] (0/40) · 0,00 | 0,00 [0,00; 0,09] (0/40) · 0,01 | 0,05 [0,01; 0,17] (2/40) · 0,04 | 0,15 [0,07; 0,29] (6/40) · 0,13 | 0,25 [0,14; 0,40] (10/40) · 0,30 |
+| 0,50 (0,501) | 1,81 [1,74; 1,89] | 0,645 | 0,03 [0,00; 0,13] (1/40) · 0,02 | 0,28 [0,16; 0,43] (11/40) · 0,34 | 0,80 [0,65; 0,90] (32/40) · 0,80 | 1,00 [0,91; 1,00] (40/40) · 0,99 | 1,00 [0,91; 1,00] (40/40) · 1,00 |
+| 0,70 (0,702) | 1,87 [1,73; 2,02] | 0,815 | 0,40 [0,20; 0,64] (6/15) · 0,22 | 1,00 [0,80; 1,00] (15/15) · 0,93 | 1,00 [0,80; 1,00] (15/15) · 1,00 | 1,00 [0,80; 1,00] (15/15) · 1,00 | 1,00 [0,80; 1,00] (15/15) · 1,00 ⚠ |
+
+Mittlere Zahl bekannter Premium-Fälle: p = 0,15: 5,7 / 17,4 / 35,8 / 72,6 / 118,0; p = 0,30: 6,4 / 19,4 / 39,9 / 79,4 / 134,8; p = 0,50: 7,5 / 22,1 / 44,4 / 89,1 / 151,9; p = 0,70: 8,9 / 26,6 / 54,0 / 103,1 / 174,4 (je Prüfpunkt).
+
+#### T3-alle Zeit bis „belastbar“ (Regel „alle“): Median (Quartile; 95-%-KI des Medians), nicht erkannt = zensiert
+
+| Effekt | Hände | bekannte Fälle | Hypothese nach Händen |
+|---|---|---|---|
+| 0,15 | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 17) | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 17) | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 17) |
+| 0,30 | n. e. (Q1 19.728, Q3 n. e.; KI n. e. bis n. e.; n = 40) | n. e. (Q1 132, Q3 n. e.; KI n. e. bis n. e.; n = 40) | 8.947 (Q1 2.959, Q3 18.198; KI 5.236 bis 15.594; n = 40) |
+| 0,50 | 4.158 (Q1 2.624, Q3 5.514; KI 3.551 bis 4.971; n = 40) | 32 (Q1 19, Q3 42; KI 24 bis 40; n = 40) | 1.064 (Q1 475, Q3 2.600; KI 796 bis 2.108; n = 40) |
+| 0,70 | 1.592 (Q1 736, Q3 1.835; KI 736 bis 1.835; n = 15) | 13 (Q1 11, Q3 15; KI 11 bis 15; n = 15) | 431 (Q1 200, Q3 883; KI 200 bis 883; n = 15) |
+
+#### T4 Bekannte Premium-Fälle je 1.000 Hände (λ, Raster) und Gelegenheiten
+
+| Regel | λ |
+|---|---|
+| gewinner | 5,36 |
+| alle | 7,18 |
+| keine | 0,00 |
+
+Gelegenheiten „limpPremium“ (alle Klassen) je 1.000 Hände: 157,7.
+
+#### T5 Exakt benötigte bekannte Fälle für 50/80/90/95 % Teststärke „belastbar“ (exakt.json)
+
+| wahre Rate p | ρ = 1 | ρ̂ = 1,6052 | ρmax = 2,5923 |
+|---|---|---|---|
+| 0,15 | s = 0,150: > 800 / > 800 / > 800 / > 800 | s = 0,221: > 800 / > 800 / > 800 / > 800 | s = 0,314: > 800 / > 800 / > 800 / > 800 |
+| 0,20 | s = 0,200: > 800 / > 800 / > 800 / > 800 | s = 0,286: > 800 / > 800 / > 800 / > 800 | s = 0,393: 590 / > 800 / > 800 / > 800 |
+| 0,30 | s = 0,300: > 800 / > 800 / > 800 / > 800 | s = 0,408: 411 / 646 / 786 / > 800 | s = 0,526: 71 / 114 / 139 / 163 |
+| 0,40 | s = 0,400: 493 / 773 / > 800 / > 800 | s = 0,517: 79 / 125 / 153 / 179 | s = 0,633: 30 / 48 / 59 / 68 |
+| 0,50 | s = 0,500: 94 / 150 / 184 / 215 | s = 0,616: 34 / 54 / 66 / 77 | s = 0,722: 19 / 28 / 34 / 40 |
+| 0,60 | s = 0,600: 38 / 61 / 74 / 87 | s = 0,707: 20 / 30 / 38 / 44 | s = 0,795: 15 / 20 / 24 / 27 |
+| 0,70 | s = 0,700: 21 / 32 / 38 / 45 | s = 0,789: 15 / 20 / 24 / 28 | s = 0,858: 11 / 16 / 18 / 20 |
+| 0,85 | s = 0,850: 11 / 16 / 18 / 21 | s = 0,901: 11 / 13 / 15 / 17 | s = 0,936: 8 / 11 / 13 / 14 |
+
+#### T6 Grenztypen (nominelle Rate 0,15)
+
+| Regel | Typ | wahre Rate | ρ gemessen | s beob. | falsch belastbar | Hypothese | jemals ausgeschlossen | ausgeschlossen bei 6.000 / 12.000 / 20.000 | Zeit bis Ausschluss (Hände) | bek. Fälle bei 20.000 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gewinner | tag | 0,141 | 1,85 | 0,232 | 0/6 | 0/6 | 0/6 | 0/6 / 0/6 / 0/6 | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 6) | 72,5 |
+| alle | tag | 0,141 | 1,90 | 0,236 | 0/6 | 0/6 | 0/6 | 0/6 / 0/6 / 0/6 | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 6) | 92,3 |
+| keine | tag | 0,141 | – | – | 0/6 | 0/6 | 0/6 | 0/6 / 0/6 / 0/6 | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 6) | 0,0 |
+
+#### T7 Nulltypen ohne Muster
+
+| Regel | Typ | wahre Rate | ρ gemessen | s beob. | falsch belastbar | Hypothese | jemals ausgeschlossen | ausgeschlossen bei 6.000 / 12.000 / 20.000 | Zeit bis Ausschluss (Hände) | bek. Fälle bei 20.000 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gewinner | tag | 0,000 | – | 0,000 | 0/2 | 0/2 | 2/2 | 0/2 / 2/2 / 2/2 | 7.417 (Q1 7.417, Q3 7.728; KI –; n = 2) | 76,5 |
+| gewinner | fish | 0,020 | 1,33 | 0,027 | 0/2 | 0/2 | 2/2 | 0/2 / 1/2 / 2/2 | 8.448 (Q1 8.448, Q3 9.468; KI –; n = 2) | 75,0 |
+| alle | tag | 0,000 | – | 0,000 | 0/2 | 0/2 | 2/2 | 2/2 / 2/2 / 2/2 | 5.189 (Q1 5.189, Q3 5.834; KI –; n = 2) | 97,0 |
+| alle | fish | 0,020 | 2,22 | 0,044 | 0/2 | 0/2 | 2/2 | 0/2 / 1/2 / 1/2 | 9.357 (Q1 9.357, Q3 9.779; KI –; n = 2) | 103,0 |
+| keine | tag | 0,000 | – | – | 0/2 | 0/2 | 0/2 | 0/2 / 0/2 / 0/2 | n. e. (Q1 n. e., Q3 n. e.; KI –; n = 2) | 0,0 |
+| keine | fish | 0,020 | – | – | 0/2 | 0/2 | 0/2 | 0/2 / 0/2 / 0/2 | n. e. (Q1 n. e., Q3 n. e.; KI –; n = 2) | 0,0 |
+
+#### T8 Muster beginnt bei Hand 10.000
+
+| Effekt | Regel | wahre Rate vor / nach | Angabe bei Beginn | veraltete Ausschlüsse: Dauer (Hände) | erkannt nach 2.000 / 10.000 Händen | Verzögerung bis „belastbar“ (Hände nach Beginn) | Vergleich: von Beginn an, erkannt bis 10.000 |
+|---|---|---|---|---|---|---|---|
+| 0.5 | gewinner | 0,000 / 0,505 | ausgeschlossen 11, unzureichende Daten 5 | 176 (Q1 29, Q3 223; KI 26 bis 231; n = 11) | 0,00 [0,00; 0,19] (0/16) · 0,00 [0,00; 0,19] (0/16) | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 16) | 1,00 [0,91; 1,00] (40/40) |
+| 0.5 | alle | 0,000 / 0,505 | ausgeschlossen 16 | 130 (Q1 93, Q3 252; KI 93 bis 262; n = 16) | 0,00 [0,00; 0,19] (0/16) · 0,06 [0,01; 0,28] (1/16) | n. e. (Q1 n. e., Q3 n. e.; KI n. e. bis n. e.; n = 16) | 1,00 [0,91; 1,00] (40/40) |
+
+#### T11 Umfang und Rechenzeit
+
+Ausgeführt 138 von 350 geplanten Läufen; nicht ausgeführt: raster-0.85, beginn-0.85, ende.
+
+| Teil | Läufe | CPU-s | vollständig |
+|---|---|---|---|
+| beginn-0.5 | 16 | 23 | ja |
+| grenze | 6 | 10 | nein (fehlend 36, doppelt 0) |
+| null | 4 | 9 | nein (fehlend 56, doppelt 0) |
+| raster-0.15 | 17 | 26 | nein (fehlend 23, doppelt 0) |
+| raster-0.3 | 40 | 55 | ja |
+| raster-0.5 | 40 | 69 | ja |
+| raster-0.7 | 15 | 29 | nein (fehlend 25, doppelt 0) |
+| gesamt | 138 | 221 (3,7 min) | |
+
