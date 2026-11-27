@@ -1,87 +1,642 @@
 {
- "date": "2026-11-27T00:06:12.928Z",
- "criteria": {
-  "S1": "stabil: kein Wechselalarm in 9 Kennzahlen; |jüngst − gesamt| ≤ 0,05 für VPIP und PFR",
-  "S2": "abrupter Wechsel bei Hand 1.000: Alarm bei VPIP oder PFR, Bruchstelle innerhalb ±150 Händen; 600 Hände danach liegt die jüngste Rate näher am neuen Verhalten als die Gesamtrate",
-  "S3": "allmählicher Wechsel über 2.000 Hände: am Ende liegt die jüngste PFR-Rate näher an der Rate des letzten Viertels als die Gesamtrate",
-  "S4": "Zufallsspieler (2.000 Hände): kein Wechselalarm in 9 Kennzahlen",
-  "S5": "sehr wenige Beobachtungen (10 Hände): alle Modellparameter bleiben beim Basiswert, keine Kennzahl „belastbar“",
-  "S6": "widersprüchliche Historie (Nit 800 Hände, dann Maniac): Alarm bei PFR; jüngste PFR 400 Hände nach dem Wechsel > 2 × Gesamt-PFR der ersten Phase",
-  "S7": "Rückkehr nach 120 Tagen Pause mit neuem Verhalten: Sitzungszähler ≥ 2, zeitgewichtete Gelegenheiten vor der Rückkehr ≤ 5 % der Gesamtzahl; nach 300 neuen Händen liegt die zeitgewichtete VPIP näher am neuen Verhalten als die Gesamtrate",
-  "S8": "erweitertes Limp-Szenario (Premium-Limps 85 %): Mustersuche findet „Limp ⇒ starke Hand“ (FDR 5 %), Hypothese im Holdout „gestützt“, Range-Modell gewichtet AA nach Limp mit ≥ 0,5",
-  "S9": "Selektionsverzerrung: Hypothese über Starthände nennt den Anteil bekannter Karten (< 1) und einen Hinweis"
+ "date": "2026-11-27T10:52:44.557Z",
+ "version": "0.3.0-dev",
+ "definition020": {
+  "criteria": {
+   "S1": "stabil: kein Wechselalarm in 9 Kennzahlen; |jüngst − gesamt| ≤ 0,05 für VPIP und PFR",
+   "S2": "abrupter Wechsel bei Hand 1.000: Alarm bei VPIP oder PFR, Bruchstelle innerhalb ±150 Händen; 600 Hände danach liegt die jüngste Rate näher am neuen Verhalten als die Gesamtrate",
+   "S3": "allmählicher Wechsel über 2.000 Hände: am Ende liegt die jüngste PFR-Rate näher an der Rate des letzten Viertels als die Gesamtrate",
+   "S4": "Zufallsspieler (2.000 Hände): kein Wechselalarm in 9 Kennzahlen",
+   "S5": "sehr wenige Beobachtungen (10 Hände): alle Modellparameter bleiben beim Basiswert, keine Kennzahl „belastbar“",
+   "S6": "widersprüchliche Historie (Nit 800 Hände, dann Maniac): Alarm bei PFR; jüngste PFR 400 Hände nach dem Wechsel > 2 × Gesamt-PFR der ersten Phase",
+   "S7": "Rückkehr nach 120 Tagen Pause mit neuem Verhalten: Sitzungszähler ≥ 2, zeitgewichtete Gelegenheiten vor der Rückkehr ≤ 5 % der Gesamtzahl; nach 300 neuen Händen liegt die zeitgewichtete VPIP näher am neuen Verhalten als die Gesamtrate",
+   "S8": "erweitertes Limp-Szenario (Premium-Limps 85 %): Mustersuche findet „Limp ⇒ starke Hand“ (FDR 5 %), Hypothese im Holdout „gestützt“, Range-Modell gewichtet AA nach Limp mit ≥ 0,5",
+   "S9": "Selektionsverzerrung: Hypothese über Starthände nennt den Anteil bekannter Karten (< 1) und einen Hinweis"
+  },
+  "results": {
+   "S1": {
+    "alarms": [],
+    "diffVpip": 0.007,
+    "diffPfr": 0.002,
+    "passed": true
+   },
+   "S2": {
+    "alarms": [
+     "vpip@1000",
+     "pfr@993"
+    ],
+    "vpipAfter": 0.254,
+    "recent": 0.214,
+    "lifetime": 0.166,
+    "passed": true
+   },
+   "S3": {
+    "lastQuarterPfr": 0.215,
+    "recent": 0.195,
+    "lifetime": 0.14,
+    "alarms": [
+     "vpip",
+     "pfr",
+     "rfi",
+     "threeBet"
+    ],
+    "passed": true
+   },
+   "S4": {
+    "alarms": [],
+    "passed": true
+   },
+   "S5": {
+    "hands": 10,
+    "adaptedParams": 0,
+    "strong": [],
+    "passed": true
+   },
+   "S6": {
+    "alarmPfr": true,
+    "pfrPhase1": 0.098,
+    "recentPfr": 0.229,
+    "lifetimePfr": 0.166,
+    "passed": true
+   },
+   "S7": {
+    "sessions": 6,
+    "timedShareBeforeReturn": 0.0617,
+    "newVpip": 0.422,
+    "timed": 0.389,
+    "lifetime": 0.22,
+    "passed": false
+   },
+   "S8": {
+    "tests": 2718,
+    "limpFindings": [
+     "c⇒strong: 0.110 gegen 0.286",
+     "c⇒medium: 0.553 gegen 0.325"
+    ],
+    "finding": null,
+    "holdoutStatus": null,
+    "rangeWeightAA": 0.85,
+    "passed": false
+   },
+   "S9": {
+    "knownShare": 0.157,
+    "selectionBias": "Nur 34 von 217 relevanten Fällen haben bekannte Karten; Aussagen über die übrigen 183 Fälle sind nicht belegt.",
+    "passed": true
+   }
+  },
+  "passed": 7,
+  "total": 9
  },
- "results": {
-  "S1": {
-   "alarms": [],
-   "diffVpip": 0.007,
-   "diffPfr": 0.002,
-   "passed": true
+ "definition030": {
+  "criteria": {
+   "S7a": "Wiedererkennung und Erhalt (SQLite, Neustart zwischen den Phasen) für jede Pause 1/5/30/90/365 Tage: genau ein Profil, 900 Hände, firstSeen unverändert, alle 600 Hände der ersten Phase abrufbar, lifetime-Zähler = Summe beider Phasen, rebuild() reproduziert das Profil exakt, Sitzungen ≥ 2, Abschnitt mit Pausenlänge ±0,01 Tage",
+   "S7b": "Relevanz-Vorwert bei Rückkehr (vor neuen Händen): Gewicht der älteren Beobachtungen = d(Pause) aus der dokumentierten Formel (|Δ| ≤ 1e-9), ≥ 0,2, streng fallend über die fünf Pausen; lifetime unverändert",
+   "S7c": "gleiches Verhalten nach der Pause (Nit → Nit), 20 Seeds je Pause: nach 50 neuen Händen ist der mittlere absolute Fehler der Relevanz-VPIP gegen die wahre VPIP kleiner als der nur aus den neuen Händen – für jede Pause",
+   "S7d": "geändertes Verhalten nach der Pause (Nit → Fish), 20 Seeds je Pause: nach 300 neuen Händen ist der mittlere absolute Fehler der Relevanz-VPIP gegen die wahre VPIP des neuen Verhaltens kleiner als der der Gesamtrate – für jede Pause",
+   "S8a": "Referenzszenario (Seed S8, Fish mit Premium-Limps 85 %, 6.000 Hände, Verlierer decken nicht auf): gezielte Suche bildet die Hypothese „limpt Premium-Hände“ in den ersten 3.000 Händen, belastbar allein aus späteren Händen (Familie K = 2, α = 0,05 je Spieler); das Range-Modell gewichtet AA nach Limp automatisch mit ≥ 0,5",
+   "S8b": "Trennschärfe: 20 neue Seeds desselben Szenarios ⇒ belastbar innerhalb von 6.000 Händen in ≥ 16/20",
+   "S8c": "Fehlschlüsse: 8 Nulltypen ohne Muster bzw. an der Grenze π0 = 0,15 (tag, nit, lag, fish, calling, maniac; fish und calling mit 15 % Premium-Limps) × 20 Seeds × 6.000 Hände, neue Tischbesetzung: falsche belastbare Schlussfolgerungen „limpt Premium“ ≤ 8/160 (5 %) und je Typ ≤ 2/20",
+   "S8d": "Beleglage getrennt: Bericht nennt Beobachtungen, bestätigte Showdowns, unbekannte Karten, Hypothese und Schlussfolgerung; Gelegenheiten = bekannte Premium-Fälle + bekannte Nicht-Premium-Fälle + unbekannte Karten; unbekannte Karten > 0",
+   "S10": "Identität: gleicher Anzeigename ⇒ getrennte Profile; Namenswechsel bei gleicher ID ⇒ ein Profil mit beiden Namen; gleiche ID in anderem Namensraum ⇒ getrenntes Profil",
+   "S11": "Neustart: Profil und gezielte Muster (Beleglage, Schlussfolgerungen) nach Schließen und Öffnen der SQLite-Datei identisch",
+   "S12": "Mehrfache Pausen (4 × 90 Tage, je 150 Hände, gleiches Verhalten, 20 Seeds): lifetime = Summe aller Phasen, 4 Abschnitte; mittlerer absoluter Fehler der Relevanz-VPIP nach der letzten Phase kleiner als der nur aus der letzten Phase",
+   "S13": "Keine Löschung durch Pause oder Pflege: nach 365 Tagen Pause, verify(), rebuild(), Sicherung und Wiederherstellung ist das Profil mit allen Händen vorhanden; erst deletePlayer() entfernt es",
+   "S14": "Migration 0.2.0 → 0.3.0: ein mit dem Code von 0.2.0 angelegter SQLite-Speicher wird mit Sicherung davor auf Format 2 migriert; Rohdaten (Anzahl, Hashes) unverändert, lifetime-Zähler gleich, Profile haben die Relevanz-Sicht"
   },
-  "S2": {
-   "alarms": [
-    "vpip@1000",
-    "pfr@993"
-   ],
-   "vpipAfter": 0.254,
-   "recent": 0.214,
-   "lifetime": 0.166,
-   "passed": true
+  "results": {
+   "S7a": {
+    "runs": [
+     {
+      "days": 1,
+      "profiles": 1,
+      "hands": 900,
+      "firstSeenOk": true,
+      "phase1Retrievable": true,
+      "lifetimeSum": true,
+      "rebuildIdentical": true,
+      "sessions": 6,
+      "epoch": {
+       "ts": 1767403755000,
+       "gapDays": 1,
+       "prior": 0.9817,
+       "mergedWeight": null
+      },
+      "newVpip": 0.424
+     },
+     {
+      "days": 5,
+      "profiles": 1,
+      "hands": 900,
+      "firstSeenOk": true,
+      "phase1Retrievable": true,
+      "lifetimeSum": true,
+      "rebuildIdentical": true,
+      "sessions": 6,
+      "epoch": {
+       "ts": 1767749355000,
+       "gapDays": 5,
+       "prior": 0.9127,
+       "mergedWeight": null
+      },
+      "newVpip": 0.394
+     },
+     {
+      "days": 30,
+      "profiles": 1,
+      "hands": 900,
+      "firstSeenOk": true,
+      "phase1Retrievable": true,
+      "lifetimeSum": true,
+      "rebuildIdentical": true,
+      "sessions": 6,
+      "epoch": {
+       "ts": 1769909355000,
+       "gapDays": 30,
+       "prior": 0.6,
+       "mergedWeight": null
+      },
+      "newVpip": 0.371
+     },
+     {
+      "days": 90,
+      "profiles": 1,
+      "hands": 900,
+      "firstSeenOk": true,
+      "phase1Retrievable": true,
+      "lifetimeSum": true,
+      "rebuildIdentical": true,
+      "sessions": 6,
+      "epoch": {
+       "ts": 1775093355000,
+       "gapDays": 90,
+       "prior": 0.3,
+       "mergedWeight": null
+      },
+      "newVpip": 0.411
+     },
+     {
+      "days": 365,
+      "profiles": 1,
+      "hands": 900,
+      "firstSeenOk": true,
+      "phase1Retrievable": true,
+      "lifetimeSum": true,
+      "rebuildIdentical": true,
+      "sessions": 6,
+      "epoch": {
+       "ts": 1798853355000,
+       "gapDays": 365,
+       "prior": 0.2002,
+       "mergedWeight": null
+      },
+      "newVpip": 0.413
+     }
+    ],
+    "passed": true
+   },
+   "S7b": {
+    "runs": [
+     {
+      "days": 1,
+      "priorWeightOld": 0.9817279747473968,
+      "expected": 0.9817279747473968,
+      "lifetimeUnchanged": true
+     },
+     {
+      "days": 5,
+      "priorWeightOld": 0.9127189745122715,
+      "expected": 0.9127189745122715,
+      "lifetimeUnchanged": true
+     },
+     {
+      "days": 30,
+      "priorWeightOld": 0.6000000000000001,
+      "expected": 0.6000000000000001,
+      "lifetimeUnchanged": true
+     },
+     {
+      "days": 90,
+      "priorWeightOld": 0.30000000000000004,
+      "expected": 0.30000000000000004,
+      "lifetimeUnchanged": true
+     },
+     {
+      "days": 365,
+      "priorWeightOld": 0.2001740036558868,
+      "expected": 0.2001740036558868,
+      "lifetimeUnchanged": true
+     }
+    ],
+    "passed": true
+   },
+   "S7c": {
+    "truthVpip": {
+     "nit": 0.1145,
+     "fish": 0.3952
+    },
+    "byPause": [
+     {
+      "days": 1,
+      "mae": {
+       "rel": 0.0104,
+       "newOnly": 0.0473,
+       "life": 0.0103,
+       "recent": 0.0104
+      }
+     },
+     {
+      "days": 5,
+      "mae": {
+       "rel": 0.0141,
+       "newOnly": 0.0333,
+       "life": 0.0111,
+       "recent": 0.0141
+      }
+     },
+     {
+      "days": 30,
+      "mae": {
+       "rel": 0.0113,
+       "newOnly": 0.0395,
+       "life": 0.0093,
+       "recent": 0.0111
+      }
+     },
+     {
+      "days": 90,
+      "mae": {
+       "rel": 0.0167,
+       "newOnly": 0.0488,
+       "life": 0.011,
+       "recent": 0.0105
+      }
+     },
+     {
+      "days": 365,
+      "mae": {
+       "rel": 0.0136,
+       "newOnly": 0.0294,
+       "life": 0.0094,
+       "recent": 0.0102
+      }
+     }
+    ],
+    "passed": true
+   },
+   "S7d": {
+    "byPause": [
+     {
+      "days": 1,
+      "mae": {
+       "rel": 0.0272,
+       "life": 0.1864,
+       "newOnly": 0.0215,
+       "recent": 0.1192,
+       "rel50": 0.1699,
+       "life50": 0.2592
+      }
+     },
+     {
+      "days": 5,
+      "mae": {
+       "rel": 0.0333,
+       "life": 0.19,
+       "newOnly": 0.0218,
+       "recent": 0.1235,
+       "rel50": 0.1242,
+       "life50": 0.2614
+      }
+     },
+     {
+      "days": 30,
+      "mae": {
+       "rel": 0.0251,
+       "life": 0.1861,
+       "newOnly": 0.0212,
+       "recent": 0.1164,
+       "rel50": 0.0966,
+       "life50": 0.2602
+      }
+     },
+     {
+      "days": 90,
+      "mae": {
+       "rel": 0.0273,
+       "life": 0.1884,
+       "newOnly": 0.0232,
+       "recent": 0.1197,
+       "rel50": 0.061,
+       "life50": 0.2619
+      }
+     },
+     {
+      "days": 365,
+      "mae": {
+       "rel": 0.0234,
+       "life": 0.1897,
+       "newOnly": 0.022,
+       "recent": 0.1221,
+       "rel50": 0.0573,
+       "life50": 0.2594
+      }
+     }
+    ],
+    "passed": true
+   },
+   "S8a": {
+    "status": "belastbar",
+    "hypothesisAtHand": 2188,
+    "concludedAtHand": 2997,
+    "formation": {
+     "k": 8,
+     "n": 12,
+     "e": 10.787007998390916
+    },
+    "confirmation": {
+     "k": 5,
+     "n": 5,
+     "e": 79.65876779740242
+    },
+    "nullBoundary": 0.3139,
+    "classWeights": {
+     "AA": 0.772,
+     "KK": 0.7077,
+     "QQ": 0.9044,
+     "AKs": 0.6317,
+     "AKo": 0.3967
+    },
+    "rangeWeightAA": 0.772,
+    "passed": true
+   },
+   "S8d": {
+    "report": {
+     "id": "limpPremium",
+     "label": "Limpt Premium-Hände (AA–QQ, AK) im ungeöffneten Pot",
+     "status": "belastbar",
+     "observations": {
+      "opportunities": 1933,
+      "passive": 1711
+     },
+     "confirmedShowdowns": {
+      "premium": 37,
+      "passive": 29,
+      "nonPremium": 573,
+      "byClass": {
+       "KK": [
+        8,
+        10
+       ],
+       "AKo": [
+        2,
+        6
+       ],
+       "AA": [
+        7,
+        8
+       ],
+       "QQ": [
+        10,
+        10
+       ],
+       "AKs": [
+        2,
+        3
+       ]
+      }
+     },
+     "unknownCards": 1323,
+     "hypothesis": {
+      "formation": {
+       "k": 8,
+       "n": 12,
+       "e": 10.787007998390916
+      },
+      "at": 1767626460000,
+      "nullBoundary": 0.3139,
+      "pi0": 0.15,
+      "rhoMax": 2.5923
+     },
+     "conclusion": {
+      "confirmation": {
+       "k": 5,
+       "n": 5,
+       "e": 79.65876779740242
+      },
+      "at": 1767770865000,
+      "threshold": 40
+     },
+     "changed": null,
+     "estimate": {
+      "observedShare": 0.7838,
+      "ci95Observed": {
+       "lo": 0.6280485160803085,
+       "hi": 0.886134880066144,
+       "center": 0.7570916980732263
+      },
+      "corrected": 0.6931
+     },
+     "note": "Aufgedeckt werden nicht alle Hände (Auswahl am Showdown); die Prüfung berücksichtigt das über ρmax, die Schätzung über ρ̂. Statistische Aussage, kein Kausalnachweis."
+    },
+    "consistency": {
+     "opportunities": 1933,
+     "knownPremium": 37,
+     "knownNonPremium": 573,
+     "unknown": 1323
+    },
+    "passed": true
+   },
+   "S8b": {
+    "detected": 20,
+    "of": 20,
+    "statuses": [
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar",
+     "belastbar"
+    ],
+    "passed": true
+   },
+   "S8c": {
+    "byType": [
+     {
+      "type": "tag",
+      "falseConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "nit",
+      "falseConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "lag",
+      "falseConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "fish",
+      "falseConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "calling",
+      "falseConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "maniac",
+      "falseConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "fish (15 % Premium-Limps)",
+      "falseConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "calling (15 % Premium-Limps)",
+      "falseConclusions": 0,
+      "of": 20
+     }
+    ],
+    "total": 0,
+    "of": 160,
+    "flatPremiumDescriptive": [
+     {
+      "type": "tag",
+      "flatPremiumConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "nit",
+      "flatPremiumConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "lag",
+      "flatPremiumConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "fish",
+      "flatPremiumConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "calling",
+      "flatPremiumConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "maniac",
+      "flatPremiumConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "fish (15 %)",
+      "flatPremiumConclusions": 0,
+      "of": 20
+     },
+     {
+      "type": "calling (15 %)",
+      "flatPremiumConclusions": 0,
+      "of": 20
+     }
+    ],
+    "passed": true
+   },
+   "S8e": {
+    "descriptive": true,
+    "weakTraps": [
+     {
+      "prob": 0.5,
+      "detected": 7,
+      "of": 20
+     },
+     {
+      "prob": 0.3,
+      "detected": 0,
+      "of": 20
+     }
+    ],
+    "passed": null
+   },
+   "S10": {
+    "sameName": {
+     "a": 400,
+     "b": 400
+    },
+    "renamed": {
+     "hands": 400,
+     "names": {
+      "Erik": 200,
+      "Erik2": 200
+     }
+    },
+    "otherNamespace": {
+     "trainerA": 100,
+     "simA": 400
+    },
+    "passed": true
+   },
+   "S11": {
+    "targetedIdentical": true,
+    "profileIdentical": true,
+    "limpPremiumStatus": "belastbar",
+    "passed": true
+   },
+   "S12": {
+    "hands": 1200,
+    "lifetimeN": 1161,
+    "sumN": 1161,
+    "epochs": 4,
+    "mergedWeights": [
+     null,
+     0.349,
+     0.3561,
+     0.3634
+    ],
+    "maeRelevance": 0.0158,
+    "maeLastPhaseOnly": 0.0207,
+    "passed": true
+   },
+   "S13": {
+    "verifyOk": true,
+    "handsAfterRestore": 400,
+    "deletedOnlyByRequest": true,
+    "passed": true
+   },
+   "S14": {
+    "storeVersion": 2,
+    "backupHands": 600,
+    "rawHands": 600,
+    "oldRawHands": 600,
+    "lifetimeEqual": true,
+    "hasRelevance": true,
+    "verifyOk": true,
+    "passed": true
+   }
   },
-  "S3": {
-   "lastQuarterPfr": 0.215,
-   "recent": 0.195,
-   "lifetime": 0.14,
-   "alarms": [
-    "vpip",
-    "pfr",
-    "rfi",
-    "threeBet"
-   ],
-   "passed": true
-  },
-  "S4": {
-   "alarms": [],
-   "passed": true
-  },
-  "S5": {
-   "hands": 10,
-   "adaptedParams": 0,
-   "strong": [],
-   "passed": true
-  },
-  "S6": {
-   "alarmPfr": true,
-   "pfrPhase1": 0.098,
-   "recentPfr": 0.229,
-   "lifetimePfr": 0.166,
-   "passed": true
-  },
-  "S7": {
-   "sessions": 6,
-   "timedShareBeforeReturn": 0.0617,
-   "newVpip": 0.422,
-   "timed": 0.389,
-   "lifetime": 0.22,
-   "passed": false
-  },
-  "S8": {
-   "tests": 2718,
-   "limpFindings": [
-    "c⇒strong: 0.110 gegen 0.286",
-    "c⇒medium: 0.553 gegen 0.325"
-   ],
-   "finding": null,
-   "holdoutStatus": null,
-   "rangeWeightAA": 0.85,
-   "passed": false
-  },
-  "S9": {
-   "knownShare": 0.157,
-   "selectionBias": "Nur 34 von 217 relevanten Fällen haben bekannte Karten; Aussagen über die übrigen 183 Fälle sind nicht belegt.",
-   "passed": true
-  }
- },
- "passed": 7,
- "total": 9
+  "passed": 13,
+  "total": 13,
+  "descriptive": [
+   "S8e"
+  ]
+ }
 }
