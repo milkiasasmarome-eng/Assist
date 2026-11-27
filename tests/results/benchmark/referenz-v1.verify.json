@@ -1,10 +1,10 @@
 {
- "date": "2026-11-27T12:11:59.865Z",
+ "date": "2026-11-27T13:17:32.583Z",
  "verify": true,
  "reproduced": true,
- "records": 815,
- "listHash": "70f8c6c0a04458ce84e5401a3bf53d3af92bc6086a4aad3d6e65839c4245ec23",
- "manifestListHash": "70f8c6c0a04458ce84e5401a3bf53d3af92bc6086a4aad3d6e65839c4245ec23",
+ "records": 948,
+ "listHash": "f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7",
+ "manifestListHash": "f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7",
  "invalid": 0,
  "storedErrors": 0
 }

@@ -5,7 +5,7 @@
  "handsPerTable": 2000,
  "tables": 6,
  "samples": 600,
- "date": "2026-11-27T11:15:12.810Z",
+ "date": "2026-11-27T12:59:49.339Z",
  "info": {
   "engine": "pai-g-0.3.0",
   "mode": "robust",
@@ -15,69 +15,69 @@
   "calibration": null
  },
  "hands": 12000,
- "bb100": 103.37366666666665,
+ "bb100": 58.10866666666649,
  "technical": {
-  "decisions": 16073,
+  "decisions": 18302,
   "invalidDecisions": 0,
   "illegalActionAttempts": 0,
   "chipErrors": 0,
-  "adaptedDecisions": 447,
+  "adaptedDecisions": 1216,
   "decisionMs": {
-   "median": 21.2,
-   "p95": 43.73,
-   "max": 155.2
+   "median": 18.28,
+   "p95": 38.09,
+   "max": 295.7
   }
  },
  "riverCallFold": {
-  "decisions": 199,
-  "errors": 50,
-  "errorRate": 0.2513
+  "decisions": 245,
+  "errors": 57,
+  "errorRate": 0.2327
  },
  "foldAll": {
-  "n": 4751,
-  "meanPredicted": 0.465,
-  "observed": 0.2999,
-  "brier": 0.2286,
-  "raisePredicted": 0.1145,
-  "raiseObserved": 0.0808
+  "n": 8258,
+  "meanPredicted": 0.4921,
+  "observed": 0.3031,
+  "brier": 0.2471,
+  "raisePredicted": 0.1002,
+  "raiseObserved": 0.0977
  },
  "perTable": [
   {
    "table": 0,
    "lineup": "e1,e2,e3,e4,e5",
    "hands": 2000,
-   "bb100": 111.6865
+   "bb100": 98.70050000000002
   },
   {
    "table": 1,
    "lineup": "e6,e7,e8,e9,e10",
    "hands": 2000,
-   "bb100": 144.31300000000002
+   "bb100": 77.69549999999997
   },
   {
    "table": 2,
    "lineup": "e11,e12,e13,e14,e15",
    "hands": 2000,
-   "bb100": 117.24650000000001
+   "bb100": 129.21150000000003
   },
   {
    "table": 3,
    "lineup": "e1,e2,e3,e4,e5",
    "hands": 2000,
-   "bb100": 84.32850000000003
+   "bb100": 21.366000000000046
   },
   {
    "table": 4,
    "lineup": "e6,e7,e8,e9,e10",
    "hands": 2000,
-   "bb100": 96.01649999999998
+   "bb100": -19.199000000000023
   },
   {
    "table": 5,
    "lineup": "e11,e12,e13,e14,e15",
    "hands": 2000,
-   "bb100": 66.65100000000007
+   "bb100": 40.87750000000007
   }
  ],
- "seconds": 388.2
+ "seconds": 386.6
 }

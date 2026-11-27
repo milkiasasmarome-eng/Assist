@@ -1,0 +1,29 @@
+{
+ "note": "Fremdschriften der Splits test2/test2b (Modul B 0.3.0, Prüfbefund C-15). Erzeugt nachträglich aus den Schriftdateien dieses Rechners; die Bilder sind über die SHA-256 in den Manifesten festgelegt. DM Sans ist eine variable Schrift; PIL lädt ohne Achsenwahl die Standardinstanz (nicht Bold).",
+ "fonts": {
+  "schrift_dejavu": {
+   "file": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+   "sha256": "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895",
+   "pilName": [
+    "DejaVu Sans",
+    "Bold"
+   ]
+  },
+  "schrift_carlito": {
+   "file": "/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf",
+   "sha256": "bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db",
+   "pilName": [
+    "Carlito",
+    "Bold"
+   ]
+  },
+  "schrift_dmsans": {
+   "file": "/usr/share/fonts/truetype/google-fonts/ofl/dmsans/DMSans[opsz,wght].ttf",
+   "sha256": "8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d",
+   "pilName": [
+    "DM Sans",
+    "9pt Regular"
+   ]
+  }
+ }
+}

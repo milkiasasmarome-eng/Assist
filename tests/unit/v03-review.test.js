@@ -148,3 +148,14 @@ test('V3-A4 Gezielte Muster: erzwungener All-in-Call ohne Raise-Möglichkeit ist
   };
   assert.deepEqual(opportunities(hand, 2), []);
 });
+
+test('V3-K1 Kalibratoren (Nachtrag 2): isotone Blöcke mit mindestens 50 Reaktionen; nicht übernommene Modelle werden nicht verwendet', async () => {
+  const { default: D } = await import('../../src/strategy/data/fold-calibration.js');
+  const cal = activeCalibrator();
+  if (!D.adopted) { assert.equal(cal, null); return; }
+  for (const [which, m] of Object.entries(D.models)) {
+    const parts = m.method === 'isotonic-street' ? [m.all, ...Object.values(m.byStreet)] : m.method === 'isotonic' ? [m] : [];
+    for (const p of parts) assert.ok(Math.min(...p.n) >= 50, `${which}: Block mit ${Math.min(...p.n)} Reaktionen`);
+  }
+  for (const which of ['base', 'adaptive', 'adaptiveMl']) if (!D.models[which]) assert.equal(cal.predict(0.5, { street: 'flop' }, which), null, which);
+});

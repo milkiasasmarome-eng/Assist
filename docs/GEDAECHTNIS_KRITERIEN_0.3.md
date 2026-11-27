@@ -72,3 +72,20 @@ Die Kriterien stehen wörtlich in `CRITERIA_03` in `tools/memory-scenarios.js`:
 - Die Verträglichkeitsprüfung kann „unverändert“ nur langsam belegen (Occam-Faktor); nach langen Pausen zählt das alte
   Verhalten deshalb zunächst nur teilweise, bis genug neue Hände vorliegen. Das ist beabsichtigt (vorsichtig).
 - Die Schätzung je Klasse für das Range-Modell nutzt ρ̂ (Punktschätzer), die Prüfung ρmax (vorsichtig).
+
+## Nachtrag (27.11.2026, nach Prüfrunde 0.3.0, vor dem dritten Lauf)
+
+Prüfbericht A fand drei Fehler, die die Gedächtnisszenarien betreffen; die Kriterien oben bleiben **unverändert**, Verfahren und
+Prüfcode wurden korrigiert und alle Szenarien neu ausgeführt:
+
+- **A-1:** Das 40-Punkte-Gitter verfälschte den Beta-Prior für d nahe 1 (Pausen unter ≈ 5 Tagen): Gewicht alter Daten ≈ 0,88 statt
+  ≈ 0,98. Jetzt 64 Zellen mit exakter Prior-Masse (Differenz der Beta-Verteilungsfunktion) und bedingtem Zellmittel; Abweichung zu
+  numerischer Integration (scipy) ≤ 1,5·10⁻³ (Test V3-R3). Eingesetzt wird das Posterior-Mittel E[w] (keine Modellmittelung der Raten).
+- **A-4:** Erzwungene Calls ohne Raise-Möglichkeit zählten als Gelegenheit für „flat“/„limpt“. Jetzt nur Entscheidungen mit
+  Raise-Recht (Regel-Engine). Die Auswahlkalibrierung (ρ̂, ρmax, `tools/selection-calibration.js`) wurde nicht neu berechnet: Im
+  Simulator kamen solche Fälle in den Nullläufen nicht vor (Prüfer A); Restrisiko dokumentiert.
+- **A-5/A-8:** Prüfcode an den Wortlaut angepasst: S14 vergleicht die Liste (ID, Hash) vor und nach der Migration; S7a prüft
+  „lifetime = Summe“ für alle Kennzahlen und die Profilanzahl je Spieler über alle Namensräume; S7b rechnet den Erwartungswert direkt
+  aus der Formel; S12 prüft jeden Seed. Hinweis zu S8c (A-8): Der Nulltyp „fish (15 % Premium-Limps)“ hat wegen der Fish-Grundstrategie
+  einen wahren Anteil von ≈ 0,19 (> π0); seine „Fehlschlüsse“ sind daher teils richtige Funde – das Kriterium bleibt dadurch strenger.
+- **A-9:** E-Werte numerisch stabil über ln E (Entscheidungen bei E ≥ 10 bzw. 40 waren nicht betroffen).

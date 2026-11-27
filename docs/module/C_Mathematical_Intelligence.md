@@ -19,10 +19,17 @@
 | 15 | Erweiterungen | Preflop-Range-gegen-Range-Tabellen, Turn/River-Equity-Verteilungen, Multiway-Fold-Equity-Modelle, WebAssembly-Bewertung. |
 | 16 | Automatisierte Tests | `tests/unit/math.test.js` (11 Tests), `tests/reference/cross_check.py` (C3, C4, C5, C9, C10), `tests/long.js C2 C11`. |
 | 17 | Erreichte Ergebnisse | C1 ✅ 5-Karten exakt; C2 ✅ 7-Karten exakt; C3 ✅ 0 Ordnungsverletzungen gegen phevaluator (1.000.000 Hände, 4.798 Rangklassen) und treys (200.000); C4 ✅ 20 Matchups, max. Abweichung 1,1e-16; C5 ✅ 6 Multiway-Fälle, Abweichung 0; C6 ✅ Überdeckung im Band 93–97 %; C7 ✅; C8 ✅; C9 ✅; C9b (relativer Fehler in den Randbereichen); C10 ✅ 5,6e-17; C11 ✅. Aktuelle Werte im Testprotokoll. Details: [Testprotokoll](../TESTPROTOKOLL.md). |
-| 18 | Version | 0.2.0 (Entwicklungsfassung) |
+| 18 | Version | 0.3.0 (Entwicklungsfassung) |
 | 19 | Quellcode | `src/math/evaluator.js`, `equity.js`, `ranges.js`, `odds.js`, `board.js`, `statistics.js`, `data/preflop.js` (erzeugt von `tools/precompute-preflop.js`), `src/core/cards.js`, `rng.js` |
 | 20 | Für Nichtprogrammierer | Dieses Modul ist der Taschenrechner des Systems. Es weiß, welche Hand welche schlägt, und rechnet aus, wie oft eine Hand gegen andere Hände gewinnt – entweder durch Durchzählen aller möglichen Karten (exakt) oder durch sehr viele Zufallsversuche (Monte Carlo, dann mit Fehlerbalken). Damit wir uns auf die Zahlen verlassen können, wurden sie mit drei fremden Poker-Programmen und einer Statistik-Bibliothek verglichen – ohne Abweichung. |
 
 ## Änderungen in 0.2.0 (27.11.2026)
 
 Neu: Klassen-Equity-Tabelle 169×169 (`src/math/data/eq169.js`, 3.000 MC-Durchgänge je Paar, SE ≈ 0,009, Plausibilitätstest G2-15); `fisherOneSided` (einseitiger exakter hypergeometrischer Test, auch bei ungleichen Gruppen); `erfc` über `gammaQ` ohne Auslöschung (P2-N8). Offen: `betaQuantile` an den Rändern (nur Anzeige), Monte Carlo bei 4 × AK (P2-N9).
+
+## Änderungen in 0.3.0 (27.11.2026)
+
+Neu in `src/math/statistics.js`: `lnBeta`, `lnBetaBinomialKernel` (gegen scipy ≤ 2·10⁻¹⁵ relativ), `lnEValueBernoulliGreater` und
+`eValueBernoulliGreater` (Mischungs-E-Wert; numerisch stabil über den oberen Tail ohne Auslöschung, A-9; gegen scipy ≤ 4·10⁻¹² in ln E),
+`studentTQuantile` (exakt über die unvollständige Betafunktion, gegen scipy ≤ 10⁻⁹ relativ) und `tInterval` (Intervall über Cluster,
+z. B. Tische). Tests: V3-E1–E3, V3-A1–A3.

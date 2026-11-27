@@ -1,5 +1,5 @@
 {
- "date": "2026-11-27T12:12:05.284Z",
+ "date": "2026-11-27T13:05:11.146Z",
  "version": "0.3.0-dev",
  "definition020": {
   "criteria": {
@@ -113,6 +113,7 @@
       "firstSeenOk": true,
       "phase1Retrievable": true,
       "lifetimeSum": true,
+      "lifetimeSumAllStats": true,
       "rebuildIdentical": true,
       "sessions": 6,
       "epoch": {
@@ -130,6 +131,7 @@
       "firstSeenOk": true,
       "phase1Retrievable": true,
       "lifetimeSum": true,
+      "lifetimeSumAllStats": true,
       "rebuildIdentical": true,
       "sessions": 6,
       "epoch": {
@@ -147,6 +149,7 @@
       "firstSeenOk": true,
       "phase1Retrievable": true,
       "lifetimeSum": true,
+      "lifetimeSumAllStats": true,
       "rebuildIdentical": true,
       "sessions": 6,
       "epoch": {
@@ -164,6 +167,7 @@
       "firstSeenOk": true,
       "phase1Retrievable": true,
       "lifetimeSum": true,
+      "lifetimeSumAllStats": true,
       "rebuildIdentical": true,
       "sessions": 6,
       "epoch": {
@@ -181,6 +185,7 @@
       "firstSeenOk": true,
       "phase1Retrievable": true,
       "lifetimeSum": true,
+      "lifetimeSumAllStats": true,
       "rebuildIdentical": true,
       "sessions": 6,
       "epoch": {
@@ -265,7 +270,7 @@
      {
       "days": 90,
       "mae": {
-       "rel": 0.0167,
+       "rel": 0.0168,
        "newOnly": 0.0488,
        "life": 0.011,
        "recent": 0.0105
@@ -274,7 +279,7 @@
      {
       "days": 365,
       "mae": {
-       "rel": 0.0136,
+       "rel": 0.0138,
        "newOnly": 0.0294,
        "life": 0.0094,
        "recent": 0.0102
@@ -288,11 +293,11 @@
      {
       "days": 1,
       "mae": {
-       "rel": 0.0272,
+       "rel": 0.0287,
        "life": 0.1864,
        "newOnly": 0.0215,
        "recent": 0.1192,
-       "rel50": 0.1699,
+       "rel50": 0.2003,
        "life50": 0.2592
       }
      },
@@ -303,7 +308,7 @@
        "life": 0.19,
        "newOnly": 0.0218,
        "recent": 0.1235,
-       "rel50": 0.1242,
+       "rel50": 0.1348,
        "life50": 0.2614
       }
      },
@@ -314,29 +319,29 @@
        "life": 0.1861,
        "newOnly": 0.0212,
        "recent": 0.1164,
-       "rel50": 0.0966,
+       "rel50": 0.0974,
        "life50": 0.2602
       }
      },
      {
       "days": 90,
       "mae": {
-       "rel": 0.0273,
+       "rel": 0.0272,
        "life": 0.1884,
        "newOnly": 0.0232,
        "recent": 0.1197,
-       "rel50": 0.061,
+       "rel50": 0.0596,
        "life50": 0.2619
       }
      },
      {
       "days": 365,
       "mae": {
-       "rel": 0.0234,
+       "rel": 0.023,
        "life": 0.1897,
        "newOnly": 0.022,
        "recent": 0.1221,
-       "rel50": 0.0573,
+       "rel50": 0.0577,
        "life50": 0.2594
       }
      }
@@ -350,12 +355,14 @@
     "formation": {
      "k": 8,
      "n": 12,
-     "e": 10.787007998390916
+     "e": 10.787007998390916,
+     "lnE": 2.378342446877296
     },
     "confirmation": {
      "k": 5,
      "n": 5,
-     "e": 79.65876779740242
+     "e": 79.65876779740242,
+     "lnE": 4.377752109361235
     },
     "nullBoundary": 0.3139,
     "classWeights": {
@@ -409,7 +416,8 @@
       "formation": {
        "k": 8,
        "n": 12,
-       "e": 10.787007998390916
+       "e": 10.787007998390916,
+       "lnE": 2.378342446877296
       },
       "at": 1767626460000,
       "nullBoundary": 0.3139,
@@ -420,7 +428,8 @@
       "confirmation": {
        "k": 5,
        "n": 5,
-       "e": 79.65876779740242
+       "e": 79.65876779740242,
+       "lnE": 4.377752109361235
       },
       "at": 1767770865000,
       "threshold": 40
@@ -608,11 +617,13 @@
     "epochs": 4,
     "mergedWeights": [
      null,
-     0.3481,
-     0.355,
-     0.3626
+     0.3397,
+     0.3463,
+     0.3526
     ],
-    "maeRelevance": 0.0158,
+    "seedsOk": 20,
+    "of": 20,
+    "maeRelevance": 0.0159,
     "maeLastPhaseOnly": 0.0207,
     "passed": true
    },
@@ -627,14 +638,20 @@
     "backupHands": 600,
     "rawHands": 600,
     "oldRawHands": 600,
+    "hashesEqual": true,
     "lifetimeEqual": true,
     "newStatKeys": [
      "raiseVsBet",
      "raiseVsBet@BTN",
      "raiseVsBet@BB",
+     "fourBetOpener",
+     "fourBetOpener@UTG",
      "raiseVsBet@CO",
+     "fourBetOpener@CO",
+     "fourBetOpener@HJ",
      "raiseVsBet@HJ",
-     "raiseVsBet@UTG"
+     "raiseVsBet@UTG",
+     "fourBetOpener@BTN"
     ],
     "hasRelevance": true,
     "verifyOk": true,

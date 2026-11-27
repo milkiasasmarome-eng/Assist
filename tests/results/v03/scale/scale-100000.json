@@ -1,16 +1,16 @@
 {
  "n": 100000,
  "players": 5000,
- "date": "2026-11-27T11:30:32.673Z",
+ "date": "2026-11-27T13:07:09.954Z",
  "node": "v22.23.5",
- "generateSeconds": 9.8,
- "ingestSeconds": 177.8,
- "ingestHandsPerSecond": 562,
+ "generateSeconds": 10.4,
+ "ingestSeconds": 170.3,
+ "ingestHandsPerSecond": 587,
  "added": 100000,
  "outOfOrderRebuilds": 0,
  "layout": 2,
  "tableBytes": {
-  "profiles": 50782208,
+  "profiles": 51015680,
   "hands": 27717632,
   "hp_rid": 13492224,
   "hand_players": 12947456,
@@ -30,17 +30,17 @@
  },
  "profilesStored": 4800,
  "profileMs": {
-  "median": 1.506,
-  "p95": 10.344
+  "median": 2.065,
+  "p95": 7.494
  },
  "handHistoryMs": {
-  "median": 6.27,
-  "p95": 171.83
+  "median": 6.61,
+  "p95": 42.28
  },
  "verify": {
   "full": true,
   "ok": true,
-  "seconds": 188.7,
+  "seconds": 143.9,
   "hashErrors": 0,
   "invalid": 0,
   "profileMismatches": 0
@@ -52,44 +52,44 @@
   "handsRecomputed": 30000,
   "mismatches": 0,
   "indexErrors": 0,
-  "seconds": 30.5
+  "seconds": 7.9
  },
- "dbMB": 107.5,
+ "dbMB": 107.7,
  "jsonl": {
   "hands": 2000,
   "rawMB": 2.86,
   "gzipMB": 0.16,
   "ratio": 18.2,
   "roundTripOk": true,
-  "seconds": 0.49
+  "seconds": 0.35
  },
  "extrapolatedGzipMBPerMillion": 80,
- "peakRssMB": 2703,
+ "peakRssMB": 2742,
  "memoryByPhase": {
   "import": {
-   "rssMB": 2674,
-   "heapMB": 1187,
-   "peakSoFarMB": 2674
+   "rssMB": 2717,
+   "heapMB": 1201,
+   "peakSoFarMB": 2717
   },
   "nach Import": {
-   "rssMB": 2674,
-   "heapMB": 1187,
-   "peakSoFarMB": 2674
+   "rssMB": 2717,
+   "heapMB": 1201,
+   "peakSoFarMB": 2717
   },
   "Abfragen": {
-   "rssMB": 2703,
-   "heapMB": 769,
-   "peakSoFarMB": 2703
+   "rssMB": 2742,
+   "heapMB": 783,
+   "peakSoFarMB": 2742
   },
   "verify": {
-   "rssMB": 2101,
-   "heapMB": 1717,
-   "peakSoFarMB": 2703
+   "rssMB": 2194,
+   "heapMB": 1658,
+   "peakSoFarMB": 2742
   },
   "Stichprobe": {
-   "rssMB": 2104,
-   "heapMB": 1294,
-   "peakSoFarMB": 2703
+   "rssMB": 2206,
+   "heapMB": 1798,
+   "peakSoFarMB": 2742
   }
  },
  "passed": true

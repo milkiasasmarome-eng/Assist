@@ -1,9 +1,13 @@
 // Gegner-Pools 0.3.0 (festgelegt am 27.11.2026, VOR jeder Verwendung). Strikte Trennung:
 //  dev03   Entwicklung, Kalibrierungs-Anpassung, Robustheitsstudie (darf beliebig oft verwendet werden)
 //  val03   Validierung von Übernahmeentscheidungen (Kalibrator, Robustheitsregel) – nur für vorab festgelegte Vergleiche
-//  test3   abschließender Strategietest (genau ein Lauf je Variante nach dem Einfrieren). Enthält zwei Familien, die nirgends
-//          sonst vorkommen (spr, mimic), dazu eq/polar mit neuen Parametern und ParamAgent-Kombinationen, die in
-//          dev/devshift/test/test2/dev03/val03 nicht vorkommen. 8 verschiedene Besetzungen (Tisch t ⇒ Besetzung t mod 8).
+//  test3   abschließender Strategietest (genau ein Lauf je Variante nach dem Einfrieren). Enthält zwei Familien, die in
+//          keiner Strategie-Entwicklung, Kalibrierung oder Robustheitsstudie vorkommen (spr, mimic), dazu eq/polar mit neuen
+//          Parametern und ParamAgent-Kombinationen, die in dev/devshift/test/test2/dev03/val03 nicht vorkommen.
+//          Korrektur (Prüfbefund B-12): 11 Gegner sind verhaltensgleich mit Spielern der ML-Testgruppe „testNew“ von Modul F
+//          (z1, z9, z18, z33 ≡ ntspr*, z2, z8, z11, z19, z24, z30 ≡ ntmimic*, z28 ≡ ntpolar1); val03 v1/v7 ≡ nttilt0/1.
+//          Dort wurden sie nur für die ML-Abschlussbewertung verwendet, nie für Training, Auswahl oder Kalibrierung.
+//          8 verschiedene Besetzungen (Tisch t ⇒ Besetzung t mod 8).
 // Keine Spieler-ID, kein Typ-/Parametersatz kommt in zwei dieser Pools vor (Test V3-P1).
 import { familyPlayer } from '../src/sim/families.js';
 import { ParamAgent, makeParams } from '../src/sim/players.js';

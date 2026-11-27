@@ -22,3 +22,15 @@
 | 18 | Version | 0.2.0 (Entwicklungsfassung); PokerTrainer 2.1.0 auf Zweig `pai-schnittstelle` |
 | 19 | Quellcode | `src/coach/`, `app/`; PokerTrainer `assets/js/engine/pai-bridge.js`, Hooks in `assets/js/ui/app.js` |
 | 20 | Für Nichtprogrammierer | Der PokerTrainer meldet PAI jede eigene Entscheidung – nur mit dem, was man am Tisch selbst sieht. PAI rechnet unabhängig vom eingebauten Trainer-Coach, zeigt und spricht seine Empfehlung und verwirft sie sofort, wenn man schon gehandelt hat. Danach wird die tatsächliche Entscheidung bewertet; daraus entsteht eine Liste der eigenen typischen Fehler. |
+
+## Änderungen in 0.3.0 (27.11.2026)
+
+- Coach mit Standardkonfiguration 0.3.0 (`src/strategy/config.js`): Robustheitsregel, Re-Raise-Modell, validierte Fold-Kalibrierung,
+  belastbare gezielte Muster; Anzeige der Konfiguration und der tatsächlich verwendeten Muster (nur Gegner im Pot, C-12).
+- Oberfläche: Langzeitgedächtnis und aktuelle Relevanz nach Pausen (Anzahl Pausen gesamt, C-11), zeitliche Entwicklung (VPIP/PFR je
+  Abschnitt, zwischengespeichert), gezielte Muster mit Beleglage (inkrementell), technische Diagnose, Modellvergleich einschließlich
+  neuer Gegner, Stichprobenprüfung mit Versatz, Import historischer Handdaten mit Pflichtbestätigung und Pseudonymisierung,
+  Sicherung vor einer Formatmigration zum Herunterladen (C-16), Trainingshände aus Trainer-Sicherungen werden nicht übernommen (C-7).
+- Kopplung mit dem PokerTrainer: Zweig `pai-schnittstelle-2.1` auf aktuellem `main` (Entwurfs-Pull-Request), gemeinsamer E2E-Test
+  `tests/e2e-integration.mjs`.
+- Weiterhin offen: Hörtest der Sprachausgabe und Test mit einem Screenreader (nur logisch bzw. über ARIA-Attribute geprüft).

@@ -19,10 +19,19 @@
 | 15 | Erweiterungen | Property-based Tests, Mutationstests, Browser-Tests der Oberfläche. |
 | 16 | Automatisierte Tests | `npm test`, `npm run test:reference`, `npm run test:long`. |
 | 17 | Erreichte Ergebnisse | Siehe [Testprotokoll](../TESTPROTOKOLL.md) und [Qualitätsbewertung](../QUALITAET.md). |
-| 18 | Version | 0.2.0 (Entwicklungsfassung) |
+| 18 | Version | 0.3.0 (Entwicklungsfassung) |
 | 19 | Quellcode | `tests/unit/*.test.js`, `tests/reference/*`, `tests/long.js`, `tests/long-data.js`, `tests/helpers.js`, `tools/report.js`, `tools/pokertrainer-cross.cjs` |
 | 20 | Für Nichtprogrammierer | Die Qualitätskontrolle legt vorher fest, was als bestanden gilt, und prüft es dann automatisch – gegen fremde Programme, gegen von Hand nachgerechnete Fälle und mit Hunderttausenden simulierten Händen. Was nicht geprüft wurde, wird auch nicht als geprüft gemeldet. |
 
 ## Änderungen in 0.2.0 (27.11.2026)
 
 Neu: Präregistrierte strategische Validierung (`docs/STRATEGIE_VALIDIERUNG.md`, Kriterien K1–K9 vor den Testläufen festgelegt), getrennter Entwicklungs-/Test-Pool, Duplicate-Seeds; Oberflächentest `tests/e2e.mjs` (Chrome headless); zweite unabhängige Prüfung (`docs/AUDIT2.md`) mit Regressionstests; dritte Prüfrunde mit drei Prüfagenten (Strategie/Statistik, System/Sicherheit, ML/Vision); Abhängigkeitsmatrix aus dem Code (`tools/deps.js`).
+
+## Änderungen in 0.3.0 (27.11.2026)
+
+- Drei vorab festgelegte Präregistrierungen mit Nachträgen **vor** den jeweiligen Läufen (Gedächtnis, Kalibrierung, Strategie).
+- Prüfrunde 0.3.0 mit drei unabhängigen Prüfagenten (Mathematik/Statistik/Gedächtnis; Strategie/ML/Messwerkzeuge;
+  Datenbank/Vision/Oberfläche/Integration): bestätigte Befunde behoben, je Befund ein Regressionstest (`tests/unit/v03-review*.test.js`),
+  betroffene Messungen neu ausgeführt ([PRUEFRUNDE_0.3.md](../PRUEFRUNDE_0.3.md)).
+- `npm run check` führt die schnellen CI-Schritte lokal aus (Abhängigkeitsprüfung, Unit-Tests, Referenzdatensatz; L-46).
+- CI: zusätzliche Jobs „integration“ (PAI + PokerTrainer im Browser) und „scenarios“ (Gedächtnisszenarien gegen den Referenzstand 0.2.0).

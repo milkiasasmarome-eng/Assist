@@ -19,10 +19,34 @@
 | 15 | Erweiterungen | Mehrfach-Bruchpunkte (PELT), sequenzbasierte Modelle (Modul F), Korrektur des Selection Bias über Showdown-Wahrscheinlichkeiten. |
 | 16 | Automatisierte Tests | `tests/unit/patterns.test.js` (4 Tests), `tests/long.js E3 E4`. |
 | 17 | Erreichte Ergebnisse | Siehe [Testprotokoll](../TESTPROTOKOLL.md): E1 alle acht Schritte; E2 80 Fälle als unbekannt gekennzeichnet; E3 (verschärft, 200 stationäre Spieler); E4 (84 Muster-, 84 Zufallsspieler); E5; E6 Nullsimulation der Hypothesenprüfung. Verlauf: erster E4-Lauf 9/12 bzw. 6/12 (L-07), erster E3-Lauf 13 % Fehlalarme bei 60 Spielern (L-12), Hypothesenprüfung vor Korrektur 13–85 % Fehlbestätigungen (L-13). |
-| 18 | Version | 0.2.0 (Entwicklungsfassung) |
+| 18 | Version | 0.3.0 (Entwicklungsfassung) |
 | 19 | Quellcode | `src/patterns/miner.js`, `hypotheses.js`, `change.js` |
 | 20 | Für Nichtprogrammierer | Dieses Modul sucht selbstständig nach Auffälligkeiten, etwa „dieser Gegner setzt auf Flops mit drei Karten einer Farbe nie". Weil man bei sehr vielen Vergleichen immer zufällige Treffer findet, wird streng korrigiert. Eine gefundene Vermutung gilt erst als gestützt, wenn sie sich mit NEUEN Händen bestätigt. Ändert ein Gegner seine Spielweise, wird das erkannt, ohne alte Beobachtungen zu löschen. |
 
 ## Änderungen in 0.2.0 (27.11.2026)
 
 Neu: Hypothesen-Entscheidung über zeitlich ausgerichtete Fenster (beide Gruppen im selben Zeitraum) mit einseitigem exaktem Test (P2-M2); unter Drift ≤ 1,0 % „gestützt“ (Prüfskript der 2. Prüfung, 400 Läufe je Szenario). Erweitertes Limp-Szenario S8: Muster „Limp ⇒ Premium“ in 3.000 Formationshänden **nicht** gefunden (Kriterium nicht bestanden), Selektionsverzerrung wird ausgewiesen (S9).
+
+## Änderungen in 0.3.0 (27.11.2026)
+
+**Gezielte Muster (Szenario S8, `src/patterns/targeted.js`)** – für seltene, vorab benannte Muster, die die allgemeine Mustersuche
+wegen Mehrfachtests und Auswahlverzerrung nicht findet (L-25):
+
+| Schritt | Umsetzung |
+|---|---|
+| Familie | vorab festgelegt, K = 2: `limpPremium` (Premium-Hand im ungeöffneten Pot gelimpt/gecheckt statt erhöht, π0 = 0,15), `flatPremium` (gegen genau einen Raise gecallt statt 3-Bet, π0 = 0,35); Premium = AA, KK, QQ, AKs, AKo |
+| Gelegenheit | erste freiwillige Preflop-Aktion mit Raise-Recht (Regel-Engine; erzwungene All-in-Calls zählen nicht, A-4); Folds zählen nicht |
+| Trennung der Belege | Beobachtungen (Gelegenheiten), bestätigte Showdowns (Premium, aufgedeckt), unbekannte Karten (zählen nie als Beleg), Hypothesen, belastbare Schlussfolgerungen |
+| Auswahlverzerrung | passive Linien kommen häufiger zum Showdown; Nullgrenze verschoben mit ρmax aus Entwicklungsdaten (π0' = π0ρmax/(π0ρmax + 1 − π0)); Schätzung je Klasse mit ρ̂ korrigiert |
+| Mehrfachtests und fortlaufende Prüfung | E-Werte (Mischung über (p0, 1]), gültig nach jeder Hand (Ville); Hypothese ab E ≥ 10 in den Formationsdaten, belastbar nur aus **späteren** Fällen ab E ≥ K/α = 40; danach Überwachung („verändert“) |
+| Wirkung | nur belastbare Schlussfolgerungen gehen als Klassen­gewichte in das Range-Modell (Test V3-T4) |
+| Oberfläche | Beleglage je Muster, inkrementell aus den Rohdaten fortgeschrieben (`targetedIncremental`, C-6; Test V3-C6) |
+
+Ergebnisse (Gedächtnisszenarien, [Kriterien](../GEDAECHTNIS_KRITERIEN_0.3.md), `tests/results/memory-scenarios.json`): siehe
+[Testprotokoll](../TESTPROTOKOLL.md). Fehlerkontrolle unabhängig geprüft (Prüfer A: Simulation an der Grenze, belastbar 0,07 % bzw. 0,14 %,
+Schranke 2,5 %).
+
+**Bekannte Grenzen (Prüfrunde 0.3.0):** `flatPremium` hat praktisch keine Trennschärfe (erkennbar erst ab p ≈ 0,53 bei ρ̂; M-3).
+„verändert“ bedeutet, dass der beobachtete Anteil unter die verschobene Grenze fällt – nicht, dass p < π0 (M-2). Die Annahme ρ ≤ ρmax
+stützt sich auf die Postflop-Logik des Simulators; Fallensteller, die nach dem Limp bis zum Showdown durchchecken, hätten ein höheres ρ.
+Die Range-Linie „check“ (BB) übernimmt `limpPremium` nicht, obwohl BB-Checks als Beleg zählen.
