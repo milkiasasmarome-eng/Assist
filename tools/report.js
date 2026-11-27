@@ -89,7 +89,7 @@ for (const [name, file] of [['R1 (Pool test, Engine 0.2.0, 10 × 1.000 Hände)',
 }
 // ---- 0.3.0
 const ci = (c) => (c ? `[${f1(c[0])}; ${f1(c[1])}]` : '–');
-for (const [title, dir, pre] of [['## 4b. Strategischer Abschlusstest 0.3.0 (Pool `test3`, präregistriert in `docs/STRATEGIE_VALIDIERUNG_0.3.md`)', 'v03/test3', true], ['## 4c. Robustheitsstudie 0.3.0 (Pool `robstudy`, Arbeitspaket 6)', 'v03/robstudy', false]]) {
+for (const [title, dir, pre] of [['## 4b. Strategischer Abschlusstest 0.3.0 (Pool `test3`, präregistriert in `docs/STRATEGIE_VALIDIERUNG_0.3.md`)', 'v03/test3', true], ['## 4c. Robustheitsstudie 0.3.0 (Pool `robstudy`, Arbeitspaket 6)', 'v03/robstudy', false], ['## 4d. Bestätigung 0.3.1 (Pool `test4`, präregistriert in `docs/STRATEGIE_VALIDIERUNG_0.3.1.md`)', 'v03/test4', true]]) {
   const e = J(`${dir}/ergebnis.json`);
   p(title);
   p();
@@ -105,7 +105,7 @@ for (const [title, dir, pre] of [['## 4b. Strategischer Abschlusstest 0.3.0 (Poo
   for (const [k, v] of Object.entries(e.paired)) if (v) p(`| ${k} | ${f1(v.diffBb100)} | ${ci(v.ci95)} | ${v.verdict} | ${v.lineupCluster ? `${ci(v.lineupCluster.ci95)} ${v.lineupCluster.verdict}` : '–'} | ${v.byLineup.map((x) => f1(x)).join(' / ')} |`);
   p();
   if (pre && e.criteria) {
-    p(`Standard 0.3.0 nach den Regeln: **${e.standard.variant}** (Regel ${e.standard.robustRule}, ML ${e.standard.ml ? 'an' : 'aus'}).`);
+    p(e.standard.robustRule ? `Standard 0.3.0 nach den Regeln: **${e.standard.variant}** (Regel ${e.standard.robustRule}, ML ${e.standard.ml ? 'an' : 'aus'}).` : `Standard nach Regel T3: **${e.standard.variant}**.`);
     p();
     p('| Kriterium | Ergebnis |');
     p('|---|---|');

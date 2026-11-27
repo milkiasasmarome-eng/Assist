@@ -1,0 +1,5 @@
+nice -n 3 node tools/strategy-eval-03.js test4 2500 40 pai-030 tests/results/v03/test4/pai-030.json
+nice -n 3 node tools/strategy-eval-03.js test4 2500 40 pai-031 tests/results/v03/test4/pai-031.json
+nice -n 3 node tools/strategy-eval-03.js test4 2500 40 pai-020 tests/results/v03/test4/pai-020.json
+nice -n 3 node tools/strategy-eval-03.js test4 2500 40 pai-031-noml tests/results/v03/test4/pai-031-noml.json
+nice -n 3 node tools/strategy-eval-03.js test4 2500 40 tag tests/results/v03/test4/tag.json

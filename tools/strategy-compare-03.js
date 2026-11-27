@@ -70,6 +70,7 @@ for (const v of ['pai-robust', 'pai-ctx', 'pai-robust-ml', 'pai-ctx-ml']) { P(v,
 P('pai-020', 'pai-010'); P('pai-base', 'pai-020');
 // Bestätigung 0.3.1 (test4, docs/STRATEGIE_VALIDIERUNG_0.3.1.md)
 P('pai-031', 'pai-030'); P('pai-031', 'pai-020'); P('pai-030', 'pai-020'); P('pai-031-noml', 'pai-030'); P('pai-031-noml', 'pai-020');
+P('pai-031-noml', 'pai-ctx'); // Ergänzung nach T3 (beschreibend, nicht präregistriert): Wirkung der Kalibratoren ohne ML
 for (const k of Object.keys(out.paired)) if (out.paired[k] === null) delete out.paired[k];
 
 if (pool === 'test3') {

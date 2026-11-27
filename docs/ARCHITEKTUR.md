@@ -67,7 +67,7 @@ Grün = implementiert und getestet, gelb = implementiert, Kriterien nicht vollst
 | Modul | Aufgabe | Status | Dateien | Doku |
 |---|---|---|---|---|
 | A Trainingsdaten und Import | pai.hand/1, Regel-Engine, Prüfung, Adapter, JSON Lines, Pseudonymisierung, Simulator | implementiert | `src/data/*`, `src/sim/*` | [A](module/A_Trainingsdaten.md) |
-| B Computer Vision Research | Offline-Forschung auf synthetischen Renderings der eigenen Oberfläche | implementiert, 18/21 Kriterien (0.3.0), nicht freigegeben | `vision/*` | [B](module/B_Computer_Vision_Research.md) |
+| B Computer Vision Research | Offline-Forschung auf synthetischen Renderings der eigenen Oberfläche | implementiert, 19/21 Kriterien (0.3.0), nicht freigegeben | `vision/*` | [B](module/B_Computer_Vision_Research.md) |
 | C Mathematical Intelligence | Handbewertung, Kombinatorik, Ranges, Equity, Odds, Statistik | implementiert | `src/math/*` | [C](module/C_Mathematical_Intelligence.md) |
 | D Persistent Opponent Memory | Profile, Kennzahlen, zeitliche Sichten, Relevanz nach Pausen, Import historischer Daten | implementiert | `src/memory/*` | [D+I](module/D_I_Gegnergedaechtnis_Datenbank.md) |
 | E Pattern Recognition | Mustersuche, Hypothesen, Wechselerkennung, gezielte Muster (E-Werte) | implementiert | `src/patterns/*` | [E](module/E_Pattern_Recognition.md) |

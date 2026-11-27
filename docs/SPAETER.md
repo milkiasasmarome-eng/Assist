@@ -5,11 +5,12 @@ neu, Re-Raise-Modell, S7/S8, Handverlauf bei 1 Mio. Händen, Profil-Stichprobe b
 
 | Prio | Aufgabe | Modul | Hinweis |
 |---|---|---|---|
-| 1 | Freigabe: Abnahmetest durch den Nutzer (inkl. Hör- und Screenreader-Test), Bündel übertragen, Release-Tag, Pages, PokerTrainer-PR #1 übernehmen | K, H | Nutzerhandlung |
+| 1 | Freigabe: Abnahmetest durch den Nutzer (inkl. Hör- und Screenreader-Test), Release-Tag, Pages, PokerTrainer-PR #1 übernehmen | K, H | Nutzerhandlung |
+| 1 | **Strategie mindestens auf das Niveau von 0.2.0 bringen** (0.3.0: −21,4 auf `test3`, −26,1 auf `test4`): Rollen-Fold-Anteile `PRE_FOLD` aus Entwicklungsdaten schätzen, Antwort des Helden auf Re-Raises getrennt prüfen, Gleichstandsbehandlung im Zusammenspiel; jede Teiländerung Ende-zu-Ende gegen 0.2.0 auf `dev03`/`val03` (L-56, L-57), danach neuer unberührter Pool (`test3`, `test4` verbraucht) | G | wichtigster Punkt |
+| 1 | Kalibratoren `base`/`adaptive` für den Coach ohne geladene ML-Schätzung übernehmen (auf `test4` +58,6 gegenüber `pai-ctx`, beschreibend) – vorher präregistrierte Übernahmeentscheidung auf neuem Pool | G, H | Datei `fold-calibration-0.3.1-kandidat.js` liegt vor |
 | 1 | Fold-Kalibrierung für Basis- und adaptives Modell: Validierungsdaten mit ≥ 30 verschiedenen Gegnern erheben (val03 hat 10; die Gegner-Cluster-Regel war deshalb nicht erfüllbar), Kalibrierung je Gegnertyp statt Population prüfen | G | neue Präregistrierung |
 | 1 | Kalibrierungsdaten unabhängig von der gewählten Option erheben (alle Optionen bewerten, Reaktion nur für die gespielte beobachtbar ⇒ Auswahlgewichtung) | G | methodisch |
-| 1 | Langläufer (`npm run test:long`) für 0.3.0 erneut ausführen | K | in dieser Sitzung aus Zeitgründen nicht |
-| 2 | Modul B: führende Ziffer (C-8), Ziffernverwechslung in fremden Schriften (K19), Laufzeit ohne Parallellast (K11), neuer unabhängiger Split | B | weiterhin offline |
+| 2 | Modul B: führende Ziffer (C-8), Ziffernverwechslung in fremden Schriften (K19), Pot-Lesequote (K8), neuer unabhängiger Split | B | weiterhin offline |
 | 2 | Relevanzgewicht je Kennzahl beim letzten Beobachtungszeitpunkt festschreiben (A-6) | D | Profilversion + Migration |
 | 2 | `flatPremium` mit mehr Trennschärfe (z. B. getrennte Linien Call vs. Cold-Call), untere Auswahlgrenze ρmin für „verändert“ (M-2/M-3); Auswahlkalibrierung nach A-4 neu berechnen | E | neue Kriterien vorab |
 | 2 | Import beschleunigen (Kompression je Stapel, weniger Kopien) und Spitzen-RSS der vollständigen Prüfung senken | I | Messung unter Ruhe |

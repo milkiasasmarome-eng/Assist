@@ -1,0 +1,287 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test4",
+ "variant": "pai-031-noml",
+ "handsPerTable": 2500,
+ "tables": 40,
+ "samples": 600,
+ "date": "2026-11-27T19:43:24.615Z",
+ "info": {
+  "engine": "pai-g-0.3.0",
+  "mode": "robust",
+  "robustRule": "ctx",
+  "ml": null,
+  "reraise": true,
+  "calibration": "foldcal-0.3.1-kandidat-2026-11-27"
+ },
+ "hands": 100000,
+ "bb100": 111.74685999999794,
+ "technical": {
+  "decisions": 131178,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 17350,
+  "decisionMs": {
+   "median": 30.76,
+   "p95": 72.12,
+   "max": 1405.8
+  }
+ },
+ "riverCallFold": {
+  "decisions": 1461,
+  "errors": 382,
+  "errorRate": 0.2615
+ },
+ "foldAll": {
+  "n": 30664,
+  "meanPredicted": 0.3307,
+  "observed": 0.343,
+  "brier": 0.2109,
+  "raisePredicted": 0.097,
+  "raiseObserved": 0.0908
+ },
+ "perTable": [
+  {
+   "table": 0,
+   "lineup": "q1,q2,q3,q4,q5",
+   "hands": 2500,
+   "bb100": 184.5683999999999
+  },
+  {
+   "table": 1,
+   "lineup": "q6,q7,q8,q9,q10",
+   "hands": 2500,
+   "bb100": 65.36760000000002
+  },
+  {
+   "table": 2,
+   "lineup": "q11,q12,q13,q14,q15",
+   "hands": 2500,
+   "bb100": 106.89960000000002
+  },
+  {
+   "table": 3,
+   "lineup": "q16,q17,q18,q19,q20",
+   "hands": 2500,
+   "bb100": 181.47839999999994
+  },
+  {
+   "table": 4,
+   "lineup": "q21,q22,q23,q24,q25",
+   "hands": 2500,
+   "bb100": 132.9064
+  },
+  {
+   "table": 5,
+   "lineup": "q26,q27,q28,q29,q30",
+   "hands": 2500,
+   "bb100": 64.93599999999999
+  },
+  {
+   "table": 6,
+   "lineup": "q31,q32,q33,q34,q35",
+   "hands": 2500,
+   "bb100": 59.76640000000001
+  },
+  {
+   "table": 7,
+   "lineup": "q36,q37,q38,q39,q40",
+   "hands": 2500,
+   "bb100": 86.26519999999982
+  },
+  {
+   "table": 8,
+   "lineup": "q1,q2,q3,q4,q5",
+   "hands": 2500,
+   "bb100": 119.61159999999987
+  },
+  {
+   "table": 9,
+   "lineup": "q6,q7,q8,q9,q10",
+   "hands": 2500,
+   "bb100": 49.756799999999984
+  },
+  {
+   "table": 10,
+   "lineup": "q11,q12,q13,q14,q15",
+   "hands": 2500,
+   "bb100": 136.9915999999999
+  },
+  {
+   "table": 11,
+   "lineup": "q16,q17,q18,q19,q20",
+   "hands": 2500,
+   "bb100": 195.24480000000005
+  },
+  {
+   "table": 12,
+   "lineup": "q21,q22,q23,q24,q25",
+   "hands": 2500,
+   "bb100": 135.82319999999999
+  },
+  {
+   "table": 13,
+   "lineup": "q26,q27,q28,q29,q30",
+   "hands": 2500,
+   "bb100": 83.79520000000007
+  },
+  {
+   "table": 14,
+   "lineup": "q31,q32,q33,q34,q35",
+   "hands": 2500,
+   "bb100": 143.9859999999999
+  },
+  {
+   "table": 15,
+   "lineup": "q36,q37,q38,q39,q40",
+   "hands": 2500,
+   "bb100": 78.55800000000006
+  },
+  {
+   "table": 16,
+   "lineup": "q1,q2,q3,q4,q5",
+   "hands": 2500,
+   "bb100": 160.90240000000006
+  },
+  {
+   "table": 17,
+   "lineup": "q6,q7,q8,q9,q10",
+   "hands": 2500,
+   "bb100": 51.545600000000015
+  },
+  {
+   "table": 18,
+   "lineup": "q11,q12,q13,q14,q15",
+   "hands": 2500,
+   "bb100": 96.04560000000004
+  },
+  {
+   "table": 19,
+   "lineup": "q16,q17,q18,q19,q20",
+   "hands": 2500,
+   "bb100": 146.74439999999998
+  },
+  {
+   "table": 20,
+   "lineup": "q21,q22,q23,q24,q25",
+   "hands": 2500,
+   "bb100": 207.23039999999986
+  },
+  {
+   "table": 21,
+   "lineup": "q26,q27,q28,q29,q30",
+   "hands": 2500,
+   "bb100": 11.060399999999998
+  },
+  {
+   "table": 22,
+   "lineup": "q31,q32,q33,q34,q35",
+   "hands": 2500,
+   "bb100": 169.0299999999999
+  },
+  {
+   "table": 23,
+   "lineup": "q36,q37,q38,q39,q40",
+   "hands": 2500,
+   "bb100": 133.62919999999997
+  },
+  {
+   "table": 24,
+   "lineup": "q1,q2,q3,q4,q5",
+   "hands": 2500,
+   "bb100": 79.40879999999999
+  },
+  {
+   "table": 25,
+   "lineup": "q6,q7,q8,q9,q10",
+   "hands": 2500,
+   "bb100": 37.95319999999999
+  },
+  {
+   "table": 26,
+   "lineup": "q11,q12,q13,q14,q15",
+   "hands": 2500,
+   "bb100": 77.27480000000006
+  },
+  {
+   "table": 27,
+   "lineup": "q16,q17,q18,q19,q20",
+   "hands": 2500,
+   "bb100": 122.95439999999999
+  },
+  {
+   "table": 28,
+   "lineup": "q21,q22,q23,q24,q25",
+   "hands": 2500,
+   "bb100": 147.35760000000002
+  },
+  {
+   "table": 29,
+   "lineup": "q26,q27,q28,q29,q30",
+   "hands": 2500,
+   "bb100": 41.55080000000002
+  },
+  {
+   "table": 30,
+   "lineup": "q31,q32,q33,q34,q35",
+   "hands": 2500,
+   "bb100": 161.70959999999997
+  },
+  {
+   "table": 31,
+   "lineup": "q36,q37,q38,q39,q40",
+   "hands": 2500,
+   "bb100": 66.40360000000005
+  },
+  {
+   "table": 32,
+   "lineup": "q1,q2,q3,q4,q5",
+   "hands": 2500,
+   "bb100": 100.66439999999994
+  },
+  {
+   "table": 33,
+   "lineup": "q6,q7,q8,q9,q10",
+   "hands": 2500,
+   "bb100": 106.89719999999994
+  },
+  {
+   "table": 34,
+   "lineup": "q11,q12,q13,q14,q15",
+   "hands": 2500,
+   "bb100": 104.12279999999998
+  },
+  {
+   "table": 35,
+   "lineup": "q16,q17,q18,q19,q20",
+   "hands": 2500,
+   "bb100": 114.99760000000008
+  },
+  {
+   "table": 36,
+   "lineup": "q21,q22,q23,q24,q25",
+   "hands": 2500,
+   "bb100": 237.78399999999996
+  },
+  {
+   "table": 37,
+   "lineup": "q26,q27,q28,q29,q30",
+   "hands": 2500,
+   "bb100": 59.87320000000002
+  },
+  {
+   "table": 38,
+   "lineup": "q31,q32,q33,q34,q35",
+   "hands": 2500,
+   "bb100": 83.68279999999999
+  },
+  {
+   "table": 39,
+   "lineup": "q36,q37,q38,q39,q40",
+   "hands": 2500,
+   "bb100": 125.09640000000005
+  }
+ ],
+ "seconds": 4735.3
+}

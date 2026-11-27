@@ -1,4 +1,4 @@
-# Strategie-Bericht 0.3.0 – Abschlusstest `test3` und Robustheitsstudie
+# Strategie-Bericht 0.3.0 – Abschlusstest `test3`, Robustheitsstudie und Bestätigung `test4`
 
 Stand 27.11.2026. Kriterien, Pool und Auswertung wurden vor den Läufen festgelegt: [STRATEGIE_VALIDIERUNG_0.3.md](STRATEGIE_VALIDIERUNG_0.3.md)
 (mit Nachtrag 1 vor den Läufen der korrigierten Varianten). Alle Zahlen in den Tabellen stammen aus den Ergebnisdateien und werden
@@ -13,7 +13,7 @@ Spiel gegen Menschen oder starke Programme aus. Die Engine ist ein vereinfachtes
 
 - **Standard 0.3.0 nach den vorab festgelegten Regeln: `pai-ctx-ml`** (kontextabhängige Robustheitsregel `ctx`, ML-Fold-Schätzung an,
   kalibriert). Beide Übernahmeregeln waren über Tische **und** über Besetzungen erfüllt (K6, K8).
-- **Harte Kriterien bestanden:** keine ungültige Entscheidung, kein unzulässiger Aktionsversuch, kein Chip-Fehler in rund 1,2 Mio.
+- **Harte Kriterien bestanden:** keine ungültige Entscheidung, kein unzulässiger Aktionsversuch, kein Chip-Fehler in rund 1,05 Mio.
   Entscheidungen (K1); Entscheidungszeit p95 höchstens 88 ms unter Volllast (K2, Grenze 2.000 ms).
 - **Gegen den Referenz-Bot und 0.1.0 deutlich besser:** +64,7 BB/100 [46,8; 82,6] gegen `tag` (K3), positiv in 8 von 8 Besetzungen (K12);
   +74,9 [54,9; 94,9] gegen 0.1.0 (K10).
@@ -27,6 +27,9 @@ Spiel gegen Menschen oder starke Programme aus. Die Engine ist ein vereinfachtes
 - **ML (Arbeitspaket 7) mit großem Nutzen:** +96,4 BB/100 [80,3; 112,5] (`ctx`) bzw. +104,4 (`v2`) gegenüber derselben Regel ohne ML.
 - **Re-Raise-Modell (Arbeitspaket 5) gut kalibriert:** Re-Raise-Anteil vorhergesagt 0,105, beobachtet 0,110 (Standard). Die Fold-
   Vorhersage „alle folden“ bleibt **nicht kalibriert** (0,476 gegen 0,400; K9).
+- **Bestätigung auf neuem Pool `test4`** (präregistriert nach `test3`): Der Rückstand gegenüber 0.2.0 wiederholt sich (−26,1 [−40,0; −12,3]).
+  Der Kandidat 0.3.1 mit zusätzlichen Kalibratoren sagt Folds richtig vorher (0,345 gegen 0,371), spielt mit ML aber nicht besser
+  (−6,0 [−13,5; 1,4]) und wird **nicht übernommen**; ohne ML hilft er deutlich (+58,6, beschreibend). Abschnitt 7.
 
 ## 2. Durchführung
 
@@ -135,7 +138,7 @@ Basis „alle folden“: dev03 0.4921 / 0.3031, val03 0.4786 / 0.2717.
 
 **Befunde** (Intervalle mit 5 bzw. 3 Freiheitsgraden, daher breit; nur Richtungen und große Effekte sind belastbar):
 
-1. **Fold-Überschätzung ist der Haupthebel.** Mit den auf `dev03` angepassten, in 0.3.0 aber nicht übernommenen Kalibratoren
+1. **Fold-Überschätzung ist der Haupthebel ohne ML.** Mit den auf `dev03` angepassten, in 0.3.0 aber nicht übernommenen Kalibratoren
    `base`/`adaptive` steigt `pai-robust` auf `val03` um +136,0 BB/100 [102,0; 170,0]; die Vorhersage „alle folden“ sinkt von 0,479
    auf 0,315 (beobachtet 0,278). Ohne Kalibrator überschätzt das Basismodell Folds um ≈ 0,19–0,21 und blufft entsprechend zu oft.
    Die Übernahmeregel 0.3.0 verlangte ein oberes Bootstrap-Ende < 0 auch über Gegner; mit nur 10 Gegnern in `val03` lag es bei
@@ -152,11 +155,53 @@ Basis „alle folden“: dev03 0.4921 / 0.3031, val03 0.4786 / 0.2717.
    das gezeigt; sie war nicht vorgesehen (Arbeitsregel aus L-56).
 
 Diese Ablationen sind **nachträglich** und auf Daten, die bereits für Entwicklung bzw. Kalibrierungsvalidierung genutzt wurden;
-sie begründen eine Hypothese, keinen Nachweis. Der Nachweis erfolgt auf dem neuen Pool `test4` (Abschnitt 7).
+sie begründen eine Hypothese, keinen Nachweis. Geprüft wurde sie auf dem neuen Pool `test4` (Abschnitt 7): bestätigt **ohne ML**, nicht bestätigt für den Standard mit ML.
 
 ## 7. Folgerungen
 
-FOLGERUNG_PLATZHALTER
+### 7.1 Bestätigungslauf `test4` (präregistriert in [STRATEGIE_VALIDIERUNG_0.3.1.md](STRATEGIE_VALIDIERUNG_0.3.1.md))
+
+Neuer, vorher nie verwendeter Pool, 40 Tische × 2.500 Hände je Variante, Präregistrierung vor dem ersten Lauf übertragen
+(Commit `e5bfe26`). Tabellen: [STRATEGIE_BERICHT_0.3.tabellen.md](STRATEGIE_BERICHT_0.3.tabellen.md), Abschnitt `test4`.
+
+| Variante | BB/100 [95-%-KI] | „alle folden“ vorhergesagt / beobachtet |
+|---|---|---|
+| `tag` | 46,0 [31,8; 60,2] | – |
+| `pai-020` (0.2.0) | **150,4** [128,0; 172,8] | 0,414 / 0,311 |
+| `pai-030` (Standard 0.3.0) | 124,3 [106,8; 141,9] | 0,461 / 0,372 |
+| `pai-031` (Kandidat) | 118,3 [102,5; 134,1] | **0,345 / 0,371** |
+| `pai-031-noml` (Kandidat ohne ML) | 111,8 [95,4; 128,1] | 0,331 / 0,343 |
+| `pai-ctx` (0.3.0 ohne ML, Ergänzung) | 53,2 [32,4; 74,0] | 0,490 / 0,328 |
+
+| Nr. | Ergebnis |
+|---|---|
+| T1, T2 | ✅ bestanden (0 Fehler; p95 34–72 ms) |
+| T3 | `pai-031` − `pai-030` −6,0 [−13,5; 1,4], Besetzungen [−12,3; 0,2] ⇒ **nicht belegt – Standard bleibt 0.3.0**, Kandidat nicht übernommen |
+| T4 | Kandidat − 0.2.0 −32,2 [−47,2; −17,1] – schlechter |
+| T5 | 0.3.0 − 0.2.0 −26,1 [−40,0; −12,3] – schlechter (bestätigt K4 auf neuen Gegnern) |
+| T6 | Kandidat ohne ML − `tag` +65,7 [51,4; 80,1] – besser |
+| T7 | 0.3.0 − `tag` +78,3 [64,5; 92,1] – besser (bestätigt K3) |
+| T8 | Kandidat kalibriert: 0,345 gegen 0,371 (Lücke −0,025), ECE 0,034 |
+
+Ergänzung (nach T3 beschlossen, nicht präregistriert, beschreibend): `pai-031-noml` − `pai-ctx` +58,6 [40,4; 76,8] – die Kalibratoren
+verbessern das Spiel **ohne ML** auch auf neuen Gegnern deutlich (auf `val03` +136). Übernommen wird nichts, weil die präregistrierte
+Regel nur T3 als Übernahmekriterium vorsieht.
+
+### 7.2 Folgerungen
+
+1. **0.3.0 ist strategisch schwächer als 0.2.0** – auf zwei unabhängigen, unberührten Pools (−21,4 und −26,1 BB/100, beide über Tische
+   und Besetzungen „schlechter“). Das ist das wichtigste Ergebnis dieses Berichts.
+2. **Fold-Kalibrierung ist nicht die Ursache des Rückstands mit ML.** Der Kandidat sagt Folds richtig vorher (T8), entscheidet aber nicht
+   besser (T3). Bessere Vorhersage ≠ bessere Entscheidung (L-57). Der Rückstand liegt im Entscheidungsmodell selbst (Re-Raise-Antwort des
+   Helden, feste Rollen-Anteile, Gleichstandsbehandlung im Zusammenspiel); 0.2.0 gewinnt trotz schlechter kalibrierter Fold-Vorhersage.
+3. **Ohne ML sind die Kalibratoren nützlich** (+58,6 auf `test4`, +136 auf `val03`). Für den Coach ohne geladene ML-Schätzung ist das der
+   nächste präregistriert zu prüfende Schritt (Übernahme für den Rückfall ohne ML).
+4. **Arbeitspakete 5–7 haben ihre Teilziele erreicht** (Re-Raise-Vorhersage kalibriert, Regel `ctx` ohne Robustheitskosten, ML mit großem
+   Nutzen), aber zusammen nicht das Gesamtziel „stärker als 0.2.0“.
+5. **Empfehlung an den Nutzer:** 0.3.0 nicht als strategischen Ersatz für 0.2.0 freigeben. Die übrigen Verbesserungen von 0.3.0
+   (Gedächtnis, Muster, Datenbank, Import, Oberfläche, ML-Validierung) sind davon unabhängig. Nächste Entwicklung: Fold-Anteile der Rollen
+   aus Entwicklungsdaten schätzen, Antwort des Helden auf Re-Raises getrennt prüfen, jede Teiländerung Ende-zu-Ende gegen 0.2.0 auf
+   `dev03`/`val03` messen (L-56), danach ein neuer unberührter Pool (`test3` und `test4` sind verbraucht).
 
 ## 8. Grenzen
 

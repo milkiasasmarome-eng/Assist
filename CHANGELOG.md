@@ -21,11 +21,19 @@
 - **Oberfläche:** Langzeitgedächtnis und Relevanz, zeitliche Entwicklung, gezielte Muster, Diagnose, Import, Modellvergleich.
 - **PokerTrainer-Integration:** Schnittstelle auf aktuellen `main` portiert (Zweig `pai-schnittstelle-2.1`, Entwurfs-PR #1),
   gemeinsamer End-to-End-Test.
-- **Modul B:** Glyphen- und Lückenprüfung, neue unabhängige Splits `test2`/`test2b`; 18/21 Kriterien, weiterhin nicht freigegeben.
+- **Modul B:** Glyphen- und Lückenprüfung, neue unabhängige Splits `test2`/`test2b`; 19/21 Kriterien (K11 ohne Parallellast wiederholt), weiterhin nicht freigegeben.
 - **Modul J:** reproduzierbarer Offline-Referenzdatensatz `pai-referenz-v1` für System C.
 - **Prüfrunde 0.3.0** mit drei unabhängigen Prüfagenten (`docs/PRUEFRUNDE_0.3.md`): 5 hohe und 14 mittlere Befunde bestätigt,
   alle bis auf C-8 behoben, je mit Regressionstest; betroffene Messungen vollständig wiederholt.
-- **Qualitätssicherung:** `npm run check`, CI-Jobs für Integration und Szenarien, Lernprotokoll L-38–L-55.
+- **Abschlusstest `test3`** (9 Varianten × 100.000 Hände, präregistriert): Standard nach den Regeln `pai-ctx-ml` (Regel `ctx`, ML an);
+  gegen `tag` +64,7 BB/100, gegen 0.1.0 +74,9, **gegen 0.2.0 −21,4 [−37,8; −4,9]**; ohne ML unter dem Referenz-Bot. Regel `ctx`
+  besser als `v2`; Robustheitsstudie mit sechs Gegnerkategorien. Nachträgliche Ursachenanalyse auf `dev03`/`val03` (Fold-Überschätzung
+  des Basismodells, nicht übernommene Kalibratoren) und präregistrierte Bestätigung eines Kandidaten 0.3.1 auf dem neuen Pool `test4`
+  (`docs/STRATEGIE_VALIDIERUNG_0.3.1.md`): Rückstand gegenüber 0.2.0 bestätigt (−26,1), Kandidat
+  kalibriert, aber mit ML ohne Gewinn (T3 nicht belegt) ⇒ **nicht übernommen**; ohne ML +58,6 (beschreibend).
+- **Coach:** Warnung, wenn die ML-Fold-Schätzung nicht geladen ist.
+- **GitHub:** Zweige `entwicklung/0.3.0` und `referenz/v0.2.0` übertragen; CI grün.
+- **Qualitätssicherung:** `npm run check`, CI-Jobs für Integration und Szenarien, Lernprotokoll L-38–L-56.
 
 ## 0.2.0 – 27.11.2026 (Entwicklungsfassung, nicht freigegeben; Zweig `entwicklung/0.2.0`)
 

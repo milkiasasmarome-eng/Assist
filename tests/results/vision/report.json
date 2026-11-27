@@ -1,7 +1,7 @@
 {
  "format": "pai.vision.report/1",
  "module_version": "0.3.0",
- "created": "2026-11-27T13:23:42+01:00",
+ "created": "2026-11-27T21:09:54+01:00",
  "mode": "abschluss",
  "dataset": {
   "manifest": "vision/dataset/manifest-v1.json",
@@ -54,7 +54,7 @@
     "template": {
      "T": 0.00316,
      "val_nll": 0.0,
-     "train_s": 0.05,
+     "train_s": 0.02,
      "n_train": 2021,
      "n_val": 786
     },
@@ -63,14 +63,14 @@
      "val_top1": 1.0,
      "T": 0.00316,
      "val_nll": -0.0,
-     "train_s": 1.99,
+     "train_s": 1.0,
      "n_train": 2021,
      "n_val": 786
     },
     "knn": {
      "T": 0.00316,
      "val_nll": -0.0,
-     "train_s": 0.09,
+     "train_s": 0.05,
      "n_train": 2021,
      "n_val": 786
     },
@@ -80,7 +80,7 @@
     "template": {
      "T": 0.00316,
      "val_nll": 1e-05,
-     "train_s": 0.03,
+     "train_s": 0.02,
      "n_train": 2021,
      "n_val": 786
     },
@@ -89,14 +89,14 @@
      "val_top1": 1.0,
      "T": 0.00316,
      "val_nll": -0.0,
-     "train_s": 0.19,
+     "train_s": 0.09,
      "n_train": 2021,
      "n_val": 786
     },
     "knn": {
      "T": 0.00316,
      "val_nll": -0.0,
-     "train_s": 0.08,
+     "train_s": 0.04,
      "n_train": 2021,
      "n_val": 786
     },
@@ -106,7 +106,7 @@
     "template": {
      "T": 0.03415,
      "val_nll": 0.14275,
-     "train_s": 0.08,
+     "train_s": 0.03,
      "n_train": 2621,
      "n_val": 1062
     },
@@ -115,14 +115,14 @@
      "val_top1": 0.99906,
      "T": 0.63096,
      "val_nll": 0.00864,
-     "train_s": 0.69,
+     "train_s": 0.31,
      "n_train": 2621,
      "n_val": 1062
     },
     "knn": {
      "T": 0.42987,
      "val_nll": 0.02474,
-     "train_s": 0.14,
+     "train_s": 0.07,
      "n_train": 2621,
      "n_val": 1062
     },
@@ -371,9 +371,9 @@
      }
     },
     "time_ms": {
-     "median": 259.4,
-     "p95": 1123.9,
-     "mean": 367.5
+     "median": 119.6,
+     "p95": 344.5,
+     "mean": 150.1
     },
     "clean": {
      "n_face": 95,
@@ -581,9 +581,9 @@
      }
     },
     "time_ms": {
-     "median": 262.4,
-     "p95": 1120.2,
-     "mean": 368.7
+     "median": 118.5,
+     "p95": 344.5,
+     "mean": 150.1
     },
     "clean": {
      "n_face": 95,
@@ -1379,9 +1379,9 @@
      }
     },
     "time_ms": {
-     "median": 263.7,
-     "p95": 1127.2,
-     "mean": 376.7
+     "median": 122.7,
+     "p95": 348.5,
+     "mean": 154.0
     },
     "clean": {
      "n_face": 95,
@@ -1591,9 +1591,9 @@
      }
     },
     "time_ms": {
-     "median": 332.0,
-     "p95": 1311.0,
-     "mean": 469.8
+     "median": 143.3,
+     "p95": 481.5,
+     "mean": 186.6
     },
     "by_condition": {
      "aufloesung_hoch": {
@@ -2114,9 +2114,9 @@
      }
     },
     "time_ms": {
-     "median": 331.9,
-     "p95": 1313.7,
-     "mean": 469.8
+     "median": 143.2,
+     "p95": 481.4,
+     "mean": 186.6
     },
     "by_condition": {
      "aufloesung_hoch": {
@@ -2638,9 +2638,9 @@
      }
     },
     "time_ms": {
-     "median": 342.4,
-     "p95": 1315.1,
-     "mean": 482.4
+     "median": 146.4,
+     "p95": 485.2,
+     "mean": 190.0
     },
     "by_condition": {
      "aufloesung_hoch": {
@@ -3163,9 +3163,9 @@
      }
     },
     "time_ms": {
-     "median": 315.2,
-     "p95": 1672.4,
-     "mean": 508.3
+     "median": 135.0,
+     "p95": 551.7,
+     "mean": 192.1
     },
     "by_condition": {
      "aufloesung_075": {
@@ -3620,9 +3620,9 @@
      }
     },
     "time_ms": {
-     "median": 314.5,
-     "p95": 1672.5,
-     "mean": 508.2
+     "median": 135.0,
+     "p95": 551.6,
+     "mean": 192.1
     },
     "by_condition": {
      "aufloesung_075": {
@@ -4078,9 +4078,9 @@
      }
     },
     "time_ms": {
-     "median": 327.3,
-     "p95": 1680.8,
-     "mean": 516.9
+     "median": 137.8,
+     "p95": 555.6,
+     "mean": 195.8
     },
     "by_condition": {
      "aufloesung_075": {
@@ -4537,9 +4537,9 @@
      }
     },
     "time_ms": {
-     "median": 247.5,
-     "p95": 1459.1,
-     "mean": 452.6
+     "median": 125.2,
+     "p95": 655.8,
+     "mean": 200.5
     },
     "by_condition": {
      "aufloesung_075": {
@@ -5027,9 +5027,9 @@
      }
     },
     "time_ms": {
-     "median": 248.7,
-     "p95": 1456.7,
-     "mean": 452.2
+     "median": 125.2,
+     "p95": 655.7,
+     "mean": 200.5
     },
     "by_condition": {
      "aufloesung_075": {
@@ -5530,9 +5530,9 @@
      }
     },
     "time_ms": {
-     "median": 253.7,
-     "p95": 1464.5,
-     "mean": 460.2
+     "median": 129.4,
+     "p95": 659.8,
+     "mean": 204.4
     },
     "by_condition": {
      "aufloesung_075": {
@@ -5841,7 +5841,7 @@
  },
  "model": {
   "path": "tests/results/vision/tmp/model-v1.npz",
-  "sha256": "dc08c1aedd60f36301867682bc2b5fb0a08e62580ec2c414906094df3cf66a31",
+  "sha256": "70542d82cdf87d10617bca38082eeafe138c5d12c5eeda085f76cf250ad453bd",
   "size_bytes": 7874439
  },
  "resources": {
@@ -5851,37 +5851,37 @@
     2243,
     1338
    ],
-   "time_ms_traced": 1820.2,
+   "time_ms_traced": 530.4,
    "peak_mb": 85.9
   },
-  "process_max_rss_mb": 424.7,
-  "cpu_s": 305.9,
-  "wall_s": 777.9,
+  "process_max_rss_mb": 423.0,
+  "cpu_s": 300.6,
+  "wall_s": 302.5,
   "note": "Zeiten je Bild = Analyse + Entscheidung, ohne Laden des Bildes von der Festplatte; Rechner mit 2 Kernen, nice 10, parallel laufende andere Arbeiten"
  },
  "real": {
   "status": "teilweise geprüft",
-  "source_dir": "/home/claude/pokertrainer",
+  "source_dir": "/home/claude/milkiasasmarome-eng/milkiasasmarome-eng/pokertrainer",
   "images": [
    {
     "file": "tests/results/screens/desktop-tisch.png",
-    "status": "nicht geprüft (Prüfsumme weicht ab)"
+    "status": "nicht geprüft (Datei fehlt)"
    },
    {
     "file": "tests/results/screens/tablet-tisch.png",
-    "status": "nicht geprüft (Prüfsumme weicht ab)"
+    "status": "nicht geprüft (Datei fehlt)"
    },
    {
     "file": "tests/results/screens/smartphone-tisch.png",
-    "status": "nicht geprüft (Prüfsumme weicht ab)"
+    "status": "nicht geprüft (Datei fehlt)"
    },
    {
     "file": "tests/results/screens/smartphone-klein-tisch.png",
-    "status": "nicht geprüft (Prüfsumme weicht ab)"
+    "status": "nicht geprüft (Datei fehlt)"
    },
    {
     "file": "tests/results/screens/einzeldatei.png",
-    "status": "nicht geprüft (Prüfsumme weicht ab)"
+    "status": "nicht geprüft (Datei fehlt)"
    }
   ],
   "totals": {
@@ -5974,7 +5974,7 @@
    "text": "Laufzeit je Bild (gewähltes Verfahren, Standard-Testsplit): Median in ms",
    "op": "<=",
    "threshold": 300,
-   "value": 262.4,
+   "value": 118.5,
    "passed": true
   },
   {
@@ -5982,8 +5982,8 @@
    "text": "Laufzeit je Bild: 95-%-Quantil in ms",
    "op": "<=",
    "threshold": 1000,
-   "value": 1120.2,
-   "passed": false
+   "value": 344.5,
+   "passed": true
   },
   {
    "id": "K12",

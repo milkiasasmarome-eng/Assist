@@ -1,5 +1,5 @@
 {
- "date": "2026-11-27T13:20:47.655Z",
+ "date": "2026-11-27T20:12:04.483Z",
  "passed": 37,
  "total": 37,
  "checks": [
@@ -11,12 +11,12 @@
   {
    "name": "Beispielsituation berechnet",
    "ok": true,
-   "info": "{\"status\":\"angezeigt\",\"ms\":456.09999999962747,\"best\":\"Fold\"}"
+   "info": "{\"status\":\"angezeigt\",\"ms\":307,\"best\":\"Fold\"}"
   },
   {
    "name": "Latenz ≤ 2 s",
    "ok": true,
-   "info": "456 ms"
+   "info": "307 ms"
   },
   {
    "name": "ML-Fold-Schätzung standardmäßig aktiv und geladen",
@@ -26,7 +26,7 @@
   {
    "name": "Coach nutzt Standardkonfiguration 0.3.0 (Re-Raise-Modell, Kalibrierung)",
    "ok": true,
-   "info": "{\"robustRule\":\"v2\",\"reraise\":true,\"calibration\":\"foldcal-0.3.0-2026-11-27\",\"targeted\":0}"
+   "info": "{\"robustRule\":\"ctx\",\"reraise\":true,\"calibration\":\"foldcal-0.3.0-2026-11-27\",\"targeted\":0}"
   },
   {
    "name": "Hände über die Schnittstelle im Gedächtnis",
@@ -36,7 +36,7 @@
   {
    "name": "Schnittstellen-Latenz p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 94 ms, max 189 ms"
+   "info": "Median 71 ms, max 88 ms"
   },
   {
    "name": "Nach der Aktion keine „Empfehlung“ mehr für die alte Situation",
@@ -146,7 +146,7 @@
   {
    "name": "Import Trainer-Sicherung",
    "ok": true,
-   "info": "14:20:25 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
+   "info": "21:11:42 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
   },
   {
    "name": "Import Handhistorie ohne Bestätigung abgelehnt",
@@ -156,7 +156,7 @@
   {
    "name": "Import Handhistorie pseudonymisiert",
    "ok": true,
-   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 04a560361cc5"
+   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 2d4978cb4480"
   },
   {
    "name": "Integritätsprüfung",

@@ -58,7 +58,7 @@
 | K6 | pai-ctx − pai-robust (Übernahmeregel, Nachtrag 1) | 29,1 [15,4; 42,9]; Besetzungen [4,6; 53,6] ⇒ lohnt – Regel ctx wird Standard |
 | K7 | Robustheit gegen ungeprüfte Anpassung | pai-ctx − pai-adaptive: -8,7 [-21,8; 4,5] – nicht unterscheidbar; Besetzungen [-25,7; 8,4] nicht unterscheidbar<br>pai-robust − pai-adaptive: -37,8 [-56,1; -19,5] – schlechter; Besetzungen [-63,0; -12,6] schlechter |
 | K8 | ML (pai-ctx-ml − pai-ctx, Übernahmeregel) | 96,4 [80,3; 112,5]; Besetzungen [68,7; 124,2] ⇒ lohnt – ML bleibt Standard |
-| K9 | Fold-Kalibrierung des Standards (pai-ctx-ml): |vorhergesagt − beobachtet| ≤ 0,05 | 0.476 gegen 0.3999 (Lücke 0.0761) ⇒ ❌ nicht kalibriert; Brier 0.228, ECE 0.0848; Re-Raise 0.105 gegen 0.1098 |
+| K9 | Fold-Kalibrierung des Standards (pai-ctx-ml): \|vorhergesagt − beobachtet\| ≤ 0,05 | 0.476 gegen 0.3999 (Lücke 0.0761) ⇒ ❌ nicht kalibriert; Brier 0.228, ECE 0.0848; Re-Raise 0.105 gegen 0.1098 |
 | K10 | Standard − pai-010 | 74,9 [54,9; 94,9] – besser; Besetzungen [38,6; 111,2] besser |
 | K11 | River Call/Fold-Fehlerrate (beschreibend) | pai-010 – %, pai-020 23,0 %, pai-base 22,4 %, pai-adaptive 23,3 %, pai-robust 22,1 %, pai-ctx 22,0 %, pai-robust-ml 22,3 %, pai-ctx-ml 24,8 % |
 | K12 | Generalisierung über Besetzungen (Standard − tag) | 8/8 Besetzungen positiv (57,8 / 42,3 / 45,8 / 76,3 / 60,7 / 13,3 / 154,0 / 67,4); Intervall über Besetzungen [30,6; 98,8] |
@@ -101,4 +101,43 @@
 | pai-ctx-ml − pai-robust-ml | -5,0 | [-44,5; 34,6] | 38,0 | [8,4; 67,7] |
 | pai-robust-ml − pai-robust | 171,8 | [109,2; 234,4] | 112,8 | [81,2; 144,4] |
 | pai-ctx-ml − pai-ctx | 169,1 | [101,5; 236,7] | 82,6 | [56,4; 108,7] |
+
+### Bestätigung 0.3.1 auf `test4` (40 Tische × 2500 Hände, 8 Besetzungen; Auswertung 2026-11-27T19:44:42.054Z)
+
+| Variante | BB/100 | 95-%-KI über Tische | schlechtester Tisch | ungültig/unzulässig/Chip-Fehler | Zeit Median / p95 ms | „alle folden“ vorhergesagt / beobachtet | Re-Raise vorhergesagt / beobachtet |
+|---|---|---|---|---|---|---|---|
+| tag | 46,0 | [31,8; 60,2] | -47,4 | 0/0/0 | – | – | – |
+| pai-020 | 150,4 | [128,0; 172,8] | -16,4 | 0/0/0 | 24.73 / 59.49 | 0.4138 / 0.3108 | – |
+| pai-ctx | 53,2 | [32,4; 74,0] | -119,9 | 0/0/0 | 18.15 / 34.27 | 0.4896 / 0.3275 | 0.1004 / 0.1141 |
+| pai-030 | 124,3 | [106,8; 141,9] | -10,0 | 0/0/0 | 24.59 / 63.9 | 0.4607 / 0.3715 | 0.1011 / 0.1054 |
+| pai-031 | 118,3 | [102,5; 134,1] | 29,9 | 0/0/0 | 24.47 / 63.99 | 0.3454 / 0.3707 | 0.0998 / 0.0993 |
+| pai-031-noml | 111,8 | [95,4; 128,1] | 11,1 | 0/0/0 | 30.76 / 72.12 | 0.3307 / 0.343 | 0.097 / 0.0908 |
+
+| Vergleich | Differenz BB/100 | 95-%-KI über Tische | Urteil | 95-%-KI über Besetzungen | Urteil | je Besetzung |
+|---|---|---|---|---|---|---|
+| pai-020 − tag | 104,4 | [85,7; 123,2] | besser | [74,9; 133,9] | besser | 146,7 / 82,0 / 104,2 / 128,9 / 110,3 / 43,4 / 141,7 / 78,4 |
+| pai-ctx − tag | 7,2 | [-9,5; 23,8] | nicht unterscheidbar | [-17,0; 31,4] | nicht unterscheidbar | -19,1 / 34,0 / 18,9 / 32,6 / 24,3 / -50,3 / 2,2 / 14,7 |
+| pai-030 − tag | 78,3 | [64,5; 92,1] | besser | [59,8; 96,9] | besser | 90,3 / 77,5 / 82,3 / 92,8 / 89,5 / 34,7 / 102,6 / 56,9 |
+| pai-031 − tag | 72,3 | [58,4; 86,2] | besser | [56,5; 88,1] | besser | 78,5 / 72,1 / 71,9 / 84,7 / 79,7 / 45,3 / 100,7 / 45,3 |
+| pai-031-noml − tag | 65,7 | [51,4; 80,1] | besser | [44,8; 86,6] | besser | 86,3 / 29,9 / 62,8 / 52,5 / 106,4 / 45,4 / 84,6 / 58,2 |
+| pai-ctx − pai-020 | -97,3 | [-114,2; -80,4] | schlechter | [-129,4; -65,2] | schlechter | -165,8 / -47,9 / -85,2 / -96,2 / -86,0 / -93,7 / -139,6 / -63,7 |
+| pai-031 − pai-030 | -6,0 | [-13,5; 1,4] | nicht unterscheidbar | [-12,3; 0,2] | nicht unterscheidbar | -11,8 / -5,4 / -10,4 / -8,1 / -9,8 / 10,6 / -2,0 / -11,6 |
+| pai-031 − pai-020 | -32,2 | [-47,2; -17,1] | schlechter | [-50,0; -14,3] | schlechter | -68,3 / -9,8 / -32,2 / -44,1 / -30,6 / 1,9 / -41,1 / -33,0 |
+| pai-030 − pai-020 | -26,1 | [-40,0; -12,3] | schlechter | [-40,3; -11,9] | schlechter | -56,5 / -4,5 / -21,8 / -36,0 / -20,8 / -8,8 / -39,1 / -21,5 |
+| pai-031-noml − pai-030 | -12,6 | [-23,2; -2,0] | schlechter | [-31,9; 6,8] | nicht unterscheidbar | -4,0 / -47,6 / -19,5 / -40,3 / 16,9 / 10,7 / -18,1 / 1,3 |
+| pai-031-noml − pai-020 | -38,7 | [-55,4; -22,0] | schlechter | [-62,4; -15,0] | schlechter | -60,5 / -52,1 / -41,4 / -76,4 / -3,9 / 1,9 / -57,2 / -20,2 |
+| pai-031-noml − pai-ctx | 58,6 | [40,4; 76,8] | besser | [26,1; 91,0] | besser | 105,3 / -4,2 / 43,9 / 19,9 / 82,2 / 95,6 / 82,4 / 43,5 |
+
+| Nr. | Kriterium | Ergebnis |
+|---|---|---|
+| T1 | keine ungültigen Entscheidungen, Aktionsversuche, Chip-Fehler | ✅ bestanden |
+| T2 | Entscheidungszeit p95 ≤ 2.000 ms | ✅ bestanden (pai-020 59.49 ms, pai-ctx 34.27 ms, pai-030 63.9 ms, pai-031 63.99 ms, pai-031-noml 72.12 ms) |
+| T3 | pai-031 − pai-030 (Übernahmeregel) | -6,0 [-13,5; 1,4] – nicht unterscheidbar; Besetzungen [-12,3; 0,2] nicht unterscheidbar ⇒ nicht belegt – Standard bleibt 0.3.0 |
+| T4 | pai-031 − pai-020 | -32,2 [-47,2; -17,1] – schlechter; Besetzungen [-50,0; -14,3] schlechter |
+| T5 | pai-030 − pai-020 (Wiederholung K4) | -26,1 [-40,0; -12,3] – schlechter; Besetzungen [-40,3; -11,9] schlechter |
+| T6 | pai-031-noml − tag | 65,7 [51,4; 80,1] – besser; Besetzungen [44,8; 86,6] besser |
+| T7 | pai-030 − tag (Wiederholung K3); pai-031 − tag | 78,3 [64,5; 92,1] – besser; Besetzungen [59,8; 96,9] besser; 72,3 [58,4; 86,2] – besser; Besetzungen [56,5; 88,1] besser |
+| T8 | Fold-Kalibrierung pai-031: \|vorhergesagt − beobachtet\| ≤ 0,05 | 0.3454 gegen 0.3707 (Lücke -0.0253) ⇒ ✅ kalibriert; Brier 0.2064, ECE 0.0337 |
+
+**Standard nach Regel T3:** `pai-030`.
 

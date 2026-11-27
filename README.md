@@ -4,20 +4,20 @@ Analyse- und Forschungssystem für No-Limit Hold'em in **eigenen Trainings- und 
 
 > Grundsatz: keine Hilfe für fremde Pokerplattformen, keine Live-Bildschirmauslesung fremder Clients, keine Echtzeit-Empfehlungen außerhalb der eigenen Trainingsumgebung. Details: [AGENTS.md](AGENTS.md).
 
-## Stand (Version 0.2.0, Entwicklungsfassung – nicht freigegeben)
+## Stand (Version 0.3.0, Entwicklungsfassung – nicht freigegeben)
 
 | Modul | Status |
 |---|---|
-| A Trainingsdaten, Import, Simulator | ✅ implementiert; JSON Lines, Pseudonymisierung, gzip, Skalierungstests |
-| B Computer Vision Research (offline) | 🟡 implementiert, 12/14 Kriterien (Pot-Lesen nicht bestanden), nicht an den Coach gekoppelt |
-| C Mathematical Intelligence | ✅ gegen eval7, phevaluator, treys, scipy geprüft; Klassen-Equity-Tabelle 169×169 |
-| D Gegnergedächtnis, I Datenbank | ✅ SQLite, IndexedDB; Schreibsperre über Tabs und Prozesse; Szenarien über die Zeit 7/9 |
-| E Mustererkennung | ✅ Hypothesen mit zeitlich ausgerichtetem Holdout |
-| F Machine Learning | ✅ Modellvergleich nach vorab festgelegten Kriterien, Register mit Rücksetzung, aktiv: Ensemble; im Coach als Fold-Schätzung Standard (abschaltbar) |
-| G Strategie | ✅ Engine `pai-g-0.2.1` (vereinfachtes EV-Modell, Basis/adaptiv/robust, keine GTO-Lösung); präregistrierte Validierung mit 100.000 Händen je Variante gegen Simulator-Gegner: [Bericht](docs/STRATEGIE_BERICHT.md) |
-| H Coach, Oberfläche, Sprache | ✅ App `app/`, Schnittstelle `pai-events-v1` zum PokerTrainer 2.1.0 (Zweig `pai-schnittstelle`) |
-| J Benchmark-Format | ✅ `pai.benchmark/2` mit versiegeltem Entscheidungsteil |
-| K Qualitätssicherung | ✅ Unit-, Referenz-, Langzeit-, Oberflächentests; zwei unabhängige Prüfungen und eine dritte Prüfrunde |
+| A Trainingsdaten, Import, Simulator | ✅ Import historischer Daten mit Berechtigung, Prüfung je Zeile, Pseudonymisierung, Dubletten, Herkunftsprotokoll; neue Gegnerfamilien |
+| B Computer Vision Research (offline) | 🟡 19/21 Kriterien (Pot-Lesequote und Pot-Lesen in fremden Schriften nicht bestanden), nicht an den Coach gekoppelt |
+| C Mathematical Intelligence | ✅ gegen eval7, phevaluator, treys, scipy geprüft; neue Statistik (t-Intervalle, E-Werte) gegen scipy |
+| D Gegnergedächtnis, I Datenbank | ✅ Langzeitgedächtnis und Relevanz nach Pausen; SQLite-Layout 2 (1 Mio. Hände: 682 MB statt 3,1 GB); Szenarien 13/13 |
+| E Mustererkennung | ✅ gezielte Muster (seltene Premium-Limps) mit E-Werten und unabhängiger Bestätigung |
+| F Machine Learning | ✅ gegen nie verwendete Gegnergruppen validiert; neuronales Netz ohne Vorteil; aktiv `gbm-v6`, im Coach Standard |
+| G Strategie | 🟡 Engine `pai-g-0.3.0` (Re-Raise-Modell, Fold-Kalibrierung, Regel `ctx`; vereinfachtes Modell, keine GTO-Lösung); Standard `pai-ctx-ml` besser als Referenz-Bot und 0.1.0, aber auf zwei unberührten Pools **schwächer als 0.2.0** (−21 bzw. −26 BB/100): [Bericht](docs/STRATEGIE_BERICHT_0.3.md) |
+| H Coach, Oberfläche, Sprache | ✅ erweiterte Oberfläche (Relevanz, Verlauf, Muster, Modellvergleich, Diagnose, Import); Hör- und Screenreader-Test offen |
+| J Benchmark-Format | ✅ reproduzierbarer Offline-Referenzdatensatz `pai-referenz-v1` für System C |
+| K Qualitätssicherung | ✅ Präregistrierungen, Prüfrunde mit drei unabhängigen Agenten, CI auf GitHub |
 
 Ehrliche Gesamtbewertung: [docs/QUALITAET.md](docs/QUALITAET.md). Alle Zahlen: [docs/TESTPROTOKOLL.md](docs/TESTPROTOKOLL.md). Bedienung: [docs/ANLEITUNG.md](docs/ANLEITUNG.md). Kurz erklärt: [docs/EINFACH_ERKLAERT.md](docs/EINFACH_ERKLAERT.md).
 
@@ -77,4 +77,4 @@ PAI besteht aus voneinander unabhängigen Bausteinen. Der **Rechner** (Modul C) 
 
 ## Dokumentation
 
-[Anleitung](docs/ANLEITUNG.md) · [Einfach erklärt](docs/EINFACH_ERKLAERT.md) · [Architektur](docs/ARCHITEKTUR.md) · [Strategie-Validierung](docs/STRATEGIE_VALIDIERUNG.md) · [Strategie-Bericht](docs/STRATEGIE_BERICHT.md) · [Modellregister](docs/MODELLREGISTER.md) · [2. Prüfung](docs/AUDIT2.md) · [Abnahmekriterien](docs/ABNAHMEKRITERIEN.md) · [Abnahmetest](docs/ABNAHMETEST.md) · [Prüfrunde 3](docs/PRUEFRUNDE3.md) · [Module](docs/module/) · [Datenbankschema](docs/DATENBANKSCHEMA.md) · [Testprotokoll](docs/TESTPROTOKOLL.md) · [Qualität](docs/QUALITAET.md) · [Lernprotokoll](docs/LERNPROTOKOLL.md) · [Projektstand](docs/PROJEKTSTAND.md) · [Später](docs/SPAETER.md) · [Sicherheit](SECURITY.md) · [Änderungen](CHANGELOG.md)
+[Anleitung](docs/ANLEITUNG.md) · [Einfach erklärt](docs/EINFACH_ERKLAERT.md) · [Architektur](docs/ARCHITEKTUR.md) · [Strategie-Validierung 0.3](docs/STRATEGIE_VALIDIERUNG_0.3.md) · [Bestätigung 0.3.1](docs/STRATEGIE_VALIDIERUNG_0.3.1.md) · [Strategie-Bericht 0.3](docs/STRATEGIE_BERICHT_0.3.md) · [Kalibrierung](docs/KALIBRIERUNG_BERICHT_0.3.md) · [Datenbankbericht](docs/DATENBANK_BERICHT_0.3.md) · [Prüfrunde 0.3](docs/PRUEFRUNDE_0.3.md) · [Audit 0.2.0](docs/AUDIT_0.2.0.md) · [Strategie-Bericht 0.2](docs/STRATEGIE_BERICHT.md) · [Modellregister](docs/MODELLREGISTER.md) · [2. Prüfung](docs/AUDIT2.md) · [Abnahmekriterien](docs/ABNAHMEKRITERIEN.md) · [Abnahmetest](docs/ABNAHMETEST.md) · [Prüfrunde 3](docs/PRUEFRUNDE3.md) · [Module](docs/module/) · [Datenbankschema](docs/DATENBANKSCHEMA.md) · [Testprotokoll](docs/TESTPROTOKOLL.md) · [Qualität](docs/QUALITAET.md) · [Lernprotokoll](docs/LERNPROTOKOLL.md) · [Projektstand](docs/PROJEKTSTAND.md) · [Später](docs/SPAETER.md) · [Sicherheit](SECURITY.md) · [Änderungen](CHANGELOG.md)

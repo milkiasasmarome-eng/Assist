@@ -71,3 +71,9 @@ berichtet. Eine endgültige Freigabe erfordert weiterhin den Abnahmetest und die
 
 Alle Gegner sind Programme des eigenen Simulators, entworfen vom selben Entwickler. Die Kalibratoren wurden auf `dev03` angepasst;
 `test4` prüft, ob ihr Nutzen auf neuen Gegnern bestehen bleibt. Ergebnisse sagen nichts über Spiel gegen Menschen aus. Keine GTO-Lösung.
+
+## Ergebnis (nachgetragen nach dem Lauf, Kriterien unverändert)
+
+T1, T2 bestanden; T3 nicht belegt (−6,0 [−13,5; 1,4] BB/100) ⇒ Standard bleibt 0.3.0, Kandidat nicht übernommen; T4 und T5 „schlechter“
+(−32,2 bzw. −26,1); T6, T7 „besser“; T8 kalibriert. Einzelheiten: [Strategie-Bericht 0.3.0](STRATEGIE_BERICHT_0.3.md), Abschnitt 7.
+Zusätzlich (beschreibend, nach T3 beschlossen): `pai-ctx` auf `test4`.

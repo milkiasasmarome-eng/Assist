@@ -356,4 +356,14 @@ DM Sans 0 % / 0, Auflösung 0,75× 0 % / 0. Karten: unverdeckt vollständig rich
 - Weiterhin nur synthetische Renderings der eigenen Oberfläche und fünf reale Bildschirmfotos des eigenen Trainers; keine Aufnahmen
   unter Windows/macOS. Modul B bleibt **ein eigenständiges Offline-Forschungsmodul** und ist nicht an Coach, Engine oder eine
   Echtzeitausgabe gekoppelt (Abhängigkeitsmatrix: kein Import zwischen `vision/` und `src/`).
-- Status: **nicht freigegeben** (3 Kriterien nicht bestanden).
+- Status: **nicht freigegeben** (2 Kriterien nicht bestanden, siehe Lauf 3).
+
+### Lauf 3 (27.11.2026, nur Wiederholung ohne Parallellast)
+
+Derselbe Abschlusslauf (`python3 vision/evaluate.py --extra-manifest vision/dataset/manifest-test2.json,vision/dataset/manifest-test2b.json`,
+gleiche Daten, gleiche Auswahl `logreg`, keine Änderung an Code oder Schwellen) wurde ohne parallele Rechenlast wiederholt (Last ≈ 1,
+ohne `nice`), um K11 unter Ruhe zu messen. Alle Erkennungs- und Fehlerwerte sind identisch; nur die Zeiten änderten sich:
+K10 Median 262 → 118 ms, **K11 95-%-Quantil 1.120 → 345 ms (jetzt bestanden)**, größtes Bild 1.820 → 530 ms, Laufzeit 778 → 303 s.
+Ergebnis: **19 von 21 Kriterien bestanden**; weiterhin nicht bestanden: K8 (0,926 Pot richtig, Split nicht mehr unabhängig) und K19
+(1 falsch akzeptierter Pot in fremder Schrift). Der Hinweistext `resources.note` im Bericht („nice 10, parallel laufende andere
+Arbeiten“) ist im Werkzeug fest hinterlegt und trifft auf Lauf 3 nicht zu.

@@ -18,7 +18,7 @@
 | 14 | Datenschutz | Verarbeitet nur Wissen des Spielers und PAI-eigene Profile; keine personenbezogenen Live-Profile realer Spieler. |
 | 15 | Erweiterungen | Gegner-Re-Raises im Bet-Zweig; Kalibrierung der Fold-Raten auf Entwicklungsdaten; Entscheidungsregel mit Unsicherheitsschwelle gegenüber Fold; Spielbaum für Turn/River; Nutzung von Range-/Nut-Vorteil im EV. |
 | 16 | Automatisierte Tests | `tests/unit/strategy.test.js` (G2-1…17: AA/72o, Check statt Fold, Nuts, Legalität, Mehrwege, Short Stack, keine Anpassung ohne Daten bzw. aus einer Beobachtung, Determinismus, Laufzeit, Kennzeichnung, MDF-Monotonie, EQ169, Shove-Abwehr, Parameterquellen); `tests/unit/bridge.test.js` (H1–H5); `tools/strategy-eval.js` (präregistrierte Validierung). |
-| 17 | Erreichte Ergebnisse | Maßgeblicher Lauf R2c (Pool `test2`, 10 × 10.000 Hände, Engine 0.2.1): `pai-robust` − `tag` +56,7 BB/100 [43,2; 70,3]; Anpassung nützlich (+28,5 gegenüber Basis); Robustheitsregel kostet −11,4 gegenüber ungeprüfter Anpassung; ML +20,1; Fold-Vorhersage nicht kalibriert. Nur Simulator-Gegner. Einzelheiten: `docs/STRATEGIE_BERICHT.md`. |
+| 17 | Erreichte Ergebnisse | 0.3.0 (`test3`, 9 Varianten × 100.000 Hände): Standard `pai-ctx-ml` +64,7 BB/100 gegen `tag`, −21,4 [−37,8; −4,9] gegen 0.2.0; ohne ML unter `tag`; Regel `ctx` besser als `v2`; ML +96,4. Einzelheiten: `docs/STRATEGIE_BERICHT_0.3.md`. 0.2.0 (R2c, Pool `test2`): `pai-robust` − `tag` +56,7 [43,2; 70,3]; Einzelheiten `docs/STRATEGIE_BERICHT.md`. Nur Simulator-Gegner. |
 | 18 | Version | 0.3.0 (Entwicklungsfassung, nicht freigegeben) |
 | 19 | Quellcode | `src/strategy/engine.js`, `range-model.js`, `opponent-model.js`, `view.js`, `agent.js`, `ml-bridge.js`, `vslimp.js`; `src/math/data/eq169.js` (`tools/precompute-eq169.js`) |
 | 20 | Für Nichtprogrammierer | Für jede mögliche Aktion rechnet PAI aus, was sie im Schnitt bringt: einmal mit allgemeinen Annahmen über Gegner, einmal mit dem, was über genau diesen Gegner bekannt ist. Die Anpassung an den Gegner wird nur übernommen, wenn sie auch bei vorsichtiger Auslegung der Daten besser ist – eine einzelne auffällige Beobachtung genügt nie. Das Ergebnis ist eine begründete Schätzung, keine perfekte Strategie. |
@@ -46,7 +46,8 @@ Simulationsgegner, keine aus Daten geschätzten Werte.
 
 **Fold-Kalibrierung (Arbeitspaket 4).** Schnittstelle `foldCalibration`; ein Kalibrator wird je Gegner nur angewandt, wenn er
 validiert wurde, und nur für Gegner, deren Vorhersage tatsächlich angepasst ist (Profilparameter bzw. ML-Wert; sonst Basis-Kalibrator –
-Prüfbefund B-1). Stand: nur „adaptiv mit ML“ übernommen ([Bericht](../KALIBRIERUNG_BERICHT_0.3.md)).
+Prüfbefund B-1). Stand 0.3.0: nur „adaptiv mit ML“ übernommen ([Bericht](../KALIBRIERUNG_BERICHT_0.3.md)); Kandidat 0.3.1 mit
+`base`/`adaptive`: `src/strategy/data/fold-calibration-0.3.1-kandidat.js` (nur Varianten `pai-031*`, Übernahme nach Regel T3).
 
 **Robustheitsregeln (Arbeitspaket 6).** `v2` (0.2.0: Vorteil unter Mittel und beiden Grenzvarianten > Mindestschwelle und > 2 SE) und
 `ctx` (Vorteil ~ Normal(g, σ) mit σ aus der größeren Abweichung zu den Grenzvarianten und der Monte-Carlo-Unsicherheit; Anpassung, wenn
@@ -56,6 +57,15 @@ einer Pause, und mindestens eine Grenzvariante positiv ist – B-3). Standard na
 
 **Validierung:** präregistrierter Abschlusstest auf dem neuen Pool `test3` (8 Besetzungen, zwei nie verwendete Gegnerfamilien,
 40 × 2.500 Hände je Variante) und Robustheitsstudie mit sechs Gegnerkategorien: [Strategie-Bericht 0.3.0](../STRATEGIE_BERICHT_0.3.md).
+
+**Ergebnisse 0.3.0 (`test3`, 27.11.2026):** Standard nach den Regeln `pai-ctx-ml` (K6 und K8 „lohnt“): 111,0 BB/100 [91,5; 130,3];
+gegen `tag` +64,7 [46,8; 82,6] (8/8 Besetzungen positiv), gegen 0.1.0 +74,9, **gegen 0.2.0 −21,4 [−37,8; −4,9] (schlechter)**.
+Ohne ML schwach (`pai-robust` −14,6, `pai-base` −93,0 BB/100), weil die Fold-Wahrscheinlichkeit des Basismodells um ≈ 0,2 überschätzt
+wird und der Basis-Kalibrator nicht übernommen war. Regel `ctx` besser als `v2` (+29,1 ohne, +21,1 mit ML) und ohne messbare Kosten
+gegenüber ungeprüfter Anpassung. Re-Raise-Vorhersage kalibriert (0,105 / 0,110), „alle folden“ nicht (0,476 / 0,400). K1, K2 bestanden.
+Nachträgliche Ursachenanalyse (nur `dev03`/`val03`) und Bestätigungslauf des Kandidaten 0.3.1 (Kalibratoren `base`/`adaptive`) auf dem
+neuen Pool `test4`: [Strategie-Bericht 0.3.0](../STRATEGIE_BERICHT_0.3.md), Abschnitte 6 und 7; Präregistrierung
+[STRATEGIE_VALIDIERUNG_0.3.1.md](../STRATEGIE_VALIDIERUNG_0.3.1.md).
 
 **Bekannte Schwachstellen (Stand 0.3.0):** weiterhin keine Spielbaumsuche für spätere Straßen (nur Equity Realization), Re-Raise-Größen
 fest, Antwort des Helden auf Re-Raises auf denselben Stichproben bestimmt wie der EV (leicht optimistisch), Klassengewichte gezielter

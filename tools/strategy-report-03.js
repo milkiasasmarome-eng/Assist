@@ -46,7 +46,7 @@ if (t3) {
   row('K6', 'pai-ctx − pai-robust (Übernahmeregel, Nachtrag 1)', `${f1(C.K6.diff)} ${ci(C.K6.ci95)}; Besetzungen ${C.K6.lineupCluster ? ci(C.K6.lineupCluster.ci95) : '–'} ⇒ ${C.K6.decision}`);
   row('K7', 'Robustheit gegen ungeprüfte Anpassung', Object.entries(C.K7).map(([k, x]) => `${k}: ${pk(x)}`).join('<br>'));
   row('K8', `ML (${C.K8.comparison}, Übernahmeregel)`, `${f1(C.K8.diff)} ${ci(C.K8.ci95)}; Besetzungen ${C.K8.lineupCluster ? ci(C.K8.lineupCluster.ci95) : '–'} ⇒ ${C.K8.decision}`);
-  row('K9', `Fold-Kalibrierung des Standards (${C.K9.variant}): |vorhergesagt − beobachtet| ≤ 0,05`, `${C.K9.meanPredicted} gegen ${C.K9.observed} (Lücke ${C.K9.gap}) ⇒ ${C.K9.calibrated ? '✅ kalibriert' : '❌ nicht kalibriert'}; Brier ${C.K9.brier}, ECE ${C.K9.ece}; Re-Raise ${C.K9.raisePredicted} gegen ${C.K9.raiseObserved}`);
+  row('K9', `Fold-Kalibrierung des Standards (${C.K9.variant}): \\|vorhergesagt − beobachtet\\| ≤ 0,05`, `${C.K9.meanPredicted} gegen ${C.K9.observed} (Lücke ${C.K9.gap}) ⇒ ${C.K9.calibrated ? '✅ kalibriert' : '❌ nicht kalibriert'}; Brier ${C.K9.brier}, ECE ${C.K9.ece}; Re-Raise ${C.K9.raisePredicted} gegen ${C.K9.raiseObserved}`);
   row('K10', `Standard − pai-010`, pk(C.K10));
   row('K11', 'River Call/Fold-Fehlerrate (beschreibend)', Object.entries(C.K11).map(([k, v]) => `${k} ${v ? f1(v.errorRate * 100) : '–'} %`).join(', '));
   row('K12', 'Generalisierung über Besetzungen (Standard − tag)', C.K12 ? `${C.K12.positiveLineups}/${C.K12.of} Besetzungen positiv (${C.K12.byLineup.map(f1).join(' / ')}); Intervall über Besetzungen ${C.K12.lineupCluster ? ci(C.K12.lineupCluster.ci95) : '–'}` : '–');
@@ -80,6 +80,34 @@ if (rs) {
     for (const k of pairs) { const [a, b] = k.split(' − '); if (!raw[a] || !raw[b]) continue; const e = phase(a, b, 0, EARLY), l = phase(a, b, EARLY, H); p(`| ${k} | ${f1(e.mean)} | ${ci(e.ci95)} | ${f1(l.mean)} | ${ci(l.ci95)} |`); }
     p();
   }
+}
+const t4 = J('test4/ergebnis.json');
+if (t4) {
+  p(`### Bestätigung 0.3.1 auf \`test4\` (${t4.tables} Tische × ${t4.handsPerTable} Hände, ${t4.lineups} Besetzungen; Auswertung ${t4.date})`);
+  p();
+  p('| Variante | BB/100 | 95-%-KI über Tische | schlechtester Tisch | ungültig/unzulässig/Chip-Fehler | Zeit Median / p95 ms | „alle folden“ vorhergesagt / beobachtet | Re-Raise vorhergesagt / beobachtet |');
+  p('|---|---|---|---|---|---|---|---|');
+  for (const [k, v] of Object.entries(t4.variants)) { const t = v.technical, fa = v.foldAll; p(`| ${k} | ${f1(v.bb100)} | ${ci(v.ci95)} | ${f1(v.worstTable)} | ${t.invalidDecisions}/${t.illegalActionAttempts}/${t.chipErrors} | ${t.decisionMs ? `${t.decisionMs.median} / ${t.decisionMs.p95}` : '–'} | ${fa ? `${fa.meanPredicted} / ${fa.observed}` : '–'} | ${fa && fa.raisePredicted != null ? `${fa.raisePredicted} / ${fa.raiseObserved}` : '–'} |`); }
+  p();
+  p('| Vergleich | Differenz BB/100 | 95-%-KI über Tische | Urteil | 95-%-KI über Besetzungen | Urteil | je Besetzung |');
+  p('|---|---|---|---|---|---|---|');
+  for (const [k, v] of Object.entries(t4.paired)) if (v) p(`| ${k} | ${f1(v.diffBb100)} | ${ci(v.ci95)} | ${v.verdict} | ${v.lineupCluster ? ci(v.lineupCluster.ci95) : '–'} | ${v.lineupCluster ? v.lineupCluster.verdict : '–'} | ${v.byLineup.map(f1).join(' / ')} |`);
+  p();
+  const C = t4.criteria;
+  const pk = (x) => (x && !x.missing ? `${f1(x.diff)} ${ci(x.ci95)} – ${x.verdict}${x.lineupCluster ? `; Besetzungen ${ci(x.lineupCluster.ci95)} ${x.lineupCluster.verdict}` : ''}` : 'nicht berechenbar');
+  p('| Nr. | Kriterium | Ergebnis |');
+  p('|---|---|---|');
+  p(`| T1 | keine ungültigen Entscheidungen, Aktionsversuche, Chip-Fehler | ${C.T1.passed ? '✅ bestanden' : '❌ nicht bestanden'} |`);
+  p(`| T2 | Entscheidungszeit p95 ≤ 2.000 ms | ${C.T2.passed ? '✅ bestanden' : '❌ nicht bestanden'} (${Object.entries(C.T2.p95).map(([k, v]) => `${k} ${v} ms`).join(', ')}) |`);
+  p(`| T3 | ${C.T3.comparison} (Übernahmeregel) | ${pk(C.T3)} ⇒ ${C.T3.decision} |`);
+  p(`| T4 | ${C.T4.comparison} | ${pk(C.T4)} |`);
+  p(`| T5 | ${C.T5.comparison} | ${pk(C.T5)} |`);
+  p(`| T6 | ${C.T6.comparison} | ${pk(C.T6)} |`);
+  p(`| T7 | ${C.T7.comparison}; pai-031 − tag | ${pk(C.T7)}; ${pk(C.T7.alsoCandidate)} |`);
+  p(`| T8 | Fold-Kalibrierung ${C.T8.variant}: \\|vorhergesagt − beobachtet\\| ≤ 0,05 | ${C.T8.meanPredicted} gegen ${C.T8.observed} (Lücke ${C.T8.gap}) ⇒ ${C.T8.calibrated ? '✅ kalibriert' : '❌ nicht kalibriert'}; Brier ${C.T8.brier}, ECE ${C.T8.ece} |`);
+  p();
+  p(`**Standard nach Regel T3:** \`${t4.standard.variant}\`.`);
+  p();
 }
 writeFileSync(new URL('../docs/STRATEGIE_BERICHT_0.3.tabellen.md', import.meta.url), L.join('\n') + '\n');
 console.log('docs/STRATEGIE_BERICHT_0.3.tabellen.md geschrieben');
