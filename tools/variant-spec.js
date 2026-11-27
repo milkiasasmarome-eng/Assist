@@ -55,3 +55,23 @@ export async function buildVariant(name, { seed, samples }) {
   const info = { engine: E.ENGINE_VERSION, spec: o, features, mode: o.mode, robustRule: o.rule, ml: ml ? ml.version : null, reraise: o.rr === '1', targeted: o.tgt === '1', calibration: foldCalibration ? foldCalibration.version : null };
   return { agent, info };
 }
+
+/**
+ * Varianten aus der Konfiguration (src/strategy/config.js): pai-040 = STANDARD (mit ML), pai-040-noml = FALLBACK (ohne ML),
+ * pai-040-base = FALLBACK im Basismodus (mathematische Basisstrategie ohne Anpassung), pai-040-adaptive = STANDARD ohne
+ * Robustheitsprüfung. Kalibrator: calibrationFile der Konfiguration (Datei unter src/strategy/data/) bzw. keiner.
+ */
+export async function configVariant(name, { seed, samples }) {
+  const C = await import('../src/strategy/config.js');
+  const base = name === 'pai-040' || name === 'pai-040-adaptive' ? C.STANDARD : name === 'pai-040-noml' || name === 'pai-040-base' ? C.FALLBACK : null;
+  if (!base) throw new Error(`Unbekannte Variante ${name}`);
+  const mode = name === 'pai-040-base' ? 'base' : name === 'pai-040-adaptive' ? 'adaptive' : base.mode;
+  const spec = [`f=${base.features.ties === 'v021' && !base.features.preRoles && !base.features.relevance ? '021' : '030'}`,
+    `ties=${base.features.ties}`, `roles=${base.features.preRoles ? 1 : 0}`, `rel=${base.features.relevance ? 1 : 0}`, `rr=${base.reraise ? 1 : 0}`,
+    `rule=${base.robustRule}`, `mode=${mode}`, `tgt=${base.targeted ? 1 : 0}`,
+    `ml=${base.ml ? (base.mlModel === 'gbm-v6' ? 'gbm' : base.mlModel === 'ensemble-v8' ? 'ens8' : base.mlModel) : 'none'}`,
+    `cal=${base.calibrationFile || '0'}`].join(',');
+  const b = await buildVariant(`x:${spec}`, { seed, samples });
+  b.info = { ...b.info, config: base.id, variant: name, spec };
+  return b;
+}

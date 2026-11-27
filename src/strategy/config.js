@@ -8,6 +8,12 @@
 // Der Rückfall ohne ML ist in 0.3.0 die Variante pai-ctx (in test3 schwächer als der Referenz-Bot) – wird in 0.4.0 ersetzt.
 import { FEATURES_030 } from './engine.js';
 
+/** Standard 0.3.0 (eingefroren, Referenz für Vergleiche; Variante "pai-030" in tools/strategy-eval-03.js). */
+export const STANDARD_030 = Object.freeze({
+  id: 'pai-ctx-ml', label: 'Standard 0.3.0 (Engine 0.3.0, Regel ctx, ML gbm-v6, kalibriert)', validated: 'test3 (K6, K8)',
+  mode: 'robust', robustRule: 'ctx', ml: true, mlModel: 'gbm-v6', reraise: true, foldCalibration: true, targeted: true,
+  features: FEATURES_030, calibrationFile: null,
+});
 export const STANDARD = Object.freeze({
   id: 'pai-ctx-ml', label: 'Standard 0.3.0 (Engine 0.3.0, Regel ctx, ML gbm-v6, kalibriert)', validated: 'test3 (K6, K8)',
   mode: 'robust', robustRule: 'ctx', ml: true, mlModel: 'gbm-v6', reraise: true, foldCalibration: true, targeted: true,

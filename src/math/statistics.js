@@ -290,6 +290,13 @@ export function studentTQuantile(p, df) {
   return Math.sqrt(df * (1 / x - 1));
 }
 
+/** Obere Schwanzwahrscheinlichkeit P(T > t) der Student-t-Verteilung (einseitiger p-Wert), exakt über betaInc. */
+export function studentTUpperTail(t, df) {
+  if (!(df > 0) || !Number.isFinite(t)) throw new RangeError('studentTUpperTail: df > 0, t endlich');
+  const half = 0.5 * betaInc(df / (df + t * t), df / 2, 0.5);
+  return t >= 0 ? half : 1 - half;
+}
+
 /** Zweiseitiges t-Intervall für den Mittelwert unabhängiger Werte (z. B. ein Wert je Tisch = Cluster). */
 export function tInterval(xs, level = 0.95) {
   const n = xs.length;

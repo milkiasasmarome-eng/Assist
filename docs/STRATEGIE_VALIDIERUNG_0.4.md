@@ -29,10 +29,12 @@ VARIANTEN_TABELLE
 
 ## Statistische Testplanung
 
-Streuung gepaarter Tischdifferenzen aus den Entwicklungsläufen 0.4.0 (`dev03`, 2.000 Hände je Tisch): SD 22–47 BB/100 je nach
+Streuung gepaarter Tischdifferenzen aus den Entwicklungsläufen 0.4.0 (`dev03`, 2.000 Hände je Tisch): SD 22–61 BB/100 je nach
 Nähe der Varianten (nahe Varianten ≈ 22–30). Mit 50 Tischen (t, 49 Freiheitsgrade) ergibt sich eine halbe Intervallbreite von
-≈ 6–13 BB/100. Für die Nichtunterlegenheit mit Grenze −10 BB/100 hat der Test bei einem wahren Unterschied von 0 und SD 25 eine
-Trennschärfe von ≈ 92 %, bei SD 30 ≈ 82 %.
+≈ 6–13 BB/100. Trennschärfe der Nichtunterlegenheit (Grenze −10, einseitig α = 0,025; bei sehr deutlichem H2 entspricht Holm für H1
+α = 0,025, sonst 0,0125): wahrer Unterschied 0 und SD 22 ⇒ ≈ 89 % (α = 0,0125: ≈ 80 %); SD 30 ⇒ ≈ 66 % (≈ 54 %); wahrer
+Unterschied −4 und SD 22 ⇒ ≈ 47 %. Ist die Strategie von `pai-040` mit `pai-020` identisch, ist die Differenz je Tisch 0 und H1 sicher
+belegt – das wird dann ausdrücklich so berichtet.
 
 ## Hypothesen und Entscheidungsregeln (konfirmatorisch)
 
@@ -40,11 +42,14 @@ Trennschärfe von ≈ 92 %, bei SD 30 ≈ 82 %.
 |---|---|---|
 | H1 | **Nichtunterlegenheit gegenüber 0.2.0:** `pai-040` − `pai-020` > −10 BB/100 | einseitiger t-Test von H0: Δ ≤ −10 über 50 Tische; gleichwertig: untere Grenze des zweiseitigen 95-%-Intervalls > −10 |
 | H2 | **Validierter Rückfall ohne ML:** `pai-040-noml` − `tag` > 0 | einseitiger t-Test von H0: Δ ≤ 0 über 50 Tische |
-| H3 | **Verbesserung gegenüber 0.3.0:** `pai-040` − `pai-030` > 0 | einseitiger t-Test von H0: Δ ≤ 0 über 50 Tische |
 
-Korrektur für multiple Vergleiche: **Holm-Verfahren** über H1–H3 bei familienweitem α = 0,025 (einseitig). Eine Hypothese gilt als
-belegt, wenn sie nach Holm abgelehnt wird; zusätzlich wird für jede Hypothese das Intervall über die 10 Besetzungen berichtet
-(Bestätigung, kein eigenes Kriterium).
+Korrektur für multiple Vergleiche: **Holm-Verfahren** über die freigaberelevante Familie H1, H2 bei familienweitem α = 0,025
+(einseitig). Eine Hypothese gilt als belegt, wenn sie nach Holm abgelehnt wird; zusätzlich wird für jede Hypothese das Intervall über
+die 10 Besetzungen berichtet (Bestätigung, kein eigenes Kriterium).
+
+**Sekundär (nicht in der Familie, unkorrigiert, keine Entscheidung):** H3 Verbesserung gegenüber 0.3.0, `pai-040` − `pai-030` > 0
+(einseitiger t-Test). H3 wurde bewusst nicht in die Familie aufgenommen, damit die Trennschärfe von H1 nicht sinkt; das Ergebnis wird
+mit unkorrigiertem p-Wert berichtet.
 
 **Begründung der Nichtunterlegenheitsgrenze (10 BB/100):** rund 10 % des Vorsprungs von 0.2.0 vor dem Referenz-Bot in `test3`/`test4`
 (86–104 BB/100), deutlich kleiner als jede in den Ablationen gefundene schädliche Einzelkomponente (Re-Raise-Modell −53, exakte

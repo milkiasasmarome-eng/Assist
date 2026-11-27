@@ -75,6 +75,12 @@ async function makeHero(seed) {
     info = { engine: ENGINE_VERSION, ml: ml.version, root: ROOT020 };
     return new PaiAgent({ mode: 'robust', selfId: 'hero', samples: SAMPLES, seed, log: true, ml });
   }
+  if (variant.startsWith('pai-040')) { // Standard 0.4.0 und Varianten vollständig aus src/strategy/config.js (eingefroren vor test5)
+    const { configVariant } = await import('./variant-spec.js');
+    const b = await configVariant(variant, { seed, samples: SAMPLES });
+    info = b.info;
+    return b.agent;
+  }
   if (variant.startsWith('x:')) { // Ablationen/Kandidaten 0.4.0 (tools/variant-spec.js)
     const { buildVariant } = await import('./variant-spec.js');
     const b = await buildVariant(variant, { seed, samples: SAMPLES });
@@ -85,7 +91,7 @@ async function makeHero(seed) {
   const { ENGINE_VERSION } = await import('../src/strategy/engine.js');
   const { STANDARD } = await import('../src/strategy/config.js');
   let mode, ml = null, robustRule = 'v2', useMl = false;
-  if (variant === 'pai-030') { mode = STANDARD.mode; robustRule = STANDARD.robustRule; useMl = STANDARD.ml; }
+  if (variant === 'pai-030') { const S = (await import('../src/strategy/config.js')).STANDARD_030; mode = S.mode; robustRule = S.robustRule; useMl = S.ml; }
   else if (variant === 'pai-031' || variant === 'pai-031-noml') { mode = 'robust'; robustRule = 'ctx'; useMl = variant === 'pai-031'; }
   else {
     mode = variant.includes('base') ? 'base' : variant.includes('adaptive') ? 'adaptive' : 'robust';
@@ -99,8 +105,8 @@ async function makeHero(seed) {
   }
   let foldCalibration = null;
   let reraise = process.env.PAI_RERAISE !== '0';
-  if (variant === 'pai-030') reraise = STANDARD.reraise !== false; // Standard 0.3.0 vollständig aus config.js
-  if (variant === 'pai-030' ? STANDARD.foldCalibration : process.env.PAI_CAL !== '0') {
+  if (variant === 'pai-030') reraise = true; // Standard 0.3.0 (STANDARD_030 in config.js, eingefroren)
+  if (variant === 'pai-030' ? true : process.env.PAI_CAL !== '0') {
     const cal = await import('../src/strategy/calibration.js');
     foldCalibration = cal.activeCalibrator();
   }
