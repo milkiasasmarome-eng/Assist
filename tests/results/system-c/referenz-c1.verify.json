@@ -1,0 +1,10 @@
+{
+ "date": "2026-11-27T23:08:44.315Z",
+ "verify": true,
+ "reproduced": true,
+ "cases": 1470,
+ "sealListHash": "933cef1154014a80f356dc46589724a04933260bf61738add564130453e6abc7",
+ "manifestSealListHash": "933cef1154014a80f356dc46589724a04933260bf61738add564130453e6abc7",
+ "storedSealsValid": 1470,
+ "storedFindings": 0
+}
