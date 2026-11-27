@@ -1,0 +1,2 @@
+nice -n 3 node tools/strategy-eval-03.js robstudy 1500 18 pai-robust-ml tests/results/v03/robstudy/pai-robust-ml.json
+nice -n 3 node tools/strategy-eval-03.js robstudy 1500 18 pai-ctx-ml tests/results/v03/robstudy/pai-ctx-ml.json

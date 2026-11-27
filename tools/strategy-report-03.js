@@ -58,22 +58,26 @@ if (rs) {
   p(`### Robustheitsstudie (\`robstudy\`, ${rs.tables} Tische × ${rs.handsPerTable} Hände, ${rs.lineups} Kategorien à ${rs.tables / rs.lineups} Tische)`);
   p();
   const cats = ROBSTUDY_CATEGORIES;
-  const pairs = ['pai-ctx − pai-robust', 'pai-robust − pai-adaptive', 'pai-ctx − pai-adaptive', 'pai-robust − pai-base', 'pai-adaptive − pai-base', 'pai-ctx − pai-base'];
+  const pairs = ['pai-ctx − pai-robust', 'pai-robust − pai-adaptive', 'pai-ctx − pai-adaptive', 'pai-robust − pai-base', 'pai-adaptive − pai-base', 'pai-ctx − pai-base', 'pai-ctx-ml − pai-robust-ml', 'pai-robust-ml − pai-robust', 'pai-ctx-ml − pai-ctx'];
+  p('| Variante | BB/100 | 95-%-KI über Tische | „alle folden“ vorhergesagt / beobachtet |');
+  p('|---|---|---|---|');
+  for (const [k, v] of Object.entries(rs.variants)) p(`| ${k} | ${f1(v.bb100)} | ${ci(v.ci95)} | ${v.foldAll ? `${v.foldAll.meanPredicted} / ${v.foldAll.observed}` : '–'} |`);
+  p();
   p(`| Vergleich | gesamt BB/100 | 95-%-KI Tische | ${cats.join(' | ')} |`);
   p(`|---|---|---|${cats.map(() => '---').join('|')}|`);
   for (const k of pairs) { const v = rs.paired[k]; if (v) p(`| ${k} | ${f1(v.diffBb100)} | ${ci(v.ci95)} | ${v.byLineup.map(f1).join(' | ')} |`); }
   p();
   // wenige Beobachtungen: erste 300 Hände je Tisch gegen den Rest (aus den Rohreihen)
   const raw = {};
-  for (const v of ['pai-base', 'pai-adaptive', 'pai-robust', 'pai-ctx']) { const f = R(`robstudy/${v}.raw.json`); if (existsSync(f)) raw[v] = JSON.parse(readFileSync(f, 'utf8')); }
+  for (const v of ['pai-base', 'pai-adaptive', 'pai-robust', 'pai-ctx', 'pai-robust-ml', 'pai-ctx-ml']) { const f = R(`robstudy/${v}.raw.json`); if (existsSync(f)) raw[v] = JSON.parse(readFileSync(f, 'utf8')); }
   const H = rs.handsPerTable, T = rs.tables, EARLY = 300;
   const phase = (a, b, from, to) => { const xs = []; for (let t = 0; t < T; t++) { let s = 0; for (let i = t * H + from; i < t * H + to; i++) s += raw[a][i] - raw[b][i]; xs.push((s / (to - from)) * 100); } return tInterval(xs); };
-  if (Object.keys(raw).length === 4) {
+  if (['pai-base', 'pai-adaptive', 'pai-robust', 'pai-ctx'].every((v) => raw[v])) {
     p(`**Wenige Beobachtungen:** gepaarte Differenz in den ersten ${EARLY} Händen je Tisch gegen die übrigen ${H - EARLY} (Intervall über ${T} Tische):`);
     p();
     p('| Vergleich | Hände 1–300 | 95-%-KI | Hände 301–1.500 | 95-%-KI |');
     p('|---|---|---|---|---|');
-    for (const k of pairs) { const [a, b] = k.split(' − '); const e = phase(a, b, 0, EARLY), l = phase(a, b, EARLY, H); p(`| ${k} | ${f1(e.mean)} | ${ci(e.ci95)} | ${f1(l.mean)} | ${ci(l.ci95)} |`); }
+    for (const k of pairs) { const [a, b] = k.split(' − '); if (!raw[a] || !raw[b]) continue; const e = phase(a, b, 0, EARLY), l = phase(a, b, EARLY, H); p(`| ${k} | ${f1(e.mean)} | ${ci(e.ci95)} | ${f1(l.mean)} | ${ci(l.ci95)} |`); }
     p();
   }
 }
