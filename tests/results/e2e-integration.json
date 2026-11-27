@@ -1,5 +1,5 @@
 {
- "date": "2026-11-27T11:58:11.697Z",
+ "date": "2026-11-27T13:23:15.050Z",
  "trainer": {
   "dir": "/home/claude/pokertrainer"
  },
@@ -9,7 +9,7 @@
   {
    "name": "Kopplung: Entscheidungen, Aktionen und Hände kommen in PAI an",
    "ok": true,
-   "info": "{\"sent\":{\"dec\":34,\"acted\":34,\"hands\":12},\"pai\":{\"decisions\":34,\"graded\":34,\"hands\":12,\"lat\":{\"n\":25,\"median\":83.70000000018626,\"p95\":338.5,\"max\":355,\"withinTarget\":1},\"rejected\":[]}}"
+   "info": "{\"sent\":{\"dec\":34,\"acted\":34,\"hands\":12},\"pai\":{\"decisions\":34,\"graded\":34,\"hands\":12,\"lat\":{\"n\":26,\"median\":124.5,\"p95\":303.69999999925494,\"max\":1801.2000000011176,\"withinTarget\":1},\"rejected\":[]}}"
   },
   {
    "name": "Nachbewertung je eigener Aktion",
@@ -24,7 +24,7 @@
   {
    "name": "Antwortzeit p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 84 ms, p95 339 ms"
+   "info": "Median 125 ms, p95 304 ms"
   },
   {
    "name": "Entscheidungsereignis: genau die beobachtbaren Felder",

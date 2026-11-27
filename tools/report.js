@@ -87,26 +87,58 @@ for (const [name, file] of [['R1 (Pool test, Engine 0.2.0, 10 × 1.000 Hände)',
     p();
   }
 }
+// ---- 0.3.0
+const ci = (c) => (c ? `[${f1(c[0])}; ${f1(c[1])}]` : '–');
+for (const [title, dir, pre] of [['## 4b. Strategischer Abschlusstest 0.3.0 (Pool `test3`, präregistriert in `docs/STRATEGIE_VALIDIERUNG_0.3.md`)', 'v03/test3', true], ['## 4c. Robustheitsstudie 0.3.0 (Pool `robstudy`, Arbeitspaket 6)', 'v03/robstudy', false]]) {
+  const e = J(`${dir}/ergebnis.json`);
+  p(title);
+  p();
+  if (!e) { p('Nicht ausgeführt.'); p(); continue; }
+  p(`Auswertung \`tools/strategy-compare-03.js\`, ${e.date || ''}. Primär: Intervall über Tische (t); sekundär: über Besetzungen bzw. Kategorien.`);
+  p();
+  p('| Variante | BB/100 | 95-%-KI (Tische) | schlechtester Tisch | Entscheidungen | ungültig | unzulässig | Chip-Fehler | angepasst | ms Median / p95 | Fold vorhergesagt / beobachtet |');
+  p('|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const [k, v] of Object.entries(e.variants)) { const t = v.technical; p(`| ${k} | ${f1(v.bb100)} | ${ci(v.ci95)} | ${f1(v.worstTable)} | ${t.decisions} | ${t.invalidDecisions} | ${t.illegalActionAttempts} | ${t.chipErrors} | ${t.adaptedDecisions} | ${t.decisionMs ? `${t.decisionMs.median} / ${t.decisionMs.p95}` : '–'} | ${v.foldAll ? `${v.foldAll.meanPredicted} / ${v.foldAll.observed}` : '–'} |`); }
+  p();
+  p('| Vergleich | Differenz BB/100 | 95-%-KI Tische | Urteil | 95-%-KI Besetzungen | je Besetzung/Kategorie |');
+  p('|---|---|---|---|---|---|');
+  for (const [k, v] of Object.entries(e.paired)) if (v) p(`| ${k} | ${f1(v.diffBb100)} | ${ci(v.ci95)} | ${v.verdict} | ${v.lineupCluster ? `${ci(v.lineupCluster.ci95)} ${v.lineupCluster.verdict}` : '–'} | ${v.byLineup.map((x) => f1(x)).join(' / ')} |`);
+  p();
+  if (pre && e.criteria) {
+    p(`Standard 0.3.0 nach den Regeln: **${e.standard.variant}** (Regel ${e.standard.robustRule}, ML ${e.standard.ml ? 'an' : 'aus'}).`);
+    p();
+    p('| Kriterium | Ergebnis |');
+    p('|---|---|');
+    for (const [k, v] of Object.entries(e.criteria)) p(`| ${k} | ${JSON.stringify(v).replace(/\|/g, '/').slice(0, 500)} |`);
+    p();
+  }
+}
 const ms = J('memory-scenarios.json');
 p('## 5. Gegnergedächtnis über die Zeit (`tools/memory-scenarios.js`)');
 p();
-if (ms) {
-  p(`${ms.passed}/${ms.total} bestanden, ${ms.date}.`);
+if (ms && ms.definition030) {
+  p(`Lauf ${ms.date}, Version ${ms.version}. Definitionen 0.3.0 (\`docs/GEDAECHTNIS_KRITERIEN_0.3.md\`): ${ms.definition030.passed}/${ms.definition030.total}; Definitionen 0.2.0: ${ms.definition020.passed}/${ms.definition020.total}.`);
   p();
-  p('| Szenario | Kriterium (vorab festgelegt) | Ergebnis | Messwerte |');
-  p('|---|---|---|---|');
-  for (const [k, v] of Object.entries(ms.results)) { const { passed, ...rest } = v; p(`| ${k} | ${ms.criteria[k]} | ${mark(passed)} | ${JSON.stringify(rest).replace(/\|/g, '/').slice(0, 400)} |`); }
+  for (const [lab, D] of [['0.3.0', ms.definition030], ['0.2.0', ms.definition020]]) {
+    p(`| Szenario (${lab}) | Kriterium (vorab festgelegt) | Ergebnis | Messwerte |`);
+    p('|---|---|---|---|');
+    for (const [k, v] of Object.entries(D.results)) { const { passed, ...rest } = v; p(`| ${k} | ${D.criteria[k] || ''} | ${passed === null || passed === undefined ? 'beschreibend' : mark(passed)} | ${JSON.stringify(rest).replace(/\|/g, '/').slice(0, 400)} |`); }
+    p();
+  }
 } else p('Nicht ausgeführt.');
 p();
 p('## 6. Skalierung (`tools/scale-test.js`)');
 p();
-const scales = [30000, 100000, 1000000].map((n) => J(`scale-${n}.json`)).filter(Boolean);
-if (scales.length) {
-  p('| Hände | Spieler | Erzeugung s | Import s | Hände/s | Profile | Profilabruf ms (Median/p95) | Prüfung | DB MB | JSON Lines gzip (2.000 Hände) | Spitzen-RSS MB | Ergebnis |');
+for (const [lab, pref] of [['0.3.0 (SQLite-Layout 2)', 'v03/scale/'], ['0.2.0 (Layout 1, zum Vergleich)', '']]) {
+  const scales = [30000, 100000, 1000000].map((n) => J(`${pref}scale-${n}.json`)).filter(Boolean);
+  p(`**${lab}**`);
+  p();
+  if (!scales.length) { p('Nicht ausgeführt.'); p(); continue; }
+  p('| Hände | Spieler | Import s | Hände/s | Profile | Profilabruf ms (Median/p95) | Handverlauf ms (Median) | Prüfung | Stichprobe | DB MB | Spitzen-RSS MB | Ergebnis |');
   p('|---|---|---|---|---|---|---|---|---|---|---|---|');
-  for (const r of scales) p(`| ${r.n} | ${r.players} | ${r.generateSeconds} | ${r.ingestSeconds} | ${r.ingestHandsPerSecond} | ${r.profilesStored} | ${r.profileMs ? `${r.profileMs.median} / ${r.profileMs.p95}` : '–'} | ${r.verify ? `${r.verify.full ? 'vollständig' : 'Prüfsummen/Gültigkeit'} ${r.verify.ok ? 'ok' : 'FEHLER'} (${r.verify.seconds} s)` : '–'} | ${r.dbMB} | ${r.jsonl ? `${r.jsonl.rawMB} → ${r.jsonl.gzipMB} MB (×${r.jsonl.ratio})` : '–'} | ${r.peakRssMB} | ${mark(r.passed)}${r.error ? ` ${r.error.split('\n')[0]}` : ''} |`);
-} else p('Nicht ausgeführt.');
-p();
+  for (const r of scales) p(`| ${r.n} | ${r.players} | ${r.ingestSeconds} | ${r.ingestHandsPerSecond} | ${r.profilesStored} | ${r.profileMs ? `${r.profileMs.median} / ${r.profileMs.p95}` : '–'} | ${r.handHistoryMs ? r.handHistoryMs.median : '–'} | ${r.verify ? `${r.verify.full ? 'vollständig' : 'Prüfsummen/Gültigkeit'} ${r.verify.ok ? 'ok' : 'FEHLER'} (${r.verify.seconds} s)` : '–'} | ${r.verifySample ? `${r.verifySample.sampled}/${r.verifySample.of} ${r.verifySample.ok ? 'ok' : 'FEHLER'}` : '–'} | ${r.dbMB} | ${r.peakRssMB} | ${mark(r.passed)} |`);
+  p();
+}
 p('## 7. Oberflächentest (`npm run test:e2e`)');
 p();
 const e2e = J('e2e.json');
@@ -118,10 +150,38 @@ if (e2e) {
   for (const c of e2e.checks) p(`| ${c.name} | ${c.ok ? '✅' : '❌'} | ${String(c.info || '').replace(/\|/g, '/').slice(0, 160)} |`);
 } else p('Nicht ausgeführt.');
 p();
+const ei = J('e2e-integration.json');
+p('## 7b. Gemeinsamer End-to-End-Test PokerTrainer ↔ PAI (`tests/e2e-integration.mjs`)');
+p();
+if (ei) {
+  p(`${ei.passed}/${ei.total} bestanden, ${ei.date}${ei.trainer ? `, Trainer ${JSON.stringify(ei.trainer).slice(0, 120)}` : ''}.`);
+  p();
+  p('| Prüfung | Ergebnis | Detail |');
+  p('|---|---|---|');
+  for (const c of ei.checks) p(`| ${c.name} | ${c.ok ? '✅' : '❌'} | ${String(c.info || '').replace(/\|/g, '/').slice(0, 160)} |`);
+} else p('Nicht ausgeführt.');
+p();
+const bv = J('benchmark/referenz-v1.verify.json');
+p('## 7c. Referenzdatensatz für System C (`tools/benchmark-reference.js --verify`)');
+p();
+p(bv ? `${bv.reproduced ? '✅ reproduziert' : '❌ nicht reproduziert'}: ${bv.records} Datensätze, ungültig ${bv.invalid}, Listen-Prüfsumme \`${String(bv.listHash).slice(0, 16)}…\` (${bv.date}).` : 'Nicht ausgeführt.');
+p();
 p('## 8. Modul F (Machine Learning) und Modul B (Computer Vision, offline)');
 p();
 const ml = J('ml/compare.json');
-p(ml ? `Modul F: Abschlusslauf ${ml.date}, Modus ${ml.mode}, aktives Modell laut Register: siehe \`docs/MODELLREGISTER.md\`; vollständiger Bericht \`tests/results/ml/REPORT.md\`.` : 'Modul F: nicht ausgeführt.');
+p(ml ? `Modul F 0.2.0: Abschlusslauf ${ml.date}, Modus ${ml.mode}; Bericht \`tests/results/ml/REPORT.md\`.` : 'Modul F 0.2.0: nicht ausgeführt.');
+p();
+const ml3 = J('ml-v03/compare.json');
+p(ml3 ? `Modul F 0.3.0: Lauf ${ml3.date}, Modus ${ml3.mode} (neue Gegnergruppen); aktives Modell laut Register \`docs/MODELLREGISTER.md\`; Bericht \`tests/results/ml-v03/NEUE_GEGNER.md\`.` : 'Modul F 0.3.0: nicht ausgeführt.');
+p();
+const cal = J('v03/calibration-report.json'), calMl = J('v03/calibration-report-adaptiveMl.json');
+if (cal) {
+  p('Fold-Kalibrierung 0.3.0 (Bericht `docs/KALIBRIERUNG_BERICHT_0.3.md`):');
+  p();
+  p('| Modell | Methode | Log Loss roh → kalibriert | obere Grenze ΔLL Tisch×Block / Gegner | übernommen |');
+  p('|---|---|---|---|---|');
+  for (const [k, m] of Object.entries({ ...cal.models, ...(calMl ? calMl.models : {}) })) p(`| ${k} | ${m.chosen} | ${m.valRaw.logLoss.toFixed(4)} → ${m.valCalibrated.logLoss.toFixed(4)} | ${m.bootstrap.dLogLossCI[1].toFixed(4)} / ${m.bootstrapVillain ? m.bootstrapVillain.dLogLossCI[1].toFixed(4) : '–'} | ${m.accepted ? 'ja' : 'nein'} |`);
+}
 p();
 const vi = J('vision/report.json');
 if (vi) {

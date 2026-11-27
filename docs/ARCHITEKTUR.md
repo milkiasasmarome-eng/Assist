@@ -1,6 +1,6 @@
 # Architektur
 
-Stand: Version 0.2.0 (Entwicklungsfassung, 27.11.2026). Beschrieben ist der **tatsächlich implementierte** Aufbau; geplante Teile sind als solche markiert.
+Stand: Version 0.3.0 (Entwicklungsfassung, 27.11.2026). Beschrieben ist der **tatsächlich implementierte** Aufbau; geplante Teile sind als solche markiert.
 
 ## 1. Überblick
 
@@ -13,11 +13,12 @@ flowchart LR
   subgraph SB[System B – PAI]
     subgraph A[A – Daten]
       AD[Adapter, JSON Lines,<br/>Pseudonymisierung]:::impl --> VAL[validateHand<br/>Regel-Engine state.js]:::impl
-      SIM[Simulator src/sim]:::impl
+      SIM[Simulator src/sim<br/>+ 5 Gegnerfamilien]:::impl
     end
     subgraph DI[D + I – Gedächtnis und Speicher]
-      ING[ingest<br/>Sperre, Prüfsumme, Dubletten]:::impl --> RAW[(Rohdaten<br/>unveränderlich)]:::impl
-      ING --> PROF[(Profile<br/>abgeleitet)]:::impl
+      IMP[importHistory<br/>Berechtigung, Herkunft]:::impl --> ING
+      ING[ingest<br/>Sperre, Prüfsumme, Dubletten]:::impl --> RAW[(Rohdaten<br/>unveränderlich,<br/>SQLite-Layout 2)]:::impl
+      ING --> PROF[(Profile<br/>lifetime + Relevanz-Sicht)]:::impl
       RAW -. rebuild / verify .-> PROF
     end
     subgraph C[C – Mathematik]
@@ -25,10 +26,12 @@ flowchart LR
     end
     subgraph E[E – Muster]
       MINE[Mustersuche, Hypothesen,<br/>Wechselerkennung]:::impl
+      TGT[gezielte Muster<br/>E-Werte, Auswahlkorrektur]:::impl
     end
     F[F – ML: Modellvergleich,<br/>Register, Vorhersage]:::impl
     subgraph G[G – Strategie]
-      ENG[Engine 0.2.0: Ranges, EV je Option,<br/>Basis / adaptiv / robust]:::impl
+      ENG[Engine pai-g-0.3.0: Ranges, EV je Option,<br/>Re-Raise-Modell, Basis / adaptiv / robust]:::impl
+      CAL[Fold-Kalibrierung<br/>nur validierte Modelle]:::impl
     end
     subgraph H[H – Coach und App]
       WK[Web Worker]:::impl --> UI[Oberfläche app/<br/>Anzeige, Sprache, Verlauf]:::impl
@@ -46,7 +49,9 @@ flowchart LR
   SES -- hand --> ING
   PROF --> ENG
   RAW --> MINE
-  MINE -. Hypothesen .-> ENG
+  RAW --> TGT
+  TGT -. belastbare Muster .-> ENG
+  CAL -. p_kal je Gegner .-> ENG
   F -. optional P(fold) .-> ENG
   EVAL --> ENG
   ENG --> J
@@ -62,12 +67,12 @@ Grün = implementiert und getestet, gelb = implementiert, Kriterien nicht vollst
 | Modul | Aufgabe | Status | Dateien | Doku |
 |---|---|---|---|---|
 | A Trainingsdaten und Import | pai.hand/1, Regel-Engine, Prüfung, Adapter, JSON Lines, Pseudonymisierung, Simulator | implementiert | `src/data/*`, `src/sim/*` | [A](module/A_Trainingsdaten.md) |
-| B Computer Vision Research | Offline-Forschung auf synthetischen Renderings der eigenen Oberfläche | implementiert, 12/14 Kriterien, nicht freigegeben | `vision/*` | [B](module/B_Computer_Vision_Research.md) |
+| B Computer Vision Research | Offline-Forschung auf synthetischen Renderings der eigenen Oberfläche | implementiert, 18/21 Kriterien (0.3.0), nicht freigegeben | `vision/*` | [B](module/B_Computer_Vision_Research.md) |
 | C Mathematical Intelligence | Handbewertung, Kombinatorik, Ranges, Equity, Odds, Statistik | implementiert | `src/math/*` | [C](module/C_Mathematical_Intelligence.md) |
-| D Persistent Opponent Memory | Profile, Kennzahlen, zeitliche Sichten | implementiert | `src/memory/*` | [D+I](module/D_I_Gegnergedaechtnis_Datenbank.md) |
-| E Pattern Recognition | Mustersuche, Hypothesen, Wechselerkennung | implementiert | `src/patterns/*` | [E](module/E_Pattern_Recognition.md) |
+| D Persistent Opponent Memory | Profile, Kennzahlen, zeitliche Sichten, Relevanz nach Pausen, Import historischer Daten | implementiert | `src/memory/*` | [D+I](module/D_I_Gegnergedaechtnis_Datenbank.md) |
+| E Pattern Recognition | Mustersuche, Hypothesen, Wechselerkennung, gezielte Muster (E-Werte) | implementiert | `src/patterns/*` | [E](module/E_Pattern_Recognition.md) |
 | F Machine Learning | Modellvergleich, Kalibrierung, Register mit Rücksetzung | implementiert | `src/ml/*`, `tools/ml/*`, `models/` | [F](module/F_Machine_Learning.md), [Register](MODELLREGISTER.md) |
-| G Strategic Intelligence | Strategie-Engine 0.2.0 | implementiert (vereinfachtes Modell) | `src/strategy/*` | [G](module/G_Strategic_Intelligence.md) |
+| G Strategic Intelligence | Strategie-Engine `pai-g-0.3.0` (Re-Raise-Modell, Kalibrierung, Regeln v2/ctx) | implementiert (vereinfachtes Modell) | `src/strategy/*` | [G](module/G_Strategic_Intelligence.md) |
 | H Training Coach | Schnittstelle, Coach-Sitzung, App, Sprache | implementiert | `src/coach/*`, `app/` | [H](module/H_Coach.md) |
 | I Database Management | Speicher, Sperren, Sicherung, Migration, Integrität, Löschung | implementiert | `src/memory/backends/*`, `memory.js`, `migrate.js` | [D+I](module/D_I_Gegnergedaechtnis_Datenbank.md) |
 | J Benchmark Interface | pai.benchmark/1 und /2 | implementiert | `src/benchmark/*` | [J](module/J_Benchmark.md) |
@@ -78,16 +83,16 @@ Grün = implementiert und getestet, gelb = implementiert, Kriterien nicht vollst
 | importiert ↓ / von → | Basis | A | C | D/I | E | F | G | H | J |
 |---|---|---|---|---|---|---|---|---|---|
 | **Basis** | · |  |  |  |  |  |  |  |  |
-| **A** | 11 | · | 5 |  |  |  |  |  |  |
+| **A** | 12 | · | 8 |  |  |  |  |  |  |
 | **C** | 4 |  | · |  |  |  |  |  |  |
-| **D/I** | 3 | 2 | 3 | · |  |  |  |  |  |
-| **E** |  |  | 4 | 3 | · |  |  |  |  |
+| **D/I** | 5 | 3 | 3 | · |  |  |  |  |  |
+| **E** | 1 | 1 | 5 | 3 | · |  |  |  |  |
 | **F** | 9 | 4 |  | 2 | 2 | · |  |  |  |
-| **G** | 7 | 3 | 12 | 3 |  | 3 | · |  |  |
-| **H** |  |  |  |  |  |  | 2 | · |  |
+| **G** | 7 | 3 | 12 | 5 | 1 | 3 | · |  |  |
+| **H** |  | 1 |  |  |  |  | 4 | · |  |
 | **J** | 4 |  |  |  |  |  |  |  | · |
 
-Zeile = importierendes Modul, Spalte = verwendetes Modul, Zahl = Anzahl Importanweisungen. Erzeugt mit `node tools/deps.js` (61 Quelldateien).
+Zeile = importierendes Modul, Spalte = verwendetes Modul, Zahl = Anzahl Importanweisungen. Erzeugt mit `node tools/deps.js` (69 Quelldateien).
 
 Keine Zyklen zwischen Modulen.
 Die Mathe-Engine (C) ist ohne Gegnerdaten, Hände und ML nutzbar; die Strategie (G) arbeitet ohne ML (F ist optional) und ohne neuronales Netz; das Gedächtnis (D) braucht kein ML. Der Coach (H) hängt nur von G (und darüber von den übrigen Modulen) ab.
@@ -101,10 +106,12 @@ Die Mathe-Engine (C) ist ohne Gegnerdaten, Hände und ML nutzbar; die Strategie 
 | `validateHand(hand)` | pai.hand/1 | `{ok, errors[]}` |
 | `fromPokerTrainerBackup(json)`, `convertHand(rec)` | PokerTrainer-Sicherung / Handdatensatz | pai.hand/1 |
 | `parseHandsJsonl(text)`, `handsToJsonl(hands)`, `pseudonymizeHand(h, salt)`, `gzipText` | JSON Lines | Hände, Fehler je Zeile |
-| `OpponentMemory.open(backend)`; `ingest`, `profile`, `verify`, `rebuild`, `deletePlayer`, `exportBackup`, `importBackup` | Speicher, Hände | Berichte (alle Schreibvorgänge exklusiv) |
+| `OpponentMemory.open(backend)`; `ingest`, `profile`, `verify`, `verifySample`, `rebuild`, `deletePlayer`, `exportBackup`, `importBackup` | Speicher, Hände | Berichte (alle Schreibvorgänge exklusiv) |
+| `importHistory(memory, datei, {authorized, salt, dryRun})` | JSON Lines (auch gzip) | `pai.import-report/1` |
+| `targetedFor` / `targetedIncremental(memory, key, cache)` | Rohdaten eines Spielers | Beleglage, belastbare Schlussfolgerungen |
 | `mine`, `evaluateHypothesis`, `detectChanges` | Hände eines Spielers | Funde, Status, Bruchpunkte |
 | `createPredictor(registry).predict(ctx, mlProfile)` | Situation, ML-Profil | Wahrscheinlichkeiten je Aktion |
-| `decide(view, {mode, profiles, samples, ml})` | Entscheidungssicht | EV je Option, Empfehlung, Anpassung, Erklärung |
+| `decide(view, {mode, profiles, samples, ml, robustRule, reraise, foldCalibration, hypotheses})` | Entscheidungssicht | EV je Option (mit Re-Raise-Wahrscheinlichkeit), Empfehlung, Anpassung, Reaktionen je Gegner, Erklärung |
 | `fromTrainerDecision(event)` | Ereignis pai-events-v1 | Entscheidungssicht (eigene Regel-Engine) |
 | `CoachSession.onEvent(event)` | decision / acted / hand | Verlauf, Bewertung, Fehlerprofil |
 | `sealDecision`, `attachLaterKnown`, `validateRecord`, `toJsonl` | Entscheidung | pai.benchmark/2 |
@@ -142,10 +149,17 @@ PAI lehnt jedes weitere Feld ab (`fromTrainerDecision`) und spielt die Aktionen 
 | E11 | Schreibsperre im Speicher (Warteschlange, SQLite BEGIN IMMEDIATE, Web Locks) und Zähler `generation` | mehrere Tabs und Prozesse ohne verlorene Aktualisierungen (Prüfbefund P2-H1) | ja |
 | E12 | Validierung mit getrenntem Entwicklungs- und Test-Pool und präregistrierten Kriterien | keine Anpassung an die Testdaten | – (Grundsatz) |
 | E13 | Modul B in Python, außerhalb von `src/` | Bildverarbeitung offline; keine Kopplung an Coach oder Engine möglich | ja |
+| E14 | Relevanz nach Pausen als Gewicht älterer Beobachtungen (Bayes, Vorwert aus der Pausenlänge), nie Löschen | Rückkehr nach Wochen ohne Verlust der Historie; ohne Pause identisch mit 0.2.0 (0.3.0, S7) | ja |
+| E15 | Seltene Muster über vorab benannte Familie mit E-Werten statt allgemeiner Suche | gültig bei fortlaufender Prüfung, Mehrfachtests über K kontrolliert, Bestätigung nur aus späteren Daten (0.3.0, S8) | ja |
+| E16 | SQLite-Layout 2: normalisierte Spielertabelle, komprimierte Datensätze mit festem Wörterbuch | Datenbank ≈ 4,6× kleiner bei 1 Mio. Händen; Wörterbuch versioniert (Kodierungsbyte) | ja (Migration mit Sicherung) |
+| E17 | Fold-Kalibrierung nur, wenn auf getrennten Daten validiert, und nur für Gegner, deren Vorhersage tatsächlich angepasst ist | keine Scheinanpassung (B-1); konservative Übernahmeregel über Gegner-Cluster | ja |
+| E18 | Rollen im Preflop-Modell (letzter Raiser, Caller, kalte Spieler) | Parameter gelten nur für die Range, auf die sie sich beziehen (B-4) | ja |
 
 ## 7. Technische Leistungsgrenzen (gemessen, siehe Testprotokoll)
 
 - Exakte Heads-up-Equity preflop: Median ≈ 0,15 s; 3-Wege preflop exakt ≈ 0,1–0,2 s; Range gegen Range preflop nur Monte Carlo.
 - Monte Carlo 10.000 Durchgänge: Median ≈ 4 ms.
-- Aufnahme: ≈ 0,53 ms je Hand (SQLite, inkl. vollständiger Prüfung und Prüfsumme); Profilabruf aus SQLite ≈ 0,3 ms.
-- Speicherbedarf: ≈ 3,7 MB je 1.000 Hände in SQLite (unkomprimiertes JSON) – für Millionen Hände ist Kompression vorgesehen ([Später](SPAETER.md)).
+- Aufnahme und Speicher (0.3.0, SQLite-Layout 2, gemessen unter paralleler Last, Einzelheiten im [Datenbankbericht](DATENBANK_BERICHT_0.3.md)):
+  30.000 Hände 43 MB (0.2.0: 143 MB), 100.000 Hände 108 MB (383 MB), 1 Mio. Hände siehe Bericht; Aufnahme langsamer als 0.2.0
+  (Kompression und Kopie je Lieferung).
+- Strategie-Entscheidung (600 Stichproben, Simulation): Median ≈ 20 ms, 95-%-Quantil < 100 ms unter Last.

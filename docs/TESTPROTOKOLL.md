@@ -1,159 +1,213 @@
 # Testprotokoll
 
-Erzeugt von `tools/report.js` am 2026-11-27 07:13 UTC aus den Ergebnisdateien in `tests/results/`. Nicht ausgeführte Tests erscheinen nicht und gelten als nicht geprüft.
+Erzeugt von `tools/report.js` am 2026-11-27 13:28 UTC aus den Ergebnisdateien in `tests/results/`. Nicht ausgeführte Tests erscheinen nicht und gelten als nicht geprüft.
 
 ## 1. Unit- und Integrationstests (`npm test`)
 
-Ergebnis: **146 bestanden, 0 fehlgeschlagen** von 146 (Dauer 56.2 s).
+Ergebnis: **200 bestanden, 0 fehlgeschlagen** von 200 (Dauer 88.1 s).
 
 | Test | Ergebnis | Dauer |
 |---|---|---|
-| P2-H1a Zwei gleichzeitige Importe in eine Instanz: keine verlorenen Beobachtungen (Speicher und SQLite) | ✅ | 1.6 s |
-| P2-H1b Zwei Instanzen auf derselben SQLite-Datei, abwechselnd: dritte Instanz meldet verify().ok | ✅ | 456 ms |
-| P2-H1c Zwei Prozesse importieren gleichzeitig in dieselbe SQLite-Datei | ✅ | 2.3 s |
-| P2-M1 Auszahlung bei verdeckten Karten: unmögliche Aufteilungen abgelehnt, echter Split mit ungeradem Chip angenommen | ✅ | 5 ms |
+| P2-H1a Zwei gleichzeitige Importe in eine Instanz: keine verlorenen Beobachtungen (Speicher und SQLite) | ✅ | 2.4 s |
+| P2-H1b Zwei Instanzen auf derselben SQLite-Datei, abwechselnd: dritte Instanz meldet verify().ok | ✅ | 838 ms |
+| P2-H1c Zwei Prozesse importieren gleichzeitig in dieselbe SQLite-Datei | ✅ | 4.9 s |
+| P2-M1 Auszahlung bei verdeckten Karten: unmögliche Aufteilungen abgelehnt, echter Split mit ungeradem Chip angenommen | ✅ | 2 ms |
 | P2-M2 Einseitiger exakter Test: gültig bei ungleichen Gruppen; bei gleichen Gruppen = halber zweiseitiger Wert | ✅ | 1 ms |
-| P2-M3 Wiederherstellung der Rohsicherung wächst linear | ✅ | 3.7 s |
-| P2-M4 Schreibfehler in rebuildPlayer: Zustand heilt beim nächsten Import und nach Neustart | ✅ | 110 ms |
-| P2-N6 Fehlgeschlagene Wiederherstellung behält die Speicherversion (keine Scheinmigration) | ✅ | 2 ms |
-| P2-N4 Unterbrochene Löschung: nach Neustart kein Profil und kein Klarname mehr | ✅ | 34 ms |
-| P2-N5 Rohsicherung mit aktueller Speicherversion wird ebenfalls geprüft | ✅ | 5 ms |
+| P2-M3 Wiederherstellung der Rohsicherung wächst linear | ✅ | 5.0 s |
+| P2-M4 Schreibfehler in rebuildPlayer: Zustand heilt beim nächsten Import und nach Neustart | ✅ | 222 ms |
+| P2-N6 Fehlgeschlagene Wiederherstellung behält die Speicherversion (keine Scheinmigration) | ✅ | 4 ms |
+| P2-N4 Unterbrochene Löschung: nach Neustart kein Profil und kein Klarname mehr | ✅ | 80 ms |
+| P2-N5 Rohsicherung mit aktueller Speicherversion wird ebenfalls geprüft | ✅ | 3 ms |
 | P2-N8 erfc ohne Auslöschung im rechten Rand | ✅ | 1 ms |
 | P2-N10 Reine Board-Straße ist kein Draw des Spielers (Simulator-Bots behalten das alte Verhalten) | ✅ | 1 ms |
-| P2-N11 Namen wie constructor und __proto__ werden korrekt gezählt | ✅ | 4 ms |
-| J1: Entscheidungsdatensatz besteht die Formatprüfung, Manipulation und Oracle-Leck werden erkannt | ✅ | 104 ms |
-| J2-1 Versiegelter Entscheidungsteil ist gültig; später Bekanntes ändert das Siegel nicht | ✅ | 348 ms |
-| J2-2 Manipulation und zukünftige Information im Entscheidungsteil werden erkannt | ✅ | 44 ms |
-| J2-3 JSON Lines: Rundreise und gemeldete Fehlzeilen | ✅ | 33 ms |
-| H1 Alle Entscheidungsereignisse des Trainers werden unabhängig nachgespielt; Pot, Call-Betrag und Raise-Grenzen stimmen überein | ✅ | 14 ms |
-| H2 Empfehlungen für alle Ereignisse: legal und innerhalb von 2 s | ✅ | 8.4 s |
+| P2-N11 Namen wie constructor und __proto__ werden korrekt gezählt | ✅ | 6 ms |
+| J1: Entscheidungsdatensatz besteht die Formatprüfung, Manipulation und Oracle-Leck werden erkannt | ✅ | 103 ms |
+| J2-1 Versiegelter Entscheidungsteil ist gültig; später Bekanntes ändert das Siegel nicht | ✅ | 78 ms |
+| J2-2 Manipulation und zukünftige Information im Entscheidungsteil werden erkannt | ✅ | 28 ms |
+| J2-3 JSON Lines: Rundreise und gemeldete Fehlzeilen | ✅ | 57 ms |
+| H1 Alle Entscheidungsereignisse des Trainers werden unabhängig nachgespielt; Pot, Call-Betrag und Raise-Grenzen stimmen überein | ✅ | 24 ms |
+| H2 Empfehlungen für alle Ereignisse: legal und innerhalb von 2 s | ✅ | 10.6 s |
 | H3 Unzulässige Felder (z. B. Gegnerkarten, Coach-Empfehlung) werden abgelehnt | ✅ | 1 ms |
-| H4 Widersprüchliche Ereignisse werden abgelehnt (falscher Platz am Zug, falsche Boardlänge) | ✅ | 1 ms |
-| H5 Abgeschlossene Hände: gültiges pai.hand/1, Übernahme ins Gedächtnis, Duplikate erkannt | ✅ | 220 ms |
-| H6 Eigener Spieler wird als „self“ erkannt und nicht als Gegner geführt; Trainer-Sicherung derselben Hand ist Dublette | ✅ | 12 ms |
+| H4 Widersprüchliche Ereignisse werden abgelehnt (falscher Platz am Zug, falsche Boardlänge) | ✅ | 0 ms |
+| H5 Abgeschlossene Hände: gültiges pai.hand/1, Übernahme ins Gedächtnis, Duplikate erkannt | ✅ | 214 ms |
+| H6 Eigener Spieler wird als „self“ erkannt und nicht als Gegner geführt; Trainer-Sicherung derselben Hand ist Dublette | ✅ | 10 ms |
 | H7 Widersprüchliche oder erweiterte Ereignisse werden abgelehnt (Prüfrunde 3, M-5/M-6/N-8) | ✅ | 1 ms |
-| C1 Entscheidung ⇒ eigene Empfehlung angezeigt und gesprochen, Latenz gemessen (≤ 2 s) | ✅ | 113 ms |
-| C2 Aktion vor Ende der Berechnung ⇒ Empfehlung veraltet, nicht gesprochen, trotzdem nachbewertet | ✅ | 39 ms |
-| C3 Neue Entscheidung während der Berechnung ⇒ vorherige veraltet, Sprache abgebrochen | ✅ | 92 ms |
-| C4 Nachbewertung: Empfohlene Aktion ⇒ kein Verlust; Zuordnung der Größe zur nächsten Option | ✅ | 49 ms |
-| C5 Fehlerprofil und Latenzübersicht über eine Sitzung | ✅ | 748 ms |
-| C6 Unbekannte Version/Typ und widersprüchliche Ereignisse werden verworfen | ✅ | 1 ms |
+| C1 Entscheidung ⇒ eigene Empfehlung angezeigt und gesprochen, Latenz gemessen (≤ 2 s) | ✅ | 56 ms |
+| C2 Aktion vor Ende der Berechnung ⇒ Empfehlung veraltet, nicht gesprochen, trotzdem nachbewertet | ✅ | 60 ms |
+| C3 Neue Entscheidung während der Berechnung ⇒ vorherige veraltet, Sprache abgebrochen | ✅ | 132 ms |
+| C4 Nachbewertung: Empfohlene Aktion ⇒ kein Verlust; Zuordnung der Größe zur nächsten Option | ✅ | 55 ms |
+| C5 Fehlerprofil und Latenzübersicht über eine Sitzung | ✅ | 1.1 s |
+| C6 Unbekannte Version/Typ und widersprüchliche Ereignisse werden verworfen | ✅ | 0 ms |
 | C7 Abgeschlossene Hand wird an das Gedächtnis weitergereicht | ✅ | 0 ms |
-| C8 Nachanalyse: Entscheidungspunkte aus gespeicherten Trainer-Händen werden nachgespielt und bewertet | ✅ | 812 ms |
-| C9 Coach-Karte: nach der eigenen Aktion „gehandelt“, eine abgelehnte neue Entscheidung wird angezeigt (Prüfrunde 3, H-2) | ✅ | 10 ms |
+| C8 Nachanalyse: Entscheidungspunkte aus gespeicherten Trainer-Händen werden nachgespielt und bewertet | ✅ | 1.0 s |
+| C9 Coach-Karte: nach der eigenen Aktion „gehandelt“, eine abgelehnte neue Entscheidung wird angezeigt (Prüfrunde 3, H-2) | ✅ | 11 ms |
 | A2: Side Pots – drei All-ins mit unterschiedlichen Stacks (handgerechnet) | ✅ | 3 ms |
-| A2: Nicht gecallter Einsatz wird zurückgegeben, Fold-Gewinn ohne Showdown | ✅ | 1 ms |
-| A2: Split Pot – ungerader Chip an den ersten Gewinner links vom Button | ✅ | 0 ms |
+| A2: Nicht gecallter Einsatz wird zurückgegeben, Fold-Gewinn ohne Showdown | ✅ | 0 ms |
+| A2: Split Pot – ungerader Chip an den ersten Gewinner links vom Button | ✅ | 1 ms |
 | A1-Regeln: Mindest-Raise und Re-Raise-Höhe | ✅ | 1 ms |
 | A1-Regeln: Unvollständiger All-in-Raise öffnet das Raisen nicht wieder | ✅ | 0 ms |
 | A1-Regeln: Spieler, der noch nicht gehandelt hat, darf nach unvollständigem Raise erhöhen | ✅ | 0 ms |
 | A1-Regeln: Heads-up – Button ist Small Blind, handelt preflop zuerst, postflop zuletzt | ✅ | 0 ms |
 | A1-Regeln: Check bei offenem Einsatz und Call ohne Einsatz werden abgelehnt | ✅ | 0 ms |
-| A3: PokerTrainer-Sicherung wird vollständig importiert und geprüft | ✅ | 42 ms |
-| A4: Beschädigte Daten werden mit Fehlermeldung abgelehnt, nichts wird teilweise übernommen | ✅ | 58 ms |
-| A1/A5: Simulator – 2.000 Hände ohne Regel- oder Chipfehler, reproduzierbar | ✅ | 1.1 s |
-| Prüfbefund H-1: Auszahlungen an Gefoldete und falsche Rückgaben werden erkannt | ✅ | 6 ms |
-| Prüfbefund N-2: erzwungene Einsätze und to/allIn-Felder werden vollständig geprüft | ✅ | 1 ms |
+| A3: PokerTrainer-Sicherung wird vollständig importiert und geprüft | ✅ | 28 ms |
+| A4: Beschädigte Daten werden mit Fehlermeldung abgelehnt, nichts wird teilweise übernommen | ✅ | 95 ms |
+| A1/A5: Simulator – 2.000 Hände ohne Regel- oder Chipfehler, reproduzierbar | ✅ | 1.3 s |
+| Prüfbefund H-1: Auszahlungen an Gefoldete und falsche Rückgaben werden erkannt | ✅ | 1 ms |
+| Prüfbefund N-2: erzwungene Einsätze und to/allIn-Felder werden vollständig geprüft | ✅ | 0 ms |
 | Prüfbefund M-1: kumulierte kurze All-ins ab einem vollen Raise öffnen das Raisen wieder (TDA 49-A) | ✅ | 0 ms |
 | Prüfbefund N-1: Heads-up, BB all-in für weniger als den SB – keine Aktion mehr nötig | ✅ | 0 ms |
-| I8-1 JSON Lines: Rundreise ohne Verlust, Herkunft ergänzt | ✅ | 62 ms |
-| I8-2 Fehlerhafte, unvollständige und fremde Zeilen werden je Zeile gemeldet, gültige trotzdem übernommen | ✅ | 6 ms |
-| I8-3 Pseudonymisierung: stabile Pseudonyme je Salz, keine Namen, gültig und importierbar | ✅ | 99 ms |
-| I8-4 gzip: verlustfreie Rundreise, deutliche Verdichtung | ✅ | 52 ms |
-| C1: 5-Karten-Vollenumeration ergibt die kombinatorischen Kategorienzahlen | ✅ | 1.1 s |
+| I8-1 JSON Lines: Rundreise ohne Verlust, Herkunft ergänzt | ✅ | 171 ms |
+| I8-2 Fehlerhafte, unvollständige und fremde Zeilen werden je Zeile gemeldet, gültige trotzdem übernommen | ✅ | 4 ms |
+| I8-3 Pseudonymisierung: stabile Pseudonyme je Salz, keine Namen, gültig und importierbar | ✅ | 317 ms |
+| I8-4 gzip: verlustfreie Rundreise, deutliche Verdichtung | ✅ | 60 ms |
+| C1: 5-Karten-Vollenumeration ergibt die kombinatorischen Kategorienzahlen | ✅ | 142 ms |
 | Bewertung stimmt mit der unabhängigen Referenzbewertung überein (200.000 zufällige 5–7-Karten-Hände) | ✅ | 3.7 s |
 | Bewertung: Sonderfälle (Wheel, Steel Wheel, Kicker, Gleichstand) | ✅ | 1 ms |
-| C7: Range-Parser und Kombinatorik | ✅ | 9 ms |
-| C8: Odds-Formeln auf Referenzfällen | ✅ | 1 ms |
-| Exakte Equity: Symmetrie, Summe 1, bekannte Werte | ✅ | 1.2 s |
-| Monte Carlo: Methode gekennzeichnet, reproduzierbar mit Seed, Intervall angegeben | ✅ | 54 ms |
-| C6: Monte-Carlo-Kalibrierung – 95-%-Intervall überdeckt den exakten Wert in 93–97 % von 400 Läufen | ✅ | 1.4 s |
-| Monte Carlo mit Ranges berücksichtigt Card Removal (gegen exakten Wert) | ✅ | 78 ms |
+| C7: Range-Parser und Kombinatorik | ✅ | 11 ms |
+| C8: Odds-Formeln auf Referenzfällen | ✅ | 0 ms |
+| Exakte Equity: Symmetrie, Summe 1, bekannte Werte | ✅ | 606 ms |
+| Monte Carlo: Methode gekennzeichnet, reproduzierbar mit Seed, Intervall angegeben | ✅ | 96 ms |
+| C6: Monte-Carlo-Kalibrierung – 95-%-Intervall überdeckt den exakten Wert in 93–97 % von 400 Läufen | ✅ | 1.2 s |
+| Monte Carlo mit Ranges berücksichtigt Card Removal (gegen exakten Wert) | ✅ | 83 ms |
 | Board-Textur und Handmerkmale | ✅ | 2 ms |
 | Statistik: Wilson, Beta-Posterior, BH, Belastbarkeit, Bruchpunkt | ✅ | 2 ms |
-| D1: Szenario 1 – Open, Squeeze/3-Bet, Fold to 3-Bet, C-Bet, Check-Raise, Double Barrel | ✅ | 14 ms |
-| D1: Szenario 2 – Limp, Overlimp, Iso, Limp-Call/-Fold, C-Bet, Fold to C-Bet, WTSD/W$SD | ✅ | 6 ms |
+| D1: Szenario 1 – Open, Squeeze/3-Bet, Fold to 3-Bet, C-Bet, Check-Raise, Double Barrel | ✅ | 8 ms |
+| D1: Szenario 2 – Limp, Overlimp, Iso, Limp-Call/-Fold, C-Bet, Fold to C-Bet, WTSD/W$SD | ✅ | 2 ms |
 | D1: Szenario 3 – Steal, Blind Defense, 4-Bet, Fold to 4-Bet, 5-Bet | ✅ | 1 ms |
 | D1: Szenario 4 – Walk: Big Blind ohne Entscheidung hat keine VPIP-Gelegenheit | ✅ | 0 ms |
 | D1: Szenario 5 – Heads-up, Delayed C-Bet, Check-Raise am Turn, Blind Defense | ✅ | 1 ms |
-| D10: Kennzahlen sind mit und ohne Oracle-Feld identisch | ✅ | 1.2 s |
-| D5: Dubletten verändern keine Kennzahl; Konflikte (gleiche ID, anderer Inhalt) werden gemeldet | ✅ | 292 ms |
+| D10: Kennzahlen sind mit und ohne Oracle-Feld identisch | ✅ | 1.4 s |
+| D5: Dubletten verändern keine Kennzahl; Konflikte (gleiche ID, anderer Inhalt) werden gemeldet | ✅ | 308 ms |
 | D3: Gleicher Name aus zwei Quellen ergibt zwei getrennte Profile | ✅ | 4 ms |
-| Inkrementelle Profile = Neuberechnung aus Rohdaten, auch bei Lieferung außer der Reihe | ✅ | 2.7 s |
-| D4: SQLite – Profil nach Prozessneustart identisch | ✅ | 436 ms |
-| D4: IndexedDB – Profil nach Schließen und erneutem Öffnen identisch | ✅ | 273 ms |
-| D6: Manipulierte Rohdaten werden erkannt | ✅ | 182 ms |
-| D7: Sicherung und Wiederherstellung – Rundlauf gleich, Manipulation der Sicherung wird abgelehnt | ✅ | 546 ms |
-| D8: Migration – unversionierter Speicher und neue Formatversion mit Sicherung davor | ✅ | 177 ms |
-| D9: Gezielte Löschung – keine Spur des Spielers in Profilen, Rohdaten und Hypothesen | ✅ | 386 ms |
-| Absturz mitten im Schreiben: Cache bleibt konsistent, beim nächsten Öffnen wird aus Rohdaten neu berechnet | ✅ | 312 ms |
+| Inkrementelle Profile = Neuberechnung aus Rohdaten, auch bei Lieferung außer der Reihe | ✅ | 2.6 s |
+| D4: SQLite – Profil nach Prozessneustart identisch | ✅ | 704 ms |
+| D4: IndexedDB – Profil nach Schließen und erneutem Öffnen identisch | ✅ | 495 ms |
+| D6: Manipulierte Rohdaten werden erkannt | ✅ | 273 ms |
+| D7: Sicherung und Wiederherstellung – Rundlauf gleich, Manipulation der Sicherung wird abgelehnt | ✅ | 496 ms |
+| D8: Migration – unversionierter Speicher und neue Formatversion mit Sicherung davor | ✅ | 184 ms |
+| D9: Gezielte Löschung – keine Spur des Spielers in Profilen, Rohdaten und Hypothesen | ✅ | 405 ms |
+| Absturz mitten im Schreiben: Cache bleibt konsistent, beim nächsten Öffnen wird aus Rohdaten neu berechnet | ✅ | 348 ms |
 | Prüfbefund H-2: Bayes-Glättung – n = 0 ergibt den Prior, Wert liegt im Glaubwürdigkeitsintervall | ✅ | 14 ms |
-| Prüfbefund M-2: Raise-Gelegenheiten nur, wenn ein Raise erlaubt ist; Turn-C-Bet nur nach gecallter Flop-C-Bet | ✅ | 0 ms |
-| Prüfbefund M-3: erneuter Import derselben PokerTrainer-Sicherung ergibt Dubletten, keine Konflikte | ✅ | 54 ms |
-| Prüfbefund M-4: nach Schreibfehler heilt der nächste Import im selben Prozess | ✅ | 165 ms |
-| Prüfbefund M-5: verify erkennt fehlende und in Nebenfeldern manipulierte Profile | ✅ | 150 ms |
-| Prüfbefund M-6/H-3: Löschmodus "remove-hands" und physische Löschung in der SQLite-Datei | ✅ | 72 ms |
-| Prüfbefund M-7/N-4: Sicherung vor Migration ist wiederherstellbar; fehlerhafte Wiederherstellung hinterlässt leeren Speicher | ✅ | 160 ms |
+| Prüfbefund M-2: Raise-Gelegenheiten nur, wenn ein Raise erlaubt ist; Turn-C-Bet nur nach gecallter Flop-C-Bet | ✅ | 5 ms |
+| Prüfbefund M-3: erneuter Import derselben PokerTrainer-Sicherung ergibt Dubletten, keine Konflikte | ✅ | 52 ms |
+| Prüfbefund M-4: nach Schreibfehler heilt der nächste Import im selben Prozess | ✅ | 161 ms |
+| Prüfbefund M-5: verify erkennt fehlende und in Nebenfeldern manipulierte Profile | ✅ | 147 ms |
+| Prüfbefund M-6/H-3: Löschmodus "remove-hands" und physische Löschung in der SQLite-Datei | ✅ | 135 ms |
+| Prüfbefund M-7/N-4: Sicherung vor Migration ist wiederherstellbar; fehlerhafte Wiederherstellung hinterlässt leeren Speicher | ✅ | 174 ms |
 | Prüfbefund N-3: Spieler-IDs mit reserviertem Präfix werden beim Import abgelehnt | ✅ | 1 ms |
-| Prüfbefund N-7: gleiche Zeitstempel – Ingest und Neuberechnung ergeben identische Profile | ✅ | 331 ms |
-| F1: featurize – Merkmalsvektor, Maske, Situationsschlüssel; action/size werden nicht gelesen | ✅ | 2 ms |
-| F2: Keine Leckage – Zeilen ändern sich nicht, wenn spätere Hände hinzukommen; Oracle wird nicht verwendet | ✅ | 733 ms |
-| F2b: Keine Leckage aus der laufenden Hand – Profil zur Entscheidung = Profil aus strikt früheren Händen | ✅ | 1.3 s |
-| F3: ML-Profil chronologisch; Adapter für Profile aus src/memory/profile.js | ✅ | 153 ms |
-| F4: Reproduzierbarer Datensatz-Hash, Splits nach Spieler disjunkt | ✅ | 241 ms |
-| F5: Alle Modelle – nur legale Aktionen > 0, Summe 1, JSON-Rundreise ohne Abweichung, API = Zeilenvorhersage | ✅ | 1.7 s |
-| F6: Reproduzierbares Training (gleicher Seed ⇒ identische Gewichte) | ✅ | 1.6 s |
-| F7: Gradient der maskierten Softmax (logistische Regression) gegen finite Differenzen; L-BFGS auf Rosenbrock | ✅ | 2 ms |
-| F8: Logistische Regression gegen scikit-learn (unabhängige Referenz) | ✅ | 1.7 s |
+| Prüfbefund N-7: gleiche Zeitstempel – Ingest und Neuberechnung ergeben identische Profile | ✅ | 324 ms |
+| F1: featurize – Merkmalsvektor, Maske, Situationsschlüssel; action/size werden nicht gelesen | ✅ | 3 ms |
+| F2: Keine Leckage – Zeilen ändern sich nicht, wenn spätere Hände hinzukommen; Oracle wird nicht verwendet | ✅ | 622 ms |
+| F2b: Keine Leckage aus der laufenden Hand – Profil zur Entscheidung = Profil aus strikt früheren Händen | ✅ | 1.2 s |
+| F3: ML-Profil chronologisch; Adapter für Profile aus src/memory/profile.js | ✅ | 191 ms |
+| F4: Reproduzierbarer Datensatz-Hash, Splits nach Spieler disjunkt | ✅ | 192 ms |
+| F5: Alle Modelle – nur legale Aktionen > 0, Summe 1, JSON-Rundreise ohne Abweichung, API = Zeilenvorhersage | ✅ | 3.8 s |
+| F6: Reproduzierbares Training (gleicher Seed ⇒ identische Gewichte) | ✅ | 1.7 s |
+| F7: Gradient der maskierten Softmax (logistische Regression) gegen finite Differenzen; L-BFGS auf Rosenbrock | ✅ | 1 ms |
+| F8: Logistische Regression gegen scikit-learn (unabhängige Referenz) | ✅ | 1.1 s |
 | F9: Modellregister – Übernahme nur mit bestandenen Tests, Rollback, Prüfsumme, Rückfall des Predictors | ✅ | 26 ms |
-| F10: Vorhersage-API – ohne Register, mit Gedächtnisprofil, Summen, Latenz < 1 ms | ✅ | 185 ms |
+| F10: Vorhersage-API – ohne Register, mit Gedächtnisprofil, Summen, Latenz < 1 ms | ✅ | 194 ms |
 | F11: Kennzahlen auf handgerechnetem Beispiel; Bootstrap deterministisch | ✅ | 1 ms |
-| F12: Verhaltensklassifizierung – Wahrscheinlichkeiten je Typ, Summe 1, besser als Gleichverteilung | ✅ | 130 ms |
-| F13: Populations-Prior entspricht der Erzeugung (tools/ml/build-prior.js) | ✅ | 769 ms |
-| F14: Dateispeicher – Register übersteht Neustart; ausgeliefertes Register models/ unbeschädigt und ladbar | ✅ | 356 ms |
-| E1: Limp-Referenzszenario – Schritte 1 bis 8 | ✅ | 1.2 s |
-| E2: Selection Bias – 20 von 100 Limps aufgedeckt, 80 bleiben unbekannt | ✅ | 114 ms |
-| E5: Hypothesen werden nur mit Daten nach ihrer Entstehung bestätigt | ✅ | 132 ms |
-| Mustersuche: findet ein eingebautes Limp-Muster über aufgedeckte Hände ohne vorprogrammierte Regel | ✅ | 50 ms |
-| Prüfbefunde K-1/M-8: Entscheidung fällt genau einmal auf dem geplanten Umfang und wird nicht neu berechnet | ✅ | 20 ms |
-| R1 (F-1): mlContext.canRaise entspricht der Regel-Engine, wenn der Held heads-up all-in geht | ✅ | 2 ms |
-| R2 (F-2): mlContext stimmt für den unmittelbar folgenden Gegner mit dem Trainingskontext (extract.js) überein | ✅ | 463 ms |
-| R3 (F-3): zweiter Rollback reaktiviert nicht die zurückgenommene Version | ✅ | 24 ms |
-| R4 (F-3): zurückgenommene Version ist ohne neue Annahmeprüfung nicht erneut übernehmbar | ✅ | 9 ms |
-| R5 (F-4): Predictor liefert auch bei einem Modell mit NaN-Ausgabe legale Wahrscheinlichkeiten und zählt den Fehler | ✅ | 3 ms |
-| R6 (Kontrolle): Rollback überspringt beschädigte Versionen | ✅ | 15 ms |
-| S-H1 Call mit kurzem Stack: Pot Odds und Call-EV nur über den gewinnbaren Pot | ✅ | 60 ms |
-| S-H2 Side Pot: Royal Flush auf dem Board ⇒ jeder Bet hat denselben EV wie Check | ✅ | 204 ms |
-| S-H2b Side-Pot-Call (R18): TT gegen River-Bet in den Side Pot mit kurzem All-in-Gegner wird nicht gefoldet | ✅ | 270 ms |
-| S-M1 All-in-Gegner kann nicht folden: P(alle folden) = 0 für jeden Raise | ✅ | 134 ms |
-| S-H3 Spieler hinter dem Helden: Call mit QQ am BTN gegen UTG-Open ist nicht ≈ 0 BB | ✅ | 56 ms |
-| C-M1 Fold, obwohl Check möglich war, wird bewertet (nicht null) | ✅ | 49 ms |
-| C-M2 Nicht angebotene Größe weit weg von jeder Option wird nicht als "Gut" bewertet | ✅ | 52 ms |
-| S-M2 ML ohne Profildaten: keine Anpassung mit der Begründung "über den ganzen Unsicherheitsbereich" | ✅ | 35 ms |
-| V-M2 Kalibrierung: Ergebnis enthält die Fold-Vorhersage des tatsächlich verwendeten Modells | ✅ | 61 ms |
+| F12: Verhaltensklassifizierung – Wahrscheinlichkeiten je Typ, Summe 1, besser als Gleichverteilung | ✅ | 120 ms |
+| F13: Populations-Prior entspricht der Erzeugung (tools/ml/build-prior.js) | ✅ | 861 ms |
+| F14: Dateispeicher – Register übersteht Neustart; ausgeliefertes Register models/ unbeschädigt und ladbar | ✅ | 79 ms |
+| E1: Limp-Referenzszenario – Schritte 1 bis 8 | ✅ | 1.4 s |
+| E2: Selection Bias – 20 von 100 Limps aufgedeckt, 80 bleiben unbekannt | ✅ | 103 ms |
+| E5: Hypothesen werden nur mit Daten nach ihrer Entstehung bestätigt | ✅ | 61 ms |
+| Mustersuche: findet ein eingebautes Limp-Muster über aufgedeckte Hände ohne vorprogrammierte Regel | ✅ | 37 ms |
+| Prüfbefunde K-1/M-8: Entscheidung fällt genau einmal auf dem geplanten Umfang und wird nicht neu berechnet | ✅ | 61 ms |
+| R1 (F-1): mlContext.canRaise entspricht der Regel-Engine, wenn der Held heads-up all-in geht | ✅ | 3 ms |
+| R2 (F-2): mlContext stimmt für den unmittelbar folgenden Gegner mit dem Trainingskontext (extract.js) überein | ✅ | 579 ms |
+| R3 (F-3): zweiter Rollback reaktiviert nicht die zurückgenommene Version | ✅ | 19 ms |
+| R4 (F-3): zurückgenommene Version ist ohne neue Annahmeprüfung nicht erneut übernehmbar | ✅ | 7 ms |
+| R5 (F-4): Predictor liefert auch bei einem Modell mit NaN-Ausgabe legale Wahrscheinlichkeiten und zählt den Fehler | ✅ | 1 ms |
+| R6 (Kontrolle): Rollback überspringt beschädigte Versionen | ✅ | 2 ms |
+| S-H1 Call mit kurzem Stack: Pot Odds und Call-EV nur über den gewinnbaren Pot | ✅ | 45 ms |
+| S-H2 Side Pot: Royal Flush auf dem Board ⇒ jeder Bet hat denselben EV wie Check | ✅ | 110 ms |
+| S-H2b Side-Pot-Call (R18): TT gegen River-Bet in den Side Pot mit kurzem All-in-Gegner wird nicht gefoldet | ✅ | 103 ms |
+| S-M1 All-in-Gegner kann nicht folden: P(alle folden) = 0 für jeden Raise | ✅ | 83 ms |
+| S-H3 Spieler hinter dem Helden: Call mit QQ am BTN gegen UTG-Open ist nicht ≈ 0 BB | ✅ | 72 ms |
+| C-M1 Fold, obwohl Check möglich war, wird bewertet (nicht null) | ✅ | 54 ms |
+| C-M2 Nicht angebotene Größe weit weg von jeder Option wird nicht als "Gut" bewertet | ✅ | 78 ms |
+| S-M2 ML ohne Profildaten: keine Anpassung mit der Begründung "über den ganzen Unsicherheitsbereich" | ✅ | 63 ms |
+| V-M2 Kalibrierung: Ergebnis enthält die Fold-Vorhersage des tatsächlich verwendeten Modells | ✅ | 57 ms |
 | V-M1 Test-Pool disjunkt zu dev/devshift; Strategiewechsel liegen innerhalb von R1 (1.000 Hände) | ✅ | 1 ms |
-| R3-H1 Rohsicherung einer neueren Speicherversion wird abgelehnt; der Speicher bleibt nutzbar | ✅ | 105 ms |
-| R3-M1 SQLite: Fehler am Ende eines Schreibabschnitts ⇒ Rollback und verworfener Cache; Folgeimport bleibt korrekt | ✅ | 492 ms |
-| R3-M2 clearAll unter der Sperre: eine zweite Instanz übernimmt keine gelöschten Hände in Profile | ✅ | 89 ms |
-| R3-N1 Zwei SQLite-Verbindungen im selben Prozess: kein Stillstand, keine verlorenen Aktualisierungen | ✅ | 466 ms |
-| R3-N4 Große Lieferungen werden in Teilen geschrieben; verify während eines Imports meldet keine Scheinabweichungen | ✅ | 506 ms |
-| G2-1 AA UTG ungeöffnet: Raise, kein Limp/Fold, kein All-in bei 100 BB | ✅ | 152 ms |
-| G2-2 72o UTG ungeöffnet: Fold | ✅ | 76 ms |
-| G2-3 Check möglich ⇒ Fold wird nicht angeboten | ✅ | 31 ms |
-| G2-4 River mit den Nuts (Royal Flush) wird nicht gecheckt | ✅ | 42 ms |
-| G2-5 Nut Flush gegen River-Bet: nie Fold | ✅ | 40 ms |
-| G2-6 Alle angebotenen Beträge sind legal | ✅ | 10 ms |
-| G2-7 Mehrwege: Equity gegen alle aktiven Gegner (5 Spieler am Flop ⇒ 4 Gegner) | ✅ | 38 ms |
-| G2-8 Kurzer Stack (15 BB): All-in wird angeboten, mit AKo am Button gespielt | ✅ | 27 ms |
-| G2-9 Ohne Gegnerdaten keine Anpassung (robust) | ✅ | 116 ms |
-| G2-10 Eine einzelne Beobachtung genügt nicht für eine Anpassung | ✅ | 213 ms |
-| G2-11 Determinismus: gleicher Seed ⇒ gleiche Empfehlung und gleiche EVs | ✅ | 28 ms |
-| G2-12 Laufzeit: Mehrwege-Flop mit 1.500 Stichproben unter 2 s | ✅ | 23 ms |
-| G2-13 Kennzeichnung: Methode "model", Hinweis "keine gelöste GTO-Strategie" | ✅ | 21 ms |
+| R3-H1 Rohsicherung einer neueren Speicherversion wird abgelehnt; der Speicher bleibt nutzbar | ✅ | 59 ms |
+| R3-M1 SQLite: Fehler am Ende eines Schreibabschnitts ⇒ Rollback und verworfener Cache; Folgeimport bleibt korrekt | ✅ | 634 ms |
+| R3-M2 clearAll unter der Sperre: eine zweite Instanz übernimmt keine gelöschten Hände in Profile | ✅ | 186 ms |
+| R3-N1 Zwei SQLite-Verbindungen im selben Prozess: kein Stillstand, keine verlorenen Aktualisierungen | ✅ | 639 ms |
+| R3-N4 Große Lieferungen werden in Teilen geschrieben; verify während eines Imports meldet keine Scheinabweichungen | ✅ | 531 ms |
+| G2-1 AA UTG ungeöffnet: Raise, kein Limp/Fold, kein All-in bei 100 BB | ✅ | 127 ms |
+| G2-2 72o UTG ungeöffnet: Fold | ✅ | 111 ms |
+| G2-3 Check möglich ⇒ Fold wird nicht angeboten | ✅ | 36 ms |
+| G2-4 River mit den Nuts (Royal Flush) wird nicht gecheckt | ✅ | 68 ms |
+| G2-5 Nut Flush gegen River-Bet: nie Fold | ✅ | 57 ms |
+| G2-6 Alle angebotenen Beträge sind legal | ✅ | 24 ms |
+| G2-7 Mehrwege: Equity gegen alle aktiven Gegner (5 Spieler am Flop ⇒ 4 Gegner) | ✅ | 31 ms |
+| G2-8 Kurzer Stack (15 BB): All-in wird angeboten, mit AKo am Button gespielt | ✅ | 51 ms |
+| G2-9 Ohne Gegnerdaten keine Anpassung (robust) | ✅ | 181 ms |
+| G2-10 Eine einzelne Beobachtung genügt nicht für eine Anpassung | ✅ | 94 ms |
+| G2-11 Determinismus: gleicher Seed ⇒ gleiche Empfehlung und gleiche EVs | ✅ | 19 ms |
+| G2-12 Laufzeit: Mehrwege-Flop mit 1.500 Stichproben unter 2 s | ✅ | 15 ms |
+| G2-13 Kennzeichnung: Methode "model", Hinweis "keine gelöste GTO-Strategie" | ✅ | 20 ms |
 | G2-14 Verteidigungsanteil: monoton fallend in der Einsatzgröße, Standardgröße ⇒ 1 − f0 | ✅ | 0 ms |
-| G2-15 Klassen-Equity-Tabelle: Plausibilität (AA vs. KK ≈ 82 %, Symmetrie) | ✅ | 2 ms |
-| G2-16 Gegen einen All-in-Shove (4-Bet-Pot) callt 72o nicht | ✅ | 9 ms |
+| G2-15 Klassen-Equity-Tabelle: Plausibilität (AA vs. KK ≈ 82 %, Symmetrie) | ✅ | 4 ms |
+| G2-16 Gegen einen All-in-Shove (4-Bet-Pot) callt 72o nicht | ✅ | 3 ms |
 | G2-17 Unter MIN_N Beobachtungen bleibt das adaptive Modell beim Basiswert; mit Daten Beta-Posterior mit Intervall | ✅ | 1 ms |
+| V3-A1 t-Quantil exakt (Vergleich mit scipy.stats.t.ppf) | ✅ | 8 ms |
+| V3-A2 Cluster-Intervall über Tische aus den R2c-Rohwerten = Ergebnis des Prüfskripts (scipy) | ✅ | 84 ms |
+| V3-A3 Audit-Befund reproduzierbar: Robustheitskosten (K5 in 0.2.0) nur mit Batch Means signifikant, über Tische nicht | ✅ | 1 ms |
+| V3-I1 Ohne ausdrückliche Berechtigung kein Import | ✅ | 2 ms |
+| V3-I2 Prüflauf schreibt nichts und meldet, was geschehen würde | ✅ | 368 ms |
+| V3-I3 Herkunft: Prüfsumme der Datei, Dateiname und Zeitpunkt in den Händen, Protokolleintrag; gzip wird erkannt | ✅ | 400 ms |
+| V3-I4 Dubletten und Konflikte: erneuter Import = Dubletten; geänderter Inhalt bei gleicher ID = Konflikt, nicht überschrieben | ✅ | 525 ms |
+| V3-I5 Fehlerbehandlung: kaputte, zu lange, fremde Zeilen und Oracle werden einzeln gemeldet; gültige Zeilen trotzdem übernommen | ✅ | 6 ms |
+| V3-I6 Pseudonymisierung: keine Original-IDs, Namen oder Dateinamen im Speicher; Salz nur als Fingerabdruck im Bericht | ✅ | 475 ms |
+| V3-E1 E-Wert gegen numerische Integration (scipy.integrate.quad) | ✅ | 1 ms |
+| V3-E2 E-Wert: Fehlerrate unter H0 bei fortlaufender Prüfung ≤ α (Simulation, p = p0) | ✅ | 408 ms |
+| V3-E3 Beta-Binomial-Kern: Summe über alle x ergibt mit Binomialkoeffizient 1 | ✅ | 0 ms |
+| V3-R1 Pausen-Vorwert: dokumentierte Formel, Untergrenze 0,2, streng fallend | ✅ | 0 ms |
+| V3-R2 Ohne längere Pause ist die Relevanz-Sicht identisch mit recent (keine Regression der Strategie) | ✅ | 615 ms |
+| V3-R3 Verträglichkeit: Posterior-Mittel gegen numerische Integration (scipy.integrate.quad), Monotonie, Randfälle | ✅ | 14 ms |
+| V3-R4 Pause löscht nichts: lifetime, firstSeen und gezeigte Hände bleiben; Relevanz sinkt nur im Gewicht | ✅ | 191 ms |
+| V3-R5 Gegnermodell nutzt nach Rückkehr mit neuem Verhalten die neue Rate schneller als 0.2.0 (recent) | ✅ | 429 ms |
+| V3-T1 Gezielte Muster: unbekannte Karten zählen nie als Beleg; Oracle wird abgelehnt | ✅ | 353 ms |
+| V3-T2 Gezielte Muster: Grenzen und Korrektur der Auswahlverzerrung | ✅ | 1 ms |
+| V3-T3 Gelegenheiten: Limp/Check im ungeöffneten Pot passiv, Raise aggressiv; gegen einen Raise Call = flat | ✅ | 1 ms |
+| V3-T4 Belastbare Schlussfolgerung erreicht das Range-Modell (Gewicht je Klasse), Hypothese allein nicht | ✅ | 1 ms |
+| V3-R6 relevanceCounts: offene Pause (Sicht jetzt) eröffnet virtuell einen Abschnitt | ✅ | 5 ms |
+| V3-C1 Spieler-ID-Zwischenspeicher: nach ROLLBACK und neuem Spieler keine geteilten IDs, Löschung trifft nur den Spieler | ✅ | 504 ms |
+| V3-C1b Zwei Instanzen: nach Löschung in A liefert B keine fremden Hände für den gelöschten Spieler | ✅ | 155 ms |
+| V3-C2 Löschung meldet die Verdichtung ehrlich: offener Leser ⇒ compacted false mit Warnung; ohne Leser true | ✅ | 4.2 s |
+| V3-C7 PokerTrainer-Sicherung: Trainingshände werden nicht übernommen und gezählt | ✅ | 44 ms |
+| V3-C9/C10 Beschädigte Hand: handsOf/Sicherung überspringen und melden; verifySample prüft every und meldet Versatz | ✅ | 292 ms |
+| V3-C13 Neueres SQLite-Layout wird nicht geöffnet und nicht herabgestuft | ✅ | 117 ms |
+| V3-C14 remove-hands: keine verwaisten Spieler-Schlüssel | ✅ | 269 ms |
+| V3-C6 Gezielte Muster inkrementell = vollständige Neuberechnung (auch nach verspäteter Hand und Löschung) | ✅ | 4.4 s |
+| V3-B1 Ohne Gegnerdaten keine Anpassung: adaptive EVs = Basis-EVs auch mit Kalibrator (v2 und ctx) | ✅ | 1.7 s |
+| V3-B1b Kalibrator je Gegner: ohne Profil Basis-Kalibrator, mit Profilparametern adaptiver Kalibrator | ✅ | 126 ms |
+| V3-B3 Regel ctx passt nicht an, wenn der Vorteil unter beiden Grenzvarianten negativ ist | ✅ | 412 ms |
+| V3-B4 Preflop-Rollen: kalte Spieler 4-betten selten; P(4-Bet) gegen eine 3-Bet = 1 − (1 − 0,12)(1 − 0,015)³ | ✅ | 145 ms |
+| V3-B5 Mehrweg nach Re-Raise: tiefer Stack hinter dem Raiser gibt einen sicheren Split nicht auf (Royal Flush auf dem Board) | ✅ | 88 ms |
+| V3-B6 Re-Raise nur mit vollständigem Mindest-Raise; V3-B8 kein Re-Raise gegen ein All-in des Helden | ✅ | 97 ms |
+| V3-B7 Re-Raiser in Handlungsreihenfolge: nach UTG-Open re-raist zuerst HJ, dann CO, BTN, SB, BB | ✅ | 96 ms |
+| V3-B9 Postflop gegen einen eigenen Raise: feste Re-Raise-Anteile (Setzer 0,06), nicht Raise gegen Bet | ✅ | 23 ms |
+| V3-B10 TiltBot: Auslösung genau nach Händen mit Verlust ≥ tiltBB (auch mit Nachkauf), nie nach Gewinnen | ✅ | 1.2 s |
+| V3-B11 MimicBot passt sich an: aggressiver Tisch ⇒ foldet schwache Hände öfter, blufft seltener | ✅ | 1 ms |
+| V3-A2 Unsicherheit nach Pause: lange Pause ohne Verhaltensänderung gilt nicht als „verändert“ | ✅ | 193 ms |
+| V3-A4 Gezielte Muster: erzwungener All-in-Call ohne Raise-Möglichkeit ist keine Gelegenheit | ✅ | 9 ms |
+| V3-K1 Kalibratoren (Nachtrag 2): isotone Blöcke mit mindestens 50 Reaktionen; nicht übernommene Modelle werden nicht verwendet | ✅ | 1 ms |
+| V3-G0 Engine-Version 0.3.0, Kennzeichnung bleibt "model" (keine GTO-Behauptung) | ✅ | 186 ms |
+| V3-RR1 Preflop-Open: P(mindestens ein Re-Raise) = 1 − (1 − 0,06)^5 (Basis-3-Bet-Anteil, fünf Gegner ohne Aktion) | ✅ | 175 ms |
+| V3-RR2 Postflop Heads-up: Raise-Wahrscheinlichkeit = Basisanteil Raise gegen Bet (0,08), nach Check = Check-Raise (0,08) | ✅ | 149 ms |
+| V3-RR3 Re-Raise-Modell aus ⇒ keine Re-Raises; mit den Nuts ist jede Bet mit Modell mindestens so viel wert und der Held callt den Re-Raise | ✅ | 82 ms |
+| V3-RR4 Gesplitteter Pot (Royal Flush auf dem Board): Re-Raises ändern den EV nicht (Prüfrunde 3, S-H2, mit Re-Raise-Modell) | ✅ | 35 ms |
+| V3-RR5 Heads-up: Fold-Wahrscheinlichkeit des Gegners = P(alle folden); Fold + Raise ≤ 1 | ✅ | 35 ms |
+| V3-C1 Kalibrierungsschnittstelle: konstanter Kalibrator p = 0,3 ⇒ Fold-Wahrscheinlichkeit des Gegners ≈ 0,3 | ✅ | 304 ms |
+| V3-RB1 Regel "ctx": wenige Beobachtungen ⇒ unsicher; stabile, gut beobachtete Gegner ⇒ stabil | ✅ | 4 ms |
+| V3-RB2 Regel "ctx" liefert P(Vorteil > 0) und Sicherheitsforderung; Basismodus unverändert | ✅ | 3.1 s |
+| V3-F1 Neue Gegnerfamilien: keine Regelverstöße, Zustand bleibt über Hände erhalten (TiltBot, MimicBot) | ✅ | 1.3 s |
+| V3-P1 Pools: keine Spieler-ID in zwei Pools; test3 teilt keinen Typ-/Parametersatz mit Entwicklung oder Validierung | ✅ | 8 ms |
 
 ## 2. Abgleich mit unabhängigen Referenzen (`npm run test:reference`)
 
@@ -639,11 +693,36 @@ BB/100 je Tisch:
 | 8 | w1,w2,w3,w4,w5 | 4.6 | 4.5 | 19.9 | 41.8 | 40.8 | 58.5 |
 | 9 | x1,x2,x3,x4,x5 | -0.6 | -6.4 | 18.8 | 64.2 | 52.1 | 77.9 |
 
+## 4b. Strategischer Abschlusstest 0.3.0 (Pool `test3`, präregistriert in `docs/STRATEGIE_VALIDIERUNG_0.3.md`)
+
+Nicht ausgeführt.
+
+## 4c. Robustheitsstudie 0.3.0 (Pool `robstudy`, Arbeitspaket 6)
+
+Nicht ausgeführt.
+
 ## 5. Gegnergedächtnis über die Zeit (`tools/memory-scenarios.js`)
 
-7/9 bestanden, 2026-11-27T00:06:12.928Z.
+Lauf 2026-11-27T13:05:11.146Z, Version 0.3.0-dev. Definitionen 0.3.0 (`docs/GEDAECHTNIS_KRITERIEN_0.3.md`): 13/13; Definitionen 0.2.0: 7/9.
 
-| Szenario | Kriterium (vorab festgelegt) | Ergebnis | Messwerte |
+| Szenario (0.3.0) | Kriterium (vorab festgelegt) | Ergebnis | Messwerte |
+|---|---|---|---|
+| S7a | Wiedererkennung und Erhalt (SQLite, Neustart zwischen den Phasen) für jede Pause 1/5/30/90/365 Tage: genau ein Profil, 900 Hände, firstSeen unverändert, alle 600 Hände der ersten Phase abrufbar, lifetime-Zähler = Summe beider Phasen, rebuild() reproduziert das Profil exakt, Sitzungen ≥ 2, Abschnitt mit Pausenlänge ±0,01 Tage | ✅ bestanden | {"runs":[{"days":1,"profiles":1,"hands":900,"firstSeenOk":true,"phase1Retrievable":true,"lifetimeSum":true,"lifetimeSumAllStats":true,"rebuildIdentical":true,"sessions":6,"epoch":{"ts":1767403755000,"gapDays":1,"prior":0.9817,"mergedWeight":null},"newVpip":0.424},{"days":5,"profiles":1,"hands":900,"firstSeenOk":true,"phase1Retrievable":true,"lifetimeSum":true,"lifetimeSumAllStats":true,"rebuildIde |
+| S7b | Relevanz-Vorwert bei Rückkehr (vor neuen Händen): Gewicht der älteren Beobachtungen = d(Pause) aus der dokumentierten Formel (|Δ| ≤ 1e-9), ≥ 0,2, streng fallend über die fünf Pausen; lifetime unverändert | ✅ bestanden | {"runs":[{"days":1,"priorWeightOld":0.9817279747473968,"expected":0.9817279747473968,"lifetimeUnchanged":true},{"days":5,"priorWeightOld":0.9127189745122715,"expected":0.9127189745122715,"lifetimeUnchanged":true},{"days":30,"priorWeightOld":0.6000000000000001,"expected":0.6000000000000001,"lifetimeUnchanged":true},{"days":90,"priorWeightOld":0.30000000000000004,"expected":0.30000000000000004,"life |
+| S7c | gleiches Verhalten nach der Pause (Nit → Nit), 20 Seeds je Pause: nach 50 neuen Händen ist der mittlere absolute Fehler der Relevanz-VPIP gegen die wahre VPIP kleiner als der nur aus den neuen Händen – für jede Pause | ✅ bestanden | {"truthVpip":{"nit":0.1145,"fish":0.3952},"byPause":[{"days":1,"mae":{"rel":0.0104,"newOnly":0.0473,"life":0.0103,"recent":0.0104}},{"days":5,"mae":{"rel":0.0141,"newOnly":0.0333,"life":0.0111,"recent":0.0141}},{"days":30,"mae":{"rel":0.0113,"newOnly":0.0395,"life":0.0093,"recent":0.0111}},{"days":90,"mae":{"rel":0.0168,"newOnly":0.0488,"life":0.011,"recent":0.0105}},{"days":365,"mae":{"rel":0.013 |
+| S7d | geändertes Verhalten nach der Pause (Nit → Fish), 20 Seeds je Pause: nach 300 neuen Händen ist der mittlere absolute Fehler der Relevanz-VPIP gegen die wahre VPIP des neuen Verhaltens kleiner als der der Gesamtrate – für jede Pause | ✅ bestanden | {"byPause":[{"days":1,"mae":{"rel":0.0287,"life":0.1864,"newOnly":0.0215,"recent":0.1192,"rel50":0.2003,"life50":0.2592}},{"days":5,"mae":{"rel":0.0333,"life":0.19,"newOnly":0.0218,"recent":0.1235,"rel50":0.1348,"life50":0.2614}},{"days":30,"mae":{"rel":0.0251,"life":0.1861,"newOnly":0.0212,"recent":0.1164,"rel50":0.0974,"life50":0.2602}},{"days":90,"mae":{"rel":0.0272,"life":0.1884,"newOnly":0.02 |
+| S8a | Referenzszenario (Seed S8, Fish mit Premium-Limps 85 %, 6.000 Hände, Verlierer decken nicht auf): gezielte Suche bildet die Hypothese „limpt Premium-Hände“ in den ersten 3.000 Händen, belastbar allein aus späteren Händen (Familie K = 2, α = 0,05 je Spieler); das Range-Modell gewichtet AA nach Limp automatisch mit ≥ 0,5 | ✅ bestanden | {"status":"belastbar","hypothesisAtHand":2188,"concludedAtHand":2997,"formation":{"k":8,"n":12,"e":10.787007998390916,"lnE":2.378342446877296},"confirmation":{"k":5,"n":5,"e":79.65876779740242,"lnE":4.377752109361235},"nullBoundary":0.3139,"classWeights":{"AA":0.772,"KK":0.7077,"QQ":0.9044,"AKs":0.6317,"AKo":0.3967},"rangeWeightAA":0.772} |
+| S8d | Beleglage getrennt: Bericht nennt Beobachtungen, bestätigte Showdowns, unbekannte Karten, Hypothese und Schlussfolgerung; Gelegenheiten = bekannte Premium-Fälle + bekannte Nicht-Premium-Fälle + unbekannte Karten; unbekannte Karten > 0 | ✅ bestanden | {"report":{"id":"limpPremium","label":"Limpt Premium-Hände (AA–QQ, AK) im ungeöffneten Pot","status":"belastbar","observations":{"opportunities":1933,"passive":1711},"confirmedShowdowns":{"premium":37,"passive":29,"nonPremium":573,"byClass":{"KK":[8,10],"AKo":[2,6],"AA":[7,8],"QQ":[10,10],"AKs":[2,3]}},"unknownCards":1323,"hypothesis":{"formation":{"k":8,"n":12,"e":10.787007998390916,"lnE":2.37834 |
+| S8b | Trennschärfe: 20 neue Seeds desselben Szenarios ⇒ belastbar innerhalb von 6.000 Händen in ≥ 16/20 | ✅ bestanden | {"detected":20,"of":20,"statuses":["belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar","belastbar"]} |
+| S8c | Fehlschlüsse: 8 Nulltypen ohne Muster bzw. an der Grenze π0 = 0,15 (tag, nit, lag, fish, calling, maniac; fish und calling mit 15 % Premium-Limps) × 20 Seeds × 6.000 Hände, neue Tischbesetzung: falsche belastbare Schlussfolgerungen „limpt Premium“ ≤ 8/160 (5 %) und je Typ ≤ 2/20 | ✅ bestanden | {"byType":[{"type":"tag","falseConclusions":0,"of":20},{"type":"nit","falseConclusions":0,"of":20},{"type":"lag","falseConclusions":0,"of":20},{"type":"fish","falseConclusions":0,"of":20},{"type":"calling","falseConclusions":0,"of":20},{"type":"maniac","falseConclusions":0,"of":20},{"type":"fish (15 % Premium-Limps)","falseConclusions":0,"of":20},{"type":"calling (15 % Premium-Limps)","falseConclu |
+| S8e |  | beschreibend | {"descriptive":true,"weakTraps":[{"prob":0.5,"detected":7,"of":20},{"prob":0.3,"detected":0,"of":20}]} |
+| S10 | Identität: gleicher Anzeigename ⇒ getrennte Profile; Namenswechsel bei gleicher ID ⇒ ein Profil mit beiden Namen; gleiche ID in anderem Namensraum ⇒ getrenntes Profil | ✅ bestanden | {"sameName":{"a":400,"b":400},"renamed":{"hands":400,"names":{"Erik":200,"Erik2":200}},"otherNamespace":{"trainerA":100,"simA":400}} |
+| S11 | Neustart: Profil und gezielte Muster (Beleglage, Schlussfolgerungen) nach Schließen und Öffnen der SQLite-Datei identisch | ✅ bestanden | {"targetedIdentical":true,"profileIdentical":true,"limpPremiumStatus":"belastbar"} |
+| S12 | Mehrfache Pausen (4 × 90 Tage, je 150 Hände, gleiches Verhalten, 20 Seeds): lifetime = Summe aller Phasen, 4 Abschnitte; mittlerer absoluter Fehler der Relevanz-VPIP nach der letzten Phase kleiner als der nur aus der letzten Phase | ✅ bestanden | {"hands":1200,"lifetimeN":1161,"sumN":1161,"epochs":4,"mergedWeights":[null,0.3397,0.3463,0.3526],"seedsOk":20,"of":20,"maeRelevance":0.0159,"maeLastPhaseOnly":0.0207} |
+| S13 | Keine Löschung durch Pause oder Pflege: nach 365 Tagen Pause, verify(), rebuild(), Sicherung und Wiederherstellung ist das Profil mit allen Händen vorhanden; erst deletePlayer() entfernt es | ✅ bestanden | {"verifyOk":true,"handsAfterRestore":400,"deletedOnlyByRequest":true} |
+| S14 | Migration 0.2.0 → 0.3.0: ein mit dem Code von 0.2.0 angelegter SQLite-Speicher wird mit Sicherung davor auf Format 2 migriert; Rohdaten (Anzahl, Hashes) unverändert, lifetime-Zähler gleich, Profile haben die Relevanz-Sicht | ✅ bestanden | {"storeVersion":2,"backupHands":600,"rawHands":600,"oldRawHands":600,"hashesEqual":true,"lifetimeEqual":true,"newStatKeys":["raiseVsBet","raiseVsBet@BTN","raiseVsBet@BB","fourBetOpener","fourBetOpener@UTG","raiseVsBet@CO","fourBetOpener@CO","fourBetOpener@HJ","raiseVsBet@HJ","raiseVsBet@UTG","fourBetOpener@BTN"],"hasRelevance":true,"verifyOk":true} |
+
+| Szenario (0.2.0) | Kriterium (vorab festgelegt) | Ergebnis | Messwerte |
 |---|---|---|---|
 | S1 | stabil: kein Wechselalarm in 9 Kennzahlen; |jüngst − gesamt| ≤ 0,05 für VPIP und PFR | ✅ bestanden | {"alarms":[],"diffVpip":0.007,"diffPfr":0.002} |
 | S2 | abrupter Wechsel bei Hand 1.000: Alarm bei VPIP oder PFR, Bruchstelle innerhalb ±150 Händen; 600 Hände danach liegt die jüngste Rate näher am neuen Verhalten als die Gesamtrate | ✅ bestanden | {"alarms":["vpip@1000","pfr@993"],"vpipAfter":0.254,"recent":0.214,"lifetime":0.166} |
@@ -655,26 +734,38 @@ BB/100 je Tisch:
 | S8 | erweitertes Limp-Szenario (Premium-Limps 85 %): Mustersuche findet „Limp ⇒ starke Hand“ (FDR 5 %), Hypothese im Holdout „gestützt“, Range-Modell gewichtet AA nach Limp mit ≥ 0,5 | ❌ nicht bestanden | {"tests":2718,"limpFindings":["c⇒strong: 0.110 gegen 0.286","c⇒medium: 0.553 gegen 0.325"],"finding":null,"holdoutStatus":null,"rangeWeightAA":0.85} |
 | S9 | Selektionsverzerrung: Hypothese über Starthände nennt den Anteil bekannter Karten (< 1) und einen Hinweis | ✅ bestanden | {"knownShare":0.157,"selectionBias":"Nur 34 von 217 relevanten Fällen haben bekannte Karten; Aussagen über die übrigen 183 Fälle sind nicht belegt."} |
 
+
 ## 6. Skalierung (`tools/scale-test.js`)
 
-| Hände | Spieler | Erzeugung s | Import s | Hände/s | Profile | Profilabruf ms (Median/p95) | Prüfung | DB MB | JSON Lines gzip (2.000 Hände) | Spitzen-RSS MB | Ergebnis |
+**0.3.0 (SQLite-Layout 2)**
+
+| Hände | Spieler | Import s | Hände/s | Profile | Profilabruf ms (Median/p95) | Handverlauf ms (Median) | Prüfung | Stichprobe | DB MB | Spitzen-RSS MB | Ergebnis |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 30000 | 5000 | 3.1 | 13.6 | 2214 | 4800 | 0.231 / 3.86 | vollständig ok (21.7 s) | 143.4 | 2.86 → 0.16 MB (×18.2) | 1082 | ✅ bestanden |
-| 100000 | 5000 | 9.8 | 77.1 | 1297 | 4800 | 0.404 / 2.015 | vollständig ok (63 s) | 383.3 | 2.86 → 0.16 MB (×18.2) | 2665 | ✅ bestanden |
-| 1000000 | 5000 | 135.5 | 1177.9 | 849 | 4800 | 0.837 / 1.597 | Prüfsummen/Gültigkeit ok (350.5 s) | 3148.6 | 2.86 → 0.16 MB (×18.2) | 3274 | ✅ bestanden |
+| 30000 | 5000 | 25.1 | 1194 | 4800 | 0.964 / 3.595 | 1.21 | vollständig ok (27.3 s) | 240/4800 ok | 43.4 | 1599 | ✅ bestanden |
+| 100000 | 5000 | 170.3 | 587 | 4800 | 2.065 / 7.494 | 6.61 | vollständig ok (143.9 s) | 240/4800 ok | 107.7 | 2742 | ✅ bestanden |
+| 1000000 | 5000 | 2894.1 | 346 | 4800 | 1.678 / 10.317 | 46.11 | Prüfsummen/Gültigkeit ok (228.7 s) | 240/4800 ok | 681.4 | 3627 | ✅ bestanden |
+
+**0.2.0 (Layout 1, zum Vergleich)**
+
+| Hände | Spieler | Import s | Hände/s | Profile | Profilabruf ms (Median/p95) | Handverlauf ms (Median) | Prüfung | Stichprobe | DB MB | Spitzen-RSS MB | Ergebnis |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 30000 | 5000 | 13.6 | 2214 | 4800 | 0.231 / 3.86 | 0.51 | vollständig ok (21.7 s) | – | 143.4 | 1082 | ✅ bestanden |
+| 100000 | 5000 | 77.1 | 1297 | 4800 | 0.404 / 2.015 | 1.87 | vollständig ok (63 s) | – | 383.3 | 2665 | ✅ bestanden |
+| 1000000 | 5000 | 1177.9 | 849 | 4800 | 0.837 / 1.597 | 125.44 | Prüfsummen/Gültigkeit ok (350.5 s) | – | 3148.6 | 3274 | ✅ bestanden |
 
 ## 7. Oberflächentest (`npm run test:e2e`)
 
-31/31 bestanden, 2026-11-27T07:10:47.524Z.
+37/37 bestanden, 2026-11-27T13:20:47.655Z.
 
 | Prüfung | Ergebnis | Detail |
 |---|---|---|
 | Dashboard gerendert | ✅ |  |
-| Beispielsituation berechnet | ✅ | {"status":"angezeigt","ms":287.20000000018626,"best":"Fold"} |
-| Latenz ≤ 2 s | ✅ | 287 ms |
-| ML-Fold-Schätzung standardmäßig aktiv und geladen | ✅ | {"on":true,"info":"ensemble-v8 (active)"} |
+| Beispielsituation berechnet | ✅ | {"status":"angezeigt","ms":456.09999999962747,"best":"Fold"} |
+| Latenz ≤ 2 s | ✅ | 456 ms |
+| ML-Fold-Schätzung standardmäßig aktiv und geladen | ✅ | {"on":true,"info":"gbm-v6 (active)"} |
+| Coach nutzt Standardkonfiguration 0.3.0 (Re-Raise-Modell, Kalibrierung) | ✅ | {"robustRule":"v2","reraise":true,"calibration":"foldcal-0.3.0-2026-11-27","targeted":0} |
 | Hände über die Schnittstelle im Gedächtnis | ✅ | 30 |
-| Schnittstellen-Latenz p95 ≤ 2 s | ✅ | Median 49 ms, max 96 ms |
+| Schnittstellen-Latenz p95 ≤ 2 s | ✅ | Median 94 ms, max 189 ms |
 | Nach der Aktion keine „Empfehlung“ mehr für die alte Situation | ✅ | Vergangen – du hast gehandelt (Gut, EV-Verlust 0,00 BB) · Preflop · ge |
 | Live-Region für Screenreader gefüllt | ✅ | Empfehlung: Fold |
 | Eigener Spieler nicht als Gegner gezählt (5 Gegner) | ✅ | 5 Gegner |
@@ -684,28 +775,69 @@ BB/100 je Tisch:
 | Ansicht dashboard (Experte) | ✅ | Gegnergedächtnis 30 Hände · 5 Gegner Coach-Entscheidungen 14 |
 | Ansicht coach (Kompakt) | ✅ |  Sprachausgabe Modell  robust (Standard) nur Basismodell ada |
 | Ansicht coach (Experte) | ✅ |  Sprachausgabe Tempo  Modell  robust (Standard) nur Basismod |
-| Ansicht analyse (Kompakt) | ✅ | Bewertungen dieser Sitzung Fehler 3 Kleiner Fehler 3 Gut 7 P |
-| Ansicht analyse (Experte) | ✅ | Bewertungen dieser Sitzung Fehler 3 Kleiner Fehler 3 Gut 7 P |
+| Ansicht analyse (Kompakt) | ✅ | Bewertungen dieser Sitzung Fehler 2 Kleiner Fehler 3 Gut 8 P |
+| Ansicht analyse (Experte) | ✅ | Bewertungen dieser Sitzung Fehler 2 Kleiner Fehler 3 Gut 8 P |
 | Ansicht memory (Kompakt) | ✅ | 5 Gegner Name	Hände	zuletzt Quirin	30	1.1.1970, 01:00:00 Alm |
 | Ansicht memory (Experte) | ✅ | 5 Gegner Name	Hände	zuletzt Quirin	30	1.1.1970, 01:00:00 Alm |
-| Ansicht ml (Kompakt) | ✅ | Modellregister (Modul F) · aktiv: ensemble-v8 Version	Modell |
-| Ansicht ml (Experte) | ✅ | Modellregister (Modul F) · aktiv: ensemble-v8 Version	Modell |
+| Ansicht ml (Kompakt) | ✅ | Modellregister (Modul F) · aktiv: gbm-v6 Version	Modell	Stat |
+| Ansicht ml (Experte) | ✅ | Modellregister (Modul F) · aktiv: gbm-v6 Version	Modell	Stat |
 | Ansicht data (Kompakt) | ✅ | Speicher  IndexedDB (dieser Browser)  30 Hände · belegt 0,3  |
 | Ansicht data (Experte) | ✅ | Speicher  IndexedDB (dieser Browser)  30 Hände · belegt 0,3  |
-| Ansicht system (Kompakt) | ✅ | Versionen  PAI 0.2.0-dev (Entwicklungsfassung) · Engine pai- |
-| Ansicht system (Experte) | ✅ | Versionen  PAI 0.2.0-dev (Entwicklungsfassung) · Engine pai- |
-| Import Trainer-Sicherung | ✅ | 08:10:32 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt |
-| Integritätsprüfung | ✅ | In Ordnung: 45 Hände, Profile und Index stimmen mit den Rohdaten überein. |
+| Ansicht system (Kompakt) | ✅ | Versionen  PAI 0.3.0-dev (Entwicklungsfassung) · Engine pai- |
+| Ansicht system (Experte) | ✅ | Versionen  PAI 0.3.0-dev (Entwicklungsfassung) · Engine pai- |
+| Gedächtnis: Relevanz, Verlauf und Beleglage sichtbar | ✅ | Langzeitgedächtnis: 30 Hände, 1 Sitzungen, nichts gelöscht |
+| Systemübersicht: technische Diagnose | ✅ |  |
+| Import Trainer-Sicherung | ✅ | 14:20:25 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt |
+| Import Handhistorie ohne Bestätigung abgelehnt | ✅ | Fehler: Bitte zuerst bestätigen, dass diese Handdaten analysiert werden dürfen. |
+| Import Handhistorie pseudonymisiert | ✅ | Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 04a560361cc5 |
+| Integritätsprüfung | ✅ | In Ordnung: 165 Hände, Profile und Index stimmen mit den Rohdaten überein. |
+| Stichprobenprüfung | ✅ | Stichprobe in Ordnung: 4 von 17 Profilen (Versatz 0) aus 195 Händen neu berechnet und gleich. |
 | Nachanalyse | ✅ | 76 Zeilen |
-| Nach Neustart: Gedächtnis und Fehlerprofil erhalten | ✅ | {"hands":45,"err":2} |
+| Nach Neustart: Gedächtnis und Fehlerprofil erhalten | ✅ | {"hands":165,"err":2} |
 | Smartphone mit Inhalt: kein horizontaler Überlauf (alle Ansichten, beide Darstellungen) | ✅ | 0 px |
 | Keine Konsolenfehler | ✅ |  |
 
+## 7b. Gemeinsamer End-to-End-Test PokerTrainer ↔ PAI (`tests/e2e-integration.mjs`)
+
+15/15 bestanden, 2026-11-27T13:23:15.050Z, Trainer {"dir":"/home/claude/pokertrainer"}.
+
+| Prüfung | Ergebnis | Detail |
+|---|---|---|
+| Kopplung: Entscheidungen, Aktionen und Hände kommen in PAI an | ✅ | {"sent":{"dec":34,"acted":34,"hands":12},"pai":{"decisions":34,"graded":34,"hands":12,"lat":{"n":26,"median":124.5,"p95":303.69999999925494,"max":1801.200000001 |
+| Nachbewertung je eigener Aktion | ✅ | 34/34 |
+| Keine abgelehnten Ereignisse | ✅ |  |
+| Antwortzeit p95 ≤ 2 s | ✅ | Median 125 ms, p95 304 ms |
+| Entscheidungsereignis: genau die beobachtbaren Felder | ✅ | actions,bb,board,button,decisionId,handId,heroCards,heroSeat,sb,seats,street,ts,type,v |
+| Entscheidungsereignis: eigene Karten vorhanden, Aktionen vollständig nachspielbar | ✅ |  |
+| Keine verbotenen Felder (Seeds, Bot-Stile, Coach-Daten, fremde Karten) in Ereignissen | ✅ | {} |
+| Handereignis: nur öffentliche Form + eigene Karten | ✅ |  |
+| PAI-Empfehlung aus eigener Engine (pai-g-0.3.0, Methode model) | ✅ | {"engine":"pai-g-0.3.0","method":"model","cfg":{"robustRule":"v2","reraise":true,"calibration":"foldcal-0.3.0-2026-11-27","targeted":0}} |
+| Beide unabhängigen Empfehlungen sichtbar (PAI-Coach und Trainer-Coach in getrennten Fenstern) | ✅ |  |
+| Trainer läuft ohne PAI-Seite weiter (keine Fehler) | ✅ |  |
+| Nach Wiederöffnen: Gedächtnis erhalten und neue Hände kommen an (verpasste Hände über Trainer-Sicherung nachholbar) | ✅ | 12 → 12 → 16 |
+| Unbekannte Schnittstellenversion wird abgelehnt | ✅ | nicht angenommen |
+| Trainer-Sicherung nachträglich: verpasste Hände ergänzt, bekannte als Dubletten, keine Konflikte | ✅ | {"added":4,"duplicates":16,"conflicts":0,"rejected":0} |
+| Keine Konsolenfehler (Trainer und PAI) | ✅ |  |
+
+## 7c. Referenzdatensatz für System C (`tools/benchmark-reference.js --verify`)
+
+✅ reproduziert: 948 Datensätze, ungültig 0, Listen-Prüfsumme `f7d6fbababa3a9ff…` (2026-11-27T13:17:32.583Z).
+
 ## 8. Modul F (Machine Learning) und Modul B (Computer Vision, offline)
 
-Modul F: Abschlusslauf 2026-11-26T23:44:45.954Z, Modus final, aktives Modell laut Register: siehe `docs/MODELLREGISTER.md`; vollständiger Bericht `tests/results/ml/REPORT.md`.
+Modul F 0.2.0: Abschlusslauf 2026-11-26T23:44:45.954Z, Modus final; Bericht `tests/results/ml/REPORT.md`.
 
-Modul B: 12/14 Kriterien bestanden (2026-11-27T00:53:39+01:00); Bericht `tests/results/vision/REPORT.md`.
+Modul F 0.3.0: Lauf 2026-11-27T11:18:16.711Z, Modus v03 (neue Gegnergruppen); aktives Modell laut Register `docs/MODELLREGISTER.md`; Bericht `tests/results/ml-v03/NEUE_GEGNER.md`.
+
+Fold-Kalibrierung 0.3.0 (Bericht `docs/KALIBRIERUNG_BERICHT_0.3.md`):
+
+| Modell | Methode | Log Loss roh → kalibriert | obere Grenze ΔLL Tisch×Block / Gegner | übernommen |
+|---|---|---|---|---|
+| base | logistisch-kontext | 0.6834 → 0.6248 | -0.0502 / 0.0012 | nein |
+| adaptive | isoton-strasse | 0.6131 → 0.5820 | -0.0233 / 0.0111 | nein |
+| adaptiveMl | isoton-strasse | 0.5644 → 0.5306 | -0.0284 / -0.0119 | ja |
+
+Modul B: 18/21 Kriterien bestanden (2026-11-27T13:23:42+01:00); Bericht `tests/results/vision/REPORT.md`.
 
 | Kriterium | Beschreibung | Schwelle | Wert | Ergebnis |
 |---|---|---|---|---|
@@ -717,9 +849,16 @@ Modul B: 12/14 Kriterien bestanden (2026-11-27T00:53:39+01:00); Bericht `tests/r
 | K6 | Standard-Testsplit: ECE der Sicherheit (Maximum aus Rang und Farbe) | <= 0.03 | 0.0023 | ✅ bestanden |
 | K7 | Robustheitssplit: Fehlerrate akzeptierter Merkmale je Bedingung (Maximum) | <= 0.02 | 0 | ✅ bestanden |
 | K8 | Pot (Standard-Testsplit, unverdeckt): richtig gelesen | >= 0.95 | 0.92627 | ❌ nicht bestanden |
-| K9 | Pot (Test + Robustheit): Fehlerrate akzeptierter Pot-Werte | <= 0.005 | 0.00735 | ❌ nicht bestanden |
-| K10 | Laufzeit je Bild (gewähltes Verfahren, Standard-Testsplit): Median in ms | <= 300 | 81.1 | ✅ bestanden |
-| K11 | Laufzeit je Bild: 95-%-Quantil in ms | <= 1000 | 234.6 | ✅ bestanden |
+| K9 | Pot (Test + Robustheit): Fehlerrate akzeptierter Pot-Werte | <= 0.005 | 0 | ✅ bestanden |
+| K10 | Laufzeit je Bild (gewähltes Verfahren, Standard-Testsplit): Median in ms | <= 300 | 262.4 | ✅ bestanden |
+| K11 | Laufzeit je Bild: 95-%-Quantil in ms | <= 1000 | 1120.2 | ❌ nicht bestanden |
 | K12 | Speicher eines Erkennungsaufrufs (größtes Testbild, tracemalloc) in MB | <= 250 | 85.9 | ✅ bestanden |
 | K13 | Reale Bildschirmfotos des eigenen Trainers: falsch akzeptierte Werte | <= 0 | 0 | ✅ bestanden |
 | K14 | Prüfsummen: abweichende oder fehlende Bilder | <= 0 | 0 | ✅ bestanden |
+| K15 | test2 (alle Bedingungen): Fehlerrate akzeptierter Pot-Werte | <= 0.005 | 0 | ✅ bestanden |
+| K16 | test2, fremde Schriftarten (DejaVu, Carlito, DM Sans): falsch akzeptierte Pot-Werte | <= 0 | 0 | ✅ bestanden |
+| K17 | test2: erfundene Karten und akzeptierte Angaben auf Rückseiten | <= 0 | 0 | ✅ bestanden |
+| K18 | test2: Fehlerrate akzeptierter Kartenmerkmale (Maximum aus Rang und Farbe) | <= 0.005 | 0 | ✅ bestanden |
+| K19 | test2b (alle Bedingungen): Fehlerrate akzeptierter Pot-Werte | <= 0.005 | 0.00662 | ❌ nicht bestanden |
+| K20 | test2b, starke Skalierung: falsch akzeptierte Pot-Werte | <= 0 | 0 | ✅ bestanden |
+| K21 | test2b, Standardbedingungen: Pot richtig gelesen (unverdeckt) | >= 0.9 | 0.92593 | ✅ bestanden |
