@@ -30,7 +30,7 @@ Stand 27.11.2026, Version 0.3.0 (Entwicklungsfassung auf Zweig `entwicklung/0.3.
 | 12 | PokerTrainer-Integration | erledigt: Port auf aktuellen `main`, gemeinsamer E2E 15/15, Entwurfs-PR; Zusammenführung erst nach Freigabe | PR #1 |
 | 13 | Strategischer Vergleich | erledigt: präregistriert, neuer Pool `test3`, 9 Varianten × 100.000 Hände; Standard `pai-ctx-ml`, gegen 0.2.0 schlechter (K4); Ursachenanalyse und präregistrierte Bestätigung eines Kandidaten auf `test4` (Rückstand bestätigt, Kandidat nicht übernommen) | [Strategie-Bericht 0.3.0](STRATEGIE_BERICHT_0.3.md) |
 | 14 | Modul J / System C | erledigt: reproduzierbarer Referenzdatensatz | Modul J |
-| 15 | Pages, CI/CD, Release-Vorbereitung | Zweige übertragen, CI auf GitHub grün (Unit, E2E, Integration, Referenz, Szenarien); Pages-Workflow nur für Release-Tags; Release, Tag und Pages durch den Nutzer nach Freigabe | `.github/workflows`, [CI-Lauf](https://github.com/milkiasasmarome-eng/Assist/actions/runs/46030959779) |
+| 15 | Pages, CI/CD, Release-Vorbereitung | Zweige übertragen, CI auf GitHub grün (Unit, E2E, Integration, Referenz, Szenarien); Pages-Workflow nur für Release-Tags; Release, Tag und Pages durch den Nutzer nach Freigabe | `.github/workflows`, [CI-Lauf](https://github.com/milkiasasmarome-eng/Assist/actions/runs/46062010019) |
 | 16 | Qualitätsbewertung (Matrix unverändert) | erledigt | [QUALITAET](QUALITAET.md) |
 | 17 | Unabhängige Prüfagenten | erledigt: drei Prüfer, alle bestätigten hohen und mittleren Befunde behoben (außer C-8), Messungen wiederholt | [Prüfrunde 0.3](PRUEFRUNDE_0.3.md) |
 | 18 | Lieferung | erledigt (diese Dokumente, Zweige auf GitHub) | – |
