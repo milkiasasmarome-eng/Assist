@@ -1,6 +1,22 @@
-// Standardkonfiguration der Strategie 0.3.0 (Coach und Variante "pai-030"). Änderungen nur nach Validierung.
-// mode: Entscheidungsregel; robustRule: 'v2' (Regel 0.2.0) oder 'ctx' (kontextabhängig, 0.3.0); ml: Fold-Schätzung aus Modul F.
-// Festlegung nach den präregistrierten Übernahmeregeln (docs/STRATEGIE_VALIDIERUNG_0.3.md, Lauf test3 vom 27.11.2026):
-// K6 „lohnt“ (pai-ctx − pai-robust +29,1 BB/100 [15,4; 42,9], Besetzungen [4,6; 53,7]) ⇒ robustRule 'ctx';
-// K8 „lohnt“ (pai-ctx-ml − pai-ctx +96,4 [80,4; 112,5], Besetzungen [68,7; 124,2]) ⇒ ml an. Standard = Variante pai-ctx-ml.
-export const STANDARD = Object.freeze({ mode: 'robust', robustRule: 'ctx', ml: true, reraise: true, foldCalibration: true });
+// Strategie-Konfiguration (Coach und Varianten "pai-030"/"pai-040"). Änderungen nur nach Validierung.
+// Schema 0.4.0: Jede Konfiguration beschreibt vollständig, womit entschieden wird – Kennung, Bezeichnung, Engine-Merkmale
+// (src/strategy/engine.js FEATURES_*), Robustheitsregel, Re-Raise-Modell, Kalibrator, gezielte Muster und ML-Modell.
+// STANDARD gilt mit geladener ML-Schätzung; FALLBACK gilt, wenn das ML-Modell fehlt, beschädigt oder nicht kompatibel ist
+// (Arbeitspaket 4: Rückfall auf eine validierte Basisstrategie statt nur einer Warnung).
+//
+// Stand: Werte 0.3.0 (Festlegung nach docs/STRATEGIE_VALIDIERUNG_0.3.md, Lauf test3: K6 ⇒ Regel 'ctx', K8 ⇒ ML an).
+// Der Rückfall ohne ML ist in 0.3.0 die Variante pai-ctx (in test3 schwächer als der Referenz-Bot) – wird in 0.4.0 ersetzt.
+import { FEATURES_030 } from './engine.js';
+
+export const STANDARD = Object.freeze({
+  id: 'pai-ctx-ml', label: 'Standard 0.3.0 (Engine 0.3.0, Regel ctx, ML gbm-v6, kalibriert)', validated: 'test3 (K6, K8)',
+  mode: 'robust', robustRule: 'ctx', ml: true, mlModel: 'gbm-v6', reraise: true, foldCalibration: true, targeted: true,
+  features: FEATURES_030,
+});
+export const FALLBACK = Object.freeze({
+  id: 'pai-ctx', label: 'Rückfall 0.3.0 ohne ML (Regel ctx, unkalibriert)', validated: 'test3: schwächer als Referenz-Bot',
+  mode: 'robust', robustRule: 'ctx', ml: false, mlModel: null, reraise: true, foldCalibration: true, targeted: true,
+  features: FEATURES_030,
+});
+/** Konfiguration für die aktuelle Lage: mit funktionsfähigem ML-Modell STANDARD, sonst FALLBACK. */
+export const configFor = (mlAvailable) => (mlAvailable && STANDARD.ml ? STANDARD : FALLBACK);

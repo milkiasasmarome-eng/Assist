@@ -1,0 +1,1560 @@
+{
+ "format": "pai.mlregistry/1",
+ "module": "F",
+ "moduleVersion": "0.2.0",
+ "seq": 8,
+ "active": "ensemble-v8",
+ "activeHistory": [
+  "bayes-v1",
+  "sequence-v2",
+  "logreg-v3",
+  "ensemble-v8"
+ ],
+ "entries": [
+  {
+   "id": "bayes-v1",
+   "version": 1,
+   "moduleVersion": "0.2.0",
+   "kind": "bayes",
+   "label": "Bayes-Basismodell (Dirichlet je Situation und Spieler)",
+   "hyper": {
+    "alphas": [
+     1,
+     2,
+     5,
+     10,
+     20,
+     50
+    ]
+   },
+   "temperature": 1.0121713659194604,
+   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
+   "metrics": {
+    "val": 0.660873,
+    "testKnown": {
+     "logLoss": 0.672116,
+     "brier": 0.417488,
+     "accuracy": 0.694118,
+     "ece": 0.00692819,
+     "n": 24650
+    },
+    "testUnseen": {
+     "logLoss": 0.693147,
+     "brier": 0.428265,
+     "accuracy": 0.682177,
+     "ece": 0.00948601,
+     "n": 33204
+    },
+    "testShift": {
+     "logLoss": 0.713198,
+     "brier": 0.440108,
+     "accuracy": 0.678196,
+     "ece": 0.0107392,
+     "n": 27206
+    },
+    "latency": {
+     "calls": 6000,
+     "medianMs": 0.002901,
+     "p95Ms": 0.005615,
+     "maxMs": 1.22251,
+     "equivalenceMaxAbsDiff": 0
+    }
+   },
+   "acceptance": null,
+   "baseline": true,
+   "trainMs": 153,
+   "selection": [
+    {
+     "alpha": 1,
+     "valLogLoss": 0.6721731135277557
+    },
+    {
+     "alpha": 2,
+     "valLogLoss": 0.6663768194548804
+    },
+    {
+     "alpha": 5,
+     "valLogLoss": 0.6616548165165022
+    },
+    {
+     "alpha": 10,
+     "valLogLoss": 0.6608988237313719
+    },
+    {
+     "alpha": 20,
+     "valLogLoss": 0.6632621561397558
+    },
+    {
+     "alpha": 50,
+     "valLogLoss": 0.6722158817611448
+    }
+   ],
+   "notes": "Basismodell und Rückfallebene",
+   "params": 111,
+   "bytes": 2691,
+   "status": "archived",
+   "validated": true,
+   "checksum": "0fe9184a7aeb58fc83dbb059b14a84a1b7744ae5627769c9cf78f1b245a62a51",
+   "file": "bayes-v1.json",
+   "weightsStored": true,
+   "createdAt": "2026-11-26T23:44:44.190Z",
+   "history": [
+    {
+     "at": "2026-11-26T23:44:44.190Z",
+     "status": "candidate",
+     "note": "registriert"
+    },
+    {
+     "at": "2026-11-26T23:44:44.191Z",
+     "status": "active",
+     "note": "Basismodell"
+    },
+    {
+     "at": "2026-11-26T23:44:44.193Z",
+     "status": "archived",
+     "note": "ersetzt durch sequence-v2"
+    }
+   ]
+  },
+  {
+   "id": "sequence-v2",
+   "version": 2,
+   "moduleVersion": "0.2.0",
+   "kind": "sequence",
+   "label": "Sequenzmodell (Markov 1. Ordnung, Back-off, Vergessen)",
+   "hyper": {
+    "betas": [
+     2,
+     10,
+     50
+    ],
+    "alphas": [
+     5,
+     20,
+     50
+    ],
+    "halfLives": [
+     100,
+     400,
+     null
+    ]
+   },
+   "temperature": 1.0658035778201993,
+   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
+   "metrics": {
+    "val": 0.639966,
+    "testKnown": {
+     "logLoss": 0.652068,
+     "brier": 0.401706,
+     "accuracy": 0.710345,
+     "ece": 0.00995111,
+     "n": 24650
+    },
+    "testUnseen": {
+     "logLoss": 0.687912,
+     "brier": 0.42445,
+     "accuracy": 0.688923,
+     "ece": 0.0148089,
+     "n": 33204
+    },
+    "testShift": {
+     "logLoss": 0.665065,
+     "brier": 0.405473,
+     "accuracy": 0.709366,
+     "ece": 0.0127044,
+     "n": 27206
+    },
+    "latency": {
+     "calls": 6000,
+     "medianMs": 0.002734,
+     "p95Ms": 0.004096,
+     "maxMs": 0.375045,
+     "equivalenceMaxAbsDiff": 0
+    }
+   },
+   "acceptance": {
+    "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
+    "criteriaVersion": 1,
+    "passed": true,
+    "reference": "bayes-v1",
+    "referenceKind": "bayes",
+    "checks": [
+     {
+      "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
+      "value": -0.0150956,
+      "limit": 0,
+      "ok": true
+     },
+     {
+      "name": "bekannte Typen: ΔLL ≤ −0,003",
+      "value": -0.0200475,
+      "limit": -0.003,
+      "ok": true
+     },
+     {
+      "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
+      "value": -0.000586392,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
+      "value": -0.037266,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "ECE bekannte Typen ≤ 0,03",
+      "value": 0.00995111,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Vorhersage-API Median ≤ 1 ms",
+      "value": 0.002734,
+      "limit": 1,
+      "ok": true
+     },
+     {
+      "name": "Gewichte (JSON) ≤ 5 MB",
+      "value": 4835,
+      "limit": 5000000,
+      "ok": true
+     }
+    ],
+    "deltaKnown": {
+     "delta": -0.0200475,
+     "lo": -0.0250512,
+     "hi": -0.0150956,
+     "players": 18,
+     "playersBetter": 18
+    },
+    "deltaUnseen": {
+     "delta": -0.00523445,
+     "lo": -0.0101572,
+     "hi": -0.000586392,
+     "players": 24,
+     "playersBetter": 18
+    },
+    "deltaShift": {
+     "delta": -0.0481334,
+     "lo": -0.0594493,
+     "hi": -0.037266,
+     "players": 16,
+     "playersBetter": 16
+    }
+   },
+   "baseline": false,
+   "trainMs": 295,
+   "selection": [
+    {
+     "beta": 2,
+     "alpha": 5,
+     "H": 100,
+     "valLogLoss": 0.6457782269886068
+    },
+    {
+     "beta": 2,
+     "alpha": 5,
+     "H": 400,
+     "valLogLoss": 0.6411343820677265
+    },
+    {
+     "beta": 2,
+     "alpha": 5,
+     "H": null,
+     "valLogLoss": 0.642372723286885
+    },
+    {
+     "beta": 2,
+     "alpha": 20,
+     "H": 100,
+     "valLogLoss": 0.654931545922189
+    },
+    {
+     "beta": 2,
+     "alpha": 20,
+     "H": 400,
+     "valLogLoss": 0.6429093582369008
+    },
+    {
+     "beta": 2,
+     "alpha": 20,
+     "H": null,
+     "valLogLoss": 0.6412244817975714
+    },
+    {
+     "beta": 2,
+     "alpha": 50,
+     "H": 100,
+     "valLogLoss": 0.6711683050586503
+    },
+    {
+     "beta": 2,
+     "alpha": 50,
+     "H": 400,
+     "valLogLoss": 0.6529620639291556
+    },
+    {
+     "beta": 2,
+     "alpha": 50,
+     "H": null,
+     "valLogLoss": 0.6471525363126632
+    },
+    {
+     "beta": 10,
+     "alpha": 5,
+     "H": 100,
+     "valLogLoss": 0.6456414722494817
+    },
+    {
+     "beta": 10,
+     "alpha": 5,
+     "H": 400,
+     "valLogLoss": 0.6409346417503347
+    },
+    {
+     "beta": 10,
+     "alpha": 5,
+     "H": null,
+     "valLogLoss": 0.6421507822179386
+    },
+    {
+     "beta": 10,
+     "alpha": 20,
+     "H": 100,
+     "valLogLoss": 0.6548743031958529
+    },
+    {
+     "beta": 10,
+     "alpha": 20,
+     "H": 400,
+     "valLogLoss": 0.6427817984771467
+    },
+    {
+     "beta": 10,
+     "alpha": 20,
+     "H": null,
+     "valLogLoss": 0.6410580967458741
+    },
+    {
+     "beta": 10,
+     "alpha": 50,
+     "H": 100,
+     "valLogLoss": 0.671161358765987
+    },
+    {
+     "beta": 10,
+     "alpha": 50,
+     "H": 400,
+     "valLogLoss": 0.6528937979279477
+    },
+    {
+     "beta": 10,
+     "alpha": 50,
+     "H": null,
+     "valLogLoss": 0.6470404152444683
+    },
+    {
+     "beta": 50,
+     "alpha": 5,
+     "H": 100,
+     "valLogLoss": 0.645620903976258
+    },
+    {
+     "beta": 50,
+     "alpha": 5,
+     "H": 400,
+     "valLogLoss": 0.6407267212308276
+    },
+    {
+     "beta": 50,
+     "alpha": 5,
+     "H": null,
+     "valLogLoss": 0.6418733529989445
+    },
+    {
+     "beta": 50,
+     "alpha": 20,
+     "H": 100,
+     "valLogLoss": 0.6551232172680203
+    },
+    {
+     "beta": 50,
+     "alpha": 20,
+     "H": 400,
+     "valLogLoss": 0.6427944518529263
+    },
+    {
+     "beta": 50,
+     "alpha": 20,
+     "H": null,
+     "valLogLoss": 0.6409479164803945
+    },
+    {
+     "beta": 50,
+     "alpha": 50,
+     "H": 100,
+     "valLogLoss": 0.6715912017529302
+    },
+    {
+     "beta": 50,
+     "alpha": 50,
+     "H": 400,
+     "valLogLoss": 0.6531044727014502
+    },
+    {
+     "beta": 50,
+     "alpha": 50,
+     "H": null,
+     "valLogLoss": 0.6471041702519752
+    }
+   ],
+   "notes": null,
+   "params": 448,
+   "bytes": 4879,
+   "status": "archived",
+   "validated": true,
+   "checksum": "1305f490178a4da62d7fd376edbe36f53e758f7576c027605d2747f7da408d88",
+   "file": "sequence-v2.json",
+   "weightsStored": true,
+   "createdAt": "2026-11-26T23:44:44.193Z",
+   "history": [
+    {
+     "at": "2026-11-26T23:44:44.193Z",
+     "status": "candidate",
+     "note": "registriert"
+    },
+    {
+     "at": "2026-11-26T23:44:44.193Z",
+     "status": "active",
+     "note": "angenommen gegen bayes-v1"
+    },
+    {
+     "at": "2026-11-26T23:44:44.195Z",
+     "status": "archived",
+     "note": "ersetzt durch logreg-v3"
+    }
+   ]
+  },
+  {
+   "id": "logreg-v3",
+   "version": 3,
+   "moduleVersion": "0.2.0",
+   "kind": "logreg",
+   "label": "Multinomiale logistische Regression (L2)",
+   "hyper": {
+    "lambda": 0.001,
+    "lambdas": [
+     0.001,
+     0.0001,
+     0.00001
+    ],
+    "maxIter": 300,
+    "gtol": 0.00001,
+    "ftol": 1e-9
+   },
+   "temperature": 1.0128132734396578,
+   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
+   "metrics": {
+    "val": 0.62901,
+    "testKnown": {
+     "logLoss": 0.640468,
+     "brier": 0.394032,
+     "accuracy": 0.718661,
+     "ece": 0.00891305,
+     "n": 24650
+    },
+    "testUnseen": {
+     "logLoss": 0.693918,
+     "brier": 0.430233,
+     "accuracy": 0.684104,
+     "ece": 0.0384991,
+     "n": 33204
+    },
+    "testShift": {
+     "logLoss": 0.662939,
+     "brier": 0.404075,
+     "accuracy": 0.711534,
+     "ece": 0.00672128,
+     "n": 27206
+    },
+    "latency": {
+     "calls": 6000,
+     "medianMs": 0.00284,
+     "p95Ms": 0.003961,
+     "maxMs": 0.349253,
+     "equivalenceMaxAbsDiff": 0
+    }
+   },
+   "acceptance": {
+    "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
+    "criteriaVersion": 1,
+    "passed": true,
+    "reference": "sequence-v2",
+    "referenceKind": "sequence",
+    "checks": [
+     {
+      "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
+      "value": -0.00748879,
+      "limit": 0,
+      "ok": true
+     },
+     {
+      "name": "bekannte Typen: ΔLL ≤ −0,003",
+      "value": -0.0116007,
+      "limit": -0.003,
+      "ok": true
+     },
+     {
+      "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
+      "value": 0.0169174,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
+      "value": 0.00306364,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "ECE bekannte Typen ≤ 0,03",
+      "value": 0.00891305,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Vorhersage-API Median ≤ 1 ms",
+      "value": 0.00284,
+      "limit": 1,
+      "ok": true
+     },
+     {
+      "name": "Gewichte (JSON) ≤ 5 MB",
+      "value": 8914,
+      "limit": 5000000,
+      "ok": true
+     }
+    ],
+    "deltaKnown": {
+     "delta": -0.0116007,
+     "lo": -0.0156855,
+     "hi": -0.00748879,
+     "players": 18,
+     "playersBetter": 17
+    },
+    "deltaUnseen": {
+     "delta": 0.00600542,
+     "lo": -0.00429155,
+     "hi": 0.0169174,
+     "players": 24,
+     "playersBetter": 17
+    },
+    "deltaShift": {
+     "delta": -0.00212594,
+     "lo": -0.00795849,
+     "hi": 0.00306364,
+     "players": 16,
+     "playersBetter": 9
+    }
+   },
+   "baseline": false,
+   "trainMs": 33610,
+   "selection": [
+    {
+     "lambda": 0.001,
+     "valLogLoss": 0.6290400728629889,
+     "iters": 300,
+     "converged": false,
+     "objective": 0.6263111399091379,
+     "gradNorm": 0.00008697729563703118,
+     "ms": 10411
+    },
+    {
+     "lambda": 0.0001,
+     "valLogLoss": 0.6292459052092726,
+     "iters": 279,
+     "converged": true,
+     "objective": 0.624863749769378,
+     "gradNorm": 0.00011889387573143835,
+     "ms": 11117
+    },
+    {
+     "lambda": 0.00001,
+     "valLogLoss": 0.6295713359394488,
+     "iters": 300,
+     "converged": false,
+     "objective": 0.624611316125583,
+     "gradNorm": 0.00008202739078286466,
+     "ms": 11924
+    }
+   ],
+   "notes": null,
+   "params": 395,
+   "bytes": 8956,
+   "status": "archived",
+   "validated": true,
+   "checksum": "64e7543c5f3d129cf46fe386f978d20b800cbab17a3092599028a089a9a1db46",
+   "file": "logreg-v3.json",
+   "weightsStored": true,
+   "createdAt": "2026-11-26T23:44:44.195Z",
+   "history": [
+    {
+     "at": "2026-11-26T23:44:44.195Z",
+     "status": "candidate",
+     "note": "registriert"
+    },
+    {
+     "at": "2026-11-26T23:44:44.195Z",
+     "status": "active",
+     "note": "angenommen gegen sequence-v2"
+    },
+    {
+     "at": "2026-11-26T23:44:44.459Z",
+     "status": "archived",
+     "note": "ersetzt durch ensemble-v8"
+    }
+   ]
+  },
+  {
+   "id": "tree-v4",
+   "version": 4,
+   "moduleVersion": "0.2.0",
+   "kind": "tree",
+   "label": "Entscheidungsbaum",
+   "hyper": {
+    "maxDepth": 6,
+    "minLeaf": 100,
+    "smooth": 2,
+    "maxBins": 32,
+    "grid": [
+     {
+      "maxDepth": 6,
+      "minLeaf": 100
+     },
+     {
+      "maxDepth": 10,
+      "minLeaf": 50
+     },
+     {
+      "maxDepth": 14,
+      "minLeaf": 25
+     }
+    ]
+   },
+   "temperature": 1.0382029492064375,
+   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
+   "metrics": {
+    "val": 0.639101,
+    "testKnown": {
+     "logLoss": 0.650721,
+     "brier": 0.399284,
+     "accuracy": 0.715456,
+     "ece": 0.0122098,
+     "n": 24650
+    },
+    "testUnseen": {
+     "logLoss": 0.723349,
+     "brier": 0.442557,
+     "accuracy": 0.666727,
+     "ece": 0.0471753,
+     "n": 33204
+    },
+    "testShift": {
+     "logLoss": 0.686667,
+     "brier": 0.421102,
+     "accuracy": 0.69911,
+     "ece": 0.0267554,
+     "n": 27206
+    },
+    "latency": {
+     "calls": 6000,
+     "medianMs": 0.002579,
+     "p95Ms": 0.003721,
+     "maxMs": 0.282567,
+     "equivalenceMaxAbsDiff": 0
+    }
+   },
+   "acceptance": {
+    "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
+    "criteriaVersion": 1,
+    "passed": false,
+    "reference": "logreg-v3",
+    "referenceKind": "logreg",
+    "checks": [
+     {
+      "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
+      "value": 0.0139018,
+      "limit": 0,
+      "ok": false
+     },
+     {
+      "name": "bekannte Typen: ΔLL ≤ −0,003",
+      "value": 0.0102538,
+      "limit": -0.003,
+      "ok": false
+     },
+     {
+      "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
+      "value": 0.0384168,
+      "limit": 0.03,
+      "ok": false
+     },
+     {
+      "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
+      "value": 0.0339044,
+      "limit": 0.03,
+      "ok": false
+     },
+     {
+      "name": "ECE bekannte Typen ≤ 0,03",
+      "value": 0.0122098,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Vorhersage-API Median ≤ 1 ms",
+      "value": 0.002579,
+      "limit": 1,
+      "ok": true
+     },
+     {
+      "name": "Gewichte (JSON) ≤ 5 MB",
+      "value": 6386,
+      "limit": 5000000,
+      "ok": true
+     }
+    ],
+    "deltaKnown": {
+     "delta": 0.0102538,
+     "lo": 0.00641112,
+     "hi": 0.0139018,
+     "players": 18,
+     "playersBetter": 3
+    },
+    "deltaUnseen": {
+     "delta": 0.0294308,
+     "lo": 0.0219797,
+     "hi": 0.0384168,
+     "players": 24,
+     "playersBetter": 0
+    },
+    "deltaShift": {
+     "delta": 0.0237286,
+     "lo": 0.014574,
+     "hi": 0.0339044,
+     "players": 16,
+     "playersBetter": 1
+    }
+   },
+   "baseline": false,
+   "trainMs": 948,
+   "selection": [
+    {
+     "maxDepth": 6,
+     "minLeaf": 100,
+     "valLogLoss": 0.6393611180122526,
+     "nodes": 111
+    },
+    {
+     "maxDepth": 10,
+     "minLeaf": 50,
+     "valLogLoss": 0.6627177041891041,
+     "nodes": 705
+    },
+    {
+     "maxDepth": 14,
+     "minLeaf": 25,
+     "valLogLoss": 0.7688152466544482,
+     "nodes": 2141
+    }
+   ],
+   "notes": null,
+   "params": 390,
+   "bytes": 6426,
+   "status": "candidate",
+   "validated": false,
+   "checksum": "300e4b6c02e7cc7a967745acb1170d8d15639302bb9d1868fc1de61ef5ad3b5e",
+   "file": "tree-v4.json",
+   "weightsStored": true,
+   "createdAt": "2026-11-26T23:44:44.197Z",
+   "history": [
+    {
+     "at": "2026-11-26T23:44:44.197Z",
+     "status": "candidate",
+     "note": "registriert"
+    }
+   ]
+  },
+  {
+   "id": "forest-v5",
+   "version": 5,
+   "moduleVersion": "0.2.0",
+   "kind": "forest",
+   "label": "Random Forest",
+   "hyper": {
+    "maxDepth": 16,
+    "minLeaf": 20,
+    "trees": 30,
+    "sample": 0.5,
+    "mtry": 9,
+    "smooth": 2,
+    "maxBins": 32,
+    "grid": [
+     {
+      "maxDepth": 12,
+      "minLeaf": 40
+     },
+     {
+      "maxDepth": 16,
+      "minLeaf": 20
+     }
+    ]
+   },
+   "temperature": 0.9451118915369853,
+   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
+   "metrics": {
+    "val": 0.626637,
+    "testKnown": {
+     "logLoss": 0.639935,
+     "brier": 0.392539,
+     "accuracy": 0.721826,
+     "ece": 0.00805677,
+     "n": 24650
+    },
+    "testUnseen": {
+     "logLoss": 0.694321,
+     "brier": 0.428056,
+     "accuracy": 0.686604,
+     "ece": 0.0322684,
+     "n": 33204
+    },
+    "testShift": {
+     "logLoss": 0.669096,
+     "brier": 0.406874,
+     "accuracy": 0.711865,
+     "ece": 0.00937125,
+     "n": 27206
+    },
+    "latency": {
+     "calls": 6000,
+     "medianMs": 0.007378,
+     "p95Ms": 0.009907,
+     "maxMs": 0.061336,
+     "equivalenceMaxAbsDiff": 0
+    }
+   },
+   "acceptance": {
+    "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
+    "criteriaVersion": 1,
+    "passed": false,
+    "reference": "logreg-v3",
+    "referenceKind": "logreg",
+    "checks": [
+     {
+      "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
+      "value": 0.00189852,
+      "limit": 0,
+      "ok": false
+     },
+     {
+      "name": "bekannte Typen: ΔLL ≤ −0,003",
+      "value": -0.000532743,
+      "limit": -0.003,
+      "ok": false
+     },
+     {
+      "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
+      "value": 0.00503336,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
+      "value": 0.0120094,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "ECE bekannte Typen ≤ 0,03",
+      "value": 0.00805677,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Vorhersage-API Median ≤ 1 ms",
+      "value": 0.007378,
+      "limit": 1,
+      "ok": true
+     },
+     {
+      "name": "Gewichte (JSON) ≤ 5 MB",
+      "value": 2099881,
+      "limit": 5000000,
+      "ok": true
+     }
+    ],
+    "deltaKnown": {
+     "delta": -0.000532743,
+     "lo": -0.00296945,
+     "hi": 0.00189852,
+     "players": 18,
+     "playersBetter": 11
+    },
+    "deltaUnseen": {
+     "delta": 0.000402747,
+     "lo": -0.00424122,
+     "hi": 0.00503336,
+     "players": 24,
+     "playersBetter": 10
+    },
+    "deltaShift": {
+     "delta": 0.00615696,
+     "lo": 0.000912114,
+     "hi": 0.0120094,
+     "players": 16,
+     "playersBetter": 8
+    }
+   },
+   "baseline": false,
+   "trainMs": 1268,
+   "selection": [
+    {
+     "maxDepth": 12,
+     "minLeaf": 40,
+     "valLogLoss": 0.6308238987461418,
+     "nodes": 20262
+    },
+    {
+     "maxDepth": 16,
+     "minLeaf": 20,
+     "valLogLoss": 0.6272191004763441,
+     "nodes": 47830
+    }
+   ],
+   "notes": null,
+   "params": 167450,
+   "bytes": 2099923,
+   "status": "candidate",
+   "validated": false,
+   "checksum": "465db4391c6f87376f842a071266736e4af930eb11fcfb52e0d758fea7fe84d4",
+   "file": null,
+   "weightsStored": false,
+   "createdAt": "2026-11-26T23:44:44.289Z",
+   "history": [
+    {
+     "at": "2026-11-26T23:44:44.289Z",
+     "status": "candidate",
+     "note": "registriert (ohne Gewichte, nicht übernehmbar)"
+    }
+   ]
+  },
+  {
+   "id": "gbm-v6",
+   "version": 6,
+   "moduleVersion": "0.2.0",
+   "kind": "gbm",
+   "label": "Gradient Boosting (Softmax, kleine Bäume)",
+   "hyper": {
+    "maxDepth": 3,
+    "eta": 0.1,
+    "lambda": 1,
+    "minChildH": 2,
+    "subsample": 0.5,
+    "colsample": 0.5,
+    "maxRounds": 400,
+    "checkEvery": 10,
+    "patience": 50,
+    "maxBins": 32
+   },
+   "temperature": 0.9605467238389588,
+   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
+   "metrics": {
+    "val": 0.622615,
+    "testKnown": {
+     "logLoss": 0.637904,
+     "brier": 0.392099,
+     "accuracy": 0.719473,
+     "ece": 0.00985231,
+     "n": 24650
+    },
+    "testUnseen": {
+     "logLoss": 0.693923,
+     "brier": 0.430705,
+     "accuracy": 0.683803,
+     "ece": 0.039614,
+     "n": 33204
+    },
+    "testShift": {
+     "logLoss": 0.660945,
+     "brier": 0.404318,
+     "accuracy": 0.711203,
+     "ece": 0.0180993,
+     "n": 27206
+    },
+    "latency": {
+     "calls": 6000,
+     "medianMs": 0.01187,
+     "p95Ms": 0.014488,
+     "maxMs": 0.851202,
+     "equivalenceMaxAbsDiff": 0
+    }
+   },
+   "acceptance": {
+    "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
+    "criteriaVersion": 1,
+    "passed": false,
+    "reference": "logreg-v3",
+    "referenceKind": "logreg",
+    "checks": [
+     {
+      "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
+      "value": -0.000482333,
+      "limit": 0,
+      "ok": true
+     },
+     {
+      "name": "bekannte Typen: ΔLL ≤ −0,003",
+      "value": -0.00256375,
+      "limit": -0.003,
+      "ok": false
+     },
+     {
+      "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
+      "value": 0.00566351,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
+      "value": 0.000349528,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "ECE bekannte Typen ≤ 0,03",
+      "value": 0.00985231,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Vorhersage-API Median ≤ 1 ms",
+      "value": 0.01187,
+      "limit": 1,
+      "ok": true
+     },
+     {
+      "name": "Gewichte (JSON) ≤ 5 MB",
+      "value": 87748,
+      "limit": 5000000,
+      "ok": true
+     }
+    ],
+    "deltaKnown": {
+     "delta": -0.00256375,
+     "lo": -0.00488841,
+     "hi": -0.000482333,
+     "players": 18,
+     "playersBetter": 12
+    },
+    "deltaUnseen": {
+     "delta": 0.00000533731,
+     "lo": -0.00438341,
+     "hi": 0.00566351,
+     "players": 24,
+     "playersBetter": 14
+    },
+    "deltaShift": {
+     "delta": -0.00199339,
+     "lo": -0.00460908,
+     "hi": 0.000349528,
+     "players": 16,
+     "playersBetter": 10
+    }
+   },
+   "baseline": false,
+   "trainMs": 7083,
+   "selection": [
+    {
+     "rounds": 0,
+     "valLogLoss": 0.8631543301196779
+    },
+    {
+     "rounds": 10,
+     "valLogLoss": 0.6544415303036321
+    },
+    {
+     "rounds": 20,
+     "valLogLoss": 0.6311315667109937
+    },
+    {
+     "rounds": 30,
+     "valLogLoss": 0.6249825094352356
+    },
+    {
+     "rounds": 40,
+     "valLogLoss": 0.623958407242588
+    },
+    {
+     "rounds": 50,
+     "valLogLoss": 0.622917398229341
+    },
+    {
+     "rounds": 60,
+     "valLogLoss": 0.6231933008906787
+    },
+    {
+     "rounds": 70,
+     "valLogLoss": 0.6240454136630537
+    },
+    {
+     "rounds": 80,
+     "valLogLoss": 0.6247958548121495
+    },
+    {
+     "rounds": 90,
+     "valLogLoss": 0.6249450700396122
+    },
+    {
+     "rounds": 100,
+     "valLogLoss": 0.6253942782348283
+    }
+   ],
+   "notes": null,
+   "params": 7277,
+   "bytes": 87787,
+   "status": "candidate",
+   "validated": false,
+   "checksum": "1486c3fa147f32c2e0ef780ec154118341dc94636838b93245d93bf6d462f9ff",
+   "file": "gbm-v6.json",
+   "weightsStored": true,
+   "createdAt": "2026-11-26T23:44:44.310Z",
+   "history": [
+    {
+     "at": "2026-11-26T23:44:44.310Z",
+     "status": "candidate",
+     "note": "registriert"
+    }
+   ]
+  },
+  {
+   "id": "mlp-v7",
+   "version": 7,
+   "moduleVersion": "0.2.0",
+   "kind": "mlp",
+   "label": "Neuronales Netz (MLP, Adam)",
+   "hyper": {
+    "lr": 0.002,
+    "batch": 128,
+    "epochs": 15,
+    "patience": 3,
+    "weightDecay": 0.0001,
+    "seed": 1,
+    "hidden": [
+     64,
+     32
+    ],
+    "grid": [
+     {
+      "hidden": [
+       64,
+       32
+      ]
+     },
+     {
+      "hidden": [
+       32
+      ]
+     }
+    ]
+   },
+   "temperature": 1.0204971702249979,
+   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
+   "metrics": {
+    "val": 0.625355,
+    "testKnown": {
+     "logLoss": 0.639696,
+     "brier": 0.393485,
+     "accuracy": 0.716917,
+     "ece": 0.00953762,
+     "n": 24650
+    },
+    "testUnseen": {
+     "logLoss": 0.699787,
+     "brier": 0.432094,
+     "accuracy": 0.680581,
+     "ece": 0.0239812,
+     "n": 33204
+    },
+    "testShift": {
+     "logLoss": 0.671148,
+     "brier": 0.409628,
+     "accuracy": 0.703705,
+     "ece": 0.00846703,
+     "n": 27206
+    },
+    "latency": {
+     "calls": 6000,
+     "medianMs": 0.010361,
+     "p95Ms": 0.012247,
+     "maxMs": 0.401912,
+     "equivalenceMaxAbsDiff": 0
+    }
+   },
+   "acceptance": {
+    "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
+    "criteriaVersion": 1,
+    "passed": false,
+    "reference": "logreg-v3",
+    "referenceKind": "logreg",
+    "checks": [
+     {
+      "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
+      "value": 0.00189311,
+      "limit": 0,
+      "ok": false
+     },
+     {
+      "name": "bekannte Typen: ΔLL ≤ −0,003",
+      "value": -0.000771221,
+      "limit": -0.003,
+      "ok": false
+     },
+     {
+      "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
+      "value": 0.00904796,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
+      "value": 0.0149713,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "ECE bekannte Typen ≤ 0,03",
+      "value": 0.00953762,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Vorhersage-API Median ≤ 1 ms",
+      "value": 0.010361,
+      "limit": 1,
+      "ok": true
+     },
+     {
+      "name": "Gewichte (JSON) ≤ 5 MB",
+      "value": 90859,
+      "limit": 5000000,
+      "ok": true
+     }
+    ],
+    "deltaKnown": {
+     "delta": -0.000771221,
+     "lo": -0.00364733,
+     "hi": 0.00189311,
+     "players": 18,
+     "playersBetter": 11
+    },
+    "deltaUnseen": {
+     "delta": 0.00586906,
+     "lo": 0.0025141,
+     "hi": 0.00904796,
+     "players": 24,
+     "playersBetter": 4
+    },
+    "deltaShift": {
+     "delta": 0.00820902,
+     "lo": 0.00198459,
+     "hi": 0.0149713,
+     "players": 16,
+     "playersBetter": 7
+    }
+   },
+   "baseline": false,
+   "trainMs": 7792,
+   "selection": [
+    {
+     "hidden": [
+      64,
+      32
+     ],
+     "valLogLoss": 0.6254278392647069,
+     "bestEpoch": 2
+    },
+    {
+     "hidden": [
+      32
+     ],
+     "valLogLoss": 0.6258668899807339,
+     "bestEpoch": 8
+    }
+   ],
+   "notes": null,
+   "params": 7301,
+   "bytes": 90898,
+   "status": "candidate",
+   "validated": false,
+   "checksum": "a830609e992de9595da857f95ac79034de0eec64ced4fb0f0609d9cc61793bf0",
+   "file": "mlp-v7.json",
+   "weightsStored": true,
+   "createdAt": "2026-11-26T23:44:44.314Z",
+   "history": [
+    {
+     "at": "2026-11-26T23:44:44.314Z",
+     "status": "candidate",
+     "note": "registriert"
+    }
+   ]
+  },
+  {
+   "id": "ensemble-v8",
+   "version": 8,
+   "moduleVersion": "0.2.0",
+   "kind": "ensemble",
+   "label": "Ensemble (Mittel kalibrierter Modelle)",
+   "hyper": {
+    "members": [
+     "logreg",
+     "forest",
+     "gbm",
+     "mlp"
+    ],
+    "weighting": "gleich"
+   },
+   "temperature": 0.9684487719841818,
+   "datasetHash": "ef40ef2e297ebae0239ad73b457530f4407804fbd65d0f5e1fbf9d5b43c4b9a5",
+   "specHash": "651020d05a703f864bc917d3d9d4c72a016a980c13b776660f4a413a71e7388f",
+   "metrics": {
+    "val": 0.619946,
+    "testKnown": {
+     "logLoss": 0.633666,
+     "brier": 0.389273,
+     "accuracy": 0.720974,
+     "ece": 0.00507753,
+     "n": 24650
+    },
+    "testUnseen": {
+     "logLoss": 0.689012,
+     "brier": 0.426655,
+     "accuracy": 0.686604,
+     "ece": 0.033333,
+     "n": 33204
+    },
+    "testShift": {
+     "logLoss": 0.659518,
+     "brier": 0.401886,
+     "accuracy": 0.713556,
+     "ece": 0.00650885,
+     "n": 27206
+    },
+    "latency": {
+     "calls": 6000,
+     "medianMs": 0.0255,
+     "p95Ms": 0.031121,
+     "maxMs": 0.53476,
+     "equivalenceMaxAbsDiff": 0
+    }
+   },
+   "acceptance": {
+    "criteriaHash": "d4b5593bd141869691c859a6cca77c7839db51732a28879c39c2cefa8c2db82c",
+    "criteriaVersion": 1,
+    "passed": true,
+    "reference": "logreg-v3",
+    "referenceKind": "logreg",
+    "checks": [
+     {
+      "name": "bekannte Typen: obere 95-%-Grenze ΔLL < 0",
+      "value": -0.00520544,
+      "limit": 0,
+      "ok": true
+     },
+     {
+      "name": "bekannte Typen: ΔLL ≤ −0,003",
+      "value": -0.00680142,
+      "limit": -0.003,
+      "ok": true
+     },
+     {
+      "name": "unbekannte Strategien: obere Grenze ΔLL < 0.03",
+      "value": -0.0026401,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Strategiewechsel: obere Grenze ΔLL < 0.03",
+      "value": -0.00106548,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "ECE bekannte Typen ≤ 0,03",
+      "value": 0.00507753,
+      "limit": 0.03,
+      "ok": true
+     },
+     {
+      "name": "Vorhersage-API Median ≤ 1 ms",
+      "value": 0.0255,
+      "limit": 1,
+      "ok": true
+     },
+     {
+      "name": "Gewichte (JSON) ≤ 5 MB",
+      "value": 2289160,
+      "limit": 5000000,
+      "ok": true
+     }
+    ],
+    "deltaKnown": {
+     "delta": -0.00680142,
+     "lo": -0.00860539,
+     "hi": -0.00520544,
+     "players": 18,
+     "playersBetter": 18
+    },
+    "deltaUnseen": {
+     "delta": -0.00490552,
+     "lo": -0.007173,
+     "hi": -0.0026401,
+     "players": 24,
+     "playersBetter": 19
+    },
+    "deltaShift": {
+     "delta": -0.00342073,
+     "lo": -0.00567823,
+     "hi": -0.00106548,
+     "players": 16,
+     "playersBetter": 12
+    }
+   },
+   "baseline": false,
+   "trainMs": 607,
+   "selection": null,
+   "notes": null,
+   "params": 182427,
+   "bytes": 2289204,
+   "status": "active",
+   "validated": true,
+   "checksum": "34a429ddef5b872333d18cad0ae99ee92d303e5cbbfecbafe347f65d9a80224c",
+   "file": "ensemble-v8.json",
+   "weightsStored": true,
+   "createdAt": "2026-11-26T23:44:44.400Z",
+   "history": [
+    {
+     "at": "2026-11-26T23:44:44.400Z",
+     "status": "candidate",
+     "note": "registriert"
+    },
+    {
+     "at": "2026-11-26T23:44:44.459Z",
+     "status": "active",
+     "note": "angenommen gegen logreg-v3"
+    }
+   ]
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-11-26T23:44:44.190Z",
+   "id": "bayes-v1",
+   "status": "candidate",
+   "note": "registriert"
+  },
+  {
+   "at": "2026-11-26T23:44:44.191Z",
+   "id": "bayes-v1",
+   "status": "active",
+   "note": "Basismodell"
+  },
+  {
+   "at": "2026-11-26T23:44:44.193Z",
+   "id": "sequence-v2",
+   "status": "candidate",
+   "note": "registriert"
+  },
+  {
+   "at": "2026-11-26T23:44:44.193Z",
+   "id": "bayes-v1",
+   "status": "archived",
+   "note": "ersetzt durch sequence-v2"
+  },
+  {
+   "at": "2026-11-26T23:44:44.193Z",
+   "id": "sequence-v2",
+   "status": "active",
+   "note": "angenommen gegen bayes-v1"
+  },
+  {
+   "at": "2026-11-26T23:44:44.195Z",
+   "id": "logreg-v3",
+   "status": "candidate",
+   "note": "registriert"
+  },
+  {
+   "at": "2026-11-26T23:44:44.195Z",
+   "id": "sequence-v2",
+   "status": "archived",
+   "note": "ersetzt durch logreg-v3"
+  },
+  {
+   "at": "2026-11-26T23:44:44.195Z",
+   "id": "logreg-v3",
+   "status": "active",
+   "note": "angenommen gegen sequence-v2"
+  },
+  {
+   "at": "2026-11-26T23:44:44.197Z",
+   "id": "tree-v4",
+   "status": "candidate",
+   "note": "registriert"
+  },
+  {
+   "at": "2026-11-26T23:44:44.289Z",
+   "id": "forest-v5",
+   "status": "candidate",
+   "note": "registriert (ohne Gewichte, nicht übernehmbar)"
+  },
+  {
+   "at": "2026-11-26T23:44:44.310Z",
+   "id": "gbm-v6",
+   "status": "candidate",
+   "note": "registriert"
+  },
+  {
+   "at": "2026-11-26T23:44:44.314Z",
+   "id": "mlp-v7",
+   "status": "candidate",
+   "note": "registriert"
+  },
+  {
+   "at": "2026-11-26T23:44:44.400Z",
+   "id": "ensemble-v8",
+   "status": "candidate",
+   "note": "registriert"
+  },
+  {
+   "at": "2026-11-26T23:44:44.459Z",
+   "id": "logreg-v3",
+   "status": "archived",
+   "note": "ersetzt durch ensemble-v8"
+  },
+  {
+   "at": "2026-11-26T23:44:44.459Z",
+   "id": "ensemble-v8",
+   "status": "active",
+   "note": "angenommen gegen logreg-v3"
+  }
+ ],
+ "updated": "2026-11-26T23:44:44.459Z"
+}

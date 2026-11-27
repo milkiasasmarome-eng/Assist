@@ -62,11 +62,12 @@ export function opponentParams(raw, mode = 'base', o = {}) {
   const take = (stat, base) => {
     if (mode === 'base' || !raw) return fixed(base);
     let x = 0, n = 0;
-    if (raw.rel) {
+    if (raw.rel && o.relevance !== false) {
       const r = relevanceCounts(raw.rel[stat], raw.hands, PROFILE_DEFAULTS, pending);
       x = r.x; n = r.n;
     } else {
-      // Profil im Format 0.2.0 (ohne Relevanz-Sicht): hand-gewichtete recent-Sicht
+      // Profil im Format 0.2.0 (ohne Relevanz-Sicht) bzw. Relevanz-Sicht abgeschaltet (0.4.0, Merkmal relevance = false):
+      // hand-gewichtete recent-Sicht wie in 0.2.0
       const R = raw.recent && raw.recent[stat];
       if (R) { const f = Math.pow(Math.pow(0.5, 1 / 300), raw.hands - R[2]); x = R[0] * f; n = R[1] * f; }
     }

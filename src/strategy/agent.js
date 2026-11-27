@@ -23,6 +23,7 @@ export class PaiAgent {
     this.robustRule = o.robustRule || 'v2';
     this.reraise = o.reraise !== false;
     this.foldCalibration = o.foldCalibration || null;
+    this.features = o.features || null; // Modellmerkmale (engine.js FEATURES_030/FEATURES_021)
     this.profiles = new Map();
     // Gezielte Muster (0.3.0): nur belastbare Schlussfolgerungen gehen an die Engine (abschaltbar mit targeted: false)
     this.targetedOn = o.targeted !== false;
@@ -41,7 +42,7 @@ export class PaiAgent {
     const view = fromSimView(v, this.ns);
     let r;
     try {
-      r = decide(view, { mode: this.mode, profiles: this.profiles, hypotheses: this.hypotheses, samples: this.samples, seed: `${this.seed}:${v.ts}:${v.actions.length}`, ml: this.ml, now: v.ts, robustRule: this.robustRule, reraise: this.reraise, foldCalibration: this.foldCalibration });
+      r = decide(view, { mode: this.mode, profiles: this.profiles, hypotheses: this.hypotheses, samples: this.samples, seed: `${this.seed}:${v.ts}:${v.actions.length}`, ml: this.ml, now: v.ts, robustRule: this.robustRule, reraise: this.reraise, foldCalibration: this.foldCalibration, features: this.features });
     } catch (e) {
       this.invalid++;
       return v.legal.canCheck ? { type: 'check' } : { type: 'fold' };
