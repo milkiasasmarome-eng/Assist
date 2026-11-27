@@ -66,6 +66,10 @@ CRITERIA = [
     ('K16', 'test2, fremde Schriftarten (DejaVu, Carlito, DM Sans): falsch akzeptierte Pot-Werte', '<=', 0),
     ('K17', 'test2: erfundene Karten und akzeptierte Angaben auf Rückseiten', '<=', 0),
     ('K18', 'test2: Fehlerrate akzeptierter Kartenmerkmale (Maximum aus Rang und Farbe)', '<=', 0.005),
+    # Nachtrag 0.3.0 (L-41, vor dem Lauf festgelegt): Lückenprüfung auf weiterem unabhängigem Split test2b (Seed 66)
+    ('K19', 'test2b (alle Bedingungen): Fehlerrate akzeptierter Pot-Werte', '<=', 0.005),
+    ('K20', 'test2b, starke Skalierung: falsch akzeptierte Pot-Werte', '<=', 0),
+    ('K21', 'test2b, Standardbedingungen: Pot richtig gelesen (unverdeckt)', '>=', 0.90),
 ]
 
 
@@ -498,12 +502,13 @@ def main(argv=None):
     for e in man['images']:
         by_split.setdefault(e['split'], []).append(e)
     if a.extra_manifest and not a.dev:
-        for e in json.load(open(a.extra_manifest, encoding='utf-8'))['images']:
-            by_split.setdefault(e['split'], []).append(e)
+        for mf in a.extra_manifest.split(','):
+            for e in json.load(open(mf, encoding='utf-8'))['images']:
+                by_split.setdefault(e['split'], []).append(e)
     sha_stats = dict(ok=0, mismatch=0, missing=0)
     data = {}
     excluded = sorted(e['id'] for e in by_split.get('robust', []) if e['id'] in DEV_SEEN_ROBUST)
-    for sp in (['train', 'val'] if a.dev else ['train', 'val', 'test', 'robust'] + (['test2'] if 'test2' in by_split else [])):
+    for sp in (['train', 'val'] if a.dev else ['train', 'val', 'test', 'robust'] + [x for x in ('test2', 'test2b') if x in by_split]):
         t0 = time.time()
         ents = [e for e in by_split.get(sp, []) if e['id'] not in DEV_SEEN_ROBUST]
         data[sp] = analyze_split(ents, a.images, sha_stats)
@@ -555,7 +560,7 @@ def main(argv=None):
                   thresholds=thresholds, selection=dict(on='val', selected=selected, per_method=selection,
                                                         rule='höchste Summe aus Quote vollständig richtig erkannter unverdeckter Karten und Quote richtig gelesener unverdeckter Pots, unter Einhaltung des Zielrisikos; bei Gleichstand kleinere ECE',
                                                         excluded_dev_seen=excluded))
-    splits_eval = ['val'] if a.dev else ['test', 'robust'] + (['test2'] if 'test2' in data else [])
+    splits_eval = ['val'] if a.dev else ['test', 'robust'] + [x for x in ('test2', 'test2b') if x in data]
     results = {}
     for sp in splits_eval:
         results[sp] = {}
@@ -576,7 +581,7 @@ def main(argv=None):
                     entry['confusion'] = dict(rank=confusion(ev['rows'], 'rank'), suit=confusion(ev['rows'], 'suit'))
                     entry['errors'] = [dict(id=r['id'], group=r['group'], truth=r['truth'], pred=(r.get('pred_rank'), r.get('pred_suit')), occ=r['occ'])
                                        for r in ev['rows'] if r.get('rank_wrong') or r.get('suit_wrong')][:50]
-            if sp in ('robust', 'test2'):
+            if sp in ('robust', 'test2', 'test2b'):
                 entry['by_condition'] = robust_by_condition(ev)
                 entry['pot_unsicher'] = sum(1 for p in ev['pots'] if p['status'] == 'unsicher')
                 entry['pot_by_condition'] = {}
@@ -659,6 +664,14 @@ def check_criteria(rep, sel):
             'K16': sum(x['wrong'] for x in fonts),
             'K17': T2['invented'] + T2['back_misread'],
             'K18': max(T2['cards']['rank_err_rate'], T2['cards']['suit_err_rate']),
+        })
+    T3 = rep['results'].get('test2b', {}).get(sel)
+    if T3:
+        pb = T3['pot_by_condition']
+        vals.update({
+            'K19': T3['pot']['wrong'] / float(max(1, T3['pot']['accepted'])),
+            'K20': pb['skalierung_neu']['wrong'] if 'skalierung_neu' in pb else None,
+            'K21': pb['standard_neu']['correct_unocc'] if 'standard_neu' in pb else None,
         })
     out = []
     for cid, text, op, thr in CRITERIA:

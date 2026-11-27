@@ -49,6 +49,8 @@ SPLITS = {
     'test': dict(seed=33, count=250, profile='standard'),
     'robust': dict(seed=44, count=30 * len(ROBUST_CONDITIONS), profile='robust', per_condition=30),
     'test2': dict(seed=55, count=30 * len(NEW_CONDITIONS), profile='neu', per_condition=30),
+    # Nachtrag 0.3.0 (L-41): weiterer unabhängiger Split für die Lückenprüfung, zusätzlich mit starker Skalierung
+    'test2b': dict(seed=66, count=30 * (len(NEW_CONDITIONS) + 1), profile='neu', per_condition=30, conditions=NEW_CONDITIONS + ['skalierung_neu']),
 }
 OVERRIDE = {}  # Schriftdatei je Schlüssel für das aktuelle Bild (nur Pot-Zeile, Split test2)
 NAMES = ['Anton', 'Emil', 'Lina', 'Dana', 'Jule', 'Sven', 'Udo', 'Carlo', 'Nina', 'Selma', 'Fiona', 'Yara', 'Tilda',
@@ -385,6 +387,8 @@ def sample_conditions(rng, profile, condition=None):
             c['dpr'] = 0.75
         elif condition == 'aufloesung_3':
             c['dpr'] = 3.0
+        elif condition == 'skalierung_neu':
+            c['scale'] = round(rng.uniform(0.6, 0.75), 3) if rng.random() < 0.6 else round(rng.uniform(1.3, 1.6), 3)
         elif condition == 'kombiniert_neu':
             c.update(blur=0.6, jpeg=60, noise=4.0, contrast=0.8, brightness=0.04, scale=1.2)
         elif condition.startswith('schrift_'):
@@ -799,7 +803,7 @@ def iter_split(name, limit=None):
     for i in range(n):
         cond = None
         if sp['profile'] in ('robust', 'neu'):
-            CL = ROBUST_CONDITIONS if sp['profile'] == 'robust' else NEW_CONDITIONS
+            CL = ROBUST_CONDITIONS if sp['profile'] == 'robust' else sp.get('conditions', NEW_CONDITIONS)
             per = sp['per_condition']
             if limit is not None:  # Probelauf: Bedingungen gleichmäßig verteilen
                 cond = CL[i % len(CL)]
@@ -878,7 +882,7 @@ def verify(manifest_path, per_split):
     for sp, lst in by_split.items():
         for e in lst[:per_split]:
             idx = int(e['id'].rsplit('-', 1)[1])
-            data, entry, _ = make_entry(sp, SPLITS[sp]['seed'], idx, SPLITS[sp]['profile'], e['cond'].get('condition') if sp in ('robust', 'test2') else None)
+            data, entry, _ = make_entry(sp, SPLITS[sp]['seed'], idx, SPLITS[sp]['profile'], e['cond'].get('condition') if sp in ('robust', 'test2', 'test2b') else None)
             same = entry['sha256'] == e['sha256'] and entry['sha256_pixels'] == e['sha256_pixels'] and entry['truth'] == e['truth']
             ok += same
             bad += not same

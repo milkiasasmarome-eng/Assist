@@ -804,6 +804,13 @@ def digit_pitch_check(boxes, chars):
         return 'Glyphenbreite unbestimmt'
     if widths.max() > 1.45 * wmed and widths.max() - wmed >= 2:
         return 'Glyphe zu breit (verschmolzene Ziffern?)'
+    # 0.3.0 Nachtrag (L-41): Lücken zwischen aufeinanderfolgenden Glyphen der Zahl (auch neben Satzzeichen). Eine nicht
+    # segmentierte Ziffer hinterlässt eine Lücke von etwa einer Ziffernbreite.
+    gaps = [d[i][0][0] - d[i - 1][0][2] for i in range(1, len(d))]
+    pos = [g for g in gaps if g > 0]
+    gmed = float(np.median(pos)) if pos else 0.0
+    if gaps and max(gaps) > max(3.0 * gmed + 1.0, 0.45 * wmed):
+        return 'Lücke in der Zahl (fehlende Glyphe?)'
     # Abstände benachbarter Ziffern ohne Satzzeichen dazwischen
     steps = []
     for i in range(1, len(d)):

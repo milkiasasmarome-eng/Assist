@@ -308,3 +308,21 @@ Sicherheit nach Unschärfe, niedriger Auflösung und Skalierung.
 Hinweis zur Aussagekraft: Der Standard-Testsplit `test` und der Robustheitssplit wurden in 0.2.0 ausgewertet; die Änderung
 zielt auf dort gefundene Fehler. K8/K9 auf diesen Splits sind deshalb nicht mehr unabhängig – maßgeblich für die
 Generalisierung ist `test2`. Modul B bleibt ein eigenständiges Offline-Forschungsmodul ohne Verbindung zu Empfehlungen.
+
+### Nachtrag 0.3.0 (vor dem zweiten Lauf festgelegt)
+
+Der Abschlusslauf 0.3.0 (Kriterien oben) ergab 16/18: K15–K18 auf `test2` bestanden, **K8 und K9 weiterhin nicht bestanden**
+(identisch zu 0.2.0: die Ziffernabstandsprüfung griff bei den drei falsch akzeptierten Pots nicht). Ursache (Analyse der drei
+Fälle im Robustheitssplit, Bedingung „skalierung“): Eine Ziffer wurde gar nicht segmentiert; sie fehlte neben einem Komma, sodass
+kein Ziffernpaar einen auffälligen Abstand hatte. Ergänzt: **Lückenprüfung** zwischen allen aufeinanderfolgenden Glyphen der Zahl
+(Lücke > max(3 × Median der Lücken + 1 px, 0,45 × Ziffernbreite) ⇒ „unsicher“). Auf `val` (Entwicklung) ändert die Regel keine
+richtige Lesung (123 richtig, 9 nicht erkannt, 0 unsicher). Weil `test`, `robust` und `test2` nun gesehen sind, wird die Regel auf
+einem weiteren unabhängigen Split `test2b` (Seed 66, die 8 Bedingungen von `test2` und zusätzlich `skalierung_neu`, je 30 Bilder) geprüft:
+
+| ID | Kriterium | Grenze |
+|---|---|---|
+| K19 | test2b (alle Bedingungen): Fehlerrate akzeptierter Pot-Werte | ≤ 0,005 |
+| K20 | test2b, starke Skalierung: falsch akzeptierte Pot-Werte | = 0 |
+| K21 | test2b, Standardbedingungen: Pot richtig gelesen (unverdeckt) | ≥ 0,90 |
+
+K8/K9 werden im zweiten Lauf erneut berichtet, sind aber auf den bereits gesehenen Splits nicht mehr unabhängig.
