@@ -1,0 +1,88 @@
+diff --git a/src/strategy/engine.js b/src/strategy/engine.js
+index 92c3212..6c54028 100644
+--- a/src/strategy/engine.js
++++ b/src/strategy/engine.js
+@@ -45,6 +45,7 @@ import { BASE } from './opponent-model.js';
+ import { relevanceCounts } from '../memory/profile.js';
+ 
+ export const ENGINE_VERSION = 'pai-g-0.3.0';
++const ABL = new Set((typeof process !== 'undefined' && process.env && process.env.PAI_ABL ? process.env.PAI_ABL : '').split(',').filter(Boolean));
+ export const MODEL_NOTE = 'Vereinfachtes Modell (Monte Carlo über modellierte Gegner-Ranges), keine gelöste GTO-Strategie.';
+ 
+ /** Equity Realization (Annahme): Anteil der rohen Equity, der ohne All-in im Mittel realisiert wird. */
+@@ -460,7 +461,7 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0,
+       // Gegner kann nach dem Call noch vollständig erhöhen (Mindest-Raise); ein kürzeres All-in gilt als Call.
+       const heroAllIn = to >= hero.commit + hero.stack;
+       const minInc = Math.max(view.bb, to - L.currentBet);
+-      if (own && reraiseOn && !heroAllIn && v.stack + v.commit >= to + minInc) {
++      if (own && reraiseOn && (ABL.has('minraise') ? v.stack > cost : !heroAllIn && v.stack + v.commit >= to + minInc)) {
+         const r = Math.min(d, raiseShare(view, v, p, L));
+         const raiseTo = Math.min(v.stack + v.commit, Math.max(to + minInc, Math.round(view.street === 0 && countRaises(view) === 0 ? to * 3.2 : to * 3)));
+         if (r > 0.001 && raiseTo > to) { rule.thetaR = quantileThreshold(strengths, 1 - r, ids); rule.raiseTo = raiseTo; rule.r = r; }
+@@ -553,10 +554,10 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0,
+         // Übrige Gegner (Prüfbefund B-5): Wer vor dem Raiser gecallt hat, hat diesen Call im Pot; gegen den Re-Raise geht weiter,
+         // wer all-in ist, oder wessen Hand mindestens so stark ist wie die schwächste Hand der Raise-Range des Raisers
+         // (Gleichstände zählen mit, z. B. Board spielt); sonst Fold mit den bereits gebrachten Chips als totem Geld.
+-        const minR = rr.thetaR.theta;
++        const minR = ABL.has('multi') ? Infinity : rr.thetaR.theta;
+         for (let i = 0; i < villains.length; i++) {
+           const v = villains[i], r = rules[i];
+-          const paid = dec[i] && pos[i] < pos[raiser] ? r.cost : 0; // vor dem Raiser gecallt
++          const paid = !ABL.has('multi') && dec[i] && pos[i] < pos[raiser] ? r.cost : 0; // vor dem Raiser gecallt
+           if (i === raiser) { const t = Math.min(v.total + v.stack, v.total + (rr.raiseTo - v.commit)); cc.push({ total: t, eligible: true, score: x.vScores[i] }); behindR = Math.max(behindR, v.total + v.stack - t); }
+           else if (r.always || (paid && r.cost >= v.stack)) cc.push({ total: v.total + r.cost, eligible: true, score: x.vScores[i] }); // all-in bzw. durch den Call all-in
+           else if (dec[i] && sOf(x.vh[i]) >= minR) { const t = Math.min(v.total + v.stack, Math.max(v.total + paid, v.total + (rr.raiseTo - v.commit))); cc.push({ total: t, eligible: true, score: x.vScores[i] }); behindR = Math.max(behindR, v.total + v.stack - t); }
+@@ -638,6 +639,7 @@ function raiseShare(view, v, p, L) {
+   if (view.street === 0) {
+     const raises = countRaises(view);
+     const role = preflopRole(view, v);
++    if (ABL.has('roles')) { const limped = view.actions.some((a) => a.st === 0 && a.seat === v.seat && a.type === 'call') && raises === 0; if (raises === 0) return limped ? p.limpRaise ?? BASE.limpRaise : p.threeBet; if (raises === 1) return p.fourBet ?? BASE.fourBet; return 0.15; }
+     if (raises === 0) return role === 'limper' ? p.limpRaise ?? BASE.limpRaise : p.threeBet;
+     if (raises === 1) return role === 'last' ? p.fourBet ?? BASE.fourBet : role === 'cold' ? RERAISE.cold4Bet : RERAISE.caller4Bet;
+     return role === 'last' ? RERAISE.last5Bet : role === 'cold' ? RERAISE.cold5Bet : RERAISE.other5Bet;
+@@ -718,7 +720,7 @@ function quantileThreshold(values, f, idxs = null) {
+   for (let i = 0; i < N; i++) { if (s[i] > v) greater++; else if (s[i] === v) equal++; }
+   if (!equal) return { theta: v, q: 0 };
+   const need = Math.min(equal, Math.max(0, k - greater));
+-  if (!idxs) return { theta: v, q: need / equal };
++  if (!idxs || ABL.has('ties')) return { theta: v, q: need / equal };
+   // Gleichstände je Stichprobe genau aufteilen (0.3.0, Nachtrag zu L-39): Schranke q zwischen den TIE_U-Werten der
+   // gleich starken Stichproben so, dass möglichst genau `need` von ihnen oberhalb liegen. Mit q = need/equal wich der
+   // realisierte Anteil bei wenigen gleich starken Kombinationen (z. B. KK in einer engen Range) deutlich ab.
+@@ -742,6 +744,7 @@ export const PRE_FOLD = Object.freeze({ cold3: 0.96, caller3: 0.75, limper3: 0.8
+ function foldParam(view, v, p, facing) {
+   if (view.street === 0) {
+     const raises = view.actions.filter((a) => a.st === 0 && a.type === 'raise').length;
++    if (raises >= 1 && ABL.has('roles')) return p.foldTo3Bet;
+     if (raises >= 1) {
+       const role = preflopRole(view, v);
+       if (raises === 1) return role === 'last' ? p.foldTo3Bet : role === 'cold' ? PRE_FOLD.cold3 : role === 'limper' ? PRE_FOLD.limper3 : PRE_FOLD.caller3;
+diff --git a/src/strategy/opponent-model.js b/src/strategy/opponent-model.js
+index af0985d..240ca6c 100644
+--- a/src/strategy/opponent-model.js
++++ b/src/strategy/opponent-model.js
+@@ -37,7 +37,7 @@ export const BASE = Object.freeze({
+ 
+ /** Zuordnung Modellparameter → Profilkennzahl. */
+ const STAT_OF = {
+-  limpRaise: 'limpRaise', fourBet: 'fourBetOpener', foldTo4Bet: 'foldTo4Bet', raiseVsBet: 'raiseVsBet',
++  limpRaise: 'limpRaise', fourBet: (typeof process !== 'undefined' && process.env && (process.env.PAI_ABL || '').includes('roles')) ? 'fourBet' : 'fourBetOpener', foldTo4Bet: 'foldTo4Bet', raiseVsBet: 'raiseVsBet',
+   openLimp: 'openLimp', threeBet: 'threeBet', foldTo3Bet: 'foldTo3Bet', foldToSteal: 'foldToSteal',
+   cbetFlop: 'cbetFlop', cbetTurn: 'cbetTurn', foldToCbetFlop: 'foldToCbetFlop', foldToCbetTurn: 'foldToCbetTurn',
+   checkRaise: 'checkRaise',
+diff --git a/tools/strategy-eval-03.js b/tools/strategy-eval-03.js
+index c824936..b31c2c4 100644
+--- a/tools/strategy-eval-03.js
++++ b/tools/strategy-eval-03.js
+@@ -92,6 +92,11 @@ async function makeHero(seed) {
+     const cal = await import('../src/strategy/calibration.js');
+     foldCalibration = cal.activeCalibrator();
+   }
++  if (process.env.PAI_FORCECAL) { // nur Diagnose (Arbeitsbaum /home/claude/abl): nicht übernommene Kalibratoren erzwingen
++    const cal = await import('../src/strategy/calibration.js');
++    const rep = JSON.parse((await import('node:fs')).readFileSync(process.env.PAI_FORCECAL, 'utf8'));
++    foldCalibration = cal.makeCalibrator({ adopted: true, version: 'diag-forced', method: {}, models: { base: rep.models.base.model, adaptive: rep.models.adaptive.model } });
++  }
+   info = { engine: ENGINE_VERSION, mode, robustRule, ml: ml ? ml.version : null, reraise, calibration: foldCalibration ? foldCalibration.version : null };
+   return new PaiAgent({ mode, robustRule, selfId: 'hero', samples: SAMPLES, seed, log: true, ml, reraise, foldCalibration });
+ }

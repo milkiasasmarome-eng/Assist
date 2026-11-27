@@ -65,3 +65,40 @@
 
 **Standard 0.3.0 nach den Regeln:** `pai-ctx-ml` (Robustheitsregel `ctx`, ML an).
 
+### Robustheitsstudie (`robstudy`, 18 Tische × 1500 Hände, 6 Kategorien à 3 Tische)
+
+| Variante | BB/100 | 95-%-KI über Tische | „alle folden“ vorhergesagt / beobachtet |
+|---|---|---|---|
+| pai-base | -122,4 | [-158,0; -86,9] | 0.4948 / 0.2975 |
+| pai-adaptive | -33,3 | [-76,3; 9,8] | 0.4923 / 0.3339 |
+| pai-robust | -70,2 | [-112,3; -28,0] | 0.4964 / 0.3225 |
+| pai-ctx | -16,0 | [-57,3; 25,2] | 0.4969 / 0.3351 |
+| pai-robust-ml | 54,4 | [21,1; 87,7] | 0.4951 / 0.3652 |
+| pai-ctx-ml | 83,8 | [47,7; 120,0] | 0.4695 / 0.393 |
+
+| Vergleich | gesamt BB/100 | 95-%-KI Tische | gleichbleibend | abrupter Wechsel | langsame Veränderung | seltene Muster | widersprüchliche Historie | neue Familien (Entwicklung) |
+|---|---|---|---|---|---|---|---|---|
+| pai-ctx − pai-robust | 54,2 | [28,5; 79,8] | 102,1 | 87,1 | 10,4 | 10,8 | 57,9 | 56,6 |
+| pai-robust − pai-adaptive | -36,9 | [-60,6; -13,2] | -69,2 | -47,6 | 15,6 | -20,4 | -47,3 | -52,7 |
+| pai-ctx − pai-adaptive | 17,2 | [-1,4; 35,9] | 32,9 | 39,5 | 26,0 | -9,6 | 10,6 | 4,0 |
+| pai-robust − pai-base | 52,3 | [23,0; 81,5] | 19,9 | 53,5 | 0,4 | 29,6 | 62,7 | 147,3 |
+| pai-adaptive − pai-base | 89,2 | [48,9; 129,5] | 89,1 | 101,2 | -15,2 | 50,0 | 110,0 | 200,0 |
+| pai-ctx − pai-base | 106,4 | [65,4; 147,4] | 122,0 | 140,6 | 10,8 | 40,5 | 120,6 | 204,0 |
+| pai-ctx-ml − pai-robust-ml | 29,4 | [3,4; 55,5] | 5,5 | 58,7 | -5,8 | 21,7 | 46,1 | 50,4 |
+| pai-robust-ml − pai-robust | 124,6 | [96,3; 152,8] | 157,7 | 159,6 | 116,5 | 73,2 | 134,4 | 106,0 |
+| pai-ctx-ml − pai-ctx | 99,9 | [74,1; 125,6] | 61,1 | 131,2 | 100,3 | 84,1 | 122,5 | 99,8 |
+
+**Wenige Beobachtungen:** gepaarte Differenz in den ersten 300 Händen je Tisch gegen die übrigen 1200 (Intervall über 18 Tische):
+
+| Vergleich | Hände 1–300 | 95-%-KI | Hände 301–1.500 | 95-%-KI |
+|---|---|---|---|---|
+| pai-ctx − pai-robust | -2,2 | [-34,9; 30,4] | 68,3 | [36,3; 100,3] |
+| pai-robust − pai-adaptive | -52,4 | [-99,0; -5,9] | -33,1 | [-64,2; -1,9] |
+| pai-ctx − pai-adaptive | -54,7 | [-90,1; -19,2] | 35,2 | [12,6; 57,8] |
+| pai-robust − pai-base | 12,8 | [-6,2; 31,9] | 62,1 | [27,4; 96,8] |
+| pai-adaptive − pai-base | 65,3 | [7,7; 122,9] | 95,2 | [50,9; 139,4] |
+| pai-ctx − pai-base | 10,6 | [-27,6; 48,9] | 130,4 | [82,7; 178,1] |
+| pai-ctx-ml − pai-robust-ml | -5,0 | [-44,5; 34,6] | 38,0 | [8,4; 67,7] |
+| pai-robust-ml − pai-robust | 171,8 | [109,2; 234,4] | 112,8 | [81,2; 144,4] |
+| pai-ctx-ml − pai-ctx | 169,1 | [101,5; 236,7] | 82,6 | [56,4; 108,7] |
+

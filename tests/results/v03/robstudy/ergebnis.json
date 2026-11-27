@@ -1,0 +1,1111 @@
+{
+ "pool": "robstudy",
+ "dir": "tests/results/v03/robstudy",
+ "date": "2026-11-27T17:38:12.074Z",
+ "handsPerTable": 1500,
+ "tables": 18,
+ "lineups": 6,
+ "variants": {
+  "pai-base": {
+   "bb100": -122.44,
+   "ci95": [
+    -157.97,
+    -86.91
+   ],
+   "worstTable": -299.49,
+   "sdTables": 71.45,
+   "technical": {
+    "decisions": 42033,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 0,
+    "decisionMs": {
+     "median": 5.29,
+     "p95": 11.52,
+     "max": 211.9
+    }
+   },
+   "foldAll": {
+    "n": 21517,
+    "meanPredicted": 0.4948,
+    "observed": 0.2975,
+    "brier": 0.253,
+    "raisePredicted": 0.0965,
+    "raiseObserved": 0.0924
+   },
+   "river": {
+    "decisions": 583,
+    "errors": 159,
+    "errorRate": 0.2727
+   },
+   "info": {
+    "engine": "pai-g-0.3.0",
+    "mode": "base",
+    "robustRule": "v2",
+    "ml": null,
+    "reraise": true,
+    "calibration": "foldcal-0.3.0-2026-11-27"
+   },
+   "seconds": 274.3,
+   "foldCalibrationBins": {
+    "ece": 0.1973,
+    "bins": [
+     {
+      "bin": "0–0.1",
+      "n": 188,
+      "predicted": 0.054,
+      "observed": 0.059
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 310,
+      "predicted": 0.148,
+      "observed": 0.103
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 1149,
+      "predicted": 0.273,
+      "observed": 0.196
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 4333,
+      "predicted": 0.332,
+      "observed": 0.255
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 3724,
+      "predicted": 0.458,
+      "observed": 0.242
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 5360,
+      "predicted": 0.546,
+      "observed": 0.29
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 5671,
+      "predicted": 0.631,
+      "observed": 0.425
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 166,
+      "predicted": 0.713,
+      "observed": 0.181
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 616,
+      "predicted": 0.829,
+      "observed": 0.203
+     },
+     {
+      "bin": "0.9–1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   }
+  },
+  "pai-adaptive": {
+   "bb100": -33.26,
+   "ci95": [
+    -76.33,
+    9.81
+   ],
+   "worstTable": -161.67,
+   "sdTables": 86.6,
+   "technical": {
+    "decisions": 42708,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 11244,
+    "decisionMs": {
+     "median": 20.13,
+     "p95": 48.93,
+     "max": 389.1
+    }
+   },
+   "foldAll": {
+    "n": 20311,
+    "meanPredicted": 0.4923,
+    "observed": 0.3339,
+    "brier": 0.2544,
+    "raisePredicted": 0.0989,
+    "raiseObserved": 0.1017
+   },
+   "river": {
+    "decisions": 672,
+    "errors": 175,
+    "errorRate": 0.2604
+   },
+   "info": {
+    "engine": "pai-g-0.3.0",
+    "mode": "adaptive",
+    "robustRule": "v2",
+    "ml": null,
+    "reraise": true,
+    "calibration": "foldcal-0.3.0-2026-11-27"
+   },
+   "seconds": 1059.1,
+   "foldCalibrationBins": {
+    "ece": 0.1607,
+    "bins": [
+     {
+      "bin": "0–0.1",
+      "n": 349,
+      "predicted": 0.044,
+      "observed": 0.109
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 432,
+      "predicted": 0.148,
+      "observed": 0.15
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 1312,
+      "predicted": 0.269,
+      "observed": 0.218
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 3512,
+      "predicted": 0.34,
+      "observed": 0.302
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 3684,
+      "predicted": 0.457,
+      "observed": 0.302
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 4894,
+      "predicted": 0.545,
+      "observed": 0.344
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 5252,
+      "predicted": 0.632,
+      "observed": 0.442
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 246,
+      "predicted": 0.719,
+      "observed": 0.341
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 630,
+      "predicted": 0.83,
+      "observed": 0.213
+     },
+     {
+      "bin": "0.9–1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   }
+  },
+  "pai-robust": {
+   "bb100": -70.19,
+   "ci95": [
+    -112.35,
+    -28.04
+   ],
+   "worstTable": -185.34,
+   "sdTables": 84.77,
+   "technical": {
+    "decisions": 40765,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 1928,
+    "decisionMs": {
+     "median": 19.2,
+     "p95": 45.11,
+     "max": 463.2
+    }
+   },
+   "foldAll": {
+    "n": 19144,
+    "meanPredicted": 0.4964,
+    "observed": 0.3225,
+    "brier": 0.2539,
+    "raisePredicted": 0.0981,
+    "raiseObserved": 0.095
+   },
+   "river": {
+    "decisions": 550,
+    "errors": 139,
+    "errorRate": 0.2527
+   },
+   "info": {
+    "engine": "pai-g-0.3.0",
+    "mode": "robust",
+    "robustRule": "v2",
+    "ml": null,
+    "reraise": true,
+    "calibration": "foldcal-0.3.0-2026-11-27"
+   },
+   "seconds": 927.6,
+   "foldCalibrationBins": {
+    "ece": 0.1746,
+    "bins": [
+     {
+      "bin": "0–0.1",
+      "n": 214,
+      "predicted": 0.049,
+      "observed": 0.075
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 283,
+      "predicted": 0.15,
+      "observed": 0.099
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 1087,
+      "predicted": 0.271,
+      "observed": 0.208
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 3699,
+      "predicted": 0.333,
+      "observed": 0.285
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 3268,
+      "predicted": 0.458,
+      "observed": 0.259
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 4609,
+      "predicted": 0.545,
+      "observed": 0.321
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 5202,
+      "predicted": 0.631,
+      "observed": 0.456
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 166,
+      "predicted": 0.713,
+      "observed": 0.175
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 616,
+      "predicted": 0.829,
+      "observed": 0.203
+     },
+     {
+      "bin": "0.9–1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   }
+  },
+  "pai-ctx": {
+   "bb100": -16.03,
+   "ci95": [
+    -57.28,
+    25.23
+   ],
+   "worstTable": -111.64,
+   "sdTables": 82.96,
+   "technical": {
+    "decisions": 41790,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 6866,
+    "decisionMs": {
+     "median": 19.14,
+     "p95": 45.6,
+     "max": 351.3
+    }
+   },
+   "foldAll": {
+    "n": 19366,
+    "meanPredicted": 0.4969,
+    "observed": 0.3351,
+    "brier": 0.2557,
+    "raisePredicted": 0.0987,
+    "raiseObserved": 0.0988
+   },
+   "river": {
+    "decisions": 663,
+    "errors": 158,
+    "errorRate": 0.2383
+   },
+   "info": {
+    "engine": "pai-g-0.3.0",
+    "mode": "robust",
+    "robustRule": "ctx",
+    "ml": null,
+    "reraise": true,
+    "calibration": "foldcal-0.3.0-2026-11-27"
+   },
+   "seconds": 970.8,
+   "foldCalibrationBins": {
+    "ece": 0.1638,
+    "bins": [
+     {
+      "bin": "0–0.1",
+      "n": 308,
+      "predicted": 0.047,
+      "observed": 0.11
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 342,
+      "predicted": 0.149,
+      "observed": 0.146
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 1204,
+      "predicted": 0.269,
+      "observed": 0.219
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 3348,
+      "predicted": 0.337,
+      "observed": 0.299
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 3404,
+      "predicted": 0.458,
+      "observed": 0.291
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 4570,
+      "predicted": 0.545,
+      "observed": 0.337
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 5361,
+      "predicted": 0.632,
+      "observed": 0.451
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 200,
+      "predicted": 0.715,
+      "observed": 0.26
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 629,
+      "predicted": 0.829,
+      "observed": 0.216
+     },
+     {
+      "bin": "0.9–1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   }
+  },
+  "pai-robust-ml": {
+   "bb100": 54.39,
+   "ci95": [
+    21.09,
+    87.69
+   ],
+   "worstTable": -68.78,
+   "sdTables": 66.96,
+   "technical": {
+    "decisions": 39769,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 5166,
+    "decisionMs": {
+     "median": 30.85,
+     "p95": 75.06,
+     "max": 5198.3
+    }
+   },
+   "foldAll": {
+    "n": 14785,
+    "meanPredicted": 0.4951,
+    "observed": 0.3652,
+    "brier": 0.2522,
+    "raisePredicted": 0.1039,
+    "raiseObserved": 0.095
+   },
+   "river": {
+    "decisions": 596,
+    "errors": 145,
+    "errorRate": 0.2433
+   },
+   "info": {
+    "engine": "pai-g-0.3.0",
+    "mode": "robust",
+    "robustRule": "v2",
+    "ml": "gbm-v6",
+    "reraise": true,
+    "calibration": "foldcal-0.3.0-2026-11-27"
+   },
+   "seconds": 1573.7,
+   "foldCalibrationBins": {
+    "ece": 0.1312,
+    "bins": [
+     {
+      "bin": "0–0.1",
+      "n": 258,
+      "predicted": 0.047,
+      "observed": 0.085
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 340,
+      "predicted": 0.151,
+      "observed": 0.147
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 1030,
+      "predicted": 0.27,
+      "observed": 0.227
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 2615,
+      "predicted": 0.336,
+      "observed": 0.331
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 2184,
+      "predicted": 0.459,
+      "observed": 0.296
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 3269,
+      "predicted": 0.544,
+      "observed": 0.366
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 4437,
+      "predicted": 0.629,
+      "observed": 0.503
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 103,
+      "predicted": 0.712,
+      "observed": 0.262
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 549,
+      "predicted": 0.83,
+      "observed": 0.226
+     },
+     {
+      "bin": "0.9–1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   }
+  },
+  "pai-ctx-ml": {
+   "bb100": 83.83,
+   "ci95": [
+    47.69,
+    119.97
+   ],
+   "worstTable": -15.61,
+   "sdTables": 72.67,
+   "technical": {
+    "decisions": 38622,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 9470,
+    "decisionMs": {
+     "median": 33.07,
+     "p95": 79.39,
+     "max": 4358.4
+    }
+   },
+   "foldAll": {
+    "n": 11814,
+    "meanPredicted": 0.4695,
+    "observed": 0.393,
+    "brier": 0.2354,
+    "raisePredicted": 0.1029,
+    "raiseObserved": 0.0956
+   },
+   "river": {
+    "decisions": 556,
+    "errors": 152,
+    "errorRate": 0.2734
+   },
+   "info": {
+    "engine": "pai-g-0.3.0",
+    "mode": "robust",
+    "robustRule": "ctx",
+    "ml": "gbm-v6",
+    "reraise": true,
+    "calibration": "foldcal-0.3.0-2026-11-27"
+   },
+   "seconds": 1641.6,
+   "foldCalibrationBins": {
+    "ece": 0.0867,
+    "bins": [
+     {
+      "bin": "0–0.1",
+      "n": 444,
+      "predicted": 0.04,
+      "observed": 0.09
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 644,
+      "predicted": 0.154,
+      "observed": 0.172
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 1077,
+      "predicted": 0.262,
+      "observed": 0.235
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 1918,
+      "predicted": 0.342,
+      "observed": 0.356
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 1448,
+      "predicted": 0.46,
+      "observed": 0.357
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 2304,
+      "predicted": 0.545,
+      "observed": 0.37
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 3637,
+      "predicted": 0.63,
+      "observed": 0.567
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 64,
+      "predicted": 0.711,
+      "observed": 0.375
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 278,
+      "predicted": 0.831,
+      "observed": 0.367
+     },
+     {
+      "bin": "0.9–1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   }
+  }
+ },
+ "paired": {
+  "pai-robust − pai-base": {
+   "diffBb100": 52.25,
+   "ci95": [
+    22.99,
+    81.51
+   ],
+   "verdict": "besser",
+   "batch250": {
+    "mean": 52.25118518518518,
+    "ci95": [
+     29.35,
+     75.15
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     -2.06,
+     106.57
+    ],
+    "verdict": "nicht unterscheidbar"
+   },
+   "byLineup": [
+    19.9,
+    53.53,
+    0.44,
+    29.61,
+    62.7,
+    147.33
+   ],
+   "tables": [
+    91.93,
+    17.28,
+    23.86,
+    26.59,
+    47.03,
+    114.14,
+    16.16,
+    104.11,
+    -21.72,
+    26.22,
+    87.98,
+    141.56,
+    -48.37,
+    39.19,
+    -0.83,
+    36.03,
+    53.08,
+    186.27
+   ]
+  },
+  "pai-adaptive − pai-base": {
+   "diffBb100": 89.18,
+   "ci95": [
+    48.85,
+    129.52
+   ],
+   "verdict": "besser",
+   "batch250": {
+    "mean": 89.18225925925927,
+    "ci95": [
+     58.87,
+     119.49
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     14.57,
+     163.79
+    ],
+    "verdict": "besser"
+   },
+   "byLineup": [
+    89.1,
+    101.15,
+    -15.15,
+    50.01,
+    109.99,
+    199.98
+   ],
+   "tables": [
+    162.93,
+    70.8,
+    -13.12,
+    110.23,
+    62.6,
+    178.87,
+    115.22,
+    99.27,
+    20.96,
+    56.18,
+    172.83,
+    208.8,
+    -10.85,
+    133.4,
+    -53.29,
+    -16.37,
+    94.54,
+    212.28
+   ]
+  },
+  "pai-ctx − pai-base": {
+   "diffBb100": 106.41,
+   "ci95": [
+    65.44,
+    147.39
+   ],
+   "verdict": "besser",
+   "batch250": {
+    "mean": 106.414962962963,
+    "ci95": [
+     74.98,
+     137.85
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     32.78,
+     180.05
+    ],
+    "verdict": "besser"
+   },
+   "byLineup": [
+    122,
+    140.61,
+    10.85,
+    40.45,
+    120.62,
+    203.96
+   ],
+   "tables": [
+    210.25,
+    109.87,
+    55.39,
+    66.93,
+    75.31,
+    206.55,
+    141.06,
+    116.83,
+    -25.6,
+    64.04,
+    162.82,
+    146.06,
+    14.69,
+    195.13,
+    2.76,
+    -9.62,
+    123.72,
+    259.27
+   ]
+  },
+  "pai-ctx − pai-robust": {
+   "diffBb100": 54.16,
+   "ci95": [
+    28.5,
+    79.82
+   ],
+   "verdict": "besser",
+   "batch250": {
+    "mean": 54.16377777777777,
+    "ci95": [
+     31.53,
+     76.8
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     14.36,
+     93.97
+    ],
+    "verdict": "besser"
+   },
+   "byLineup": [
+    102.1,
+    87.08,
+    10.41,
+    10.84,
+    57.92,
+    56.64
+   ],
+   "tables": [
+    118.32,
+    92.59,
+    31.52,
+    40.34,
+    28.28,
+    92.41,
+    124.91,
+    12.72,
+    -3.88,
+    37.82,
+    74.84,
+    4.5,
+    63.07,
+    155.94,
+    3.59,
+    -45.65,
+    70.64,
+    73
+   ]
+  },
+  "pai-ctx − pai-adaptive": {
+   "diffBb100": 17.23,
+   "ci95": [
+    -1.4,
+    35.87
+   ],
+   "verdict": "nicht unterscheidbar",
+   "batch250": {
+    "mean": 17.232703703703706,
+    "ci95": [
+     -3.64,
+     38.11
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     -2.42,
+     36.89
+    ],
+    "verdict": "nicht unterscheidbar"
+   },
+   "byLineup": [
+    32.9,
+    39.45,
+    26,
+    -9.56,
+    10.63,
+    3.98
+   ],
+   "tables": [
+    47.32,
+    39.07,
+    68.5,
+    -43.3,
+    12.71,
+    27.68,
+    25.84,
+    17.57,
+    -46.56,
+    7.86,
+    -10.01,
+    -62.73,
+    25.54,
+    61.73,
+    56.06,
+    6.75,
+    29.18,
+    46.99
+   ]
+  },
+  "pai-robust − pai-adaptive": {
+   "diffBb100": -36.93,
+   "ci95": [
+    -60.63,
+    -13.23
+   ],
+   "verdict": "schlechter",
+   "batch250": {
+    "mean": -36.931074074074054,
+    "ci95": [
+     -60.76,
+     -13.1
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     -68.56,
+     -5.3
+    ],
+    "verdict": "schlechter"
+   },
+   "byLineup": [
+    -69.2,
+    -47.63,
+    15.59,
+    -20.4,
+    -47.29,
+    -52.66
+   ],
+   "tables": [
+    -71,
+    -53.52,
+    36.98,
+    -83.64,
+    -15.57,
+    -64.72,
+    -99.07,
+    4.84,
+    -42.67,
+    -29.96,
+    -84.85,
+    -67.23,
+    -37.53,
+    -94.21,
+    52.47,
+    52.4,
+    -41.46,
+    -26.01
+   ]
+  },
+  "pai-robust-ml − pai-robust": {
+   "diffBb100": 124.58,
+   "ci95": [
+    96.35,
+    152.82
+   ],
+   "verdict": "besser",
+   "batch250": {
+    "mean": 124.58248148148145,
+    "ci95": [
+     101.21,
+     147.95
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     89.87,
+     159.29
+    ],
+    "verdict": "besser"
+   },
+   "byLineup": [
+    157.72,
+    159.64,
+    116.53,
+    73.24,
+    134.36,
+    106
+   ],
+   "tables": [
+    102.15,
+    175.39,
+    114.81,
+    120.91,
+    146.39,
+    202.18,
+    232.89,
+    127.51,
+    184.66,
+    28.63,
+    136.11,
+    48.11,
+    138.14,
+    176.01,
+    50.12,
+    70.17,
+    120.6,
+    67.72
+   ]
+  },
+  "pai-ctx-ml − pai-ctx": {
+   "diffBb100": 99.86,
+   "ci95": [
+    74.14,
+    125.58
+   ],
+   "verdict": "besser",
+   "batch250": {
+    "mean": 99.86033333333336,
+    "ci95": [
+     73.9,
+     125.83
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     73.11,
+     126.61
+    ],
+    "verdict": "besser"
+   },
+   "byLineup": [
+    61.1,
+    131.24,
+    100.34,
+    84.14,
+    122.55,
+    99.78
+   ],
+   "tables": [
+    4.72,
+    174.29,
+    132.08,
+    109.32,
+    212.08,
+    114.04,
+    51.24,
+    106.04,
+    133.43,
+    71.48,
+    124.06,
+    118.93,
+    127.34,
+    113.4,
+    35.51,
+    71.62,
+    31.52,
+    66.38
+   ]
+  },
+  "pai-ctx-ml − pai-robust-ml": {
+   "diffBb100": 29.44,
+   "ci95": [
+    3.37,
+    55.51
+   ],
+   "verdict": "besser",
+   "batch250": {
+    "mean": 29.441629629629617,
+    "ci95": [
+     7.99,
+     50.89
+    ]
+   },
+   "lineupCluster": {
+    "ci95": [
+     1.89,
+     57
+    ],
+    "verdict": "besser"
+   },
+   "byLineup": [
+    5.48,
+    58.69,
+    -5.78,
+    21.74,
+    46.11,
+    50.42
+   ],
+   "tables": [
+    20.89,
+    91.49,
+    48.79,
+    28.75,
+    93.97,
+    4.26,
+    -56.74,
+    -8.75,
+    -55.11,
+    80.67,
+    62.79,
+    75.33,
+    52.28,
+    93.33,
+    -11.02,
+    -44.19,
+    -18.44,
+    71.66
+   ]
+  }
+ },
+ "criteria": {}
+}

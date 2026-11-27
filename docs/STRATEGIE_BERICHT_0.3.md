@@ -81,7 +81,29 @@ optimistisch. Beide Entscheidungen fielen mit großem Abstand (untere Grenzen ü
 
 ## 5. Robustheitsstudie (Arbeitspaket 6, Pool `robstudy`)
 
-ROBSTUDY_PLATZHALTER
+Fragestellung des Auftrags: Wie verhalten sich die Robustheitsregeln gegen stationäre Gegner, abrupte und langsame Veränderungen,
+seltene Muster, wenige Beobachtungen und widersprüchliche Historien? Pool `robstudy` (`tools/pools-0.3.js`, Entwicklungsdaten, nicht
+unberührt): 6 Kategorien × 3 Tische × 1.500 Hände = 27.000 Hände je Variante; vier Varianten ohne ML (vorab geplant) und zusätzlich
+die beiden ML-Varianten (nach `test3` ergänzt, weil der Standard ML verwendet; beschreibend). Vollständige Tabellen:
+[STRATEGIE_BERICHT_0.3.tabellen.md](STRATEGIE_BERICHT_0.3.tabellen.md), Abschnitt „Robustheitsstudie“.
+
+| Vergleich | gesamt BB/100 [95-%-KI] | gleichbleibend | abrupt | langsam | seltene Muster | widersprüchlich | neue Familien |
+|---|---|---|---|---|---|---|---|
+| `ctx` − `v2` (ohne ML) | +54,2 [28,5; 79,8] | +102,1 | +87,1 | +10,4 | +10,8 | +57,9 | +56,6 |
+| `ctx` − `v2` (mit ML) | +29,4 [3,4; 55,5] | +5,5 | +58,7 | −5,8 | +21,7 | +46,1 | +50,4 |
+| `v2` − ungeprüft adaptiv | −36,9 [−60,6; −13,2] | −69,2 | −47,6 | +15,6 | −20,4 | −47,3 | −52,7 |
+| `ctx` − ungeprüft adaptiv | +17,2 [−1,4; 35,9] | +32,9 | +39,5 | +26,0 | −9,6 | +10,6 | +4,0 |
+
+Je Kategorie nur 3 Tische (Werte je Kategorie beschreibend, ohne Intervall).
+
+**Wenige Beobachtungen** (erste 300 Hände je Tisch gegen Hände 301–1.500): `ctx` − adaptiv −54,7 [−90,1; −19,2] in den ersten
+300 Händen, danach +35,2 [12,6; 57,8]; `ctx` − `v2` −2,2 [−34,9; 30,4] bzw. +68,3 [36,3; 100,3]. Die kontextabhängige Regel ist am
+Anfang also vorsichtiger als ungeprüfte Anpassung und kostet dort, gewinnt aber, sobald genug Beobachtungen vorliegen. Die ML-Schätzung
+hilft gerade am Anfang am meisten (+169 bis +172 BB/100 in den ersten 300 Händen).
+
+**Folgerung für Arbeitspaket 6:** Die Regel `ctx` ersetzt `v2` zu Recht: In `test3` (unberührt) und in der Studie ist sie besser als `v2`
+und nicht messbar teurer als ungeprüfte Anpassung; die Kosten der alten Regel (0.2.0: −11,4, `test3`: −37,8) sind beseitigt. Schwach
+bleibt sie bei langsamer Veränderung und seltenen Mustern sowie in den ersten Händen gegen einen Gegner.
 
 ## 6. Ursachenanalyse der Schwäche ohne ML (nachträglich, nur Entwicklungs- und Validierungsdaten)
 
@@ -91,7 +113,46 @@ und vergleichen gepaart mit `pai-robust` der eingefrorenen Engine (`tests/result
 Die Ablationen liefen in einem getrennten Arbeitsbaum (Schalter `PAI_ABL`, nicht im Lieferstand); ihre Rohdaten liegen unter
 `tests/results/v03/diagnose/`. `test3` wurde dafür nicht verwendet und wird für keine weitere Entscheidung herangezogen.
 
-DIAGNOSE_PLATZHALTER
+Tabelle (erzeugt von `tools/strategy-diagnose-03.js`, auch als [STRATEGIE_DIAGNOSE_0.3.tabellen.md](STRATEGIE_DIAGNOSE_0.3.tabellen.md)):
+
+Vergleichsbasis: `pai-robust` der eingefrorenen Engine `pai-g-0.3.0` ohne Fold-Kalibrator (dev03: 6 × 2.000 Hände, val03: 4 × 2.000), gleiche Seeds. Alle Ablationen ebenfalls ohne Kalibrator (`PAI_CAL=0`), außer der Zeile „erzwungen“ und der 0.2.0-Referenz.
+
+| Pool | Änderung gegenüber der eingefrorenen Engine | BB/100 Basis | BB/100 Ablation | gepaarte Differenz | 95-%-KI über Tische | „alle folden“ vorhergesagt / beobachtet |
+|---|---|---|---|---|---|---|
+| dev03 | Engine vor der Prüfrunde (Stand acab72b, alle Korrekturen B-1–B-13 fehlen) | 58,1 | 103,4 | 45,3 | [-2,5; 93,0] | – |
+| dev03 | Preflop-Rollen zurückgesetzt (B-4: Re-Raise- und Fold-Anteile wie 0.2.0, Kennzahl fourBet) | 58,1 | 97,2 | 39,1 | [-8,4; 86,6] | 0.469 / 0.2987 |
+| dev03 | Gleichstandsaufteilung je Stichprobe zurückgesetzt (q = need/equal) | 58,1 | 120,0 | 61,9 | [13,7; 110,0] | 0.4835 / 0.3055 |
+| dev03 | Rollen und Gleichstände zurückgesetzt | 58,1 | 112,1 | 54,0 | [11,3; 96,6] | 0.4632 / 0.3005 |
+| dev03 | Mehrwege-Re-Raise (B-5) und Mindest-Raise (B-6/B-8) zurückgesetzt | 58,1 | 56,8 | -1,3 | [-20,4; 17,7] | 0.4919 / 0.3029 |
+| dev03 | Re-Raise-Modell aus (PAI_RERAISE=0), sonst eingefrorene Engine | 58,1 | 35,0 | -23,1 | [-78,0; 31,8] | 0.4803 / 0.2712 |
+| dev03 | ML-Fold-Schätzung an (gbm-v6), eingefrorene Engine ohne Kalibrator | 58,1 | 127,3 | 69,2 | [17,3; 121,1] | 0.4911 / 0.3079 |
+| dev03 | PAI 0.2.0 Standard (Referenz, mit ML und ohne Kalibrator) | 58,1 | 184,5 | 126,4 | [57,6; 195,3] | 0.4093 / 0.2833 |
+| val03 | Gleichstandsaufteilung zurückgesetzt | 15,0 | 36,6 | 21,6 | [-36,8; 80,0] | 0.469 / 0.268 |
+| val03 | Preflop-Rollen zurückgesetzt | 15,0 | 76,3 | 61,3 | [29,6; 93,0] | 0.4742 / 0.2889 |
+| val03 | nicht übernommene Kalibratoren base/adaptive erzwungen (PAI_FORCECAL) | 15,0 | 150,9 | 136,0 | [102,0; 170,0] | 0.3152 / 0.278 |
+
+Basis „alle folden“: dev03 0.4921 / 0.3031, val03 0.4786 / 0.2717.
+
+**Befunde** (Intervalle mit 5 bzw. 3 Freiheitsgraden, daher breit; nur Richtungen und große Effekte sind belastbar):
+
+1. **Fold-Überschätzung ist der Haupthebel.** Mit den auf `dev03` angepassten, in 0.3.0 aber nicht übernommenen Kalibratoren
+   `base`/`adaptive` steigt `pai-robust` auf `val03` um +136,0 BB/100 [102,0; 170,0]; die Vorhersage „alle folden“ sinkt von 0,479
+   auf 0,315 (beobachtet 0,278). Ohne Kalibrator überschätzt das Basismodell Folds um ≈ 0,19–0,21 und blufft entsprechend zu oft.
+   Die Übernahmeregel 0.3.0 verlangte ein oberes Bootstrap-Ende < 0 auch über Gegner; mit nur 10 Gegnern in `val03` lag es bei
+   +0,0012 (base) bzw. +0,011 (adaptive) im Log Loss, obwohl Mittelwert und Brier-Intervall klar für die Kalibratoren sprachen.
+2. **Zwei Korrekturen der Prüfrunde verschlechterten das Spiel ohne Kalibrator**, obwohl sie das Gegnermodell in sich richtiger
+   machten: die exakte Gleichstandsaufteilung (dev03 +61,9 [13,7; 110,0] beim Zurücksetzen) und die Preflop-Rollen aus B-4 (val03
+   +61,3 [29,6; 93,0], dev03 +39,1 [−8,4; 86,6]). Die festen Rollen-Fold-Anteile `PRE_FOLD` (z. B. kalter Spieler gegen 3-Bet 0,96)
+   sind Annahmen, nicht aus Daten geschätzt; zusammen mit der überschätzten Fold-Rate machten sie 3-Bet-Bluffs zu attraktiv. Die
+   früheren Verzerrungen hatten die Fold-Überschätzung teilweise ausgeglichen (L-56).
+3. **Das Re-Raise-Modell selbst ist nicht die Ursache:** ausgeschaltet −23,1 [−78,0; 31,8]; die Re-Raise-Vorhersage ist gut kalibriert.
+   Mehrwege- und Mindest-Raise-Korrekturen (B-5/B-6/B-8) sind neutral (−1,3 [−20,4; 17,7]).
+4. **Der Rückstand gegenüber 0.2.0 war schon auf den Entwicklungsdaten sichtbar:** `pai-020` erreicht auf `dev03` 184,5 BB/100,
+   die eingefrorene Engine mit ML ohne Kalibrator 127,3. Eine Ende-zu-Ende-Messung gegen die Vorversion vor dem Einfrieren hätte
+   das gezeigt; sie war nicht vorgesehen (Arbeitsregel aus L-56).
+
+Diese Ablationen sind **nachträglich** und auf Daten, die bereits für Entwicklung bzw. Kalibrierungsvalidierung genutzt wurden;
+sie begründen eine Hypothese, keinen Nachweis. Der Nachweis erfolgt auf dem neuen Pool `test4` (Abschnitt 7).
 
 ## 7. Folgerungen
 
