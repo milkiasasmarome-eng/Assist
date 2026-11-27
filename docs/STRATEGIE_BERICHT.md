@@ -1,6 +1,6 @@
 # Strategische Validierung – Ergebnisbericht
 
-Erzeugt von `tools/strategy-report.js` am 2026-11-27 01:04 UTC aus `tests/results/strategy/`. Kriterien und Laufplan: [STRATEGIE_VALIDIERUNG.md](STRATEGIE_VALIDIERUNG.md) (vorab festgelegt, Nachtrag 1 nach Prüfrunde 3). Alle Gegner sind Simulator-Bots; die Ergebnisse sagen nichts über Spiel gegen Menschen aus. Der Bericht „Prüfrunde 3“ beschreibt die Korrekturen zwischen Engine 0.2.0 und 0.2.1.
+Erzeugt von `tools/strategy-report.js` am 2026-11-27 01:09 UTC aus `tests/results/strategy/`. Kriterien und Laufplan: [STRATEGIE_VALIDIERUNG.md](STRATEGIE_VALIDIERUNG.md) (vorab festgelegt, Nachtrag 1 nach Prüfrunde 3). Alle Gegner sind Simulator-Bots; die Ergebnisse sagen nichts über Spiel gegen Menschen aus. Der Bericht „Prüfrunde 3“ beschreibt die Korrekturen zwischen Engine 0.2.0 und 0.2.1.
 
 Nicht ausgeführt: R3 (1.000.000 Hände je Variante; geschätzt > 15 h Rechenzeit). Abgebrochen: R2 mit Engine 0.2.0 nach den Befunden der Prüfrunde 3 (Teilausgaben in `R2*-abgebrochen.log`).
 
@@ -142,6 +142,20 @@ Je Tisch (BB/100; Tisch-Intervalle mit wenigen Blöcken sind zu schmal, siehe Pr
 | 7 | x1,x2,x3,x4,x5 | 8,4 | 20,1 | -23,0 | 75,8 | 29,7 | 40,1 |
 | 8 | w1,w2,w3,w4,w5 | -13,8 | 0,5 | -40,9 | 10,8 | -40,9 | -7,3 |
 | 9 | x1,x2,x3,x4,x5 | -25,1 | -34,8 | -14,3 | 37,4 | 16,9 | 91,1 |
+
+## Fälle, in denen die Anpassung schlechter abschneidet
+
+Ausdrücklich untersucht (Arbeitspaket 2). Je Tisch und Lauf werden die Tische gezählt, an denen `pai-adaptive` (Anpassung ohne Robustheitsprüfung) bzw. `pai-robust` schlechter abschneidet als das Basismodell. Einzelne Tischwerte sind unsicher (R1: 1.000 Hände je Tisch, Standardfehler ≈ 83 BB/100; R1b: 1.000 Hände je Tisch, Standardfehler ≈ 81 BB/100; R1c: 1.000 Hände je Tisch, Standardfehler ≈ 71 BB/100, Näherung ohne Paarung); sie zeigen Muster, keine Nachweise.
+
+| Lauf | Tische mit adaptiv < Basis | Tische mit robust < Basis | Gegner an diesen Tischen (adaptiv < Basis) |
+|---|---|---|---|
+| R1 | 2/10 | 3/10 | u1,u2,u3,u4,u5 |
+| R1b | 5/10 | 3/10 | u1,u2,u3,u4,u5; t1,t2,t3,t4,t5 |
+| R1c | 2/10 | 4/10 | x1,x2,x3,x4,x5; w1,w2,w3,w4,w5 |
+
+Entwicklungsstudie mit häufigen Strategiewechseln und einem Zufallsspieler (Pool `devshift`, Engine 0.2.0, 4 × 3000 Hände): adaptiv − Basis -11,0 [-39,9; 18,0], robust − Basis 3,8 [-21,9; 29,6]. Gegen Gegner, die ihre Spielweise wechseln, verliert die ungeprüfte Anpassung tendenziell gegenüber dem Basismodell, die robuste Regel nicht – beides ohne statistische Sicherheit.
+
+Mechanismen (aus Code und Szenarien, siehe auch `tools/memory-scenarios.js`): (1) Nach einem Strategiewechsel folgt das Profil über die Halbwertszeit von 300 Händen verzögert, die Anpassung nutzt in dieser Zeit veraltete Raten; (2) bei wenigen Beobachtungen sind die Posterior-Intervalle breit, eine Anpassung nach dem Mittelwert kann zufällig in die falsche Richtung gehen – genau das verhindert die Robustheitsregel; (3) die Anpassung verändert nur Fold-Raten und Ranges, nicht die fehlende Modellierung von Re-Raises, sodass ein „exploitativer“ Bluff gegen einen Gegner mit hoher Fold-Rate in Wahrheit öfter auf Raises trifft.
 
 ## Einordnung
 

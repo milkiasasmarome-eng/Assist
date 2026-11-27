@@ -78,6 +78,36 @@ for (const x of runs) {
     p();
   }
 }
+p('## Fälle, in denen die Anpassung schlechter abschneidet');
+p();
+const seNote = runs
+  .filter((x) => x.r.variants['pai-base'] && x.r.variants['pai-base'].sdPerHand)
+  .map((x) => `${x.id}: ${x.r.handsPerTable.toLocaleString('de-DE')} Hände je Tisch, Standardfehler ≈ ${Math.round((100 * x.r.variants['pai-base'].sdPerHand) / Math.sqrt(x.r.handsPerTable))} BB/100`)
+  .join('; ');
+p(`Ausdrücklich untersucht (Arbeitspaket 2). Je Tisch und Lauf werden die Tische gezählt, an denen \`pai-adaptive\` (Anpassung ohne Robustheitsprüfung) bzw. \`pai-robust\` schlechter abschneidet als das Basismodell. Einzelne Tischwerte sind unsicher (${seNote}, Näherung ohne Paarung); sie zeigen Muster, keine Nachweise.`);
+p();
+p('| Lauf | Tische mit adaptiv < Basis | Tische mit robust < Basis | Gegner an diesen Tischen (adaptiv < Basis) |');
+p('|---|---|---|---|');
+for (const x of runs) {
+  const v = x.r.variants;
+  if (!v['pai-adaptive'] || !v['pai-base'] || !v['pai-adaptive'].perTable) continue;
+  const n = v['pai-base'].perTable.length;
+  const worseA = [], worseR = [];
+  for (let i = 0; i < n; i++) {
+    if (v['pai-adaptive'].perTable[i].bb100 < v['pai-base'].perTable[i].bb100) worseA.push(i);
+    if (v['pai-robust'] && v['pai-robust'].perTable[i].bb100 < v['pai-base'].perTable[i].bb100) worseR.push(i);
+  }
+  p(`| ${x.id} | ${worseA.length}/${n} | ${worseR.length}/${n} | ${[...new Set(worseA.map((i) => v['pai-base'].perTable[i].opponents))].join('; ') || '–'} |`);
+}
+p();
+const ds = existsSync(R('dev-shift-studie.json')) ? JSON.parse(readFileSync(R('dev-shift-studie.json'), 'utf8')) : null;
+if (ds) {
+  const a = ds.paired['pai-adaptive − pai-base'], b = ds.paired['pai-robust − pai-base'];
+  p(`Entwicklungsstudie mit häufigen Strategiewechseln und einem Zufallsspieler (Pool \`devshift\`, Engine 0.2.0, ${ds.tables} × ${ds.handsPerTable} Hände): adaptiv − Basis ${f1(a.diffBb100)} ${ci(a.ci95)}, robust − Basis ${f1(b.diffBb100)} ${ci(b.ci95)}. Gegen Gegner, die ihre Spielweise wechseln, verliert die ungeprüfte Anpassung tendenziell gegenüber dem Basismodell, die robuste Regel nicht – beides ohne statistische Sicherheit.`);
+  p();
+}
+p('Mechanismen (aus Code und Szenarien, siehe auch `tools/memory-scenarios.js`): (1) Nach einem Strategiewechsel folgt das Profil über die Halbwertszeit von 300 Händen verzögert, die Anpassung nutzt in dieser Zeit veraltete Raten; (2) bei wenigen Beobachtungen sind die Posterior-Intervalle breit, eine Anpassung nach dem Mittelwert kann zufällig in die falsche Richtung gehen – genau das verhindert die Robustheitsregel; (3) die Anpassung verändert nur Fold-Raten und Ranges, nicht die fehlende Modellierung von Re-Raises, sodass ein „exploitativer“ Bluff gegen einen Gegner mit hoher Fold-Rate in Wahrheit öfter auf Raises trifft.');
+p();
 p('## Einordnung');
 p();
 p('- Die Engine ist ein vereinfachtes Modell (keine Re-Raises der Gegner nach eigenem Bet, spätere Straßen nur über die Equity Realization) und keine gelöste GTO-Strategie.');

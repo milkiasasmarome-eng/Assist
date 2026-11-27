@@ -1,71 +1,57 @@
 # Qualitätsbewertung
 
-Stand 26.11.2026, Version 0.1.0 nach drei Entwicklungs-, Prüfungs- und Verbesserungszyklen. Grundlage sind ausschließlich ausgeführte Tests ([Testprotokoll](TESTPROTOKOLL.md)) und die unabhängige Prüfung.
+Stand 27.11.2026, Version 0.2.0 (Entwicklungsfassung, Engine `pai-g-0.2.1`). Grundlage sind ausschließlich ausgeführte Tests
+([Testprotokoll](TESTPROTOKOLL.md), [Strategie-Bericht](STRATEGIE_BERICHT.md)) und drei unabhängige Prüfungen
+([2. Prüfung](AUDIT2.md), [Prüfrunde 3](PRUEFRUNDE3.md)). Nicht implementierte oder nicht ausreichend geprüfte Teile erhalten
+keine Punkte.
 
 ## 1. Ergebnis in einem Satz
 
-Die gebauten Module (Mathematik, Regeln/Import, Gegnergedächtnis/Datenbank, Mustererkennung, Benchmark-Format) erfüllen alle vorab festgelegten Abnahmekriterien. Gemessen am Gesamtauftrag ergibt die gewichtete Qualitätsmatrix aber nur **≈ 5,4 von 10**, weil Oberfläche, Coach, Sprachausgabe, Machine Learning und Computer Vision noch fehlen. **Keine Freigabe.**
+Nach der neuen Qualitätsmatrix erreicht 0.2.0 **≈ 7,3 von 10** (0.1.0 nach derselben Matrix ≈ 4,4). Das Ziel 9,5 ist nicht
+erreicht. Kritische Fehler sind keine bekannt; alle hohen Befunde der Prüfungen sind mit Regressionstests behoben.
+**Keine Freigabe** – sie setzt den Abnahmetest und die ausdrückliche Zustimmung des Nutzers voraus.
 
-## 2. Unabhängige Prüfung
+## 2. Änderung der Matrix (dokumentiert)
 
-Ein getrennter Prüfagent ohne Kenntnis der Entwicklung hat Code und Tests geprüft und jeden Befund mit Skript und Ausgabe belegt: 1 kritisch, 4 hoch, 8 mittel, 7 niedrig.
+| | |
+|---|---|
+| Datum | 27.11.2026 |
+| Grund | Vorgabe des Entwicklungsauftrags PAI 0.2.0 (neue Gewichte, Strategie höher gewichtet, Bildschirmfreigabe ersetzt durch visuelle Offline-Forschung, Coach und Oberfläche zusammen) |
+| Alte Matrix | Master-Prompt: Bildschirmfreigabe/visuelle Erkennung 15, Situationsrekonstruktion 10, Mathematik 15, Gedächtnis 15, Muster 10, adaptive Strategie 10, ML 5, Performance 5, Datenbank 5, Oberfläche/Sprache 5, Qualitätssicherung 5 |
+| Neue Matrix | Mathematik 15, Strategie 20, Gedächtnis 10, Muster 10, ML 10, visuelle Offline-Forschung 10, Coach und Oberfläche 10, Datenbank und Sicherheit 5, Performance 5, Qualitätssicherung und Doku 5 |
 
-| Befund | Kurzbeschreibung | Status | Beleg |
+Alte und neue Werte werden getrennt berichtet (Abschnitt 4).
+
+## 3. Neue Matrix – Bewertung 0.2.0
+
+Jede Kategorie erhält 0–10 Punkte: Anteil der Anforderungen, die implementiert **und** durch ausgeführte Tests bzw. Prüfungen
+belegt sind, abzüglich offener Befunde. Die Punkte sind begründete Einschätzungen, keine Messung; deshalb einzeln begründet.
+
+| Kategorie | Gewicht | Punkte | Begründung (Belege) |
 |---|---|---|---|
-| K-1 | Hypothesen wurden gegen eine verzerrte Formationsbasis bestätigt (13–85 % Fehlbestätigungen unter H0) | behoben: Vergleich im Holdout, feste Stichprobe | E6: 1,75 % [0,85 %; 3,6 %] |
-| H-1 | Auszahlungen an Gefoldete wurden akzeptiert | behoben | Unit-Test „Prüfbefund H-1" |
-| H-2 | Bayes-Glättung mit falschem Nenner | behoben | Unit-Test „Prüfbefund H-2" |
-| H-3 | Gelöschter Spieler im Klartext in der SQLite-Datei | behoben für SQLite; IndexedDB und alte Sicherungen bleiben eine dokumentierte Grenze | Unit-Test „M-6/H-3" |
-| H-4 | 13 % Fehlalarme der Wechselerkennung über `afq` | behoben: ohne `afq`, eine Beobachtung je Hand, Schwelle neu kalibriert | E3: 1/200 [0,1 %; 2,8 %] |
-| M-1 | TDA-Regel 49-A fehlte | behoben | Unit-Test „M-1" |
-| M-2 | Raise-Gelegenheiten ohne erlaubten Raise | behoben | Unit-Test „M-2" |
-| M-3 | Erneuter Import ⇒ Konflikte statt Dubletten | behoben | Unit-Test „M-3" |
-| M-4 | Profile nach Schreibfehler dauerhaft veraltet | behoben | Unit-Test „M-4" |
-| M-5 | `verify()` unvollständig | behoben | Unit-Test „M-5" |
-| M-6 | Pseudonymisierung verknüpfbar | Aussage korrigiert, Modus `remove-hands` ergänzt; Pseudonymisierung bleibt verknüpfbar (dokumentiert) | Unit-Test „M-6/H-3" |
-| M-7 | Sicherung vor Migration nicht wiederherstellbar | behoben | Unit-Test „M-7/N-4" |
-| M-8 | Wiederholte Auswertung ohne Korrektur | behoben: Entscheidung genau einmal | E6 „jemals gestützt" 1,75 % |
-| N-1 … N-7 | kurzer BB heads-up, Feldprüfung, reservierte IDs, Teil-Wiederherstellung, Randgenauigkeit, Eingabeprüfung, Reihenfolge | alle behoben | Unit-Tests „Prüfbefund N-…", C9b |
-| Definitionsfragen | Turn-C-Bet nach Check-Raise; Limp-Reraise als 3-Bet | Turn/River-C-Bet nur nach gecallter C-Bet; Limp-Reraise bewusst als 3-Bet gezählt und dokumentiert | Unit-Test „M-2", STAT_DEFS |
+| Mathematik | 15 % | 9,0 | Bewertung, Equity, Statistik gegen eval7/phevaluator/treys/scipy; EQ169 gegen eval7 (≤ 1,97 Prozentpunkte, Prüfrunde 3); `fisherOneSided` gegen scipy (≤ 2,9e-12); Auszahlungsprüfung gegen Brute-Force-Orakel. Offen: `betaQuantile`-Ränder, Monte Carlo bei 4 × AK, MC mit Zeitgrenze nicht reproduzierbar. |
+| Strategie | 20 % | 6,0 | Engine für alle Straßen, Mehrwege, Stacktiefen, Side Pots; legale Entscheidungen in allen Läufen (K1), ≤ 27 ms p95 (K2); gegen den Referenzbot besser auf dem unabhängigen Pool `test2` (K3, R1c: +48 BB/100 [8; 88]). Nicht belegt: Nutzen der Anpassung auf `test2` (K4), Robustheitsregel gegen ungeprüfte Anpassung (K5), ML (K6); Fold-Vorhersage nicht kalibriert (K8). Vereinfachtes Modell (keine Gegner-Re-Raises), Basiswerte nahe am Simulator. Drei hohe Rechenfehler erst durch Prüfrunde 3 gefunden und behoben. |
+| Gegnergedächtnis | 10 % | 8,0 | Alle Pflichtfelder, Sichten, Wiedererkennung, Neustart, Nebenläufigkeit über Tabs/Prozesse (Tests); Szenarien 7/9 (S7, S8 nicht bestanden); Skalierung 30.000 (0.2.0) und 100.000 (0.1.0) Hände. |
+| Mustererkennung | 10 % | 7,5 | Hypothesen mit zeitlich ausgerichtetem Holdout, Drift-Nullsimulation ≤ 1 % bzw. 2,5–4,3 % (Prüfer); Wechselerkennung kalibriert; seltene Muster (Premium-Limp) in 3.000 Händen nicht gefunden; Selection Bias nur ausgewiesen, nicht korrigiert. |
+| Machine Learning | 10 % | 7,0 | Acht Modellfamilien, vorab festgelegte Kriterien, Register mit Rücksetzung, reproduzierbar, keine Leckage (Prüfer); scikit-learn-Abgleich in CI. Schwächen: Toleranz für unbekannte Strategien schwach, Ensemble dort nicht besser als Bayes und schlechter kalibriert; strategischer Nutzen nicht belegt (K6); nur synthetische Daten. |
+| Visuelle Offline-Forschung | 10 % | 5,5 | 12/14 Kriterien, 0 erfundene Karten, reproduzierbar; Pot-Lesen nicht bestanden (K8/K9), Sicherheitswerte ohne Aussagekraft (Temperatur am Gitterrand), einige Kriterien nur auf Punktschätzung, keine Windows/macOS-Aufnahmen. |
+| Coach und Oberfläche | 10 % | 7,0 | Schnittstelle exakt (195/195 nachgespielt), echte Kopplung Trainer ↔ PAI im Browser (Prüfer: 99 Entscheidungen, p95 120 ms), Veraltung, Nachbewertung, Fehlerprofil, sieben Bereiche, E2E 30/30 auch in GitHub Actions. Nicht veröffentlicht (Release, Pages, Trainer-Zweig), Sprachausgabe nur logisch geprüft (kein Hörtest), Screenreader nicht getestet. |
+| Datenbank und Sicherheit | 5 % | 7,5 | Sperren, Integrität, Migration unter Sperre, physische Löschung (SQLite), CSP/XSS geprüft; offen: IndexedDB ohne Web Locks ungeschützt, Coach-Daten nicht in der Sicherung, Hypothesen aus Sicherungen ungeprüft, gemeinsame Herkunft auf GitHub Pages. |
+| Performance | 5 % | 8,5 | Entscheidung p95 ≤ 27 ms (Simulation), Coach ≤ 0,7 s im ungünstigsten 9-Spieler-Fall; 30.000 Hände Import 0,5 ms/Hand. 1.000.000-Hände-Lauf der Validierung nicht ausgeführt. |
+| Qualitätssicherung und Doku | 5 % | 8,5 | Präregistrierung mit Nachtrag, getrennte Pools, drei unabhängige Prüfungen mit Regressionstests, CI (Unit, E2E, Referenz, scikit-learn), erzeugte Protokolle; Langläufer und Modul B nicht in CI; einzelne Kriterien schlecht kalibriert (S7). |
+| **Gewichtet** | 100 % | **≈ 7,3** | 0,15·9 + 0,20·6 + 0,10·8 + 0,10·7,5 + 0,10·7 + 0,10·5,5 + 0,10·7 + 0,05·7,5 + 0,05·8,5 + 0,05·8,5 = 7,275 |
 
-Der Prüfagent hat außerdem bestätigt: Regelreihenfolge, Side Pots, ungerade Chips, Squeeze-, Donk-, WTSD-Grenzfälle, Unverzerrtheit des Monte Carlo (5 Mio. Durchgänge), Fisher-Test und BH gegen scipy.
+## 4. Vergleich alt/neu
 
-Beim Wiederholungslauf fiel durch das strengere `verify()` ein weiterer Fehler auf (IndexedDB, Lernprotokoll L-11), behoben.
-
-## 3. Abnahmekriterien (Schlusslauf)
-
-| Bereich | Kriterien | Ergebnis |
+| Bewertung | 0.1.0 | 0.2.0 |
 |---|---|---|
-| Modul C | C1–C11, C9b | alle bestanden |
-| Modul A | A1–A7, Querprüfung AX (3.000 Hände einer fremden Engine) | alle bestanden |
-| Module D/I | D1–D13 | alle bestanden |
-| Modul E | E1–E6 | alle bestanden; **E4 nur nach dem vorab festgelegten Kriterium**: Fehlfundrate 2/84 = 2,4 % (95-%-Intervall 0,7–8,3 %). Die nachträglich versuchte Verschärfung „obere Grenze ≤ 5 %" ist nicht erfüllt. |
-| Modul J | J1 | bestanden |
-| Modul G | G1 (Auswertung, kein Kriterium) | adaptives Modell verschiebt EVs (Call +0,08 BB, Iso-Raise −0,33 BB im Mittel), ändert aber keine der 30 Preflop-Entscheidungen ⇒ **kein messbarer Entscheidungsvorteil** |
-
-Kritische Fehler in Mathematik, Datenintegrität, Identitätszuordnung oder Bildschirmberechtigungen: keine bekannt.
-
-## 4. Qualitätsmatrix des Master-Prompts
-
-Methode: Für jede Kategorie zuerst der Anteil bestandener Kriterien (gebaute Teile), dann eine ausdrücklich begründete Abdeckung der Anforderungen dieser Kategorie. Nicht gebaute Kategorien erhalten 0.
-
-| Kategorie | Gewicht | Kriterien bestanden | Abdeckung der Anforderungen | Punkte | Begründung |
-|---|---|---|---|---|---|
-| Bildschirmfreigabe und visuelle Erkennung | 15 % | – | 0 % | 0 | nicht gebaut; Live-Auslesung fremder Clients bewusst ausgeschlossen, Modul B (offline) nicht begonnen |
-| Situationsrekonstruktion | 10 % | 100 % | ≈ 50 % | 5 | Rekonstruktion aus Ereignissen/Importen vollständig geprüft; aus Bilddaten und als laufender Strom nicht vorhanden |
-| Mathematische Zuverlässigkeit | 15 % | 100 % | ≈ 90 % | 9 | alles gegen unabhängige Referenzen geprüft; Showdown Value und exakte Preflop-Range-Equity fehlen |
-| Permanentes Gegnergedächtnis | 15 % | 100 % | ≈ 90 % | 9 | alle Pflichtfelder; noch nicht im Browser Ende-zu-Ende betrieben |
-| Statistische Mustererkennung | 10 % | 100 % | ≈ 85 % | 8,5 | E4-Fehlfundrate nicht mit 95 % Sicherheit unter 5 % belegt; Selection Bias nur gekennzeichnet, nicht korrigiert |
-| Adaptive Strategieanalyse | 10 % | – | ≈ 20 % | 2 | nur Limp-Modell, kein messbarer Vorteil |
-| Machine-Learning-Architektur | 5 % | – | 0 % | 0 | nicht gebaut |
-| Performance und Stabilität | 5 % | 100 % | ≈ 50 % | 5 | Mathe und Datenbank gemessen; keine Ende-zu-Ende-Messung „Empfehlung in 2 s" |
-| Datenbank und Datensicherheit | 5 % | 100 % | ≈ 90 % | 9 | physische Löschung nur SQLite; alte Sicherungen nicht erfasst |
-| Benutzeroberfläche und Sprache | 5 % | – | 0 % | 0 | nicht gebaut |
-| Qualitätssicherung | 5 % | – | ≈ 85 % | 8,5 | Kriterien vorab, Referenzen, Nullmodelle, unabhängige Prüfung, drei Zyklen; keine Oberflächen-/E2E-Tests, CI-Lauf auf GitHub noch nicht beobachtet |
-| **Gewichtet** | 100 % | | | **≈ 5,4** | Ziel 9,5 nicht erreicht |
-
-Die Abdeckungsprozente sind eine begründete Einschätzung, keine Messung; sie sind deshalb einzeln aufgeführt. Ohne sie (10 Punkte für jede Kategorie mit vollständig bestandenen Kriterien, 0 für Kategorien ohne Kriterien bzw. ohne Bau) ergäbe sich 6,5 – dieser Wert überschätzt, weil er fehlende Teilanforderungen ignoriert.
+| Alte Matrix (Master-Prompt) | ≈ 5,4 (damals berichtet; von der 2. Prüfung nachgerechnet) | ≈ 7,1 (Bildschirmfreigabe 3 – nur Offline-Forschung, Situationsrekonstruktion 8,5, Mathematik 9, Gedächtnis 8, Muster 7,5, Strategie 6, ML 7, Performance 8,5, Datenbank 7,5, Oberfläche/Sprache 7, QS 8,5) |
+| Neue Matrix | ≈ 4,4 (Strategie 1, ML/Vision/Coach 0; mit heutigem Wissen um P2-H1 und P2-M2 ≈ 3,9) | **≈ 7,3** |
 
 ## 5. Weg zu 9,5
 
-Die größten Hebel nach Gewicht: Situationsrekonstruktion als laufender Ereignisstrom aus dem PokerTrainer (10 %), Coach mit Oberfläche und Sprachausgabe im Trainer (5 % + 5 % + Teil von 10 % Strategie), Postflop-Strategiemodelle mit gemessenem Vorteil (10 %), ML-Vergleich (5 %). Die Kategorie „Bildschirmfreigabe" (15 %) ist nach den Grundsätzen in AGENTS.md nur als Offline-Forschung (Modul B) erreichbar; 9,5 ist daher nur erreichbar, wenn diese Kategorie entsprechend neu definiert wird – das entscheidet der Nutzer.
+Größte Hebel nach Gewicht: Strategie (20 %) – Gegner-Re-Raises modellieren, Fold-Raten auf Entwicklungsdaten kalibrieren,
+dann neue, unberührte Validierung mit 100.000+ Händen; visuelle Forschung (10 %) – Pot-Lesen und Kalibrierung; ML (10 %) –
+strengere Kriterien für unbekannte Strategien, Nutzen in der Strategie belegen; Coach (10 %) – Veröffentlichung,
+Hörtest der Sprachausgabe, Screenreader-Test. Eine 9,5 ist mit vereinfachten Modellen gegen synthetische Gegner nur
+eingeschränkt aussagekräftig; der Nutzer sollte festlegen, welche Nachweise dafür gelten.
