@@ -1,8 +1,9 @@
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: [main, 'entwicklung/**']
   pull_request:
+  workflow_dispatch:
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -13,6 +14,21 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      - name: Abhängigkeiten zwischen Modulen ohne Zyklen
+        run: node tools/deps.js
+      - name: Private Datenbankdateien werden nicht eingecheckt
+        run: |
+          for f in x.sqlite x.sqlite-wal x.sqlite-shm x.db; do git check-ignore -q "$f" || { echo "$f nicht ignoriert"; exit 1; }; done
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Oberflächentest (Chrome headless)
+        run: CHROME="$(which google-chrome || which google-chrome-stable)" npm run test:e2e
   reference:
     runs-on: ubuntu-latest
     steps:
@@ -23,5 +39,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install eval7 phevaluator treys scipy numpy
+      - run: pip install eval7 phevaluator treys scipy numpy scikit-learn
       - run: python3 tests/reference/cross_check.py
+      - name: ML-Referenz (scikit-learn, Test F8)
+        run: npm ci && node --test tests/unit/ml.test.js

@@ -19,6 +19,10 @@
 | 15 | Erweiterungen | Adapter für weitere Formate (gleiche Zielstruktur), Turniere/ICM, Straddles. |
 | 16 | Automatisierte Tests | `tests/unit/data.test.js` (11 Tests), `tests/long.js A1`, Querprüfung `tools/pokertrainer-cross.cjs`. |
 | 17 | Erreichte Ergebnisse | A1 ✅ 120.000 Hände (6er und 9er mit Ante): 0 Regelverstöße, 0 Chipfehler, 0 ungültige; A2 ✅ handgerechnete Side-Pot-, Rückgabe- und Split-Fälle; A3 ✅ Referenzsicherung vollständig; zusätzlich 3.000 mit der PokerTrainer-Engine erzeugte Hände (710 All-ins, 53 Side Pots, 26 Split Pots, zufällige Raise-Höhen) von der eigenen Regel-Engine ohne Abweichung geprüft; A4 ✅; A5 ✅. |
-| 18 | Version | 0.1.0, Format `pai.hand/1` |
+| 18 | Version | 0.2.0 (Entwicklungsfassung) |
 | 19 | Quellcode | `src/data/state.js`, `hand.js`, `adapters/pokertrainer.js`, `src/sim/table.js`, `players.js`, `generate.js` |
 | 20 | Für Nichtprogrammierer | Hier kommen die Hände ins System. Jede Hand wird wie von einem strengen Dealer nachgespielt: Wer war dran, durfte er so viel setzen, stimmt der Pot, hat der Richtige gewonnen? Was nicht stimmt, wird abgelehnt und protokolliert. Außerdem kann das Modul beliebig viele Übungshände mit Computergegnern erzeugen, deren Spielweise wir genau kennen – so lässt sich prüfen, ob das System diese Spielweise richtig erkennt. |
+
+## Änderungen in 0.2.0 (27.11.2026)
+
+Neu: JSON-Lines-Import/-Export mit Fehlermeldung je Zeile, Herkunftsangaben (file, importedAt), Pseudonymisierung mit geheimem Salz (`src/data/jsonl.js`), gzip-Kompression; Skalierungswerkzeug `tools/scale-test.js` (blockweise Erzeugung bis 1 Mio. Hände); `validateHand` prüft Auszahlungen bei verdeckten Karten exakt (P2-M1); Simulator-Bots behalten das Draw-Verhalten 0.1.0 (Option `legacyBoardStraights`). Tests: `tests/unit/import.test.js` (I8-1…4), `tests/unit/audit2.test.js`.

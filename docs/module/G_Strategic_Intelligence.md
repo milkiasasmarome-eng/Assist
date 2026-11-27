@@ -1,24 +1,24 @@
-# Modul G – Strategic Intelligence (Teilstand)
+# Modul G – Strategic Intelligence (0.2.0, Entwicklungsfassung)
 
 | Nr. | Punkt | Inhalt |
 |---|---|---|
-| 1 | Bezeichnung, ID | Strategic Intelligence, `PAI-G`, Teilstand 0.1.0 (Limp-Szenario) |
-| 2 | Aufgabenbereich | Alternativen anhand modellabhängiger Erwartungswerte vergleichen; Basismodell gegen adaptives Gegnermodell. |
-| 3 | Implementierte Funktionen | `baseLimpRange`, `adaptiveLimpRange` (mit Glaubwürdigkeitsgrenzen für Sensitivität), `evaluateVsLimp` (Fold, Call/Set-Mining, Iso-Raise). |
-| 4 | Eingabedaten | Hero-Hand, Gegner-Range, effektiver Stack in BB, Iso-Größe, Call-Grenze des Gegners. |
-| 5 | Ausgabedaten | EV je Aktion in BB mit Standardfehler, beste Aktion, Robustheit (Abstand > 2 Standardfehler), Pot Odds, Trefferwahrscheinlichkeit, benötigte Implied Odds, Liste der Annahmen, Methode `model`. |
-| 6 | Algorithmen | Monte-Carlo-Simulation eines vereinfachten Spielbaums (siehe Annahmen in `src/strategy/vslimp.js`). |
-| 7 | Mathematische Grundlagen | Bayes: Range-Gewicht ∝ Prior × P(Limp | Klasse); Beta-Posterior für P(Limp | starke Hand); Pot Odds und Implied Odds aus Modul C. |
-| 8 | Abhängigkeiten | Modul C. |
-| 9 | Technologien | JavaScript. |
-| 10 | Leistungsfähigkeit | 60.000 Durchgänge ≈ 0,1 s. |
-| 11 | Bekannte Schwachstellen | Stark vereinfacht: keine Mehrwege-Pots, keine späteren Bluffs, Ausstieg ohne Treffer. Im kontrollierten Vergleich G1 verschiebt das adaptive Modell die EVs messbar (Call +0,08 BB, Iso −0,33 BB im Mittel), ändert aber in 30 Preflop-Szenarien keine Entscheidung ⇒ **kein messbarer Entscheidungsvorteil** in diesem Szenario-Set. |
-| 12 | Nutzungsgrenzen | Nur Trainings- und Forschungssituationen; nie als GTO oder Solver-Ergebnis bezeichnen. |
-| 13 | Fehlerbehandlung | Leere Range ⇒ Ausnahme. |
-| 14 | Datenschutz | Nutzt nur Profildaten. |
-| 15 | Erweiterungen | Postflop-Entscheidungen (dort wirkt das Limp-Muster stärker, z. B. Top Pair gegen Premium-Limps), Statusprüfung der Hypothese vor Anwendung, allgemeiner Entscheidungsbaum. |
-| 16 | Automatisierte Tests | E1 Schritt 8 in `tests/unit/patterns.test.js`; `tests/long.js G1`. |
-| 17 | Erreichte Ergebnisse | Richtung der Anpassung bestätigt (E1/8); G1 siehe Punkt 11. |
-| 18 | Version | 0.1.0 |
-| 19 | Quellcode | `src/strategy/vslimp.js` |
-| 20 | Für Nichtprogrammierer | Hier wird gerechnet, was eine Entscheidung im Schnitt bringt – einmal mit allgemeinen Annahmen über den Gegner und einmal mit dem, was über genau diesen Gegner bekannt ist. Bisher zeigt der Test: Das Wissen verändert die Zahlen in die richtige Richtung, reicht in den geprüften Vorflop-Situationen aber noch nicht, um eine andere Entscheidung zu empfehlen. |
+| 1 | Bezeichnung, ID | Strategic Intelligence, `PAI-G`, Engine `pai-g-0.2.0` |
+| 2 | Aufgabenbereich | Für jede Entscheidung (Preflop, Flop, Turn, River; Heads-up und Mehrwege; beliebige Stacktiefen und Positionen) alle legalen Alternativen über modellabhängige Erwartungswerte vergleichen, getrennt nach Basismodell (Populationswerte) und adaptivem Modell (Gegnerprofil), und daraus eine robuste Empfehlung mit Begründung ableiten. **Kein GTO-Solver.** |
+| 3 | Implementierte Funktionen | `decide(view, ctx)` (`src/strategy/engine.js`): Optionen Fold/Check/Call, Bets 33/66/100 % Pot, Preflop-Open 2,5 BB + Limper, Raises 2,5×/3,5×, All-in nur als übliche Größe (Aktionsabstraktion: Postflop ≤ 1,5 Pot, Preflop ab 3-Bet-Pot bis 3 × größte Standarderhöhung oder ≤ 25 BB effektiv). Gegner-Ranges aus der öffentlichen Linie (`range-model.js`: Preflop-Bänder, Bayes-Aktualisierung je Postflop-Aktion), Gegnerparameter (`opponent-model.js`: Basis = Populationswerte, adaptiv = Beta-Posterior aus dem Profil mit 95-%-Grenzen, erst ab 15 effektiven Beobachtungen), Monte Carlo mit gemeinsamen Zufallszahlen, Robustheitsregel, deutsche Erklärung, Range-/Nut-Vorteil und Blocker (nur Erklärung). `PaiAgent` (Spieler in der Simulation), `fromSimView`, `fromTrainerDecision` (Ereignis → Sicht über die eigene Regel-Engine), ML-Anbindung `ml-bridge.js`. Limp-Modell 0.1.0 (`vslimp.js`) bleibt erhalten. |
+| 4 | Eingabedaten | Entscheidungssicht: eigene Karten, Board, öffentliche Aktionen, Stacks, Positionen, legale Aktionen; rohe PAI-Profile der Gegner; optional gestützte Hypothesen (`limpPremium`) und ML-Fold-Schätzung. **Nie** verdeckte Karten, Gegnerstrategien oder Empfehlungen des Trainer-Coaches. |
+| 5 | Ausgabedaten | `{method:"model", action, best, options[{label, evBase, seBase, foldProb, evAdaptive, evAdaptiveLo, evAdaptiveHi}], adaptation{applied, reason, benefit, gains}, equity{value, se}, potOdds, mdf, inPosition, realization, opponents[{key, pos, params, rangeCombos}], text{short,long}, ms}` |
+| 6 | Algorithmen | EV je Option relativ zum Folden: Check = R·Anteil·Pot; Call = R·Anteil·(Pot+Call) − Call; Bet/Raise: Gegner verteidigen nach zwei Regeln (eine genügt): (q) Anteil der Range d = (1 − f0)·(1+s_std)/(1+s) (MDF-Verhältnis, f0 = Fold-Rate bei Standardgröße) oder (e) die Hand schlägt mindestens den nach Pot Odds nötigen Anteil der wahrgenommenen Hero-Range (Preflop-All-in: Klassen-Equity aus der 169×169-Tabelle EQ169); folden alle: +Pot, sonst R·Anteil·neuer Pot − Einsatz. Equity Realization stetig: R = 1 − (1 − R0)·min(1, SPR danach), R0 nach Straße/Position (Annahme). Robustheitsregel: adaptive Wahl nur, wenn ihr Vorteil unter Mittel **und** beiden Unsicherheitsgrenzen > max(0,05 BB; 2 % Pot) und > 2 MC-Standardfehler ist. |
+| 7 | Mathematische Grundlagen | Monte-Carlo-Erwartungswerte mit Standardfehler; Beta-Posterior (Prior = Populationswert, Stärke 10) mit Quantilen; Bayes-Aktualisierung der Range über Sigmoid-Likelihoods auf dem Stärke-Perzentil; Pot Odds und MDF; exakter Klassen-Equity-Vergleich über EQ169 (3.000 MC-Durchgänge je Paar, SE ≈ 0,009). |
+| 8 | Abhängigkeiten | Basis (Karten, Zufall), C (Bewertung, Equity, Odds, Tabellen), A (Regel-Engine für Ereignisse), D (Profile), F (optional). Siehe `docs/ARCHITEKTUR.md` (erzeugte Abhängigkeitsmatrix). |
+| 9 | Technologien | JavaScript (ES-Module), Node 22 und Browser (Web Worker). |
+| 10 | Leistungsfähigkeit | Simulation (600 Stichproben): Median 2–8 ms, 95-%-Quantil ≤ 17 ms je Entscheidung; Coach (1.500 Stichproben, Browser, Worker): Median 32 ms, Maximum 69 ms über die Schnittstelle (E2E). Ziel ≤ 2 s. |
+| 11 | Bekannte Schwachstellen | Vereinfachtes Spielmodell: keine Re-Raises der Gegner nach eigenem Bet, spätere Straßen nur über R; Fold-Vorhersage überschätzt die Fold-Rate synthetischer Gegner (R1: 0,40 vorhergesagt, 0,27 beobachtet ⇒ K8 nicht kalibriert); bei EV-Gleichstand innerhalb der MC-Unsicherheit wird die höhere Schätzung gewählt (z. B. marginale Opens nahe 0 BB); Range-/Nut-Vorteil und Blocker fließen nicht in den EV ein; Populationswerte sind Annahmen, nicht aus Daten geschätzt. |
+| 12 | Nutzungsgrenzen | Nur eigene Trainings- und Forschungsumgebungen (PokerTrainer, Simulation). Nie als GTO- oder Solver-Ergebnis bezeichnen. Ergebnisse sind Modellschätzungen. |
+| 13 | Fehlerbehandlung | Widersprüchliche Ereignisse (falscher Platz am Zug, Board-Länge, unzulässige Felder) ⇒ Ausnahme, keine Empfehlung; leere Ranges ⇒ Ausnahme; `PaiAgent` zählt ungültige Entscheidungen und wählt dann Check/Fold. |
+| 14 | Datenschutz | Verarbeitet nur Wissen des Spielers und PAI-eigene Profile; keine personenbezogenen Live-Profile realer Spieler. |
+| 15 | Erweiterungen | Gegner-Re-Raises im Bet-Zweig; Kalibrierung der Fold-Raten auf Entwicklungsdaten; Entscheidungsregel mit Unsicherheitsschwelle gegenüber Fold; Spielbaum für Turn/River; Nutzung von Range-/Nut-Vorteil im EV. |
+| 16 | Automatisierte Tests | `tests/unit/strategy.test.js` (G2-1…17: AA/72o, Check statt Fold, Nuts, Legalität, Mehrwege, Short Stack, keine Anpassung ohne Daten bzw. aus einer Beobachtung, Determinismus, Laufzeit, Kennzeichnung, MDF-Monotonie, EQ169, Shove-Abwehr, Parameterquellen); `tests/unit/bridge.test.js` (H1–H5); `tools/strategy-eval.js` (präregistrierte Validierung). |
+| 17 | Erreichte Ergebnisse | Siehe `docs/STRATEGIE_BERICHT.md` (Test-Pool, vorab festgelegte Kriterien K1–K9). |
+| 18 | Version | 0.2.0 (Entwicklungsfassung, nicht freigegeben) |
+| 19 | Quellcode | `src/strategy/engine.js`, `range-model.js`, `opponent-model.js`, `view.js`, `agent.js`, `ml-bridge.js`, `vslimp.js`; `src/math/data/eq169.js` (`tools/precompute-eq169.js`) |
+| 20 | Für Nichtprogrammierer | Für jede mögliche Aktion rechnet PAI aus, was sie im Schnitt bringt: einmal mit allgemeinen Annahmen über Gegner, einmal mit dem, was über genau diesen Gegner bekannt ist. Die Anpassung an den Gegner wird nur übernommen, wenn sie auch bei vorsichtiger Auslegung der Daten besser ist – eine einzelne auffällige Beobachtung genügt nie. Das Ergebnis ist eine begründete Schätzung, keine perfekte Strategie. |

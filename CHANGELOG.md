@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.2.0 – 27.11.2026 (Entwicklungsfassung, nicht freigegeben; Zweig `entwicklung/0.2.0`)
+
+- **Modul G:** Strategie-Engine `pai-g-0.2.0` für alle Straßen, Heads-up und Mehrwege: EV je legaler Option über modellierte Ranges (Monte Carlo), Basis-, adaptives und robustes Modell, MDF-Verteidigung und Equity-Regel gegen die wahrgenommene Hero-Range, stetige Equity Realization, Aktionsabstraktion, Klassen-Equity-Tabelle 169×169, deutsche Erklärung. Präregistrierte Validierung auf unbekannten Gegnerstrategien.
+- **Modul F:** Modellvergleich (Bayes, Sequenz, logistische Regression, Baum, Forest, Boosting, MLP, Ensemble) mit vorab festgelegten Kriterien, Register mit Rücksetzung, Vorhersage-API; Anbindung an G.
+- **Modul H:** Ereignis-Schnittstelle `pai-events-v1` (PokerTrainer 2.1.0), Coach-Sitzung mit Abbruch veralteter Empfehlungen, Nachbewertung, Fehlerprofil, Latenzmessung; Oberfläche `app/` (Dashboard, Coach, Trainingsanalyse, Gegnergedächtnis, ML, Datenverwaltung, Systemübersicht; Kompakt/Experte; Sprachausgabe).
+- **Modul B:** Offline-Forschung auf synthetischen Renderings der eigenen Oberfläche (12/14 Kriterien).
+- **Module A/I:** JSON Lines mit Fehlern je Zeile, Pseudonymisierung, gzip, Skalierungswerkzeug; Schreibsperre über Instanzen, Tabs und Prozesse.
+- **Modul J:** `pai.benchmark/2` mit versiegeltem Entscheidungsteil und getrennt angehängten späteren Informationen.
+- **Zweite unabhängige Prüfung:** P2-H1, P2-M1…M4, P2-N4…N6, N8 (teilweise), N10…N12 behoben, je mit Regressionstest (`docs/AUDIT2.md`).
+- **Qualitätssicherung:** Oberflächentest (Chrome headless), Gedächtnis-Szenarien, Abhängigkeitsmatrix aus dem Code, CI für Entwicklungszweige, Pages-Workflow nur für Release-Tags.
+
 ## 0.1.0 – 26.11.2026 (Entwicklungsfassung, nicht freigegeben)
 
 - Modul C: Handbewertung (5–7 Karten), Ranges mit Gewichten und Card Removal, exakte und Monte-Carlo-Equity (2–9 Spieler), Odds- und EV-Bausteine, Board-Textur und Draws, statistische Funktionen.

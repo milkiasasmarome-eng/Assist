@@ -19,6 +19,10 @@
 | 15 | Erweiterungen | Sitzungsdateien (JSON Lines), Adapter für PokerTrainer-Entscheidungen. |
 | 16 | Automatisierte Tests | `tests/unit/benchmark.test.js` |
 | 17 | Erreichte Ergebnisse | J1 ✅ |
-| 18 | Version | Format `pai.benchmark/1` |
+| 18 | Version | 0.2.0 (Entwicklungsfassung) |
 | 19 | Quellcode | `src/benchmark/format.js` |
 | 20 | Für Nichtprogrammierer | Ein einheitlicher „Fahrtenschreiber" für Entscheidungen: Was war bekannt, was wurde gerechnet, was wurde empfohlen. Ein späteres Prüfsystem kann diese Aufzeichnungen lesen und vergleichen. |
+
+## Änderungen in 0.2.0 (27.11.2026)
+
+Neu: Format `pai.benchmark/2` (`src/benchmark/session.js`): versiegelter Entscheidungsteil `decisionTime` (nur Wissen zur Entscheidungszeit, SHA-256-Siegel) und getrennt angehängtes `laterKnown` (tatsächliche Aktion, Board, Showdown, Ergebnis, in der Simulation `oracle`); Prüfung erkennt Manipulation, spätere Felder, zukünftige Board-Karten und Aktionen; Sitzungen als JSON Lines; Export `tools/benchmark-export.js`. Tests J2-1…3. Format /1 bleibt lesbar.

@@ -19,10 +19,14 @@
 | 15 | Erweiterungen | Kompression, eigene Tabelle für aufgedeckte Hände, manuelles Zusammenführen von Identitäten mit Protokoll, Export als CSV. |
 | 16 | Automatisierte Tests | `tests/unit/memory.test.js` (15 Tests), `tests/long.js D2 D11`. |
 | 17 | Erreichte Ergebnisse | D1 fünf handkonstruierte Szenarien, alle Zähler und Nenner exakt; D2 Überdeckung 97,2 % (172 von 177 Spieler-Kennzahl-Paaren); D3–D13 bestanden, darunter Persistenz über Prozessneustart (SQLite) und erneutes Öffnen (IndexedDB), physische Löschung, Wiederherstellung der Sicherung vor Migration, Heilung nach Schreibfehler; Werte im [Testprotokoll](../TESTPROTOKOLL.md). |
-| 18 | Version | 0.1.0 |
+| 18 | Version | 0.2.0 (Entwicklungsfassung) |
 | 19 | Quellcode | `src/memory/extract.js`, `profile.js`, `memory.js`, `migrate.js`, `backends/memory.js`, `backends/sqlite.js`, `backends/indexeddb.js`, `src/core/hash.js` |
 | 20 | Für Nichtprogrammierer | Das ist das Gedächtnis. Jede Hand wird unverändert abgelegt und mit einem Fingerabdruck versehen. Daraus entsteht für jeden Gegner eine Karteikarte: wie oft er mitspielt, erhöht, aufgibt – immer mit der Angabe, wie viele Gelegenheiten es gab und wie sicher die Zahl ist. Die Karteikarte überlebt Neustarts, kann gesichert und wiederhergestellt werden und lässt sich jederzeit aus den Originalhänden neu schreiben. |
 
 ## Datenbankschema
 
 Siehe [DATENBANKSCHEMA.md](../DATENBANKSCHEMA.md).
+
+## Änderungen in 0.2.0 (27.11.2026)
+
+Neu: alle Schreibvorgänge exklusiv (`_write`: Warteschlange je Instanz, Sperre je Speicher – SQLite `BEGIN IMMEDIATE` mit `busy_timeout`, Browser Web Locks), Zähler `generation` gegen veraltete Caches anderer Tabs/Prozesse (P2-H1); `needsRebuild` erst nach vollständiger Neuberechnung (P2-M4); absturzsichere Löschung mit `pendingDelete` (P2-N4); lineare Rohsicherung (P2-M3); Rohsicherungen werden geprüft (P2-N5); Namen ohne Prototyp-Fallen (P2-N11). Verhalten über die Zeit: `tools/memory-scenarios.js` (S1–S9, 7/9 bestanden). Speicherformat unverändert (Version 1), keine Migration nötig.

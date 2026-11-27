@@ -19,6 +19,10 @@
 | 15 | Erweiterungen | Mehrfach-Bruchpunkte (PELT), sequenzbasierte Modelle (Modul F), Korrektur des Selection Bias über Showdown-Wahrscheinlichkeiten. |
 | 16 | Automatisierte Tests | `tests/unit/patterns.test.js` (4 Tests), `tests/long.js E3 E4`. |
 | 17 | Erreichte Ergebnisse | Siehe [Testprotokoll](../TESTPROTOKOLL.md): E1 alle acht Schritte; E2 80 Fälle als unbekannt gekennzeichnet; E3 (verschärft, 200 stationäre Spieler); E4 (84 Muster-, 84 Zufallsspieler); E5; E6 Nullsimulation der Hypothesenprüfung. Verlauf: erster E4-Lauf 9/12 bzw. 6/12 (L-07), erster E3-Lauf 13 % Fehlalarme bei 60 Spielern (L-12), Hypothesenprüfung vor Korrektur 13–85 % Fehlbestätigungen (L-13). |
-| 18 | Version | 0.1.0 |
+| 18 | Version | 0.2.0 (Entwicklungsfassung) |
 | 19 | Quellcode | `src/patterns/miner.js`, `hypotheses.js`, `change.js` |
 | 20 | Für Nichtprogrammierer | Dieses Modul sucht selbstständig nach Auffälligkeiten, etwa „dieser Gegner setzt auf Flops mit drei Karten einer Farbe nie". Weil man bei sehr vielen Vergleichen immer zufällige Treffer findet, wird streng korrigiert. Eine gefundene Vermutung gilt erst als gestützt, wenn sie sich mit NEUEN Händen bestätigt. Ändert ein Gegner seine Spielweise, wird das erkannt, ohne alte Beobachtungen zu löschen. |
+
+## Änderungen in 0.2.0 (27.11.2026)
+
+Neu: Hypothesen-Entscheidung über zeitlich ausgerichtete Fenster (beide Gruppen im selben Zeitraum) mit einseitigem exaktem Test (P2-M2); unter Drift ≤ 1,0 % „gestützt“ (Prüfskript der 2. Prüfung, 400 Läufe je Szenario). Erweitertes Limp-Szenario S8: Muster „Limp ⇒ Premium“ in 3.000 Formationshänden **nicht** gefunden (Kriterium nicht bestanden), Selektionsverzerrung wird ausgewiesen (S9).
