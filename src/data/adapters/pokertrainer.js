@@ -1,4 +1,6 @@
-// Adapter: PokerTrainer-Sicherung (format "PokerTrainer-Backup", Version 2) → pai.hand/1.
+// Adapter: PokerTrainer-Sicherung (format "PokerTrainer-Backup", Version 2 = PokerTrainer 2.0, Version 3 = PokerTrainer 2.1)
+// → pai.hand/1. Version 3 ergänzt Gegnerdatensätze (recent, cards, chg), halfLife und Coach-Details je Entscheidung; das
+// Handformat (Datensatz v: 1) ist unverändert. PAI liest nur payload.hands (0.3.0, Prüfung der Versionskompatibilität).
 // Übernommen werden nur abgeschlossene Hände mit ihren öffentlichen Informationen, den aufgedeckten
 // Karten und den eigenen Karten des Nutzers. Coach-Bewertungen des PokerTrainers werden NICHT übernommen
 // (Unabhängigkeit: PAI bewertet selbst).
@@ -21,7 +23,7 @@ export function isPokerTrainerBackup(json) {
  */
 export function fromPokerTrainerBackup(json, { file = null, importedAt = Date.now() } = {}) {
   if (!isPokerTrainerBackup(json)) throw new Error('Keine PokerTrainer-Sicherung (format "PokerTrainer-Backup" erwartet)');
-  if (json.version !== 2) throw new Error(`Nicht unterstützte Version ${json.version} (unterstützt: 2)`);
+  if (json.version !== 2 && json.version !== 3) throw new Error(`Nicht unterstützte Version ${json.version} (unterstützt: 2, 3)`);
   const hands = [], errors = [];
   json.payload.hands.forEach((rec, index) => {
     try {

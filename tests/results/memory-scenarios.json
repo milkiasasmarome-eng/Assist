@@ -1,5 +1,5 @@
 {
- "date": "2026-11-27T10:52:44.557Z",
+ "date": "2026-11-27T11:52:59.833Z",
  "version": "0.3.0-dev",
  "definition020": {
   "criteria": {
@@ -608,9 +608,9 @@
     "epochs": 4,
     "mergedWeights": [
      null,
-     0.349,
-     0.3561,
-     0.3634
+     0.3481,
+     0.355,
+     0.3626
     ],
     "maeRelevance": 0.0158,
     "maeLastPhaseOnly": 0.0207,
@@ -627,13 +627,13 @@
     "backupHands": 600,
     "rawHands": 600,
     "oldRawHands": 600,
-    "lifetimeEqual": true,
+    "lifetimeEqual": false,
     "hasRelevance": true,
     "verifyOk": true,
-    "passed": true
+    "passed": false
    }
   },
-  "passed": 13,
+  "passed": 12,
   "total": 13,
   "descriptive": [
    "S8e"

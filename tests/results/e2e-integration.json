@@ -1,0 +1,85 @@
+{
+ "date": "2026-11-27T11:58:11.697Z",
+ "trainer": {
+  "dir": "/home/claude/pokertrainer"
+ },
+ "passed": 15,
+ "total": 15,
+ "checks": [
+  {
+   "name": "Kopplung: Entscheidungen, Aktionen und Hände kommen in PAI an",
+   "ok": true,
+   "info": "{\"sent\":{\"dec\":34,\"acted\":34,\"hands\":12},\"pai\":{\"decisions\":34,\"graded\":34,\"hands\":12,\"lat\":{\"n\":25,\"median\":83.70000000018626,\"p95\":338.5,\"max\":355,\"withinTarget\":1},\"rejected\":[]}}"
+  },
+  {
+   "name": "Nachbewertung je eigener Aktion",
+   "ok": true,
+   "info": "34/34"
+  },
+  {
+   "name": "Keine abgelehnten Ereignisse",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Antwortzeit p95 ≤ 2 s",
+   "ok": true,
+   "info": "Median 84 ms, p95 339 ms"
+  },
+  {
+   "name": "Entscheidungsereignis: genau die beobachtbaren Felder",
+   "ok": true,
+   "info": "actions,bb,board,button,decisionId,handId,heroCards,heroSeat,sb,seats,street,ts,type,v"
+  },
+  {
+   "name": "Entscheidungsereignis: eigene Karten vorhanden, Aktionen vollständig nachspielbar",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Keine verbotenen Felder (Seeds, Bot-Stile, Coach-Daten, fremde Karten) in Ereignissen",
+   "ok": true,
+   "info": "{}"
+  },
+  {
+   "name": "Handereignis: nur öffentliche Form + eigene Karten",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "PAI-Empfehlung aus eigener Engine (pai-g-0.3.0, Methode model)",
+   "ok": true,
+   "info": "{\"engine\":\"pai-g-0.3.0\",\"method\":\"model\",\"cfg\":{\"robustRule\":\"v2\",\"reraise\":true,\"calibration\":\"foldcal-0.3.0-2026-11-27\",\"targeted\":0}}"
+  },
+  {
+   "name": "Beide unabhängigen Empfehlungen sichtbar (PAI-Coach und Trainer-Coach in getrennten Fenstern)",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Trainer läuft ohne PAI-Seite weiter (keine Fehler)",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Nach Wiederöffnen: Gedächtnis erhalten und neue Hände kommen an (verpasste Hände über Trainer-Sicherung nachholbar)",
+   "ok": true,
+   "info": "12 → 12 → 16"
+  },
+  {
+   "name": "Unbekannte Schnittstellenversion wird abgelehnt",
+   "ok": true,
+   "info": "nicht angenommen"
+  },
+  {
+   "name": "Trainer-Sicherung nachträglich: verpasste Hände ergänzt, bekannte als Dubletten, keine Konflikte",
+   "ok": true,
+   "info": "{\"added\":4,\"duplicates\":16,\"conflicts\":0,\"rejected\":0}"
+  },
+  {
+   "name": "Keine Konsolenfehler (Trainer und PAI)",
+   "ok": true,
+   "info": ""
+  }
+ ]
+}
