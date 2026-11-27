@@ -470,11 +470,12 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
   const defendsRaw = (r, c) => {
     if (r.always) return true;
     const s0 = sOf(c);
-    if (s0 >= r.theta) return true;
+    if (above(s0, c.idx, r.theta)) return true;
     if (r.eqVs) return r.eqVs[COMBO_CLASS[c.idx]] >= r.need;
     return s0 >= r.thetaEq;
   };
-  const defends = (r, c) => (r.thetaCal !== undefined ? r.score(c) >= r.thetaCal : defendsRaw(r, c));
+  const defends = (r, c) => (r.thetaCal !== undefined ? above(r.score(c), c.idx, r.thetaCal) : defendsRaw(r, c));
+  const raises = (r, c) => r.thetaR !== undefined && above(sOf(c), c.idx, r.thetaR);
   // Check/Call: Gegner, die den offenen Einsatz noch bringen müssen, entscheiden; die anderen bleiben im Pot
   const pendingRules = rulesFor(L.currentBet, false).map((r, i) => (villains[i].commit >= L.currentBet ? { always: true, cost: 0 } : r));
   let eqSum = 0, eqSq = 0;
@@ -499,7 +500,7 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
       for (let i = 0; i < villains.length; i++) {
         const r = rules[i];
         if (defends(r, x.vh[i])) {
-          dec[i] = r.thetaR !== undefined && sOf(x.vh[i]) >= r.thetaR && raiser < 0 ? 2 : 1;
+          dec[i] = raises(r, x.vh[i]) && raiser < 0 ? 2 : 1;
           if (dec[i] === 2) { raiser = i; vRaise[i]++; }
         } else { dec[i] = 0; vFold[i]++; }
       }
@@ -531,7 +532,7 @@ function evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, 
           const v = villains[i], r = rules[i];
           if (i === raiser) { const t = Math.min(v.total + v.stack, v.total + (rr.raiseTo - v.commit)); cc.push({ total: t, eligible: true, score: x.vScores[i] }); behindR = Math.max(behindR, v.total + v.stack - t); }
           else if (dec[i] && !r.always && r.cost >= v.stack) cc.push({ total: v.total + r.cost, eligible: true, score: x.vScores[i] }); // durch den Call all-in: bleibt im Pot
-          else if (dec[i] && (r.always || (r.thetaR !== undefined && sOf(x.vh[i]) >= r.thetaR))) { const t = Math.min(v.total + v.stack, Math.max(v.total, v.total + (rr.raiseTo - v.commit))); cc.push({ total: t, eligible: true, score: x.vScores[i] }); behindR = Math.max(behindR, v.total + v.stack - t); }
+          else if (dec[i] && (r.always || raises(r, x.vh[i]))) { const t = Math.min(v.total + v.stack, Math.max(v.total, v.total + (rr.raiseTo - v.commit))); cc.push({ total: t, eligible: true, score: x.vScores[i] }); behindR = Math.max(behindR, v.total + v.stack - t); }
           else cc.push({ total: v.total, eligible: false, score: 0 });
         }
         for (const t of dead) cc.push({ total: t, eligible: false, score: 0 });
@@ -632,12 +633,26 @@ function weightedQuantileSorted({ items, tot }, q) {
   return items[items.length - 1].s;
 }
 
-/** Schwelle so, dass der Anteil f der (gesampelten) Hände darunter liegt. */
+/**
+ * Schwelle so, dass der Anteil f der (gesampelten) Hände darunter liegt – mit exakter Behandlung von Gleichständen
+ * (0.3.0, L-39): Hände genau auf der Schwelle zählen nur zum Anteil q dazu (fest je Kombination über TIE_U), sodass der
+ * Anteil über der Schwelle im Mittel genau 1 − f beträgt. In 0.2.1 zählten alle gleich starken Hände mit; bei diskreten
+ * Stärken (z. B. Flop, Klassen-Equity) war der Verteidigungs- bzw. Raise-Anteil dadurch systematisch zu groß.
+ */
 function quantileThreshold(values, f) {
+  const N = values.length;
+  const k = Math.max(0, Math.min(N, (1 - f) * N)); // gewünschte Anzahl oberhalb
+  if (k >= N) return { theta: -Infinity, q: 1 };
+  if (k <= 0) return { theta: Infinity, q: 0 };
   const s = Float64Array.from(values).sort();
-  const idx = Math.min(s.length - 1, Math.max(0, Math.floor(f * s.length)));
-  return s[idx] + (f >= 0.999 ? 1 : 0);
+  const v = s[Math.max(0, Math.min(N - 1, Math.floor(N - k)))];
+  let greater = 0, equal = 0;
+  for (let i = 0; i < N; i++) { if (s[i] > v) greater++; else if (s[i] === v) equal++; }
+  return { theta: v, q: equal ? Math.min(1, Math.max(0, (k - greater) / equal)) : 0 };
 }
+const TIE_U = Float64Array.from({ length: 1326 }, (_, i) => { const x = Math.sin((i + 1) * 12.9898) * 43758.5453; return x - Math.floor(x); });
+/** Liegt die Hand (Wert s0, Kombination idx) im oberen Anteil der Schwelle th? */
+const above = (s0, idx, th) => s0 > th.theta || (s0 === th.theta && TIE_U[idx] < th.q);
 
 /** Fold-Rate eines Gegners gegen einen eigenen Einsatz (Modellparameter je Situation). */
 function foldParam(view, v, p, facing) {
