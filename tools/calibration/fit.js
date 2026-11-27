@@ -186,12 +186,16 @@ for (const [which0, key] of [['base', 'pBase'], ['adaptive', 'pAdapt']].filter((
   if (accept) adopted[which] = model;
   process.stderr.write(`${which}: gewählt ${chosen}; val roh LL ${mRaw.logLoss.toFixed(4)} → ${mCal.logLoss.toFixed(4)}, Brier ${mRaw.brier.toFixed(4)} → ${mCal.brier.toFixed(4)}, ECE ${mRaw.ece.toFixed(4)} → ${mCal.ece.toFixed(4)}; Mittel ${mRaw.meanPredicted.toFixed(3)} → ${mCal.meanPredicted.toFixed(3)} (beobachtet ${mRaw.observed.toFixed(3)}); übernommen: ${accept}\n`);
 }
-writeFileSync(`tests/results/v03/calibration-report${AS ? `-${AS}` : ''}.json`, JSON.stringify(report, null, 1));
+// 0.4.0: eigene Ausgabepfade für Kalibratoren anderer Engine-Konfigurationen (--report, --out, --tag), Standard wie 0.3.0
+const REPORT_FILE = opt('report') || `tests/results/v03/calibration-report${AS ? `-${AS}` : ''}.json`;
+const OUT_FILE = opt('out') || 'src/strategy/data/fold-calibration.js';
+const TAG = opt('tag') || '0.3.0';
+writeFileSync(REPORT_FILE, JSON.stringify(report, null, 1));
 if (WRITE) {
-  let data = Object.keys(adopted).length ? { adopted: true, version: `foldcal-0.3.0-${report.date.slice(0, 10)}`, method: Object.fromEntries(Object.entries(report.models).map(([k, v]) => [k, v.chosen])), models: adopted, fittedOn: 'dev03', validatedOn: 'val03' } : { adopted: false };
+  let data = Object.keys(adopted).length ? { adopted: true, version: `foldcal-${TAG}-${report.date.slice(0, 10)}`, method: Object.fromEntries(Object.entries(report.models).map(([k, v]) => [k, v.chosen])), models: adopted, fittedOn: opt('fitted') || 'dev03', validatedOn: opt('validated') || 'val03' } : { adopted: false };
   if (MERGE) {
     const prev = (await import('../../src/strategy/data/fold-calibration.js?' + Date.now())).default;
     if (prev.adopted) data = { ...prev, method: { ...prev.method, ...(data.method || {}) }, models: { ...prev.models, ...(data.models || {}) } };
   }
-  writeFileSync('src/strategy/data/fold-calibration.js', `// Erzeugt von tools/calibration/fit.js am ${report.date.slice(0, 10)} – nicht von Hand ändern.\n// Angepasst auf dev03, validiert auf val03 (Bericht: tests/results/v03/calibration-report.json).\nexport default ${JSON.stringify(data)};\n`);
+  writeFileSync(OUT_FILE, `// Erzeugt von tools/calibration/fit.js am ${report.date.slice(0, 10)} – nicht von Hand ändern.\n// Angepasst auf ${opt('fitted') || 'dev03'}, validiert auf ${opt('validated') || 'val03'} (Bericht: ${REPORT_FILE}).\nexport default ${JSON.stringify(data)};\n`);
 }

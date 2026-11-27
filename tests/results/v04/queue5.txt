@@ -1,0 +1,5 @@
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-ens8,rel=1,tgt=1,rule=ctx tests/results/v04/val/c2-ctx.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-ens8,rel=1,tgt=1,roles=1 tests/results/v04/val/c3-roles.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-gbm,rel=1,tgt=1 tests/results/v04/val/g-gbm.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-noml,rule=ctx tests/results/v04/val/noml-ctx.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-noml,mode=base tests/results/v04/val/noml-base.json

@@ -1,0 +1,11 @@
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8 tests/results/v04/abl-dev/a-v021-ens8.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v030-full tests/results/v04/abl-dev/j-v030-full.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-gbm tests/results/v04/abl-dev/b-v021-gbm.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-noml tests/results/v04/abl-dev/c-v021-noml.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,rr=1 tests/results/v04/abl-dev/d-rr.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,roles=1 tests/results/v04/abl-dev/e-roles.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,ties=exact tests/results/v04/abl-dev/f-ties.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,rel=1 tests/results/v04/abl-dev/g-rel.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,tgt=1 tests/results/v04/abl-dev/h-tgt.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,rule=ctx tests/results/v04/abl-dev/i-ctx.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-noml,rule=ctx tests/results/v04/abl-dev/k-noml-ctx.json

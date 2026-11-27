@@ -1,0 +1,104 @@
+{
+ "tool": "tools/analysis/aggression-04.js",
+ "pool": "dev03",
+ "results": {
+  "x:v021-ens8": {
+   "hands": 1800,
+   "byStreet": {
+    "pre": {
+     "n": 1880,
+     "fold": 0.576,
+     "aggressiv": 0.414,
+     "call": 0.011
+    },
+    "flop": {
+     "n": 516,
+     "aggressiv": 0.543,
+     "check": 0.304,
+     "call": 0.043,
+     "fold": 0.11
+    },
+    "turn": {
+     "n": 343,
+     "fold": 0.175,
+     "check": 0.423,
+     "aggressiv": 0.344,
+     "call": 0.058
+    },
+    "river": {
+     "n": 233,
+     "fold": 0.227,
+     "check": 0.399,
+     "aggressiv": 0.326,
+     "call": 0.047
+    }
+   }
+  },
+  "x:v021-ens8,rr=1": {
+   "hands": 1800,
+   "byStreet": {
+    "pre": {
+     "n": 1818,
+     "fold": 0.759,
+     "aggressiv": 0.202,
+     "call": 0.031,
+     "check": 0.008
+    },
+    "flop": {
+     "n": 317,
+     "aggressiv": 0.429,
+     "check": 0.35,
+     "call": 0.069,
+     "fold": 0.151
+    },
+    "turn": {
+     "n": 209,
+     "fold": 0.153,
+     "aggressiv": 0.349,
+     "check": 0.411,
+     "call": 0.086
+    },
+    "river": {
+     "n": 141,
+     "aggressiv": 0.369,
+     "check": 0.376,
+     "fold": 0.22,
+     "call": 0.035
+    }
+   }
+  },
+  "x:v030-full": {
+   "hands": 1800,
+   "byStreet": {
+    "pre": {
+     "n": 1883,
+     "fold": 0.564,
+     "aggressiv": 0.421,
+     "call": 0.015
+    },
+    "flop": {
+     "n": 512,
+     "aggressiv": 0.352,
+     "check": 0.422,
+     "call": 0.061,
+     "fold": 0.166
+    },
+    "turn": {
+     "n": 315,
+     "fold": 0.187,
+     "check": 0.413,
+     "aggressiv": 0.352,
+     "call": 0.048
+    },
+    "river": {
+     "n": 201,
+     "fold": 0.194,
+     "aggressiv": 0.308,
+     "check": 0.458,
+     "call": 0.04
+    }
+   }
+  }
+ },
+ "date": "2026-11-27T21:39:59.457Z"
+}
