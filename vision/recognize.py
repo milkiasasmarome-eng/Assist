@@ -782,8 +782,42 @@ def decide_pot(analysis, bundle, method, tau):
             continue
         if cmin < tau:
             return dict(status='nicht erkannt', reason='Sicherheit unter der Schwelle', conf=round(cmin, 4), box=ln['box'])
+        # 0.3.0 (L-35): Glyphenzählung über den Ziffernabstand. Der Trainer setzt Ziffern mit festen Breiten (tnum);
+        # verschmolzene oder fehlende Ziffern zeigen sich als Abstand ≈ 2 Ziffernbreiten bzw. als zu breite Glyphe.
+        # Ein gültiges Zahlenformat allein ist kein Beleg für die richtige Glyphenzahl ⇒ Status „unsicher“ (nicht akzeptiert).
+        chk = digit_pitch_check([g['box'] for g in ln['glyphs']], [m.classes[i] for i in idx])
+        if chk is not None:
+            return dict(status='unsicher', reason=chk, text_guess=L.fmt_cents(cents), conf=round(cmin, 4), box=ln['box'])
         return dict(status='erkannt', cents=int(cents), text=L.fmt_cents(cents), conf=round(cmin, 4), box=ln['box'])
     return dict(status='nicht erkannt', reason=best_fail or 'keine Zeile beginnt mit „Pot“')
+
+
+def digit_pitch_check(boxes, chars):
+    """Prüft die Ziffernfolge nach „Pot“ auf gleichmäßige Abstände (Tabellenziffern). None = plausibel, sonst Grund."""
+    d = [(b, c) for b, c in zip(boxes[3:], chars[3:])]
+    digits = [(b, c) for b, c in d if c.isdigit()]
+    if len(digits) < 3:
+        return None
+    widths = np.array([b[2] - b[0] for b, _ in digits], float)
+    wmed = float(np.median(widths))
+    if wmed <= 0:
+        return 'Glyphenbreite unbestimmt'
+    if widths.max() > 1.45 * wmed and widths.max() - wmed >= 2:
+        return 'Glyphe zu breit (verschmolzene Ziffern?)'
+    # Abstände benachbarter Ziffern ohne Satzzeichen dazwischen
+    steps = []
+    for i in range(1, len(d)):
+        (b0, c0), (b1, c1) = d[i - 1], d[i]
+        if c0.isdigit() and c1.isdigit():
+            steps.append(((b1[0] + b1[2]) - (b0[0] + b0[2])) / 2.0)
+    if len(steps) < 2:
+        return None
+    pitch = float(np.median(steps))
+    if pitch <= 0:
+        return 'Ziffernabstand unbestimmt'
+    if max(steps) > 1.5 * pitch or min(steps) < 0.6 * pitch:
+        return 'Ziffernabstand unregelmäßig (fehlende oder zusätzliche Glyphe?)'
+    return None
 
 
 def recognize(src, bundle, method=None):

@@ -280,3 +280,31 @@ python3 vision/generate.py --samples vision/samples    # Beispielbilder neu erze
 ```
 
 Die realen Bildschirmfotos werden aus `../milkiasasmarome-eng/pokertrainer` gelesen; ein anderer Ort lässt sich mit `PAI_POKERTRAINER_DIR` angeben. Fehlen sie, meldet die Auswertung „nicht geprüft“.
+
+## 0.3.0 – Pot-Lesen, neuer unabhängiger Testsplit (vorab festgelegt am 27.11.2026)
+
+**Ursachenanalyse K8/K9 (0.2.0).** Falsch akzeptierte Pot-Werte entstanden, wenn zwei Ziffern durch Unschärfe oder
+Skalierung zu einer Komponente verschmolzen, die schmaler als die bisherige Trenngrenze (1,25 × Zeilenhöhe) war: Es fehlte
+dann eine Ziffer, das Zahlenformat blieb aber gültig (L-35). Nicht gelesene Pots (K8) entstehen überwiegend durch geringe
+Sicherheit nach Unschärfe, niedriger Auflösung und Skalierung.
+
+**Änderung.** Glyphenzählung über den Ziffernabstand: Der Trainer setzt Ziffern mit festen Breiten (`tnum`); eine Glyphe breiter als
+1,45 × Median der Ziffernbreiten oder ein Abstand benachbarter Ziffern außerhalb von [0,6; 1,5] × Median ⇒ Status **„unsicher“**
+(nicht akzeptiert, mit Grund und vermutetem Wert). Statusstufen jetzt: erkannt / unsicher / nicht erkannt.
+
+**Neuer Testsplit `test2`** (`vision/dataset/manifest-test2.json`, Seed 55, 8 Bedingungen × 30 Bilder, vorher nie ausgewertet):
+`standard_neu`, `schrift_dejavu`, `schrift_carlito`, `schrift_dmsans` (fremde Schriftarten der Pot-Zeile), `kontrast_sehr_niedrig`
+(0,35–0,45), `aufloesung_075`, `aufloesung_3`, `kombiniert_neu`.
+
+**Zusätzliche Kriterien (K1–K14 unverändert):**
+
+| ID | Kriterium | Grenze |
+|---|---|---|
+| K15 | test2 (alle Bedingungen): Fehlerrate akzeptierter Pot-Werte | ≤ 0,005 |
+| K16 | test2, fremde Schriftarten: falsch akzeptierte Pot-Werte | = 0 |
+| K17 | test2: erfundene Karten und akzeptierte Angaben auf Rückseiten | = 0 |
+| K18 | test2: Fehlerrate akzeptierter Kartenmerkmale (Maximum aus Rang und Farbe) | ≤ 0,005 |
+
+Hinweis zur Aussagekraft: Der Standard-Testsplit `test` und der Robustheitssplit wurden in 0.2.0 ausgewertet; die Änderung
+zielt auf dort gefundene Fehler. K8/K9 auf diesen Splits sind deshalb nicht mehr unabhängig – maßgeblich für die
+Generalisierung ist `test2`. Modul B bleibt ein eigenständiges Offline-Forschungsmodul ohne Verbindung zu Empfehlungen.

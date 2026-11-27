@@ -36,12 +36,21 @@ DEFAULT_MANIFEST = os.path.join(REPO, 'vision', 'dataset', 'manifest-v1.json')
 
 ROBUST_CONDITIONS = ['aufloesung_niedrig', 'aufloesung_hoch', 'skalierung', 'jpeg_stark', 'kontrast_helligkeit',
                      'rauschen_stark', 'unschaerfe_stark', 'verdeckung_stark', 'einblenden', 'kombiniert']
+# 0.3.0: unabhängiger neuer Testsplit mit bisher nicht verwendeten Darstellungen (Schriftarten, Kontrast, Auflösungen),
+# festgelegt vor jeder Auswertung; eigenes Manifest vision/dataset/manifest-test2.json.
+NEW_CONDITIONS = ['standard_neu', 'schrift_dejavu', 'schrift_carlito', 'schrift_dmsans', 'kontrast_sehr_niedrig',
+                  'aufloesung_075', 'aufloesung_3', 'kombiniert_neu']
+ALT_FONTS = {'schrift_dejavu': '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+             'schrift_carlito': '/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf',
+             'schrift_dmsans': None}  # DM Sans: Pfad wird beim Start über fc-match bestimmt
 SPLITS = {
     'train': dict(seed=11, count=400, profile='standard'),
     'val': dict(seed=22, count=150, profile='standard'),
     'test': dict(seed=33, count=250, profile='standard'),
     'robust': dict(seed=44, count=30 * len(ROBUST_CONDITIONS), profile='robust', per_condition=30),
+    'test2': dict(seed=55, count=30 * len(NEW_CONDITIONS), profile='neu', per_condition=30),
 }
+OVERRIDE = {}  # Schriftdatei je Schlüssel für das aktuelle Bild (nur Pot-Zeile, Split test2)
 NAMES = ['Anton', 'Emil', 'Lina', 'Dana', 'Jule', 'Sven', 'Udo', 'Carlo', 'Nina', 'Selma', 'Fiona', 'Yara', 'Tilda',
          'Jan', 'Ines', 'Aylin', 'Nele', 'Valentin', 'Enno', 'Pia', 'Clea', 'Yusuf', 'Björn', 'Vera', 'Mara', 'Timo',
          'Lea', 'Hanna', 'Ole', 'Kai']
@@ -54,12 +63,22 @@ _FONTS = {}
 
 def font(key, px):
     px = max(1.0, round(px * 4) / 4.0)
-    k = (key, px)
+    path = OVERRIDE.get(key) or L.FONT_FILES['bold' if key == 'pot' else key]
+    k = (path, px)
     f = _FONTS.get(k)
     if f is None:
-        f = ImageFont.truetype(L.FONT_FILES[key], px)
+        f = ImageFont.truetype(path, px)
         _FONTS[k] = f
     return f
+
+
+def _dmsans():
+    import subprocess
+    try:
+        out = subprocess.run(['fc-match', '-f', '%{file}', 'DM Sans:bold'], capture_output=True, text=True, timeout=10).stdout.strip()
+        return out or None
+    except Exception:
+        return None
 
 
 def card_str(c):
@@ -357,6 +376,22 @@ def _occluder_spec(rng, fraction):
 
 
 def sample_conditions(rng, profile, condition=None):
+    if profile == 'neu':
+        c = sample_conditions(rng, 'standard')
+        c['condition'] = condition
+        if condition == 'kontrast_sehr_niedrig':
+            c.update(contrast=round(rng.uniform(0.35, 0.45), 3), brightness=round(rng.uniform(-0.08, 0.08), 3))
+        elif condition == 'aufloesung_075':
+            c['dpr'] = 0.75
+        elif condition == 'aufloesung_3':
+            c['dpr'] = 3.0
+        elif condition == 'kombiniert_neu':
+            c.update(blur=0.6, jpeg=60, noise=4.0, contrast=0.8, brightness=0.04, scale=1.2)
+        elif condition.startswith('schrift_'):
+            c['font_pot'] = ALT_FONTS.get(condition) or _dmsans()
+        elif condition != 'standard_neu':
+            raise ValueError('unbekannte Bedingung %r' % condition)
+        return c
     if profile == 'standard':
         c = dict(dpr=rng.choices([1.0, 1.25, 1.5, 2.0], [0.35, 0.2, 0.2, 0.25])[0],
                  scale=1.0 if rng.random() < 0.7 else round(rng.uniform(0.85, 1.15), 3),
@@ -471,13 +506,13 @@ def render_scene(scene, cond):
     top = lay['center_top'] * H - total / 2.0
     cx = W / 2.0
     pot_text = 'Pot ' + L.fmt_cents(scene['pot'])
-    tw = cv.text_len(pot_text, 'bold', pot_font, TNUM)
+    tw = cv.text_len(pot_text, 'pot', pot_font, TNUM)
     pw = tw + 2 * lay['pot_pad'][1]
     px0, py0 = cx - pw / 2.0, top
     cv.alpha_shape(px0, py0, px0 + pw, py0 + pot_h, (0, 0, 0), 0.30,
                    lambda v: v.rrect(px0, py0, px0 + pw, py0 + pot_h, pot_h / 2.0, fill=255))
-    bl = cv.baseline(py0 + lay['pot_pad'][0], pot_font * lay['pot_line'], 'bold', pot_font)
-    cv.text(cx, bl, pot_text, 'bold', pot_font, L.hexrgb(L.COLORS['center_text']), anchor='ms', features=TNUM)
+    bl = cv.baseline(py0 + lay['pot_pad'][0], pot_font * lay['pot_line'], 'pot', pot_font)
+    cv.text(cx, bl, pot_text, 'pot', pot_font, L.hexrgb(L.COLORS['center_text']), anchor='ms', features=TNUM)
     pot_box = (px0, py0, px0 + pw, py0 + pot_h)
     by0 = top + pot_h + lay['center_gap']
     n = len(scene['board'])
@@ -686,7 +721,13 @@ def make_entry(split, seed, index, profile, condition=None):
     scene = sample_scene(rng)
     cond = sample_conditions(rng, profile, condition)
     noise_seed = rng.getrandbits(63)
-    img, truth = render_scene(scene, cond)
+    OVERRIDE.clear()
+    if cond.get('font_pot'):
+        OVERRIDE['pot'] = cond['font_pot']
+    try:
+        img, truth = render_scene(scene, cond)
+    finally:
+        OVERRIDE.clear()
     s = cond['dpr']
     f = cond['scale']
     ox, oy = truth['offset']
@@ -757,13 +798,14 @@ def iter_split(name, limit=None):
     n = sp['count'] if limit is None else min(limit, sp['count'])
     for i in range(n):
         cond = None
-        if sp['profile'] == 'robust':
+        if sp['profile'] in ('robust', 'neu'):
+            CL = ROBUST_CONDITIONS if sp['profile'] == 'robust' else NEW_CONDITIONS
             per = sp['per_condition']
             if limit is not None:  # Probelauf: Bedingungen gleichmäßig verteilen
-                cond = ROBUST_CONDITIONS[i % len(ROBUST_CONDITIONS)]
-                idx = (i % len(ROBUST_CONDITIONS)) * per + i // len(ROBUST_CONDITIONS)
+                cond = CL[i % len(CL)]
+                idx = (i % len(CL)) * per + i // len(CL)
             else:
-                cond = ROBUST_CONDITIONS[i // per]
+                cond = CL[i // per]
                 idx = i
             yield idx, cond
         else:
@@ -836,7 +878,7 @@ def verify(manifest_path, per_split):
     for sp, lst in by_split.items():
         for e in lst[:per_split]:
             idx = int(e['id'].rsplit('-', 1)[1])
-            data, entry, _ = make_entry(sp, SPLITS[sp]['seed'], idx, SPLITS[sp]['profile'], e['cond'].get('condition') if sp == 'robust' else None)
+            data, entry, _ = make_entry(sp, SPLITS[sp]['seed'], idx, SPLITS[sp]['profile'], e['cond'].get('condition') if sp in ('robust', 'test2') else None)
             same = entry['sha256'] == e['sha256'] and entry['sha256_pixels'] == e['sha256_pixels'] and entry['truth'] == e['truth']
             ok += same
             bad += not same
