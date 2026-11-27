@@ -9,7 +9,7 @@
 | 5 | Ausgabedaten | Anzeige und Sprache der Empfehlung; Verlauf mit Status (rechnet/angezeigt/veraltet/abgelehnt), Latenz, Bewertung (Gut/Kleiner Fehler/Fehler/Großer Fehler, EV-Verlust in BB); Fehlerprofil je Situation (Straße × Einsatz offen × Heads-up/Mehrwege). |
 | 6 | Algorithmen | Ereignis → Nachspielen mit der **eigenen** Regel-Engine (`fromTrainerDecision`) → Strategie-Engine G im Worker → Anzeige; neue Entscheidung oder `acted` ⇒ Sprachabbruch und Status „veraltet"; Nachbewertung: EV-Verlust = EV(Empfehlung) − EV(gewählte Option, nächste angebotene Größe), Einstufung mit Toleranz 2 Standardfehler. |
 | 7 | Mathematische Grundlagen | wie Modul G; Bewertungsschwellen 0,05 / 0,5 / 2 BB. |
-| 8 | Abhängigkeiten | G (Engine), A (Regel-Engine, Adapter), D/I (Gedächtnis), F optional. Der PokerTrainer hängt nicht von PAI ab (einseitiger Kanal). |
+| 8 | Abhängigkeiten | G (Engine), A (Regel-Engine, Adapter), D/I (Gedächtnis), F (ML-Fold-Schätzung; Standard an, abschaltbar; ohne F arbeitet der Coach mit dem Strategiemodell allein). Der PokerTrainer hängt nicht von PAI ab (einseitiger Kanal). |
 | 9 | Technologien | BroadcastChannel (gleiche Herkunft), Web Worker (Modul), Web Speech API (de-DE), IndexedDB, Web Locks API. |
 | 10 | Leistungsfähigkeit | E2E (Chrome headless): Median 32 ms, Maximum 69 ms vom Ereignis bis zur Empfehlung (12 Entscheidungen); Beispielsituation 104 ms; Node-Test über 195 Trainer-Ereignisse: alle < 2 s. |
 | 11 | Bekannte Schwachstellen | Nachbewertung misst gegen das eigene Modell (nicht gegen eine objektive Wahrheit); nicht angebotene Größen werden der nächsten Option zugeordnet; Sprachqualität hängt von der installierten Stimme ab; der Coach rechnet nur, solange die PAI-Seite geöffnet ist. |

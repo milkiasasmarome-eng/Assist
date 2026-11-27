@@ -88,9 +88,11 @@ R1 ebenfalls gemessen und als „nicht vollständig unabhängig“ gekennzeichne
 |---|---|---|---|---|
 | R1 | test | 0.2.0 | 10 × 1.000 | ausgeführt (vor Nachtrag) |
 | R2 | test | 0.2.0 | 10 × 10.000 | abgebrochen (Engine-Fehler) |
-| R1b | test | 0.2.1 | 10 × 1.000 | Pflicht |
-| R1c | test2 | 0.2.1 | 10 × 1.000 | Pflicht |
-| R2c | test2 | 0.2.1 | 10 × 10.000 | soweit die Rechenzeit reicht |
+| R1b | test | 0.2.1 | 10 × 1.000 | Pflicht – ausgeführt |
+| R1c | test2 | 0.2.1 | 10 × 1.000 | Pflicht – ausgeführt |
+| R2c | test2 | 0.2.1 | 10 × 10.000 | soweit die Rechenzeit reicht – ausgeführt (drei Teilläufe, L-37) |
 
 Bekannte, nicht behebbare Einschränkung: Die Basiswerte der Engine liegen nahe an den Standardparametern des Simulators,
 und das ML-Modell wurde auf denselben Grundtypen trainiert; das begünstigt PAI gegenüber dem Referenzbot.
+
+Status der Läufe zuletzt ergänzt am 27.11.2026 (nur Spalte „Status“; Kriterien und Einstellungen unverändert). Ergebnisse: [STRATEGIE_BERICHT.md](STRATEGIE_BERICHT.md).

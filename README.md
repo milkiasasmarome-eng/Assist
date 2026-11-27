@@ -13,8 +13,8 @@ Analyse- und Forschungssystem für No-Limit Hold'em in **eigenen Trainings- und 
 | C Mathematical Intelligence | ✅ gegen eval7, phevaluator, treys, scipy geprüft; Klassen-Equity-Tabelle 169×169 |
 | D Gegnergedächtnis, I Datenbank | ✅ SQLite, IndexedDB; Schreibsperre über Tabs und Prozesse; Szenarien über die Zeit 7/9 |
 | E Mustererkennung | ✅ Hypothesen mit zeitlich ausgerichtetem Holdout |
-| F Machine Learning | ✅ Modellvergleich nach vorab festgelegten Kriterien, Register mit Rücksetzung, aktiv: Ensemble |
-| G Strategie | ✅ Engine 0.2.0 (vereinfachtes EV-Modell, Basis/adaptiv/robust), präregistrierte Validierung: [Bericht](docs/STRATEGIE_BERICHT.md) |
+| F Machine Learning | ✅ Modellvergleich nach vorab festgelegten Kriterien, Register mit Rücksetzung, aktiv: Ensemble; im Coach als Fold-Schätzung Standard (abschaltbar) |
+| G Strategie | ✅ Engine `pai-g-0.2.1` (vereinfachtes EV-Modell, Basis/adaptiv/robust, keine GTO-Lösung); präregistrierte Validierung mit 100.000 Händen je Variante gegen Simulator-Gegner: [Bericht](docs/STRATEGIE_BERICHT.md) |
 | H Coach, Oberfläche, Sprache | ✅ App `app/`, Schnittstelle `pai-events-v1` zum PokerTrainer 2.1.0 (Zweig `pai-schnittstelle`) |
 | J Benchmark-Format | ✅ `pai.benchmark/2` mit versiegeltem Entscheidungsteil |
 | K Qualitätssicherung | ✅ Unit-, Referenz-, Langzeit-, Oberflächentests; zwei unabhängige Prüfungen und eine dritte Prüfrunde |
@@ -77,4 +77,4 @@ PAI besteht aus voneinander unabhängigen Bausteinen. Der **Rechner** (Modul C) 
 
 ## Dokumentation
 
-[Anleitung](docs/ANLEITUNG.md) · [Einfach erklärt](docs/EINFACH_ERKLAERT.md) · [Architektur](docs/ARCHITEKTUR.md) · [Strategie-Validierung](docs/STRATEGIE_VALIDIERUNG.md) · [Strategie-Bericht](docs/STRATEGIE_BERICHT.md) · [Modellregister](docs/MODELLREGISTER.md) · [2. Prüfung](docs/AUDIT2.md) · [Abnahmekriterien](docs/ABNAHMEKRITERIEN.md) · [Module](docs/module/) · [Datenbankschema](docs/DATENBANKSCHEMA.md) · [Testprotokoll](docs/TESTPROTOKOLL.md) · [Qualität](docs/QUALITAET.md) · [Lernprotokoll](docs/LERNPROTOKOLL.md) · [Projektstand](docs/PROJEKTSTAND.md) · [Später](docs/SPAETER.md) · [Sicherheit](SECURITY.md) · [Änderungen](CHANGELOG.md)
+[Anleitung](docs/ANLEITUNG.md) · [Einfach erklärt](docs/EINFACH_ERKLAERT.md) · [Architektur](docs/ARCHITEKTUR.md) · [Strategie-Validierung](docs/STRATEGIE_VALIDIERUNG.md) · [Strategie-Bericht](docs/STRATEGIE_BERICHT.md) · [Modellregister](docs/MODELLREGISTER.md) · [2. Prüfung](docs/AUDIT2.md) · [Abnahmekriterien](docs/ABNAHMEKRITERIEN.md) · [Abnahmetest](docs/ABNAHMETEST.md) · [Prüfrunde 3](docs/PRUEFRUNDE3.md) · [Module](docs/module/) · [Datenbankschema](docs/DATENBANKSCHEMA.md) · [Testprotokoll](docs/TESTPROTOKOLL.md) · [Qualität](docs/QUALITAET.md) · [Lernprotokoll](docs/LERNPROTOKOLL.md) · [Projektstand](docs/PROJEKTSTAND.md) · [Später](docs/SPAETER.md) · [Sicherheit](SECURITY.md) · [Änderungen](CHANGELOG.md)

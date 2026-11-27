@@ -21,7 +21,7 @@ Ohne Trainer zum Ausprobieren: „Coach“ → „Beispielsituation analysieren�
 | Coach | aktuelle Empfehlung mit EV-Tabelle (Basis/adaptiv), Equity, Pot Odds, Anpassungsgrund, Verlauf mit Nachbewertung; Sprachausgabe, Modellwahl |
 | Trainingsanalyse | Bewertungsverteilung, persönliches Fehlerprofil, Nachanalyse einer PokerTrainer-Sicherung |
 | Gegnergedächtnis | Gegner nach Händen, Kennzahlen mit Gelegenheiten, beobachteter Rate, 95-%-Intervall, geglättetem Wert, Belastbarkeit; Löschen eines Spielers |
-| Machine Learning | Modellregister, aktives Modell, Kennzahlen, optional ML-Fold-Schätzung im Coach |
+| Machine Learning | Modellregister, aktives Modell, Kennzahlen; Schalter für die ML-Fold-Schätzung im Coach (Standard: an, seit Validierungslauf R2c) |
 | Datenverwaltung | Import (PokerTrainer-Sicherung, PAI-Sicherung), Sicherung herunterladen, Integrität prüfen, alles löschen |
 | Systemübersicht | Versionen, Browserfähigkeiten, Datenfluss, Module |
 

@@ -1,0 +1,40 @@
+{
+ "n": 100000,
+ "players": 5000,
+ "date": "2026-11-27T05:57:00.799Z",
+ "node": "v22.23.5",
+ "generateSeconds": 9.8,
+ "ingestSeconds": 77.1,
+ "ingestHandsPerSecond": 1297,
+ "added": 100000,
+ "outOfOrderRebuilds": 0,
+ "profilesStored": 4800,
+ "profileMs": {
+  "median": 0.404,
+  "p95": 2.015
+ },
+ "handHistoryMs": {
+  "median": 1.87,
+  "p95": 5.69
+ },
+ "verify": {
+  "full": true,
+  "ok": true,
+  "seconds": 63,
+  "hashErrors": 0,
+  "invalid": 0,
+  "profileMismatches": 0
+ },
+ "dbMB": 383.3,
+ "jsonl": {
+  "hands": 2000,
+  "rawMB": 2.86,
+  "gzipMB": 0.16,
+  "ratio": 18.2,
+  "roundTripOk": true,
+  "seconds": 0.43
+ },
+ "extrapolatedGzipMBPerMillion": 80,
+ "peakRssMB": 2665,
+ "passed": true
+}

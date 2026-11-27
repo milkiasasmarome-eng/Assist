@@ -34,6 +34,9 @@ await page.waitForFunction(() => { const h = window.__pai.session.history; retur
 const st = await page.evaluate(() => { const h = window.__pai.session.history.at(-1); return { status: h.status, ms: h.latencyMs, best: h.result && h.result.best.label }; });
 ok('Beispielsituation berechnet', st.status === 'angezeigt', JSON.stringify(st));
 ok('Latenz ≤ 2 s', st.ms < 2000, `${Math.round(st.ms)} ms`);
+// ML-Fold-Schätzung ist seit Lauf R2c Standard (K6): Modell muss im Browser geladen sein
+const mlInfo = await page.evaluate(() => ({ on: window.__pai.settings.useMl, info: window.__pai.mlInfo }));
+ok('ML-Fold-Schätzung standardmäßig aktiv und geladen', mlInfo.on && /^ensemble-v8 /.test(mlInfo.info || ''), JSON.stringify(mlInfo));
 await page.screenshot({ path: join(SHOTS, '2-coach.png'), fullPage: true });
 // Schnittstelle: zweite Seite derselben Herkunft sendet Ereignisse wie der PokerTrainer
 const fx = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/pt-events.json')));

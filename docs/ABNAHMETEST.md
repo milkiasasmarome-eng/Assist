@@ -9,12 +9,12 @@ Nutzer ausdrücklich zustimmt.**
 | Nr. | Prüfung | Befehl | Letzter Stand |
 |---|---|---|---|
 | A1 | Unit- und Integrationstests | `npm test` | 146/146 bestanden |
-| A2 | Oberflächentest (Chrome headless) | `npm run test:e2e` | 30/30 bestanden (lokal und GitHub Actions) |
-| A3 | Referenzabgleich (eval7, treys, phevaluator, scipy, scikit-learn) | `npm run test:reference` | siehe Testprotokoll |
-| A4 | Langläufer | `npm run test:long` | siehe Testprotokoll |
+| A2 | Oberflächentest (Chrome headless) | `npm run test:e2e` | 31/31 bestanden (inkl. geladener ML-Schätzung) |
+| A3 | Referenzabgleich (eval7, treys, phevaluator, scipy) | `npm run test:reference` | 7/7 bestanden |
+| A4 | Langläufer | `PT_DIR=<PokerTrainer> npm run test:long` | alle Abnahmekriterien bestanden (G1 nur Auswertung) |
 | A5 | Gedächtnis über die Zeit | `node tools/memory-scenarios.js` | 7/9 (S7, S8 nicht bestanden) |
-| A6 | Skalierung | `node tools/scale-test.js 30000` | bestanden |
-| A7 | Strategische Validierung | `node tools/strategy-eval.js test2 1000 10 …` | K1, K2, K3 bestanden; K4–K8 siehe Bericht |
+| A6 | Skalierung | `node tools/scale-test.js 30000` (ebenso 100000, 1000000) | 30.000, 100.000, 1.000.000 bestanden |
+| A7 | Strategische Validierung | `node tools/strategy-eval.js test2 10000 10 …` (R2c, ≈ 3 CPU-Stunden) | K1–K4, K6, K7 erfüllt; K5 „kostet“; K8 nicht kalibriert |
 | A8 | PokerTrainer mit Schnittstelle | im PokerTrainer-Zweig: `node tests/run.js`, `node tests/e2e.js` | 42/42, 19/19 |
 | A9 | Modul B (offline) | `python3 vision/evaluate.py`, `python3 -m pytest vision/test_vision.py` | 12/14 Kriterien, 14/14 Tests |
 
@@ -35,8 +35,8 @@ Nutzer ausdrücklich zustimmt.**
 
 ## 3. Bekannte Einschränkungen, die der Nutzer bewusst akzeptieren müsste
 
-- Strategie: vereinfachtes Modell; Nutzen der Gegneranpassung und des ML-Modells auf unabhängigen Gegnern nicht belegt;
-  Fold-Vorhersage nicht kalibriert (K4–K6, K8).
+- Strategie: vereinfachtes Modell, nur gegen Simulator-Gegner geprüft; die Robustheitsregel kostet gegen weitgehend stationäre
+  Gegner rund 11 BB/100 (K5); Fold-Vorhersage nicht kalibriert (K8); ML-Nutzen nur im großen Lauf signifikant (K6).
 - Gedächtnis: S7 (Pause) und S8 (seltenes Premium-Limp-Muster) nicht bestanden.
 - Modul B: nicht freigegeben (Pot-Lesen, Kalibrierung).
 - GitHub Pages: gemeinsame Herkunft aller Projekte unter `milkiasasmarome-eng.github.io` (SECURITY.md).

@@ -57,7 +57,9 @@ const J = (f) => (existsSync(R(f)) ? JSON.parse(readFileSync(R(f), 'utf8')) : nu
 const f1 = (x, d = 1) => (x == null || !Number.isFinite(x) ? '–' : x.toFixed(d));
 p('## 4. Strategische Validierung (präregistriert, `docs/STRATEGIE_VALIDIERUNG.md`)');
 p();
-for (const [name, file] of [['R1 (10 × 1.000 Hände)', 'strategy/R1.json'], ['R2 (10 × 10.000 Hände, zusammengeführt)', 'strategy/R2.json']]) {
+p('Laufplan und Kriterien: `docs/STRATEGIE_VALIDIERUNG.md` (mit Nachtrag 1); Bewertung je Kriterium: `docs/STRATEGIE_BERICHT.md`. R2 (Engine 0.2.0) wurde nach Prüfrunde 3 abgebrochen (Teilausgaben `strategy/R2*-abgebrochen.log`); R3 (1.000.000 Hände je Variante) nicht ausgeführt.');
+p();
+for (const [name, file] of [['R1 (Pool test, Engine 0.2.0, 10 × 1.000 Hände)', 'strategy/R1.json'], ['R1b (Pool test, Engine 0.2.1, 10 × 1.000 Hände)', 'strategy/R1b.json'], ['R1c (Pool test2, Engine 0.2.1, 10 × 1.000 Hände)', 'strategy/R1c.json'], ['R2c (Pool test2, Engine 0.2.1, 10 × 10.000 Hände, aus drei Teilläufen zusammengeführt)', 'strategy/R2c.json']]) {
   const r = J(file);
   p(`### ${name}`);
   p();

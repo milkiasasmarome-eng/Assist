@@ -10,6 +10,10 @@
 - **Modul J:** `pai.benchmark/2` mit versiegeltem Entscheidungsteil und getrennt angehängten späteren Informationen.
 - **Zweite unabhängige Prüfung:** P2-H1, P2-M1…M4, P2-N4…N6, N8 (teilweise), N10…N12 behoben, je mit Regressionstest (`docs/AUDIT2.md`).
 - **Qualitätssicherung:** Oberflächentest (Chrome headless), Gedächtnis-Szenarien, Abhängigkeitsmatrix aus dem Code, CI für Entwicklungszweige, Pages-Workflow nur für Release-Tags.
+- **Prüfrunde 3 und Engine `pai-g-0.2.1`:** Side Pots je Stichprobe, Call höchstens bis zum eigenen Stack, Spieler hinter dem Helden entscheiden, All-in-Gegner bleiben im Pot, ML mit Unsicherheitsband; Befunde und Regressionstests in `docs/PRUEFRUNDE3.md`.
+- **Validierung:** R1b, R1c und R2c (Pool `test2`, 10 × 10.000 Hände je Variante, maßgeblich) nach Nachtrag 1; Ergebnisse in `docs/STRATEGIE_BERICHT.md`. Nach K6 ist die ML-Fold-Schätzung im Coach Standard (abschaltbar).
+- **Skalierung:** 30.000, 100.000 und 1.000.000 Hände importiert und geprüft (`tests/results/scale-*.json`).
+- **Abnahme:** Vorbereitung des Final Acceptance Test (`docs/ABNAHMETEST.md`), Qualitätsbewertung nach alter und neuer Matrix (`docs/QUALITAET.md`).
 
 ## 0.1.0 – 26.11.2026 (Entwicklungsfassung, nicht freigegeben)
 

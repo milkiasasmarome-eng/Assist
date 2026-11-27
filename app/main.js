@@ -23,7 +23,7 @@ const PT_URL = 'https://milkiasasmarome-eng.github.io/pokertrainer/';
 
 // ---------------------------------------------------------------- Einstellungen (nur Komfort, pro Browser)
 const VIEWS_LIST = ['dashboard', 'coach', 'analyse', 'memory', 'ml', 'data', 'system'];
-const DEFAULTS = { expert: false, speech: false, rate: 1.05, mode: 'robust', samples: 1500, useMl: false, view: 'dashboard' };
+const DEFAULTS = { expert: false, speech: false, rate: 1.05, mode: 'robust', samples: 1500, useMl: true, view: 'dashboard' }; // useMl: Standard nach K6 in Lauf R2c (docs/STRATEGIE_BERICHT.md)
 function loadSettings() {
   let st;
   try { st = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('pai-settings') || '{}') }; } catch { st = { ...DEFAULTS }; }
@@ -273,7 +273,7 @@ VIEWS.ml = async () => {
   return `<div class="card"><h3>Modellregister (Modul F) · aktiv: ${esc(R.active)}</h3>
     <div class="tablewrap"><table><thead><tr><th>Version</th><th>Modell</th><th>Status</th><th class="num">Log Loss bekannt</th><th class="num">unbekannt</th><th class="num">Wechsel</th><th class="num expert-only">ECE</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">Ein Modell ersetzt das aktive nur bei nachgewiesenem Gewinn auf unabhängigen Testdaten (vorab festgelegte Kriterien). Verlauf aktiver Modelle: ${esc((R.activeHistory || []).join(' → '))}. Synthetische Trainingsdaten, keine echten Spieler.</p>
-    <div class="row"><label><input type="checkbox" data-setting="useMl" ${S.settings.useMl ? 'checked' : ''}> ML-Fold-Schätzung im Coach verwenden (experimentell)</label><span class="muted">${esc(S.mlInfo || '')}</span></div>
+    <div class="row"><label><input type="checkbox" data-setting="useMl" ${S.settings.useMl ? 'checked' : ''}> ML-Fold-Schätzung im Coach verwenden (Standard seit Lauf R2c, abschaltbar; Vorhersage nicht kalibriert)</label><span class="muted">${esc(S.mlInfo || '')}</span></div>
     <p class="note">Ob die ML-Schätzung die Strategie verbessert, entscheidet Kriterium K6 der strategischen Validierung; bis dahin ist sie standardmäßig aus.</p></div>`;
 };
 
@@ -294,7 +294,7 @@ VIEWS.system = async () => {
   const mods = [
     ['A', 'Trainingsdaten & Simulation', 'implementiert'], ['B', 'Computer Vision Research (offline, getrennt vom Coach)', 'Forschungsmodul, nicht in dieser App'],
     ['C', 'Mathematik (Equity, Handbewertung, Statistik)', 'implementiert'], ['D', 'Gegnergedächtnis', 'implementiert'], ['E', 'Mustererkennung', 'implementiert'],
-    ['F', 'Machine Learning', 'implementiert, im Coach optional'], ['G', `Strategie-Engine (${ENGINE_VERSION})`, 'implementiert, vereinfachtes Modell'],
+    ['F', 'Machine Learning', 'implementiert, im Coach Standard (abschaltbar)'], ['G', `Strategie-Engine (${ENGINE_VERSION})`, 'implementiert, vereinfachtes Modell'],
     ['H', 'Coach & Schnittstelle pai-events-v1', 'implementiert'], ['I', 'Datenbank (IndexedDB/SQLite)', 'implementiert'], ['J', 'Benchmark-Format', 'implementiert'], ['K', 'Qualitätssicherung', 'Tests im Repository'],
   ];
   return `<div class="grid">

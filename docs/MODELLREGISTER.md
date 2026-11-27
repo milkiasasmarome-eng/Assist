@@ -14,3 +14,7 @@ Erzeugt aus `models/registry.json` am 2026-11-27. Aktiv: **ensemble-v8**. Verlau
 | ensemble-v8 | Ensemble (Mittel kalibrierter Modelle) | active | 0.6337 | 0.6890 | 0.6595 | 0.3893 | 0.0051 | ef40ef2e297e |
 
 Regeln: Ein Modell ersetzt das aktive nur bei nachgewiesenem Gewinn auf unabhängigen Testdaten nach den vorab festgelegten Kriterien (`tools/ml/criteria.js`); Rücksetzung auf frühere Versionen über das Register (`ModelRegistry`, Verlauf `activeHistory`). Das System arbeitet ohne neuronales Netz und ohne trainiertes Modell (Bayes-Rückfall). Einzelheiten: `docs/module/F_Machine_Learning.md`, `tests/results/ml/REPORT.md`. Alle Daten synthetisch (Simulation), keine echten Spieler.
+
+## Verwendung in Strategie und Coach
+
+Die Strategie-Engine nutzt das aktive Modell nur als Fold-Schätzung mit einem Unsicherheitsband von mindestens ±0,10 innerhalb der Robustheitsregel. Im präregistrierten Lauf R2c (Pool `test2`, 100.000 Hände je Variante) war `pai-robust-ml` um +20,1 BB/100 [12,8; 27,4] besser als `pai-robust` (K6 erfüllt, [Strategie-Bericht](STRATEGIE_BERICHT.md)); seit 27.11.2026 ist die ML-Fold-Schätzung deshalb im Coach standardmäßig eingeschaltet und in „Machine Learning“ abschaltbar. Einschränkungen: in R1b/R1c nicht signifikant, Training und Test auf denselben Simulator-Grundtypen, Fold-Vorhersage nicht kalibriert (K8).

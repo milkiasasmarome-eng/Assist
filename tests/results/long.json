@@ -24,39 +24,39 @@
    41584
   ],
   "total": 133784560,
-  "seconds": 2.4,
-  "date": "2026-11-26T21:28:38.412Z",
+  "seconds": 3,
+  "date": "2026-11-27T05:45:26.315Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 2.4
+  "wallSeconds": 3
  },
  "C11": {
   "exactHUPreflop": {
    "runs": 15,
-   "medianMs": 149.9,
-   "p95Ms": 164.9
+   "medianMs": 204.5,
+   "p95Ms": 342.7
   },
   "monteCarlo10k": {
    "runs": 40,
-   "medianMs": 3.9,
-   "p95Ms": 12.5
+   "medianMs": 4.4,
+   "p95Ms": 26.1
   },
   "monteCarlo10k3way": {
    "runs": 20,
-   "medianMs": 5.8,
-   "p95Ms": 9.8
+   "medianMs": 7.7,
+   "p95Ms": 21.1
   },
   "passed": true,
-  "date": "2026-11-26T21:28:41.015Z",
+  "date": "2026-11-27T05:45:30.087Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 2.6
+  "wallSeconds": 3.8
  },
  "A1": {
   "passed": true,
@@ -67,14 +67,14 @@
   "showdowns": 37429,
   "allIns": 6150,
   "errors": [],
-  "seconds": 6.8,
-  "date": "2026-11-26T21:28:47.853Z",
+  "seconds": 12.1,
+  "date": "2026-11-27T05:45:42.174Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 6.8
+  "wallSeconds": 12.1
  },
  "D2": {
   "passed": true,
@@ -88,43 +88,43 @@
    "sim/d5 donkFlop: Stichprobe 0.074 [0.062, 0.089], Wahrheit 0.060",
    "sim/d5 wtsd: Stichprobe 0.724 [0.712, 0.735], Wahrheit 0.704"
   ],
-  "date": "2026-11-26T21:29:09.469Z",
+  "date": "2026-11-27T05:46:12.701Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 21.6
+  "wallSeconds": 30.5
  },
  "D11": {
   "profiles": 5000,
   "hands": 100000,
-  "generateSeconds": 4.9,
-  "ingestSeconds": 52.6,
-  "ingestPerHandMs": 0.526,
+  "generateSeconds": 7.3,
+  "ingestSeconds": 72,
+  "ingestPerHandMs": 0.72,
   "profileColdMs": {
-   "median": 0.287,
-   "p95": 0.55
+   "median": 0.358,
+   "p95": 0.566
   },
   "profileWarmMs": {
-   "median": 0.096,
-   "p95": 0.225
+   "median": 0.107,
+   "p95": 0.212
   },
   "handHistoryMs": {
-   "median": 1.22,
-   "p95": 1.84
+   "median": 1.57,
+   "p95": 2.66
   },
-  "verifySeconds": 20.2,
+  "verifySeconds": 22.5,
   "verifyOk": true,
   "dbMB": 370.5,
   "passed": true,
-  "date": "2026-11-26T21:30:29.430Z",
+  "date": "2026-11-27T05:47:59.530Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 80
+  "wallSeconds": 106.8
  },
  "E3": {
   "passed": true,
@@ -143,13 +143,13 @@
    "Fehlalarm sim/stat155: wtsd (2LLR 22.03 > 21.47, Δ 0.148)",
    "nicht erkannt sim/chg16"
   ],
-  "date": "2026-11-26T21:31:12.129Z",
+  "date": "2026-11-27T05:49:01.301Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 42.7
+  "wallSeconds": 61.8
  },
  "E4": {
   "passed": true,
@@ -170,13 +170,13 @@
    "sim/rnd92: In Situation Turn/gegen Bet mit pos=UTG & ip=true: raise 24 % statt 13 % (n = 303 gegen 2318) (q 2.47e-2)",
    "sim/rnd110: In Situation Preflop/nach Limp, Check möglich mit nOppB=3+: check 37 % statt 62 % (n = 81 gegen 1326) (q 1.30e-2)"
   ],
-  "date": "2026-11-26T21:35:20.228Z",
+  "date": "2026-11-27T05:55:42.222Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 248.1
+  "wallSeconds": 400.9
  },
  "G1": {
   "passed": null,
@@ -263,13 +263,13 @@
    ]
   },
   "note": "Verlust = EV der besten Aktion unter der wahren Range minus EV der gewählten Aktion, summiert über alle Szenarien (BB). \"patternGone\": Gegner hat das Muster abgelegt, adaptives Modell wird trotzdem angewendet (zeigt das Risiko ohne Statusprüfung der Hypothese).",
-  "date": "2026-11-26T21:35:27.796Z",
+  "date": "2026-11-27T05:55:54.048Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 7.6
+  "wallSeconds": 11.8
  },
  "E6": {
   "passed": true,
@@ -289,13 +289,13 @@
    0.0085,
    0.0357
   ],
-  "date": "2026-11-26T21:35:43.211Z",
+  "date": "2026-11-27T05:56:21.938Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 15.4
+  "wallSeconds": 27.9
  },
  "AX": {
   "passed": true,
@@ -310,12 +310,12 @@
   "imported": 3000,
   "rejected": 0,
   "firstErrors": [],
-  "date": "2026-11-26T21:35:44.406Z",
+  "date": "2026-11-27T05:56:43.838Z",
   "env": {
    "node": "v22.23.5",
    "platform": "linux/x64",
-   "version": "0.1.0"
+   "version": "0.2.0-dev"
   },
-  "wallSeconds": 1.2
+  "wallSeconds": 2.4
  }
 }
