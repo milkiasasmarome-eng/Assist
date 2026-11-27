@@ -13,6 +13,7 @@ import { MemoryBackend } from '../src/memory/backends/memory.js';
 import { pauseDiscount, DEFAULTS as PDEF } from '../src/memory/profile.js';
 import { trackPlayer, targetedFor, PREMIUM } from '../src/patterns/targeted.js';
 import { canonical } from '../src/core/hash.js';
+import { SCHEMA } from '../src/core/version.js';
 import { generate } from '../src/sim/generate.js';
 import { ParamAgent, makeParams } from '../src/sim/players.js';
 import { publicView } from '../src/data/hand.js';
@@ -383,7 +384,7 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
     res = { storeVersion: sv, backupHands: backup ? backup.payload.hands.length : 0, rawHands: newIds.length, oldRawHands: oldHashes, hashesEqual, lifetimeEqual: same, newStatKeys: added, hasRelevance: !!(p.rel && p.rel.vpip), verifyOk: v.ok };
     await m.close();
     rmSync(dir, { recursive: true, force: true });
-    res.passed = res.storeVersion === 2 && res.backupHands === res.oldRawHands && res.rawHands === res.oldRawHands && res.hashesEqual && res.lifetimeEqual && res.hasRelevance && res.verifyOk;
+    res.passed = res.storeVersion === SCHEMA.store && res.backupHands === res.oldRawHands && res.rawHands === res.oldRawHands && res.hashesEqual && res.lifetimeEqual && res.hasRelevance && res.verifyOk;
   } catch (e) { res = { error: e.message, passed: false }; }
   R3.S14 = res;
 }

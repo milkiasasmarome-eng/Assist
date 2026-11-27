@@ -446,3 +446,87 @@ test('V4-S1 Öffnen/Schließen 60-mal mit kleinen Lieferungen: keine offenen Dat
   assert.ok(g2 <= 1.5 * g1 + 65536, `Wachstum ${g1} / ${g2}`);
   rmSync(d, { recursive: true, force: true });
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// Profile unabhängig von Neustarts (Fund aus dem Abbruchversuch mit Fortsetzung)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Lauf mit Pausen ≥ 12 h (neue Abschnitte) und aggressiven Spielern (af: Bets+Raises > Calls). */
+function pauseHands(seed, n = 600) {
+  const P = [...Array(12)].map((_, i) => ({ id: `R${i}`, type: ['maniac', 'lag', 'tag', 'fish', 'nit', 'calling'][i % 6] }));
+  return generate({ seed, players: P, hands: n, sessionHands: 20, rotate: true, sessionGapMs: 13 * 3600 * 1000 }).hands.map(publicView);
+}
+const nonFinite = (v, path = '') => {
+  if (typeof v === 'number') return Number.isFinite(v) ? [] : [path];
+  if (v === null) return [];
+  if (typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => nonFinite(x, `${path}.${k}`));
+  return [];
+};
+
+test('V4-P1 Profile hängen nicht von Neustarts ab: Fortschreiben nach JSON-Rundreise je Lieferung = Neuberechnung in einem Durchlauf; keine NaN/Infinity, keine Relevanz-Sicht für af', async () => {
+  const { newProfile, applyObservation, DEFAULTS } = await import('../../src/memory/profile.js');
+  const { extractHand } = await import('../../src/memory/extract.js');
+  const hs = pauseHands('p1');
+  const one = new Map(), re = new Map();
+  for (let i = 0; i < hs.length; i++) {
+    const h = hs[i];
+    for (const o of extractHand(h).values()) {
+      for (const [map, reload] of [[one, false], [re, true]]) {
+        let p = map.get(o.key) || newProfile(o.key, 'sim', o.key.slice(4));
+        if (reload && i % 50 === 0) p = JSON.parse(JSON.stringify(p)); // wie Speichern und Laden nach einem Neustart
+        applyObservation(p, o, h, DEFAULTS);
+        map.set(o.key, p);
+      }
+    }
+  }
+  let epochs = 0;
+  for (const [k, p] of one) {
+    epochs += p.epochs.length;
+    assert.deepEqual(nonFinite(p), [], `${k}: nicht endliche Werte`);
+    assert.ok(!Object.keys(p.rel).some((x) => x.split('@')[0] === 'af'), `${k}: keine Relevanz-Sicht für af`);
+    assert.equal(canonical(re.get(k)), canonical(p), `${k}: Fortschreiben nach Laden = Neuberechnung`);
+  }
+  assert.ok(epochs >= 24, `Abschnitte nach Pausen vorhanden (${epochs})`);
+  // Gezielter Fall (im Abbruchversuch 300 Spieler / 7.500 Hände bei 2 Spielern aufgetreten): af mit Bets+Raises > Calls vor einer
+  // Pause ⇒ im alten Stand NaN in rel.af@HJ, nach dem Laden null ⇒ Fortschreiben ≠ Neuberechnung
+  const h0 = hs[0], o0 = [...extractHand(h0).values()][0];
+  const q = newProfile(o0.key, 'sim', o0.key.slice(4));
+  applyObservation(q, o0, h0, DEFAULTS);
+  q.rel['af@HJ'] = [0.9, 0.9, 2, 1, q.hands, 0.79]; // Werte aus dem Fund (Spieler C68)
+  const h1 = { ...h0, id: `${h0.id}-spaeter`, ts: h0.ts + 2 * 86400000 };
+  const q2 = JSON.parse(JSON.stringify(q));
+  applyObservation(q, o0, h1, DEFAULTS); applyObservation(q2, o0, h1, DEFAULTS);
+  assert.deepEqual(nonFinite(q), [], 'keine NaN nach der Pause');
+  assert.equal(canonical(q), canonical(q2));
+  // Ende zu Ende: SQLite, Schließen nach jeder Lieferung, danach verify (vorher: Profilabweichungen nach dem Neustart)
+  const { d, f } = tmp();
+  for (let i = 0; i < hs.length; i += 100) { const m = await OpponentMemory.open(new SqliteBackend(f)); await m.ingest(hs.slice(i, i + 100)); await m.close(); }
+  const m = await OpponentMemory.open(new SqliteBackend(f));
+  const v = await m.verify();
+  assert.ok(v.ok, `Profilabweichungen: ${v.profileMismatches.join(', ')}`);
+  await m.close(); rmSync(d, { recursive: true, force: true });
+});
+
+test('V4-P2 Migration Speicherformat 2 → 3: Sicherung davor, Rohdaten unverändert, Profile neu berechnet (ohne af-Relevanz)', async () => {
+  const { d, f } = tmp();
+  const hs = pauseHands('p2', 300);
+  const m0 = await OpponentMemory.open(new SqliteBackend(f));
+  await m0.ingest(hs);
+  // Zustand von 0.3.0 nachstellen: Speicherformat 2, Profil mit af-Relevanz (wie vom alten Code geschrieben)
+  const k = (await m0.players())[0].key;
+  const p = await m0.b.getProfile(k);
+  p.rel.af = [1, 0.5, 2, 1, p.hands, 0.7];
+  await m0.b.putProfiles([p]);
+  await m0.b.setMeta('storeVersion', 2);
+  const raw = []; for (const id of await m0.b.allHandIds()) raw.push([id, (await m0.b.getHand(id)).hash]);
+  await m0.close();
+  let backup = null;
+  const m = await OpponentMemory.open(new SqliteBackend(f), { onBeforeMigration: (b) => { backup = b; } });
+  assert.ok(backup && backup.payload.storeVersion === 2 && backup.payload.hands.length === 300);
+  assert.equal(await m.b.getMeta('storeVersion'), 3);
+  const raw2 = []; for (const id of await m.b.allHandIds()) raw2.push([id, (await m.b.getHand(id)).hash]);
+  assert.deepEqual(raw2, raw);
+  assert.ok(!('af' in (await m.rawProfile(k)).rel));
+  assert.ok((await m.verify()).ok);
+  await m.close(); rmSync(d, { recursive: true, force: true });
+});

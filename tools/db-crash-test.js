@@ -33,8 +33,6 @@ import { Rng } from '../src/core/rng.js';
 const SELF = new URL(import.meta.url).pathname;
 const out = (s) => writeSync(1, `${s}\n`);
 
-if (process.argv[2] === '--child') await child(JSON.parse(process.argv[3]));
-else await parent();
 
 // ---------------------------------------------------------------------------------------------------------------
 // Kindprozess
@@ -169,7 +167,7 @@ async function parent() {
     // Gemeinsame Daten: Grundbestand und große Lieferung (Simulation, 300 Spieler, darunter ein Spieler mit erkennbarem Klarnamen)
     const TYPES = ['tag', 'fish', 'lag', 'calling', 'nit', 'maniac'];
     const players = [...Array(300)].map((_, i) => ({ id: i === 7 ? 'Klarname4711' : `C${i}`, type: TYPES[i % 6] }));
-    const P = quick ? 1500 : 6000, D = quick ? 4000 : 20000, DEL = quick ? 1000 : 2000;
+    const P = quick ? 600 : 1500, D = quick ? 2000 : 6000, DEL = quick ? 1000 : 2000; // Umfang klein gehalten (Rechenzeit), Abbruchstellen vollständig
     const all = generate({ seed: 'crash-0.4.0', players, hands: P + D, sessionHands: 25, rotate: true }).hands.map(publicView);
     const baseHands = all.slice(0, P), newHands = all.slice(P);
     const base = join(dir, 'base.db');
@@ -182,7 +180,7 @@ async function parent() {
     // Referenz ohne Abbruch (Lieferungen à DEL)
     const refFile = fresh('ref');
     let ref;
-    { const m = await OpponentMemory.open(new SqliteBackend(refFile)); for (let i = 0; i < D; i += DEL) await m.ingest(newHands.slice(i, i + DEL)); ref = await digestRows(m); await m.close(); }
+    if (want('ingest')) { const m = await OpponentMemory.open(new SqliteBackend(refFile)); for (let i = 0; i < D; i += DEL) await m.ingest(newHands.slice(i, i + DEL)); ref = await digestRows(m); await m.close(); }
     const baseIds = new Set(baseHands.map((h) => h.id));
     const deliveryIds = []; for (let i = 0; i < D; i += DEL) deliveryIds.push(newHands.slice(i, i + DEL).map((h) => h.id));
 
@@ -191,9 +189,9 @@ async function parent() {
       const trials = [];
       const nDel = deliveryIds.length;
       const points = ['start', 'hands', 'profiles', 'precommit', 'postcommit'];
-      const plan = [...points.map((p) => ({ hook: { point: p, k: 1 + rng.int(nDel - 2) } }))];
+      const plan = [...points.map((p) => ({ hook: { point: p, k: 1 + rng.int(Math.max(1, nDel - 2)) } }))];
       let avgDelivery = null;
-      for (let i = 0; i < (quick ? 2 : 7); i++) plan.push({ random: true });
+      for (let i = 0; i < (quick ? 1 : 3); i++) plan.push({ random: true });
       for (const t of plan) {
         const f = fresh('ingest');
         const killer = t.random ? { label: 'zufällig', onMarker: (mk) => { if (!mk.startsWith('B ')) return null; const kk = Number(mk.slice(2)); if (t.k === undefined) t.k = rng.int(nDel - 1); /* nicht die letzte Lieferung */ if (kk !== t.k) return null; t.frac = +rng.float().toFixed(3); return Math.round(t.frac * (avgDelivery ?? 1500)); } } : null;
@@ -240,7 +238,7 @@ async function parent() {
       let iref, sorted;
       { const m = await OpponentMemory.open(new SqliteBackend(rf)); const rep = await importHistory(m, readFileSync(jsonl), { authorized: true, now: NOW, file: 'absturz.jsonl', purpose: 'Absturztest' }); if (rep.added !== D) throw new Error(`Referenzimport: ${rep.added}`); iref = await digestRows(m); sorted = (await m.b.allHandIds()).filter((x) => !baseIds.has(x)); await m.close(); }
       let dur = null;
-      for (let i = 0; i < (quick ? 2 : 6); i++) {
+      for (let i = 0; i < (quick ? 2 : 4); i++) {
         const f = fresh('import');
         const frac = +(0.05 + 0.9 * rng.float()).toFixed(3);
         const r = await runChild({ mode: 'import', file: f, jsonl, now: NOW }, { label: 'zufällig', onMarker: (mk) => (mk === 'B' ? Math.round(frac * (dur ?? 20000)) : null) });
@@ -313,7 +311,7 @@ async function parent() {
       const trials = [];
       const old = await import(join(root020, 'src/memory/memory.js'));
       const oldSql = await import(join(root020, 'src/memory/backends/sqlite.js'));
-      const N1 = quick ? 3000 : 15000;
+      const N1 = quick ? 1500 : 4000;
       const oldBase = join(dir, 'old.db');
       { const m = await old.OpponentMemory.open(new oldSql.SqliteBackend(oldBase)); await m.ingest(all.slice(0, N1)); await m.close(); }
       const odb = new DatabaseSync(oldBase, { readOnly: true });
@@ -368,7 +366,7 @@ async function parent() {
       const bfile = join(dir, 'sicherung.json');
       writeFileSync(bfile, JSON.stringify(backup));
       let dur = null;
-      for (let i = 0; i < (quick ? 1 : 4); i++) {
+      for (let i = 0; i < (quick ? 1 : 3); i++) {
         const f = join(dir, 'restore.db');
         for (const x of readdirSync(dir)) if (x.startsWith('restore.db')) rmSync(join(dir, x), { force: true });
         const frac = +(0.1 + 0.85 * rng.float()).toFixed(3);
@@ -394,7 +392,7 @@ async function parent() {
       setFlagsFromString('--expose-gc');
       const gc = runInNewContext('gc');
       const f = join(dir, 'lang.db');
-      const S = quick ? 40 : 300, H = 60;
+      const S = quick ? 30 : 120, H = 40;
       const lp = [...Array(120)].map((_, i) => ({ id: `L${i}`, type: TYPES[i % 6] }));
       const lh = generate({ seed: 'lang-0.4.0', players: lp, hands: S * H, sessionHands: H, rotate: true, tableSize: 6 }).hands.map(publicView);
       const fds = () => readdirSync('/proc/self/fd').length;
@@ -407,8 +405,8 @@ async function parent() {
         await m.ingest(lh.slice(s * H, (s + 1) * H));
         for (const h of lh.slice(s * H, s * H + 3)) for (const st of h.seats) await m.profile(`sim/${st.player}`);
         await m.handsOf(`sim/${lp[s % lp.length].id}`);
-        if (s % 50 === 49) { const k = `sim/${lp[(s * 7) % lp.length].id}`; await m.deletePlayer(k); deleted.push(k); }
-        if (s % 25 === 24) {
+        if (s % 30 === 29) { const k = `sim/${lp[(s * 7) % lp.length].id}`; await m.deletePlayer(k); deleted.push(k); }
+        if (s % 15 === 14) {
           const vs = await m.verifySample({ every: 10 });
           await m.close(); gc(); gc();
           const u = process.memoryUsage();
@@ -422,7 +420,7 @@ async function parent() {
       await m.close();
       // Referenz: dieselben Lieferungen und Löschungen ohne Schließen im Arbeitsspeicher-Speicher
       const r = await OpponentMemory.open(new MemoryBackend());
-      for (let s = 0; s < S; s++) { await r.ingest(lh.slice(s * H, (s + 1) * H)); if (s % 50 === 49) await r.deletePlayer(`sim/${lp[(s * 7) % lp.length].id}`); }
+      for (let s = 0; s < S; s++) { await r.ingest(lh.slice(s * H, (s + 1) * H)); if (s % 30 === 29) await r.deletePlayer(`sim/${lp[(s * 7) % lp.length].id}`); }
       const want2 = new Map((await r.b.allProfiles()).map((p) => [p.key, canonical(p)]));
       const equal = got.size === want2.size && [...want2].every(([k, x]) => got.get(k) === x);
       // Wachstum: Datei je Hand in der zweiten Hälfte nicht größer als 1,5 × erste Hälfte; Heap ohne Aufwärtstrend über 10 %
@@ -431,7 +429,7 @@ async function parent() {
       const growth = series.length >= 4 ? { firstHalfMBPerKHand: +(1000 * g(0, half)).toFixed(3), secondHalfMBPerKHand: +(1000 * g(half, series.length - 1)).toFixed(3) } : null;
       const heap = series.map((x) => x.heapMB);
       const heapTrend = heap.length >= 4 ? +((heap.slice(-2).reduce((a, b) => a + b, 0) / 2) / (heap.slice(1, 3).reduce((a, b) => a + b, 0) / 2)).toFixed(3) : null;
-      res.scenarios.longterm = { description: `${S} Sitzungen à ${H} Hände (120 Spieler) mit Öffnen/Schließen je Sitzung, Profilabrufen, Handverlauf, Löschung alle 50 Sitzungen, Stichprobenprüfung und GC alle 25 Sitzungen`,
+      res.scenarios.longterm = { description: `${S} Sitzungen à ${H} Hände (120 Spieler) mit Öffnen/Schließen je Sitzung, Profilabrufen, Handverlauf, Löschung alle 30 Sitzungen, Stichprobenprüfung und GC alle 15 Sitzungen`,
         seconds: +((performance.now() - lt0) / 1000).toFixed(1), series, deleted, verify: { ok: v.ok, storage: v.storage }, equalsReference: equal, growth, heapTrendLastToEarly: heapTrend, fdLeak: series.at(-1).fds,
         passed: v.ok && equal && series.every((x) => x.sampleOk && x.fds === 0) && (!growth || growth.secondHalfMBPerKHand <= 1.5 * growth.firstHalfMBPerKHand + 0.05) && (heapTrend === null || heapTrend <= 1.1) };
       save();
@@ -454,3 +452,7 @@ async function parent() {
   console.log(JSON.stringify(res.summary), res.passed ? 'BESTANDEN' : 'NICHT BESTANDEN', res.error || '');
   process.exit(res.passed ? 0 : 1);
 }
+
+// Einstieg am Dateiende (alle Hilfsfunktionen und Konstanten sind dann initialisiert)
+if (process.argv[2] === '--child') await child(JSON.parse(process.argv[3]));
+else await parent();

@@ -23,4 +23,11 @@ export const MIGRATIONS = [
       await backend.setMeta('needsRebuild', true);
     },
   },
+  {
+    from: 2, to: 3,
+    description: 'PAI 0.4.0: keine Relevanz-Sicht für Verhältnis-Kennzahlen (af), keine NaN-Werte in Profilen – Profile aus Rohdaten neu berechnen; Rohdaten bleiben unverändert',
+    async up(backend) {
+      await backend.setMeta('needsRebuild', true);
+    },
+  },
 ];
