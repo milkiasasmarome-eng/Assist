@@ -182,6 +182,16 @@ export class TargetedTracker {
 }
 
 /** Tracker aus einer zeitlich geordneten Liste öffentlicher Hände. */
+/**
+ * Gezielte Muster eines Spielers aus einem Gedächtnis (`OpponentMemory`) – immer aus den Rohdaten (zeitlich geordnet), daher über
+ * Neustarts, Migrationen und Modellwechsel identisch. Liefert Beleglage und belastbare Schlussfolgerungen. Bewusst hier und nicht in
+ * `src/memory`, damit das Gedächtnis (D/I) nicht von der Mustererkennung (E) abhängt (keine Zyklen zwischen Modulen).
+ */
+export async function targetedFor(memory, key, cfg) {
+  const t = trackPlayer(await memory.handsOf(key), key, cfg);
+  return { report: t.report(), conclusions: t.conclusions() };
+}
+
 export function trackPlayer(hands, key, cfg) {
   const t = new TargetedTracker(key, cfg);
   const ordered = [...hands].sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

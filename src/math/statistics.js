@@ -274,3 +274,23 @@ export function eValueBernoulliGreater(k, n, p0) {
   const lnDen = Math.log(1 - p0) + k * Math.log(p0) + (n - k) * Math.log(1 - p0);
   return Math.exp(lnNum - lnDen);
 }
+
+/**
+ * Quantil der Student-t-Verteilung (p > 0,5), exakt über die unvollständige Betafunktion:
+ * P(|T| > t) = I_{df/(df+t²)}(df/2, 1/2)  ⇒  x = I⁻¹(2(1−p), df/2, 1/2), t = √(df (1/x − 1)).
+ */
+export function studentTQuantile(p, df) {
+  if (!(p > 0.5 && p < 1) || !(df > 0)) throw new RangeError('studentTQuantile: 0,5 < p < 1, df > 0');
+  const x = betaQuantile(2 * (1 - p), df / 2, 0.5);
+  return Math.sqrt(df * (1 / x - 1));
+}
+
+/** Zweiseitiges t-Intervall für den Mittelwert unabhängiger Werte (z. B. ein Wert je Tisch = Cluster). */
+export function tInterval(xs, level = 0.95) {
+  const n = xs.length;
+  if (n < 2) throw new RangeError('tInterval: mindestens zwei Werte');
+  const m = xs.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1));
+  const h = studentTQuantile(1 - (1 - level) / 2, n - 1) * sd / Math.sqrt(n);
+  return { n, mean: m, ci95: [m - h, m + h], sd };
+}

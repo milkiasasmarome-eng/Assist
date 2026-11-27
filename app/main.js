@@ -13,6 +13,7 @@ import { extractHand } from '../src/memory/extract.js';
 import { PROFILE_VERSION } from '../src/memory/profile.js';
 import { STANDARD } from '../src/strategy/config.js';
 import { CALIBRATION_DATA } from '../src/strategy/calibration.js';
+import { targetedFor } from '../src/patterns/targeted.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -102,7 +103,7 @@ function deleteDatabase() {
 async function targetedOf(key, hands) {
   const c = S.targetCache.get(key);
   if (c && c.hands === hands) return c.t;
-  const t = await S.mem.targeted(key);
+  const t = await targetedFor(S.mem, key);
   S.targetCache.set(key, { hands, t });
   return t;
 }

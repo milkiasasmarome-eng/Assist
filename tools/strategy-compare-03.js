@@ -3,7 +3,7 @@
 // Aufruf: node tools/strategy-compare-03.js <dir> <pool> [hände-je-tisch] [besetzungen]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { normalQuantile, betaQuantile } from '../src/math/statistics.js';
+import { normalQuantile, tInterval } from '../src/math/statistics.js';
 
 
 const [dir, pool, handsArg, lineupsArg] = process.argv.slice(2);
@@ -18,14 +18,7 @@ for (const v of VARIANTS) {
 const anyV = Object.values(res)[0];
 const HANDS = Number(handsArg || anyV.handsPerTable), TABLES = anyV.tables, LINEUPS = Number(lineupsArg || (pool === 'test3' ? 8 : pool === 'robstudy' ? 6 : 1));
 
-/** Student-t-Quantil exakt über die unvollständige Betafunktion: P(|T| > t) = I_{df/(df+t²)}(df/2, 1/2). */
-function tq(p, df) { const x = betaQuantile(2 * (1 - p), df / 2, 0.5); return Math.sqrt(df * (1 / x - 1)); }
-function tInterval(xs) {
-  const n = xs.length, m = xs.reduce((a, b) => a + b, 0) / n;
-  const sd = Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1));
-  const h = tq(0.975, n - 1) * sd / Math.sqrt(n);
-  return { n, mean: m, ci95: [m - h, m + h], sd };
-}
+// t-Intervall über Tische (Cluster): src/math/statistics.js `tInterval` (exaktes t-Quantil, Test V3-A1 gegen scipy).
 const tableMeans = (xs) => [...Array(TABLES)].map((_, t) => { const s = xs.slice(t * HANDS, (t + 1) * HANDS); return (s.reduce((a, b) => a + b, 0) / s.length) * 100; });
 function batch(xs, B = 250) {
   const bl = []; for (let i = 0; i + B <= xs.length; i += B) { let s = 0; for (let j = i; j < i + B; j++) s += xs[j]; bl.push(s / B); }
