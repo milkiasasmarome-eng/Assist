@@ -1,0 +1,110 @@
+{
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR2",
+ "frames": 934,
+ "calibration": {
+  "hands": 7,
+  "through": 7,
+  "complete": true,
+  "missing": [],
+  "errors": []
+ },
+ "evaluatedHands": 27,
+ "heroTruthHands": 25,
+ "P1": {
+  "value": 0,
+  "right": 0,
+  "of": 27,
+  "limit": 0.8
+ },
+ "P2": {
+  "value": 0,
+  "limit": 0,
+  "hands": []
+ },
+ "P3": {
+  "value": 0.0625,
+  "recognized": 208,
+  "wrong": [
+   [
+    "1000698.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1001831.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1002973.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1004138.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1005286.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1006422.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1007728.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1008838.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1009790.png",
+    "board2",
+    "5s",
+    "9c"
+   ],
+   [
+    "1011054.png",
+    "board2",
+    "5s",
+    "9c"
+   ]
+  ],
+  "limit": 0.995
+ },
+ "P4": {
+  "accuracy": 1,
+  "coverage": 0.8666666666666667,
+  "n": 60,
+  "wrong": [],
+  "limits": [
+   0.99,
+   0.9
+  ]
+ },
+ "P5": {
+  "unpassend": 73,
+  "of": 73
+ },
+ "reconstruction": {
+  "unmatchedFrames": 0,
+  "uncertainFrames": 730
+ },
+ "hands": []
+}

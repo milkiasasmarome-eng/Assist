@@ -42,7 +42,15 @@ const files = readdirSync(join(dir, 'frames')).filter((f) => f.endsWith('.png'))
 const states = readFileSync(join(dir, 'logstate.txt'), 'utf8').trim().split('\n').map((l) => l.split(' ').map(Number));
 const changes = states.filter((s, i) => i > 0 && s[1] !== states[i - 1][1]).map((s) => s[0]);
 const countAt = (t) => { let c = 0; for (const s of states) if (s[0] <= t) c = s[1]; return c; };
-const frames = files.map((f) => { const t = Number(f.slice(0, -4)); return { t, file: f, hand: countAt(t) + 1, boundary: changes.some((c) => Math.abs(c - t) <= 2000) }; })
+// Korrektur nach R2 (L-79): PokerTH schreibt die Hand beim Handende; Board und Showdown-Anzeige (abgedunkelte Karten) bleiben danach
+// sichtbar. Nach einem Zählerwechsel gehören Bilder zur alten Hand, bis Board-Platz 0 wieder der leere Platzhalter ist. Hilfskriterium
+// nur des Testgerüsts: Streuung der Helligkeit in Platz 0 < 6 (Platzhalter ≈ 2, abgedunkelte Karte ≈ 13, Vorderseite ≈ 70; an R3 gemessen).
+const slotSd = (f) => { const im = decodePng(readFileSync(join(dir, 'frames', f))); let s1 = 0, s2 = 0, n = 0; for (let y = 180; y < 248; y++) for (let x = 396; x < 438; x++) { const k = (y * im.width + x) * 4; const g = (im.data[k] + im.data[k + 1] + im.data[k + 2]) / 3; s1 += g; s2 += g * g; n++; } const m = s1 / n; return Math.sqrt(Math.max(0, s2 / n - m * m)); };
+const fname = (t) => files.find((f) => Number(f.slice(0, -4)) === t);
+const times = files.map((f) => Number(f.slice(0, -4))).sort((a, b) => a - b);
+const clears = changes.map((tc) => { const tClear = times.filter((t) => t >= tc).find((t) => slotSd(fname(t)) < 6); return { tc, tClear: tClear ?? tc }; });
+const handAt = (t) => { const c = countAt(t); const ch = clears.filter((x) => x.tc <= t).at(-1); return ch && t < ch.tClear ? c : c + 1; };
+const frames = files.map((f) => { const t = Number(f.slice(0, -4)); return { t, file: f, hand: handAt(t), boundary: clears.some((c) => Math.abs(c.tc - t) <= 2000 || Math.abs(c.tClear - t) <= 2000) }; })
   .filter((f) => truth.has(f.hand)); // nach der letzten protokollierten Hand: keine Referenz
 const img = (f) => decodePng(readFileSync(join(dir, 'frames', f.file)));
 
@@ -88,6 +96,16 @@ if (INFO_ONLY) {
 }
 const Lc = validateLayout(JSON.parse(JSON.stringify(exportLayout(L))));
 
+if (process.argv.includes('--selftest')) {
+  // Diagnose nur auf Kalibrierungsbildern (Trainingsdaten): erkennt das Profil seine eigenen Lernhände?
+  let ok = 0, n = 0; const bad = [];
+  for (const f of frames.filter((x) => x.hand <= calibratedThrough && !x.boundary)) {
+    const im = img(f), T = truth.get(f.hand);
+    L.regions.board.forEach((r, i) => { const x = recognizeCard(im, r, Lc); if (x.state === 'erkannt') { n++; if (x.card === T.fullBoard[i]) ok++; else bad.push([f.file, f.hand, i, x.card, T.fullBoard[i]]); } });
+  }
+  console.log(JSON.stringify({ selftest: { ok, n, bad: bad.slice(0, 8) }, calibration: { through: calibratedThrough, missing: status.missing } }));
+  process.exit(0);
+}
 // ---------- Auswertung
 const evalFrames = frames.filter((f) => f.hand > calibratedThrough);
 const results = [];

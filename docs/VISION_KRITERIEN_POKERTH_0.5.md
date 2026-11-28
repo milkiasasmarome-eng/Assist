@@ -58,3 +58,13 @@ nur an Sitzen mit unverändertem Stack“ ist damit nicht anwendbar. Ersatz, wie
 - **P4:** Stichprobe von 20 Auswertungsbildern (fester Zufallsgenerator, Startwert `p4-R2`, ohne Grenzbilder), alle sichtbaren Stacks
   von Hand abgelesen, **bevor** die Erkennung auf diesen Bildern läuft (`labels.json`, committet). Genauigkeit und Abdeckung wie
   festgelegt (≥ 0,99 / ≥ 0,90).
+
+## Verlauf (append-only)
+
+- 28.11.2026, **R2 ausgewertet: nicht bestanden.** P1 0/27, P2 0 (erfüllt), P3 0,063, P4 Genauigkeit 1,000 / Abdeckung 0,867 (verfehlt),
+  P5 73/73 (erfüllt); Ergebnis `tests/results/v05/pokerth/eval-R2.json`. Ursache (Fehler im **Testgerüst**, nicht in der Erkennung;
+  belegt an einem R2-Bild und an den Kalibrierungsbildern): PokerTH schreibt die Hand beim Handende ins Protokoll, Board und
+  Showdown-Anzeige bleiben danach mehrere Sekunden sichtbar. Diese Bilder wurden der nächsten Hand zugeordnet, die Kalibrierung lernte
+  dadurch falsch beschriftete Vorlagen (Selbsttest auf Lernbildern 1/8). Korrektur: Zuordnung zur alten Hand, bis Board-Platz 0 wieder
+  der leere Platzhalter ist (Streuung < 6, an R3 gemessen). Selbsttest auf Kalibrierungsbildern danach R3 573/573, R2 317/317.
+  **R2 ist verbraucht.** Bewertet wird eine neue Aufzeichnung R4 mit unverändertem Profil, Regeln und Grenzen.
