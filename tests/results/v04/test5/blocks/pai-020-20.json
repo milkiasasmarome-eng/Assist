@@ -1,0 +1,105 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test5",
+ "variant": "pai-020",
+ "handsPerTable": 2000,
+ "tables": 10,
+ "firstTable": 20,
+ "samples": 600,
+ "date": "2026-11-28T11:14:48.621Z",
+ "info": {
+  "engine": "pai-g-0.2.1",
+  "ml": "ensemble-v8",
+  "root": "/home/claude/pai-0.2.0"
+ },
+ "hands": 20000,
+ "bb100": 108.26570000000054,
+ "technical": {
+  "decisions": 29658,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 1990,
+  "decisionMs": {
+   "median": 12.79,
+   "p95": 27.28,
+   "max": 102
+  }
+ },
+ "riverCallFold": {
+  "decisions": 430,
+  "errors": 106,
+  "errorRate": 0.2465
+ },
+ "foldAll": {
+  "n": 11991,
+  "meanPredicted": 0.4281,
+  "observed": 0.3443,
+  "brier": 0.2246,
+  "raisePredicted": null,
+  "raiseObserved": 0.1297
+ },
+ "perTable": [
+  {
+   "table": 20,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": 83.05600000000001
+  },
+  {
+   "table": 21,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": 82.17250000000001
+  },
+  {
+   "table": 22,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": -72.06399999999998
+  },
+  {
+   "table": 23,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 168.1154999999998
+  },
+  {
+   "table": 24,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": 34.516
+  },
+  {
+   "table": 25,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 138.93800000000005
+  },
+  {
+   "table": 26,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": 81.5225
+  },
+  {
+   "table": 27,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 184.64200000000002
+  },
+  {
+   "table": 28,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 165.27549999999994
+  },
+  {
+   "table": 29,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 216.4829999999999
+  }
+ ],
+ "seconds": 447.3
+}

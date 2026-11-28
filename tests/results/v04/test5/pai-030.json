@@ -1,0 +1,380 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test5",
+ "variant": "pai-030",
+ "handsPerTable": 2000,
+ "tables": 50,
+ "firstTable": 0,
+ "samples": 600,
+ "date": "2026-11-28T13:10:08.357Z",
+ "info": {
+  "engine": "pai-g-0.3.0",
+  "mode": "robust",
+  "robustRule": "ctx",
+  "ml": "gbm-v6",
+  "reraise": true,
+  "calibration": "foldcal-0.3.0-2026-11-27"
+ },
+ "hands": 100000,
+ "bb100": 96.45202999999762,
+ "technical": {
+  "decisions": 135393,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 32299,
+  "decisionMs": {
+   "median": 17.71,
+   "p95": 35.4,
+   "max": 167.8
+  }
+ },
+ "riverCallFold": {
+  "decisions": 1601,
+  "errors": 432,
+  "errorRate": 0.2698
+ },
+ "foldAll": {
+  "n": 38851,
+  "meanPredicted": 0.4834,
+  "observed": 0.4143,
+  "brier": 0.2325,
+  "raisePredicted": 0.1041,
+  "raiseObserved": 0.1139
+ },
+ "perTable": [
+  {
+   "table": 0,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": 101.05700000000004
+  },
+  {
+   "table": 1,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": 189.62599999999986
+  },
+  {
+   "table": 2,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": 26.06199999999999
+  },
+  {
+   "table": 3,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 192.58799999999994
+  },
+  {
+   "table": 4,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": 63.772000000000006
+  },
+  {
+   "table": 5,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 128.61999999999995
+  },
+  {
+   "table": 6,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": 109.71999999999997
+  },
+  {
+   "table": 7,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 124.92799999999984
+  },
+  {
+   "table": 8,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 83.44300000000001
+  },
+  {
+   "table": 9,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 111.47200000000001
+  },
+  {
+   "table": 10,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": 131.86700000000002
+  },
+  {
+   "table": 11,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": 35.83500000000001
+  },
+  {
+   "table": 12,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": -16.9975
+  },
+  {
+   "table": 13,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 227.28749999999985
+  },
+  {
+   "table": 14,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": -7.6550000000000065
+  },
+  {
+   "table": 15,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 99.84100000000001
+  },
+  {
+   "table": 16,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": 57.9365
+  },
+  {
+   "table": 17,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 37.03200000000002
+  },
+  {
+   "table": 18,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 109.97650000000002
+  },
+  {
+   "table": 19,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 30.66600000000002
+  },
+  {
+   "table": 20,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": 62.184000000000026
+  },
+  {
+   "table": 21,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": 96.66299999999994
+  },
+  {
+   "table": 22,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": 72.26950000000002
+  },
+  {
+   "table": 23,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 240.10699999999986
+  },
+  {
+   "table": 24,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": -6.049500000000002
+  },
+  {
+   "table": 25,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 87.3815
+  },
+  {
+   "table": 26,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": 70.9685
+  },
+  {
+   "table": 27,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 72.81250000000004
+  },
+  {
+   "table": 28,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 123.53500000000004
+  },
+  {
+   "table": 29,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 204.1449999999999
+  },
+  {
+   "table": 30,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": 74.53600000000006
+  },
+  {
+   "table": 31,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": 133.54749999999984
+  },
+  {
+   "table": 32,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": 18.715499999999984
+  },
+  {
+   "table": 33,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 202.28299999999982
+  },
+  {
+   "table": 34,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": 77.3589999999999
+  },
+  {
+   "table": 35,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 87.3365
+  },
+  {
+   "table": 36,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": 77.50299999999994
+  },
+  {
+   "table": 37,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 133.88450000000006
+  },
+  {
+   "table": 38,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 106.80699999999999
+  },
+  {
+   "table": 39,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 134.86849999999995
+  },
+  {
+   "table": 40,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": 100.39550000000001
+  },
+  {
+   "table": 41,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": 12.475500000000007
+  },
+  {
+   "table": 42,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": 73.75049999999995
+  },
+  {
+   "table": 43,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 374.42149999999964
+  },
+  {
+   "table": 44,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": -29.942499999999995
+  },
+  {
+   "table": 45,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 221.55649999999997
+  },
+  {
+   "table": 46,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": 19.182499999999973
+  },
+  {
+   "table": 47,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 102.88199999999996
+  },
+  {
+   "table": 48,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 39.33500000000003
+  },
+  {
+   "table": 49,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 0.6109999999999779
+  }
+ ],
+ "seconds": 2749.6,
+ "chunks": [
+  {
+   "file": "tests/results/v04/test5/blocks/pai-030-0.json",
+   "firstTable": 0,
+   "tables": 10,
+   "date": "2026-11-28T12:23:26.823Z"
+  },
+  {
+   "file": "tests/results/v04/test5/blocks/pai-030-10.json",
+   "firstTable": 10,
+   "tables": 10,
+   "date": "2026-11-28T12:32:14.829Z"
+  },
+  {
+   "file": "tests/results/v04/test5/blocks/pai-030-20.json",
+   "firstTable": 20,
+   "tables": 10,
+   "date": "2026-11-28T12:41:33.416Z"
+  },
+  {
+   "file": "tests/results/v04/test5/blocks/pai-030-30.json",
+   "firstTable": 30,
+   "tables": 10,
+   "date": "2026-11-28T12:50:57.503Z"
+  },
+  {
+   "file": "tests/results/v04/test5/blocks/pai-030-40.json",
+   "firstTable": 40,
+   "tables": 10,
+   "date": "2026-11-28T12:59:23.786Z"
+  }
+ ]
+}

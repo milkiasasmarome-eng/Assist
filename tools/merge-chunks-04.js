@@ -17,7 +17,9 @@ const chunks = parts.map((f) => {
   if (raw.length !== j.tables * j.handsPerTable) fail(`${f}: ${raw.length} Werte statt ${j.tables * j.handsPerTable}`);
   if (!raw.every((x) => typeof x === 'number' && Number.isFinite(x))) fail(`${f}: nicht endliche Werte`);
   if (j.technical.decisions && !ms) fail(`${f}: Entscheidungszeiten (.ms.json) fehlen`);
-  if (ms && ms.length !== j.technical.decisions) fail(`${f}: ${ms.length} Zeiten statt ${j.technical.decisions} Entscheidungen`);
+  // Zeiten gibt es nur für gültige Entscheidungen (ungültige werden gezählt und als H0a gemeldet, nicht zeitlich gemessen)
+  const timed = j.technical.decisions - (j.technical.invalidDecisions || 0);
+  if (ms && ms.length !== timed) fail(`${f}: ${ms.length} Zeiten statt ${timed} gültiger Entscheidungen`);
   return { f, j, raw, folds, ms, from: j.firstTable ?? 0 };
 }).sort((a, b) => a.from - b.from);
 const k0 = chunks[0].j;

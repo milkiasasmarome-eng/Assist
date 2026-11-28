@@ -1,0 +1,86 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test5",
+ "variant": "tag",
+ "handsPerTable": 2000,
+ "tables": 10,
+ "firstTable": 20,
+ "samples": 600,
+ "date": "2026-11-28T12:34:26.734Z",
+ "info": {},
+ "hands": 20000,
+ "bb100": 21.105350000000005,
+ "technical": {
+  "decisions": 0,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 0,
+  "decisionMs": null
+ },
+ "riverCallFold": null,
+ "foldAll": null,
+ "perTable": [
+  {
+   "table": 20,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": -4.869999999999998
+  },
+  {
+   "table": 21,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": -45.30099999999999
+  },
+  {
+   "table": 22,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": 57.20249999999996
+  },
+  {
+   "table": 23,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 53.392499999999956
+  },
+  {
+   "table": 24,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": -5.471
+  },
+  {
+   "table": 25,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 7.182999999999998
+  },
+  {
+   "table": 26,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": -30.227500000000003
+  },
+  {
+   "table": 27,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 64.04999999999997
+  },
+  {
+   "table": 28,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 30.05950000000002
+  },
+  {
+   "table": 29,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 85.03549999999997
+  }
+ ],
+ "seconds": 1.8
+}

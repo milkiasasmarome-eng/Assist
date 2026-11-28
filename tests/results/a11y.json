@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28T10:53:21.856Z",
+ "date": "2026-11-28T13:31:18.137Z",
  "tool": "axe-core 4.14.1",
  "tags": [
   "wcag2a",
@@ -29,7 +29,7 @@
    {
     "id": "color-contrast",
     "scans": 16,
-    "nodes": 827,
+    "nodes": 915,
     "reasons": [
      "Element's background color could not be determined because it's partially obscured by another element",
      "Element content is too short to determine if it is actual text content"
@@ -446,7 +446,7 @@
      "id": "color-contrast",
      "impact": "serious",
      "help": "Elements must meet minimum color contrast ratio thresholds",
-     "n": 115,
+     "n": 150,
      "reasons": [
       "Element's background color could not be determined because it's partially obscured by another element"
      ],
@@ -458,12 +458,12 @@
       },
       {
        "target": "tr:nth-child(1) > td:nth-child(4) > ul > li:nth-child(1)",
-       "html": "<li>Lauf <strong>test3</strong>, Variante pai-010: +36,1 BB/100, wahrscheinlich zwischen +23,0 und +49,1 (Referenz-Bot im selben Lauf +46,3)</li>",
+       "html": "<li>Lauf <strong>tests/results/v04/test5/ergebnis.json</strong>, Variante pai-010: +42,5 BB/100, wahrscheinlich zwischen +20,1 und +64,8 (Referenz-Bot im selben",
        "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
       },
       {
        "target": "tr:nth-child(1) > td:nth-child(4) > ul > li:nth-child(1) > strong",
-       "html": "<strong>test3</strong>",
+       "html": "<strong>tests/results/v04/test5/ergebnis.json</strong>",
        "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
       }
      ]
@@ -668,7 +668,7 @@
      "id": "color-contrast",
      "impact": "serious",
      "help": "Elements must meet minimum color contrast ratio thresholds",
-     "n": 222,
+     "n": 275,
      "reasons": [
       "Element's background color could not be determined because it's partially obscured by another element"
      ],
@@ -680,12 +680,12 @@
       },
       {
        "target": "tr:nth-child(1) > td:nth-child(4) > ul > li:nth-child(1)",
-       "html": "<li>Lauf <strong>test3</strong>, Variante pai-010: +36,1 BB/100, wahrscheinlich zwischen +23,0 und +49,1 (Referenz-Bot im selben Lauf +46,3)</li>",
+       "html": "<li>Lauf <strong>tests/results/v04/test5/ergebnis.json</strong>, Variante pai-010: +42,5 BB/100, wahrscheinlich zwischen +20,1 und +64,8 (Referenz-Bot im selben",
        "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
       },
       {
        "target": "tr:nth-child(1) > td:nth-child(4) > ul > li:nth-child(1) > strong",
-       "html": "<strong>test3</strong>",
+       "html": "<strong>tests/results/v04/test5/ergebnis.json</strong>",
        "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
       }
      ]
