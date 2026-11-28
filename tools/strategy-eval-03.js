@@ -157,7 +157,8 @@ function reactions(hand, log, heroSeat, table, handNo) {
       if (!resp.has(b.seat)) resp.set(b.seat, { type: b.type, censored: raisedBy !== null });
       if (b.type === 'raise' && raisedBy === null) raisedBy = b.seat;
     }
-    if (d.foldProb != null) all.push([d.foldProb, allFold ? 1 : 0, d.raiseProb ?? null, raisedBy !== null ? 1 : 0]);
+    // 0.5.0 Diagnose (Fold-Überschätzung): zusätzlich Straße, Zahl aktiver Gegner, Einsatz relativ zum Pot, Anpassung, Vorteil
+    if (d.foldProb != null) all.push([d.foldProb, allFold ? 1 : 0, d.raiseProb ?? null, raisedBy !== null ? 1 : 0, d.street, d.live ? d.live.length : null, d.pot ? +((a.amount || 0) / d.pot).toFixed(3) : null, d.adapted ? 1 : 0, d.benefit ?? null]);
     if (CALIB && d.reaction) {
       for (const vb of d.reaction.base) {
         if (vb.always) continue;
