@@ -45,3 +45,34 @@ K1: vorhergesagt 0,280, beobachtet 0,282, Differenz −0,002 (`pai-040`: +0,103)
 SD je Tisch 40,3. Regel erfüllt (Punktschätzer ≥ 0 und |Differenz| ≤ 0,03) ⇒ K1 als Kandidat `pai-050` in den Abschlusstest. Standard im
 Produkt bleibt `pai-040`, bis test6 entschieden ist. Stichprobenumfang test6 aus der gemessenen Streuung (L-63): für Trennschärfe 0,8
 bei Δ = 11,5 und SD 40,3 rund 96 Tische ⇒ **100 Tische × 2.000 Hände** für das Paar `pai-050`/`pai-040`.
+
+### Unabhängige Prüfung vor test6 (28.11.2026) – Befunde und Berichtigung (vor jeder Messung auf test6)
+
+- **W1 (wesentlich):** Der Kalibrator enthält nur ein Basismodell; nach Prüfbefund B2 (0.4.0) gilt es dann für **alle** Modellvarianten
+  (`calibration.js:37`), auch für adaptive und ML-gestützte Vorhersagen. Die Beschreibung oben („wirkt nur auf das Basismodell“) ist
+  **falsch**. Tatsächlich gemessen wurde: einheitliche Kalibrierung aller Fold-Schätzungen; die ML-/Profilanpassung wird dadurch stark
+  gedämpft (angepasste Entscheidungen dev03 2.754 → 442, val04 2.612 → 513; angepasste Teilmenge val04 nun 0,215 vorhergesagt gegen
+  0,269 beobachtet; preflop +0,053). Ein Kalibrator nur für das Basismodell würde wieder eine Scheinanpassung erzeugen (L-48/L-59) und
+  wird deshalb nicht gebaut. **K1 = `pai-050` bleibt technisch unverändert; Hypothese entsprechend:** „einheitlich kalibrierte
+  Fold-Schätzung mit gedämpfter Anpassung“.
+- **W4:** val04 wurde in 0.4.0 bereits mehrfach genutzt; Stufe 2 ist keine unabhängige Bestätigung (bei Δ = 0 besteht sie mit ≈ 50 %).
+- **G1:** Die Kennzahlen des Kalibrators für das Basismodell auf val04 lauten Log Loss 0,687 → 0,643, ECE 0,098 → 0,032 (oben falsch
+  aus cvDev zitiert).
+
+### Vollständiger Plan test6 (präregistriert, vor jeder Verwendung von test6)
+
+Varianten (eingefroren auf einem Commit, Arbeitsbaum ohne Änderungen): `pai-040` (Standard 0.4.0 = Strategie 0.2.0 mit H0a-Korrektur),
+`pai-050` (K1), `pai-040-noml` (Rückfall = `FALLBACK`, ohne Kalibrator), `tag` (Referenz-Bot). Je Tisch gleiche Seeds/Besetzung.
+
+| Hypothese | Prüfgröße (gepaart je Tisch, BB/100) | Entscheidung |
+|---|---|---|
+| H0a | keine ungültige Entscheidung, kein Chip-/Regelfehler (alle Varianten) | hart |
+| H1 Mehrwert | `pai-050` − `pai-040` > 0 | zweiseitiger t-Test, Holm (Familie H1, H2), α = 0,05 |
+| H1L | H1 über Besetzungen gesichert (Mittel je Besetzung, t-Test über 10 Besetzungen) | Pflicht für „verbesserte Strategie“ |
+| H2 Rückfall | `pai-040-noml` − `tag` > 0 | Holm (Familie H1, H2) |
+| N1 Nichtunterlegenheit | untere 95-%-Grenze von `pai-050` − `pai-040` > −10 BB/100 | Voraussetzung jeder Übernahme |
+
+**Stichprobenumfang (L-63, vorsichtig):** Δ = 8 BB/100 (Stufe-2-Wert 11,5 ist durch die Auswahl nach oben verzerrt), SD = 50,1 (dev03),
+Holm-Stufe α = 0,025, Trennschärfe 0,8, nichtzentrale t-Verteilung ⇒ **376 Tische × 2.000 Hände** für `pai-050` und `pai-040`;
+`pai-040-noml` und `tag` je 100 Tische. Rechenzeit auf 4 Kernen ≈ 6–7 h; Blöcke zu 10 Tischen, fortsetzbar (L-65).
+Freigabe von `pai-050` als Standard nur bei H0a ∧ N1 ∧ H1 ∧ H1L; sonst bleibt `pai-040` Standard.

@@ -7,6 +7,8 @@ import { newLayout, validateLayout, exportLayout, layoutStatus } from '../src/vi
 import { recognizeFrame } from '../src/vision/recognize.js';
 import { createWizard } from './calibrate-ui.js';
 import { reconstruct } from '../src/vision/reconstruct.js';
+import { memoryCandidates } from '../src/vision/to-memory.js';
+import { handsToJsonl } from '../src/data/jsonl.js';
 
 const $ = (id) => document.getElementById(id);
 const MODES_KEY = 'pai-modes', LAYOUT_KEY = 'pai-layout-aktuell';
@@ -193,9 +195,24 @@ $('bAnalyze').onclick = async () => {
     $('anaInfo').textContent = `${out.frames} Bilder, Layout unpassend: ${out.unmatchedFrames}, unsicher: ${out.uncertainFrames}. Hände: ${out.hands.length} (vollständig ${cnt('vollständig')}, unvollständig ${cnt('unvollständig')}, unsicher ${cnt('unsicher')}).`;
     const t = $('anaTable'); t.innerHTML = '';
     const tr = (cells, tag = 'td') => { const r = document.createElement('tr'); for (const c of cells) { const e = document.createElement(tag); e.textContent = c; r.append(e); } t.append(r); };
-    tr(['Nr.', 'Status', 'Eigene Karten', 'Board', 'Pot (letzter)', 'Sichtbare Einsätze', 'Hinweise'], 'th');
-    out.hands.forEach((h, i) => tr([i + 1, h.status, h.hero || '–', h.board.join(' ') || '–', h.potPath.at(-1)?.pot ?? '–', h.contributions.length, h.issues.join('; ') || '–']));
+    // Tatsachen (sichtbar) und Ableitungen getrennt; Aktionen nur aus sichtbaren Beschriftungen
+    tr(['Nr.', 'Status (Karten)', 'Eigene Karten', 'Board', 'Pot (letzter)', 'Sichtbare Aktionen', 'Abgeleitete Einsätze (ohne Aktionstyp)', 'Für Statistik vollständig', 'Hinweise'], 'th');
+    out.hands.forEach((h, i) => tr([i + 1, h.status, h.hero || '–', h.board.join(' ') || '–', h.potPath.at(-1)?.pot ?? '–',
+      h.actions.map((a) => `S${a.seat + 1}:${a.type}`).join(' ') || '–', h.contributions.length,
+      Object.entries(h.completeness || {}).filter(([, v]) => v).map(([k]) => ({ cards: 'Karten', stacks: 'Stacks', actions: 'Aktionen' })[k]).join(', ') || '–', h.issues.join('; ') || '–']));
+    S.memory = memoryCandidates(S.result, { trainer: S.rec.trainer });
+    $('memInfo').textContent = `Gegnergedächtnis: ${S.memory.accepted.length} Hände vollständig und regelkonform (Namensraum ${S.memory.ns}); ${S.memory.rejected.length} nicht übernehmbar` +
+      (S.memory.rejected.length ? ` – häufigster Grund: ${mostCommon(S.memory.rejected.flatMap((r) => r.reasons))}` : '') + '.';
+    $('bExportMemory').disabled = !S.memory.accepted.length;
     $('bExportHands').disabled = false;
   } catch (e) { $('anaInfo').textContent = `Auswertung nicht möglich: ${e.message}`; }
 };
 $('bExportHands').onclick = () => S.result && download(`haende-${S.result.recording.slice(0, 12)}.json`, S.result);
+const mostCommon = (list) => { const c = new Map(); for (const x of list) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] || '–'; };
+// Übernahme ins Gegnergedächtnis über den vorhandenen, geprüften Import (Datenverwaltung → Import): nur pai.hand/1, regelgeprüft
+$('bExportMemory').onclick = () => {
+  if (!S.memory || !S.memory.accepted.length) return;
+  const blob = new Blob([handsToJsonl(S.memory.accepted, { source: S.memory.ns, method: 'model', via: 'bildauswertung' })], { type: 'application/x-ndjson' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `gedaechtnis-${S.memory.ns}.jsonl`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
