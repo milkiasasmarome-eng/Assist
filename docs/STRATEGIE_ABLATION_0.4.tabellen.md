@@ -17,9 +17,9 @@ Basis `a-v021-ens8`: 164,0 BB/100 (12 Tische × 2000 Hände, gepaart je Tisch).
 | `h-tgt` (`x:v021-ens8,tgt=1`) | + gezielte Muster im Range-Modell (S8) | 164,0 | 0,0 | [0,0; 0,0] | – | identisch (Hand für Hand) | 0,390 | 0.4093 / 0.2808 | 0 / 0.1072 |
 | `i-ctx` (`x:v021-ens8,rule=ctx`) | + Robustheitsregel ctx | 181,5 | 17,5 | [-21,2; 56,3] | [-61,0; 96,1] | nicht unterscheidbar | 0,442 | 0.4271 / 0.3258 | 0 / 0.1122 |
 | `q-rr-ties` | + Re-Raise-Modell und exakte Gleichstände zusammen (Prüfbefund B6) | nicht ausgeführt | | | | | | | |
-| `p-v030-ohne-rr` | alle Komponenten 0.3.0 außer dem Re-Raise-Modell (Prüfbefund B6) | nicht ausgeführt | | | | | | | |
+| `p-v030-ohne-rr` (`x:v030-full,rr=0`) | alle Komponenten 0.3.0 außer dem Re-Raise-Modell (Prüfbefund B6) | 149,0 | -15,0 | [-42,0; 12,0] | [-74,3; 44,2] | nicht unterscheidbar | 0,373 | 0.4634 / 0.3293 | 0 / 0.1042 |
 
-9 Vergleiche gegen die Basis, unkorrigierte 95-%-Intervalle (beschreibend; bei 9 Vergleichen ist im Mittel etwa 0,5 „besser“/„schlechter“ allein durch Zufall zu erwarten). Intervall über Besetzungen: Mittel je Besetzung, 3 Besetzungen.
+10 Vergleiche gegen die Basis, unkorrigierte 95-%-Intervalle (beschreibend; bei 10 Vergleichen ist im Mittel etwa 0,5 „besser“/„schlechter“ allein durch Zufall zu erwarten). Intervall über Besetzungen: Mittel je Besetzung, 3 Besetzungen.
 
 ### Ohne ML auf `dev03` (Rückfall, Arbeitspaket 4)
 
@@ -41,6 +41,7 @@ Basis `v021-ens8`: 164,1 BB/100 (12 Tische × 2000 Hände, gepaart je Tisch).
 
 | Variante | Änderung gegenüber der Basis | BB/100 | Differenz | 95-%-KI über Tische | 95-%-KI über Besetzungen | Urteil | eigene Bets/Raises je Entscheidung | „alle folden“ vorhergesagt / beobachtet | Re-Raise vorhergesagt / beobachtet |
 |---|---|---|---|---|---|---|---|---|---|
+| `c1-reltgt` (`x:v021-ens8,rel=1,tgt=1`) | c1-reltgt | 164,1 | 0,0 | [0,0; 0,0] | – | identisch (Hand für Hand) | 0,396 | 0.403 / 0.3004 | 0 / 0.1143 |
 | `c2-ctx` (`x:v021-ens8,rel=1,tgt=1,rule=ctx`) | c2-ctx | 170,3 | 6,2 | [-20,6; 32,9] | [-24,8; 37,1] | nicht unterscheidbar | 0,427 | 0.4144 / 0.3289 | 0 / 0.119 |
 | `c3-roles` (`x:v021-ens8,rel=1,tgt=1,roles=1`) | c3-roles | 174,3 | 10,2 | [-13,9; 34,3] | [-26,4; 46,8] | nicht unterscheidbar | 0,484 | 0.4237 / 0.2792 | 0 / 0.1186 |
 | `g-gbm` (`x:v021-gbm,rel=1,tgt=1`) | g-gbm | 162,7 | -1,4 | [-21,1; 18,2] | [-30,1; 27,2] | nicht unterscheidbar | 0,392 | 0.405 / 0.2964 | 0 / 0.109 |
@@ -52,5 +53,5 @@ Basis `v021-ens8`: 164,1 BB/100 (12 Tische × 2000 Hände, gepaart je Tisch).
 | `v021-noml` (`x:v021-noml`) | v021-noml | 145,0 | -19,1 | [-37,4; -0,8] | [-33,9; -4,3] | schlechter | 0,416 | 0.4078 / 0.2844 | 0 / 0.109 |
 | `v030-full` (`x:v030-full`) | v030-full | 127,3 | -36,8 | [-73,4; -0,3] | [-60,6; -13,0] | schlechter | 0,261 | 0.4453 / 0.3417 | 0.1016 / 0.1013 |
 
-9 Vergleiche gegen die Basis, unkorrigierte 95-%-Intervalle (beschreibend; bei 9 Vergleichen ist im Mittel etwa 0,5 „besser“/„schlechter“ allein durch Zufall zu erwarten). Intervall über Besetzungen: Mittel je Besetzung, 6 Besetzungen.
+10 Vergleiche gegen die Basis, unkorrigierte 95-%-Intervalle (beschreibend; bei 10 Vergleichen ist im Mittel etwa 0,5 „besser“/„schlechter“ allein durch Zufall zu erwarten). Intervall über Besetzungen: Mittel je Besetzung, 6 Besetzungen.
 

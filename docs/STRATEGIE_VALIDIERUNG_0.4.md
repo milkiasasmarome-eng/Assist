@@ -20,32 +20,52 @@ VARIANTEN_TABELLE
 
 ## Umfang und unabhängige Beobachtungen
 
-- **Hauptvergleiche:** 50 Tische × 2.000 Hände = **100.000 Hände je Variante**; Tisch t: Seed `test5-t`, Besetzung t mod 10 (je Besetzung
-  5 Tische). Duplicate-Seeds: gleiche Karten und gleiche Zufallsströme der Gegner für alle Varianten.
-- **Beschreibende Varianten:** 20 Tische × 2.000 Hände = 40.000 Hände (Tische 0–19, je Besetzung 2 Tische).
-- Viele Hände ergeben nicht viele unabhängige Beobachtungen: Hände eines Tisches hängen über Stacks, Lernen und Strategiewechsel
-  zusammen. **Analyseeinheit ist der Tisch** (50 unabhängige Seeds); zusätzlich wird über die 10 Besetzungen ausgewertet (9 Freiheitsgrade),
-  weil sich je 5 Tische eine Gegnerbesetzung teilen.
+Tisch t: Seed `test5-t`, Besetzung aus `perTable[].lineup` (10 Besetzungen im Wechsel). Duplicate-Seeds: gleiche Karten und gleiche
+Zufallsströme der Gegner für alle Varianten; Varianten mit weniger Tischen verwenden die Tische 0 … n−1 und werden auf den gemeinsamen
+Tischen gepaart.
+
+| Varianten | Tische × Hände | Hände je Variante | Zweck |
+|---|---|---|---|
+| `pai-040`, `pai-020` | 100 × 2.000 | 200.000 | H1 (Nichtunterlegenheit), je Besetzung 10 Tische |
+| `pai-040-noml`, `tag`, `pai-030` | 50 × 2.000 | 100.000 | H2, H3 |
+| `pai-010`, `pai-040-base`, `pai-040-adaptive` | 20 × 2.000 | 40.000 | beschreibend |
+
+Viele Hände ergeben nicht viele unabhängige Beobachtungen: Hände eines Tisches hängen über Stacks, Lernen und Strategiewechsel
+zusammen. **Analyseeinheit ist der Tisch** (unabhängige Seeds); zusätzlich wird über die 10 Besetzungen ausgewertet (9 Freiheitsgrade),
+weil sich mehrere Tische eine Gegnerbesetzung teilen. Für H1 ist die Auswertung über Besetzungen eine **Pflichtbedingung** (H1L).
 
 ## Statistische Testplanung
 
-Streuung gepaarter Tischdifferenzen aus den Entwicklungsläufen 0.4.0 (`dev03`, 2.000 Hände je Tisch): SD 22–61 BB/100 je nach
-Nähe der Varianten (nahe Varianten ≈ 22–30). Mit 50 Tischen (t, 49 Freiheitsgrade) ergibt sich eine halbe Intervallbreite von
-≈ 6–13 BB/100. Trennschärfe der Nichtunterlegenheit (Grenze −10, einseitig α = 0,025; bei sehr deutlichem H2 entspricht Holm für H1
-α = 0,025, sonst 0,0125): wahrer Unterschied 0 und SD 22 ⇒ ≈ 89 % (α = 0,0125: ≈ 80 %); SD 30 ⇒ ≈ 66 % (≈ 54 %); wahrer
-Unterschied −4 und SD 22 ⇒ ≈ 47 %. Ist die Strategie von `pai-040` mit `pai-020` identisch, ist die Differenz je Tisch 0 und H1 sicher
-belegt – das wird dann ausdrücklich so berichtet.
+Trennschärfe mit der nichtzentralen t-Verteilung (`tools/analysis/power-04.py`, Werte von Prüfbericht A bestätigt), für die
+gemessene Streuung des Paars, das dem eingefrorenen Paar am nächsten kommt: auf `val04` hat `pai-040`-Kandidat mit `gbm-v6` gegen
+`pai-020` eine SD der Tischdifferenzen von **31 BB/100** (`g-gbm` − `v021-ens8`); weiter entfernte Paare 32–42 (val04) bzw. bis 61
+(dev03). Halbe Breite des 95-%-Intervalls bei 100 Tischen und SD 31: 6,2 BB/100.
+
+| Tische | SD | wahrer Unterschied | Trennschärfe H1 bei α = 0,025 | bei α = 0,0125 | H1 und H1L zusammen (Simulation, α = 0,025) |
+|---|---|---|---|---|---|
+| 50 | 31 | 0 | 61 % | 49 % | – |
+| 100 | 22 | 0 | 99 % | 99 % | – |
+| 100 | 31 | 0 | 89 % | 83 % | 80 % |
+| 100 | 31 | −4 | 48 % | 37 % | 38 % |
+| 100 | 42 | 0 | 66 % | 54 % | 53 % |
+
+Mit 50 Tischen wäre H1 bei der gemessenen Streuung nur mit rund 60 % Trennschärfe prüfbar; deshalb 100 Tische für das H1-Paar.
+H2 (`pai-040-noml` − `tag`, val04: +92 bei SD 74) hat mit 50 Tischen eine Trennschärfe > 99,9 %; nach Holm wird H1 dann praktisch auf
+der Stufe 0,025 geprüft. Ist die Strategie von `pai-040` mit `pai-020` Hand für Hand identisch, ist die Differenz je Tisch 0; H1 gilt dann
+als entartet belegt (SD 0, p = 0) – das wird ausdrücklich so berichtet (`degenerate`, `identicalHands` in `ergebnis.json`).
 
 ## Hypothesen und Entscheidungsregeln (konfirmatorisch)
 
 | Nr. | Hypothese | Prüfung |
 |---|---|---|
-| H1 | **Nichtunterlegenheit gegenüber 0.2.0:** `pai-040` − `pai-020` > −10 BB/100 | einseitiger t-Test von H0: Δ ≤ −10 über 50 Tische; gleichwertig: untere Grenze des zweiseitigen 95-%-Intervalls > −10 |
+| H1 | **Nichtunterlegenheit gegenüber 0.2.0:** `pai-040` − `pai-020` > −10 BB/100 | einseitiger t-Test von H0: Δ ≤ −10 über 100 Tische zur Holm-Stufe; gleichwertig: untere Grenze des zweiseitigen Intervalls zum Niveau 1 − 2·Stufe > −10 (bei Stufe 0,025 das 95-%-Intervall, bei 0,0125 das 97,5-%-Intervall) |
+| H1L | **Pflichtbedingung zu H1 über Besetzungen:** dieselbe Nichtunterlegenheit über die 10 Besetzungsmittel | einseitiger t-Test von H0: Δ ≤ −10 über 10 Besetzungen (9 Freiheitsgrade) zur selben Holm-Stufe wie H1 |
 | H2 | **Validierter Rückfall ohne ML:** `pai-040-noml` − `tag` > 0 | einseitiger t-Test von H0: Δ ≤ 0 über 50 Tische |
 
 Korrektur für multiple Vergleiche: **Holm-Verfahren** über die freigaberelevante Familie H1, H2 bei familienweitem α = 0,025
-(einseitig). Eine Hypothese gilt als belegt, wenn sie nach Holm abgelehnt wird; zusätzlich wird für jede Hypothese das Intervall über
-die 10 Besetzungen berichtet (Bestätigung, kein eigenes Kriterium).
+(einseitig). Eine Hypothese gilt als belegt, wenn sie nach Holm abgelehnt wird. H1L ist keine eigene Hypothese der Familie, sondern
+eine zusätzliche Bedingung für H1 (Schnitt-Vereinigungs-Prinzip: die Forderung beider Tests erhöht den Fehler 1. Art nicht).
+Für H2 wird das Intervall über Besetzungen berichtet (kein eigenes Kriterium).
 
 **Sekundär (nicht in der Familie, unkorrigiert, keine Entscheidung):** H3 Verbesserung gegenüber 0.3.0, `pai-040` − `pai-030` > 0
 (einseitiger t-Test). H3 wurde bewusst nicht in die Familie aufgenommen, damit die Trennschärfe von H1 nicht sinkt; das Ergebnis wird
@@ -53,13 +73,13 @@ mit unkorrigiertem p-Wert berichtet.
 
 **Begründung der Nichtunterlegenheitsgrenze (10 BB/100):** rund 10 % des Vorsprungs von 0.2.0 vor dem Referenz-Bot in `test3`/`test4`
 (86–104 BB/100), deutlich kleiner als jede in den Ablationen gefundene schädliche Einzelkomponente (Re-Raise-Modell −53, exakte
-Gleichstände −26) und mit 50 Tischen mit ausreichender Trennschärfe prüfbar. Fehlende Signifikanz eines Unterschieds gilt ausdrücklich
+Gleichstände −26) und mit 100 Tischen mit ausreichender Trennschärfe prüfbar (≈ 80–89 % bei gleichwertiger Strategie, siehe oben). Fehlende Signifikanz eines Unterschieds gilt ausdrücklich
 **nicht** als Nachweis der Gleichwertigkeit – maßgeblich ist allein H1.
 
 **Harte Kriterien (alle Varianten):** H0a keine ungültige Entscheidung, kein unzulässiger Aktionsversuch, kein Chip-Fehler;
 H0b Entscheidungszeit 95-%-Quantil ≤ 2.000 ms (für jede PAI-Variante gemessen).
 
-**Freigabeempfehlung** (zusätzlich zu den übrigen Bedingungen des Auftrags) nur, wenn H0a, H0b, H1 und H2 erfüllt sind.
+**Freigabeempfehlung** (zusätzlich zu den übrigen Bedingungen des Auftrags) nur, wenn H0a, H0b, H1, H1L und H2 erfüllt sind.
 
 ## Beschreibend (ohne Korrektur, ohne Entscheidung)
 
@@ -70,9 +90,16 @@ schlechteste Besetzung, schlechtester Tisch.
 
 ## Umgang mit unterbrochenen Läufen
 
-Jede Variante läuft in einem eigenen Prozess mit eigener Ergebnisdatei. Ein unterbrochener Lauf wird **vollständig** mit denselben Seeds
-neu gestartet (die Simulation ist deterministisch; nachgewiesen mit `tools/repro-04.js`); Teilergebnisse werden nie ausgewertet, ihr
-Protokoll bleibt erhalten. Die Auswertung bricht ab, wenn Rohreihen unterschiedlich lang sind oder Zeiten fehlen.
+Jede Variante läuft in festen **Tischblöcken** zu je 10 Tischen (`tools/strategy-eval-03.js … --von N`, eigener Prozess und eigene
+Ergebnisdatei je Block). Jeder Tisch hat einen eigenen Seed, einen neu erzeugten Helden und eigene ML-Profile; das Ergebnis eines Tisches
+hängt nicht von anderen Tischen ab (Hand für Hand geprüft: Test V4-R1 und Vergleich für `pai-010`, `pai-020`, `pai-030`, `tag` und
+ML-/Nicht-ML-Varianten). Ein unterbrochener Block wird **vollständig** mit denselben Seeds neu gestartet (die Simulation ist
+deterministisch; nachgewiesen mit `tools/repro-04.js`); Teilergebnisse eines Blocks werden nie ausgewertet, ihr Protokoll bleibt erhalten.
+Die Blöcke einer Variante werden mit `tools/merge-chunks-04.js` zusammengeführt; das Werkzeug bricht ab, wenn Tische fehlen, sich
+überschneiden oder Variante, Pool, Handzahl, Stichprobenzahl oder Engine-/Modellangaben zwischen Blöcken abweichen. Die Auswertung (`tools/strategy-compare-04.js`) bricht ab (Exit-Code 2, kein `ergebnis.json`), wenn eine der
+vier Hauptvarianten fehlt, eine Variante nicht die oben festgelegte Tischzahl hat, Rohreihen nicht zur Tischzahl passen oder nicht
+endliche Werte enthalten, oder Pool bzw. Besetzung eines Tisches zwischen Varianten abweichen. Fehlende Entscheidungszeiten lassen H0b
+durchfallen.
 
 ## Übernahme neuer Modelle
 

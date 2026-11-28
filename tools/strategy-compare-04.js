@@ -13,7 +13,7 @@ const FREE = args.includes('--plan=frei');
 const [dir, handsArg] = args.filter((a) => !a.startsWith('--'));
 const VARIANTS = ['tag', 'pai-010', 'pai-020', 'pai-030', 'pai-040', 'pai-040-noml', 'pai-040-base', 'pai-040-adaptive'];
 // Vorab festgelegte Tischzahlen (docs/STRATEGIE_VALIDIERUNG_0.4.md); die vier Hauptvarianten sind Pflicht.
-const PLAN = { 'pai-040': 100, 'pai-020': 100, tag: 50, 'pai-040-noml': 50, 'pai-010': 50, 'pai-030': 50, 'pai-040-base': 20, 'pai-040-adaptive': 20 };
+const PLAN = { 'pai-040': 100, 'pai-020': 100, tag: 50, 'pai-040-noml': 50, 'pai-010': 20, 'pai-030': 50, 'pai-040-base': 20, 'pai-040-adaptive': 20 };
 const REQUIRED = ['tag', 'pai-020', 'pai-040', 'pai-040-noml'];
 const MARGIN = 10, ALPHA = 0.025;
 const fail = (msg) => { console.error(`Abbruch: ${msg}`); process.exit(2); };

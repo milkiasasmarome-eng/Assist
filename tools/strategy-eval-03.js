@@ -31,6 +31,11 @@ const [poolName, handsArg, tablesArg, variant, outFile] = args;
 const calibIdx = args.indexOf('--calib');
 const CALIB = calibIdx >= 0 ? args[calibIdx + 1] : null;
 const HANDS = Number(handsArg), TABLES = Number(tablesArg);
+// 0.4.0: Tischblöcke (--von N: Tische N … N+TABLES−1). Jeder Tisch hat eigenen Seed, eigenen Helden und eigene ML-Profile, das Ergebnis
+// eines Tisches hängt also nicht von anderen Tischen ab; Zusammenführung mit tools/merge-chunks-04.js (prüft Lückenlosigkeit).
+const vonIdx = args.indexOf('--von');
+const FROM = vonIdx >= 0 ? Number(args[vonIdx + 1]) : 0;
+if (!Number.isInteger(FROM) || FROM < 0) throw new Error('--von: ganze Zahl ≥ 0');
 const SAMPLES = Number(process.env.PAI_SAMPLES || 600);
 const ROOT020 = process.env.PAI_020_ROOT || '/home/claude/pai-0.2.0';
 const { POOLS04 } = await import('./pools-0.4.js');
@@ -175,7 +180,7 @@ const perHand = [], perTable = [], folds = [];
 const tech = { decisions: 0, invalid: 0, violations: 0, chipErrors: 0, ms: [], adapted: 0 };
 const river = { decisions: 0, errors: 0 };
 if (CALIB) writeFileSync(CALIB, '');
-for (let t = 0; t < TABLES; t++) {
+for (let t = FROM; t < FROM + TABLES; t++) {
   const seed = `${poolName}-${t}`;
   const agent = await makeHero(seed);
   const opps = pool(t);
@@ -204,12 +209,12 @@ for (let t = 0; t < TABLES; t++) {
   perTable.push({ table: t, lineup: opps.map((o) => o.id).join(','), hands: xs.length, bb100: (xs.reduce((a, b) => a + b, 0) / xs.length) * 100 });
   tech.violations += r.stats.violations; tech.chipErrors += r.stats.chipErrors;
   if (agent) { tech.decisions += agent.decisions; tech.invalid += agent.invalid; tech.adapted += agent.adapted; tech.ms.push(...agent.ms); }
-  process.stderr.write(`${variant} ${poolName} Tisch ${t + 1}/${TABLES}: ${perTable[t].bb100.toFixed(1)} BB/100 (${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
+  process.stderr.write(`${variant} ${poolName} Tisch ${t + 1}/${FROM + TABLES}: ${perTable[perTable.length - 1].bb100.toFixed(1)} BB/100 (${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
 }
 const ms = [...tech.ms].sort((a, b) => a - b);
 const meanP = folds.length ? folds.reduce((a, x) => a + x[0], 0) / folds.length : null;
 const out = {
-  tool: 'tools/strategy-eval-03.js', pool: poolName, variant, handsPerTable: HANDS, tables: TABLES, samples: SAMPLES, date: new Date().toISOString(), info,
+  tool: 'tools/strategy-eval-03.js', pool: poolName, variant, handsPerTable: HANDS, tables: TABLES, firstTable: FROM, samples: SAMPLES, date: new Date().toISOString(), info,
   hands: perHand.length, bb100: (perHand.reduce((a, b) => a + b, 0) / perHand.length) * 100,
   technical: { decisions: tech.decisions, invalidDecisions: tech.invalid, illegalActionAttempts: tech.violations, chipErrors: tech.chipErrors, adaptedDecisions: tech.adapted,
     decisionMs: ms.length ? { median: +ms[Math.floor(ms.length / 2)].toFixed(2), p95: +ms[Math.floor(ms.length * 0.95)].toFixed(2), max: +ms[ms.length - 1].toFixed(1) } : null },
@@ -222,4 +227,5 @@ const out = {
 writeFileSync(outFile, JSON.stringify(out, null, 1));
 writeFileSync(outFile.replace(/\.json$/, '') + '.raw.json', JSON.stringify(perHand.map((x) => +x.toFixed(4))));
 if (folds.length) writeFileSync(outFile.replace(/\.json$/, '') + '.folds.json', JSON.stringify(folds));
+if (ms.length) writeFileSync(outFile.replace(/\.json$/, '') + '.ms.json', JSON.stringify(tech.ms.map((x) => +x.toFixed(2))));
 console.log(JSON.stringify({ ...out, perTable: undefined }));
