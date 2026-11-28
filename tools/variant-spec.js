@@ -25,7 +25,7 @@ export function parseVariant(name) {
   }
   return { raw: o };
 }
-export async function buildVariant(name, { seed, samples }) {
+export async function buildVariant(name, { seed, samples, calibrator }) {
   const spec = parseVariant(name);
   if (!spec) return null;
   const o = spec.raw;
@@ -45,7 +45,8 @@ export async function buildVariant(name, { seed, samples }) {
     if (ml.version !== want) throw new Error(`ML-Modell ${ml.version} statt ${want}`);
   }
   let foldCalibration = null;
-  if (o.cal !== '0') {
+  if (calibrator !== undefined) foldCalibration = calibrator; // aus der Konfiguration (calibratorFor), Prüfbefund B1
+  else if (o.cal !== '0') {
     const cal = await import('../src/strategy/calibration.js');
     if (o.cal === 'act') foldCalibration = cal.activeCalibrator();
     else if (o.cal === 'cand') foldCalibration = cal.makeCalibrator((await import('../src/strategy/data/fold-calibration-0.3.1-kandidat.js')).default);
@@ -70,8 +71,10 @@ export async function configVariant(name, { seed, samples }) {
     `ties=${base.features.ties}`, `roles=${base.features.preRoles ? 1 : 0}`, `rel=${base.features.relevance ? 1 : 0}`, `rr=${base.reraise ? 1 : 0}`,
     `rule=${base.robustRule}`, `mode=${mode}`, `tgt=${base.targeted ? 1 : 0}`,
     `ml=${base.ml ? (base.mlModel === 'gbm-v6' ? 'gbm' : base.mlModel === 'ensemble-v8' ? 'ens8' : base.mlModel) : 'none'}`,
-    `cal=${base.calibrationFile || '0'}`].join(',');
-  const b = await buildVariant(`x:${spec}`, { seed, samples });
+    `cal=${base.foldCalibration ? base.calibrationFile || 'act' : '0'}`].join(',');
+  // Kalibrator über dieselbe Funktion wie im Coach (src/strategy/calibrators.js), nicht über die Textbeschreibung (Prüfbefund B1)
+  const { calibratorFor } = await import('../src/strategy/calibrators.js');
+  const b = await buildVariant(`x:${spec}`, { seed, samples, calibrator: calibratorFor(base) });
   b.info = { ...b.info, config: base.id, variant: name, spec };
   return b;
 }

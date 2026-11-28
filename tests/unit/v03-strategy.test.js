@@ -70,7 +70,12 @@ test('V3-C1 Kalibrierungsschnittstelle: konstanter Kalibrator p = 0,3 ⇒ Fold-W
   // Kalibrator nur für das validierte Modell
   const c2 = makeCalibrator({ adopted: true, version: 'x', models: { base: { method: 'logistic', features: ['bias', 'logit'], weights: [0, 1] } } });
   assert.ok(Math.abs(c2.predict(0.4, {}, 'base') - 0.4) < 1e-9);
-  assert.equal(c2.predict(0.4, {}, 'adaptive'), null);
+  // Prüfbefund B2 (0.4.0): Datei nur mit Basis-Modell ⇒ Basis-Modell gilt für alle Varianten (keine Scheinanpassung).
+  assert.ok(Math.abs(c2.predict(0.4, {}, 'adaptive') - 0.4) < 1e-9);
+  // Datei mit Modell nur für eine andere Variante (0.3.0: adaptiveMl) ⇒ Basis bleibt unkalibriert.
+  const c3 = makeCalibrator({ adopted: true, version: 'y', models: { adaptiveMl: { method: 'logistic', features: ['bias', 'logit'], weights: [0, 1] } } });
+  assert.equal(c3.predict(0.4, {}, 'base'), null);
+  assert.equal(c3.predict(0.4, {}, 'adaptive'), null);
 });
 
 test('V3-RB1 Regel "ctx": wenige Beobachtungen ⇒ unsicher; stabile, gut beobachtete Gegner ⇒ stabil', () => {

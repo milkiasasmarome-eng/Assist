@@ -66,9 +66,9 @@ function isLastToAct(view, seat) {
  * Erzeugt die Brücke. registryDir: Verzeichnis mit registry.json (Node); im Browser: store mit read(name).
  * @returns {Promise<{predictFold:Function, observe:Function, version:string, source:string}>}
  */
-export async function createMlFold({ registryDir = null, store = null } = {}) {
+export async function createMlFold({ registryDir = null, store = null, predictor = null } = {}) {
   let reg = null, loadError = null;
-  try {
+  if (!predictor) try {
     if (!store) {
       // Dateipfad korrekt aus der URL (Leerzeichen, Windows; Prüfrunde 3, F-5) – nur in Node
       const { fileURLToPath } = await import('node:url');
@@ -78,14 +78,19 @@ export async function createMlFold({ registryDir = null, store = null } = {}) {
     await reg.loadActive();
     if (reg.loadError) loadError = reg.loadError;
   } catch (e) { reg = null; loadError = e.message; }
-  const pred = createPredictor(reg);
+  const pred = predictor || createPredictor(reg); // predictor: nur für Tests (Fehlerinjektion, Prüfbefund B5)
   const profiles = new Map();
+  let runtimeErrors = 0;
   return {
     version: pred.version, source: pred.source, method: 'model', loadError, reason: pred.reason,
     /** P(fold) des Gegners v gegen den Einsatz auf to (Standardgrößen-Rate, Skalierung übernimmt die Engine). */
     predictFold(v, { view, to }) {
       const p = profiles.get(v.key) || newMLProfile();
+      const e0 = pred.stats ? pred.stats.errors : 0;
       const r = pred.predict(mlContext(view, v, to), p);
+      // Prüfbefund B5 (0.4.0): scheitert das Modell bei dieser Vorhersage, fällt der Prädiktor still auf Bayes zurück – dann keine
+      // ML-Schätzung verwenden (die Engine rechnet für diesen Gegner mit dem Gegnermodell), und den Fehler zählen.
+      if (pred.stats && pred.stats.errors > e0) { runtimeErrors++; return null; }
       return Number.isFinite(r.fold) ? r.fold : null;
     },
     /** Abgeschlossene Hand (öffentliche Sicht) in die ML-Profile übernehmen. */
@@ -98,5 +103,6 @@ export async function createMlFold({ registryDir = null, store = null } = {}) {
       }
     },
     profiles,
+    get runtimeErrors() { return runtimeErrors; },
   };
 }

@@ -52,10 +52,11 @@ export function betaQuantile(p, a, b) {
   if (p <= 0) return 0;
   if (p >= 1) return 1;
   let lo = 0, hi = 1;
-  for (let i = 0; i < 200; i++) {
+  // Relative Abbruchschranke (Prüfbefund A8, 0.4.0): sehr kleine Quantile (extreme p) werden nicht bei absolut 1e-15 abgeschnitten.
+  for (let i = 0; i < 2000; i++) {
     const mid = (lo + hi) / 2;
     if (betaInc(mid, a, b) < p) lo = mid; else hi = mid;
-    if (hi - lo < 1e-15) break;
+    if (hi - lo <= 1e-15 * hi || hi - lo < 1e-300) break;
   }
   return (lo + hi) / 2;
 }
@@ -295,6 +296,31 @@ export function studentTUpperTail(t, df) {
   if (!(df > 0) || !Number.isFinite(t)) throw new RangeError('studentTUpperTail: df > 0, t endlich');
   const half = 0.5 * betaInc(df / (df + t * t), df / 2, 0.5);
   return t >= 0 ? half : 1 - half;
+}
+
+/**
+ * Einseitiger t-Test von H0: μ ≤ shift gegen μ > shift (z. B. Nichtunterlegenheit mit shift = −Grenze).
+ * Prüfbefund A1 (0.4.0): Bei SD 0 (identische oder konstant verschobene Reihen) gibt es keinen Abbruch, sondern den entarteten Fall
+ * t = ±∞ bzw. 0 mit p = 0 (Mittelwert > shift) oder 1; er wird mit degenerate: true gekennzeichnet.
+ */
+export function oneSidedTTest(xs, shift = 0) {
+  const n = xs.length;
+  if (n < 2) throw new RangeError('oneSidedTTest: mindestens zwei Werte');
+  if (!xs.every(Number.isFinite)) throw new RangeError('oneSidedTTest: nur endliche Werte');
+  const m = xs.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1));
+  if (!(sd > 0)) return { n, mean: m, sd: 0, t: m > shift ? Infinity : m < shift ? -Infinity : 0, df: n - 1, p: m > shift ? 0 : 1, degenerate: true };
+  const t = (m - shift) / (sd / Math.sqrt(n));
+  return { n, mean: m, sd, t, df: n - 1, p: studentTUpperTail(t, n - 1), degenerate: false };
+}
+
+/** Zweiseitiges t-Intervall; bei SD 0 das Punktintervall [m, m] statt eines Abbruchs (Prüfbefund A1). */
+export function safeTInterval(xs, level = 0.95) {
+  const n = xs.length;
+  const m = xs.reduce((a, b) => a + b, 0) / n;
+  const sd = n > 1 ? Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1)) : 0;
+  if (!(sd > 0)) return { n, mean: m, ci95: [m, m], sd: 0, degenerate: true };
+  return tInterval(xs, level);
 }
 
 /** Zweiseitiges t-Intervall für den Mittelwert unabhängiger Werte (z. B. ein Wert je Tisch = Cluster). */

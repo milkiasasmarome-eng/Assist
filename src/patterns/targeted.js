@@ -144,6 +144,7 @@ const EVIDENCE_LABEL = Object.freeze({
   ausgeschlossen: 'Muster belastbar nicht vorhanden: obere Grenze der Rate unter der Relevanzgrenze',
   'verändert': 'früher belastbar, seither nicht mehr belegt (nicht verwendet)',
   'unzureichende Daten': 'noch nicht genügend Informationen – weder belegt noch ausgeschlossen',
+  'widersprüchlich': 'zugleich belastbar belegt und ausgeschlossen – mindestens eine Aussage ist falsch (Prüfbefund A9)',
 });
 
 /** Verfolgt die gezielten Muster eines Spielers über die Zeit (Hände in zeitlicher Reihenfolge übergeben). */
@@ -201,9 +202,11 @@ export class TargetedTracker {
     X.excluded = ex;
   }
 
-  /** Beleglage in einem Wort (0.4.0, rein berichtend): vorhanden · ausgeschlossen · verändert · unzureichende Daten. */
+  /** Beleglage in einem Wort (0.4.0, rein berichtend): vorhanden · ausgeschlossen · verändert · unzureichende Daten · widersprüchlich. */
   evidenceState(id) {
     const S = this.states[id];
+    // Prüfbefund A9: Belastbar und zugleich ausgeschlossen wird nicht als „vorhanden“ verdeckt (nur Bericht; die Strategie nutzt status)
+    if (S.status === 'belastbar' && S.exclusion.excluded) return 'widersprüchlich';
     if (S.status === 'belastbar') return 'vorhanden';
     if (S.exclusion.excluded) return 'ausgeschlossen';
     if (S.status === 'verändert') return 'verändert';

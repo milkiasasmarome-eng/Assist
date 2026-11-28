@@ -173,7 +173,7 @@ test('V4-M8 Bericht: evidence je Muster, Fallzahlen konsistent mit der Beleglage
   const t = new TargetedTracker(KEY), none = new TargetedTracker(KEY);
   for (const h of hs) { t.observe(h); none.observe({ ...h, shown: [] }); }
   for (const r of t.report()) {
-    assert.ok(r.evidence && ['vorhanden', 'ausgeschlossen', 'verändert', 'unzureichende Daten'].includes(r.evidence.state));
+    assert.ok(r.evidence && ['vorhanden', 'ausgeschlossen', 'verändert', 'unzureichende Daten', 'widersprüchlich'].includes(r.evidence.state));
     assert.equal(r.evidence.cases.known, r.confirmedShowdowns.premium);
     assert.equal(r.evidence.cases.passive, r.confirmedShowdowns.passive);
     assert.equal(r.evidence.relevanceLimit, FAMILY.find((f) => f.id === r.id).pi0);

@@ -7,7 +7,8 @@ import { calibratorFor } from '../strategy/calibrators.js';
 
 // Konfiguration aus src/strategy/config.js: STANDARD mit funktionsfähigem ML-Modell, sonst der validierte Rückfall FALLBACK
 /** Ist das übergebene ML-Objekt nutzbar (geladen, kompatibel)? Ein beschädigtes Modell liefert source !== 'active'. */
-const mlUsable = (ml) => !!(ml && typeof ml.predictFold === 'function' && (ml.source === undefined || ml.source === 'active'));
+// Prüfbefund B3 (0.4.0): zusätzlich muss die geladene Version die der Konfiguration sein (z. B. nicht bayes-v1 nach einem rollback)
+const mlUsable = (ml) => !!(ml && typeof ml.predictFold === 'function' && ml.source === 'active' && ml.version === configFor(true).mlModel);
 
 /**
  * @param {object} ev  Entscheidungsereignis "pai-events-v1"

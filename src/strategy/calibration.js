@@ -10,7 +10,9 @@ const clampP = (p) => Math.min(1 - 1e-4, Math.max(1e-4, p));
 
 /** Merkmalsvektor der kontextabhängigen logistischen Kalibrierung (Reihenfolge = DATA.features). */
 export function featureVector(pRaw, ctx, features) {
-  return features.map((f) => (f === 'bias' ? 1 : f === 'logit' ? logit(clampP(pRaw)) : (() => { const [k, v] = f.split('='); return ctx[k] === v ? 1 : 0; })()));
+  // Prüfbefund A4 (0.4.0): Trennung am ersten „=“ ('size=s>=1.2'); gleich wie tools/calibration/fit.js. Bestehende Kalibratoren haben
+  // für dieses Merkmal Gewicht 0 (es war beim Anpassen nie aktiv), ihre Vorhersagen bleiben daher unverändert.
+  return features.map((f) => { if (f === 'bias') return 1; if (f === 'logit') return logit(clampP(pRaw)); const i = f.indexOf('='); return ctx[f.slice(0, i)] === f.slice(i + 1) ? 1 : 0; });
 }
 
 /** Isotone Abbildung: Stützstellen x (aufsteigend) mit Werten y, stückweise konstant (Blockgrenzen). */
@@ -28,7 +30,11 @@ function isoPredict(model, p) {
 export function makeCalibrator(data) {
   if (!data || !data.adopted) return null;
   const pred = (pRaw, ctx, which) => {
-    const m = data.models[which]; // nur für das Modell, für das die Validierung bestanden wurde
+    // Nur Modelle, für die die Validierung bestanden wurde. Prüfbefund B2 (0.4.0): Enthält die Datei ein Basis-Modell, aber kein
+    // Modell für die adaptive Variante, gilt das Basis-Modell für alle Varianten – sonst vergliche die Robustheitsregel ein
+    // kalibriertes Basis- mit einem unkalibrierten adaptiven Modell (Scheinanpassung wie B-1 in 0.3.0). Dateien ohne Basis-Modell
+    // (0.3.0: nur adaptiveMl) verhalten sich unverändert.
+    const m = data.models[which] || (which !== 'base' && data.models.base && !data.models.adaptive && !data.models.adaptiveMl ? data.models.base : null);
     if (!m) return null;
     if (m.method === 'logistic') { const w = m.weights; const v = featureVector(pRaw, ctx, m.features); let z = 0; for (let i = 0; i < w.length; i++) z += w[i] * v[i]; return sigm(z); }
     if (m.method === 'isotonic') return isoPredict(m, pRaw);

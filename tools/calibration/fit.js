@@ -13,6 +13,9 @@ const opt = (k) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? p
 // --only adaptive --as adaptiveMl --merge: Kalibrator für die adaptiven Vorhersagen MIT ML-Fold-Schätzung, in die
 // bestehende Datei übernehmen (eigene Daten: Läufe pai-robust-ml ohne Kalibrierung)
 const ONLY = opt('only'), AS = opt('as'), MERGE = process.argv.includes('--merge');
+// Prüfbefund A5: kein stilles Überschreiben des Berichts 0.3.0 – ohne --report Abbruch (0.3.0-Pfad nur noch ausdrücklich angeben)
+const REPORT_FILE = opt('report');
+if (!REPORT_FILE) { process.stderr.write('--report <datei> fehlt (Berichte früherer Versionen werden nicht überschrieben)\n'); process.exit(2); }
 const MIN_BLOCK = 50; // Nachtrag 2 (docs/KALIBRIERUNG_0.3.md)
 const load = (f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const dev = load(devFile), val = load(valFile);
@@ -21,7 +24,13 @@ const logit = (p) => Math.log(clampP(p) / (1 - clampP(p)));
 const sigm = (z) => 1 / (1 + Math.exp(-z));
 const CTX = { street: ['flop', 'turn', 'river'], size: ['s<0.5', 's0.8-1.2', 's>=1.2', 'allin'], multi: ['multi'], heroRaise: ['raise'], heroIP: ['ip'], pre3: ['3bet', '4bet+'] };
 const FEATURES = ['bias', 'logit', ...Object.entries(CTX).flatMap(([k, vs]) => vs.map((v) => `${k}=${v}`))];
-const fv = (p, r) => FEATURES.map((f) => (f === 'bias' ? 1 : f === 'logit' ? logit(p) : r[f.split('=')[0]] === f.split('=')[1] ? 1 : 0));
+// Prüfbefund A4 (0.4.0): Trennung am ERSTEN „=“ (vorher wurde 'size=s>=1.2' falsch zerlegt, das Merkmal war nie aktiv). Gleiche
+// Zerlegung wie featureVector in src/strategy/calibration.js; bestehende Kalibratoren haben für das Merkmal Gewicht 0 und bleiben gleich.
+const splitFeature = (f) => { const i = f.indexOf('='); return [f.slice(0, i), f.slice(i + 1)]; };
+const fv = (p, r) => FEATURES.map((f) => { if (f === 'bias') return 1; if (f === 'logit') return logit(p); const [k, v] = splitFeature(f); return r[k] === v ? 1 : 0; });
+// Kein Kontextmerkmal darf in den Anpassungsdaten ständig 0 sein (sonst ist es wirkungslos, siehe A4); Abbruch außer mit --allow-constant
+{ const dead = FEATURES.slice(2).filter((f) => { const [k, v] = splitFeature(f); return !dev.some((r) => r[k] === v); });
+  if (dead.length) { process.stderr.write(`Kontextmerkmale in den Anpassungsdaten ständig 0: ${dead.join(', ')}\n`); if (!process.argv.includes('--allow-constant')) process.exit(2); } }
 
 /** Logistische Regression (Newton, L2 λ = 1e-3 außer Achsenabschnitt). */
 function fitLogistic(X, y, iters = 50) {
@@ -187,14 +196,15 @@ for (const [which0, key] of [['base', 'pBase'], ['adaptive', 'pAdapt']].filter((
   process.stderr.write(`${which}: gewählt ${chosen}; val roh LL ${mRaw.logLoss.toFixed(4)} → ${mCal.logLoss.toFixed(4)}, Brier ${mRaw.brier.toFixed(4)} → ${mCal.brier.toFixed(4)}, ECE ${mRaw.ece.toFixed(4)} → ${mCal.ece.toFixed(4)}; Mittel ${mRaw.meanPredicted.toFixed(3)} → ${mCal.meanPredicted.toFixed(3)} (beobachtet ${mRaw.observed.toFixed(3)}); übernommen: ${accept}\n`);
 }
 // 0.4.0: eigene Ausgabepfade für Kalibratoren anderer Engine-Konfigurationen (--report, --out, --tag), Standard wie 0.3.0
-const REPORT_FILE = opt('report') || `tests/results/v03/calibration-report${AS ? `-${AS}` : ''}.json`;
 const OUT_FILE = opt('out') || 'src/strategy/data/fold-calibration.js';
 const TAG = opt('tag') || '0.3.0';
 writeFileSync(REPORT_FILE, JSON.stringify(report, null, 1));
 if (WRITE) {
-  let data = Object.keys(adopted).length ? { adopted: true, version: `foldcal-${TAG}-${report.date.slice(0, 10)}`, method: Object.fromEntries(Object.entries(report.models).map(([k, v]) => [k, v.chosen])), models: adopted, fittedOn: opt('fitted') || 'dev03', validatedOn: opt('validated') || 'val03' } : { adopted: false };
+  let data = Object.keys(adopted).length ? { adopted: true, version: `foldcal-${TAG}-${report.date.slice(0, 10)}`, method: Object.fromEntries(Object.entries(report.models).filter(([k]) => adopted[k]).map(([k, v]) => [k, v.chosen])), models: adopted, fittedOn: opt('fitted') || 'dev03', validatedOn: opt('validated') || 'val03' } : { adopted: false };
   if (MERGE) {
-    const prev = (await import('../../src/strategy/data/fold-calibration.js?' + Date.now())).default;
+    // Prüfbefund A5: --merge führt mit der Zieldatei (--out) zusammen, nicht immer mit fold-calibration.js
+    const { pathToFileURL } = await import('node:url'); const { resolve } = await import('node:path');
+    const prev = (await import(pathToFileURL(resolve(OUT_FILE)).href + '?' + Date.now())).default;
     if (prev.adopted) data = { ...prev, method: { ...prev.method, ...(data.method || {}) }, models: { ...prev.models, ...(data.models || {}) } };
   }
   writeFileSync(OUT_FILE, `// Erzeugt von tools/calibration/fit.js am ${report.date.slice(0, 10)} – nicht von Hand ändern.\n// Angepasst auf ${opt('fitted') || 'dev03'}, validiert auf ${opt('validated') || 'val03'} (Bericht: ${REPORT_FILE}).\nexport default ${JSON.stringify(data)};\n`);
