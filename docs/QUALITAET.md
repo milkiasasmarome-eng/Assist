@@ -58,3 +58,22 @@ Strategie (20 %): Fehler der Stichprobenziehung beheben (H0a), Fold-Überschätz
 neue unberührte Gruppe. Coach (10 %): Hör- und Screenreader-Test durch den Nutzer. Vision (10 %): echte Aufnahmen der eigenen
 Oberfläche unter Windows/macOS. Gedächtnis/Muster: Erkennen des Musterendes. Eine 9,5 bleibt mit vereinfachten Modellen gegen
 synthetische Gegner nur eingeschränkt aussagekräftig.
+
+## 0.5.0-dev (28.11.2026, Matrix unverändert)
+
+| Kategorie | Gewicht | 0.4.0 | 0.5.0-dev | Begründung (Belege) |
+|---|---|---|---|---|
+| Mathematik | 15 % | 9,0 | 9,5 | H0a behoben; Stichprobe gegen exakte Enumeration mit eval7 (TV ≤ 0,007, Negativkontrolle), alle Python-Referenzen und F8 ausgeführt. |
+| Strategie | 20 % | 7,0 | 7,5 | Keine ungültige Entscheidung mehr (Reproduktion), Fold-Überschätzung im Basismodell diagnostiziert, Kandidat `pai-050` dev03/val04 bestanden. Dagegen: Mehrwert gegenüber 0.2.0 **nicht** gezeigt (test6 läuft), Kandidat dämpft die Anpassung (W1), val04 mehrfach genutzt (W4). |
+| Gegnergedächtnis | 10 % | 9,0 | 9,0 | Geprüfte Übernahme visueller Hände (nur vollständig und regelkonform, Namensraum je Trainer). Musterende weiter offen. |
+| Mustererkennung | 10 % | 8,5 | 8,5 | unverändert; Musterende (0/16) offen, Verfahren recherchiert (e-CUSUM). |
+| Machine Learning | 10 % | 8,5 | 8,5 | Register- und Validierungsprüfung (ML_PRUEFUNG_0.5); Modellwahl Ensemble/GBM weiterhin ohne vorab festgelegtes Maß. |
+| Visuelle Analyse | 10 % | 8,0 | 8,5 | JS-Erkennung im Paket, Assistent, Namen; synthetisch V1–V9/N1–N6; unabhängiger Trainer PokerTH: Karten 1,000, Stacks 1,000/0,975, fremdes Profil 100 % abgelehnt. Dagegen: Handrekonstruktion am echten Trainer nicht belegt (R4 P1 0/11, L-80), R2 durch Testgerüstfehler verbraucht (L-79). |
+| Coach und Oberfläche | 10 % | 8,0 | 8,5 | Desktop-Anwendung, Betriebsart B mit eigenem Trainer (5/5), Betriebsarten sichtbar, a11y 0 Verstöße, Assistent 15/15. Windows ungetestet. |
+| Datenbank und Sicherheit | 5 % | 8,5 | 9,0 | 1 Mio. Hände bestanden; Betriebsarten technisch durchgesetzt (Gegenproben), Netzsperre, Bildschirmfreigabe nur Offline-Seite. |
+| Performance | 5 % | 8,0 | 8,5 | Profilabruf 1,66 ms (100k) / 2,07 ms (1 Mio.). Dagegen: Spitzen-RSS 5,1 GB bei 1 Mio., Abschlusstest langsamer als geplant. |
+| Qualitätssicherung und Doku | 5 % | 9,5 | 9,5 | Kriterien vor jeder Auswertung committet, Fehlschläge append-only, vier unabhängige Prüfagenten; Prüfung vor test6 fand W1–W4 rechtzeitig (L-54 wirksam). |
+| **Gewichtet** | 100 % | **≈ 8,3** | **≈ 8,6** | 0,15·9,5 + 0,20·7,5 + 0,10·9 + 0,10·8,5 + 0,10·8,5 + 0,10·8,5 + 0,10·8,5 + 0,05·9 + 0,05·8,5 + 0,05·9,5 = 8,58 |
+
+Zwischenziel ≥ 9,0: **nicht erreicht**. Harte Kriterien: H0a jetzt erfüllt (Reproduktion); Mehrwert gegenüber 0.2.0 offen (test6);
+Windows-Test und Handrekonstruktion am unabhängigen Trainer offen.
