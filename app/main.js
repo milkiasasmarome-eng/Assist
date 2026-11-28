@@ -2,6 +2,8 @@
 // Der Coach erhält Spielsituationen ausschließlich über die Ereignis-Schnittstelle des PokerTrainers ("pai-events-v1").
 import { OpponentMemory } from '../src/memory/memory.js';
 import { IndexedDbBackend } from '../src/memory/backends/indexeddb.js';
+import { IpcProxyBackend } from '../src/memory/backends/ipc-proxy.js';
+import { migrateFromIndexedDb } from '../src/memory/idb-migration.js';
 import { MemoryBackend } from '../src/memory/backends/memory.js';
 import { fromPokerTrainerBackup } from '../src/data/adapters/pokertrainer.js';
 import { CoachSession, CHANNEL, TARGET_MS, situationKey } from '../src/coach/session.js';
@@ -181,7 +183,14 @@ function cancelSpeech() { try { if (typeof speechSynthesis !== 'undefined') spee
 async function openMemory() {
   // Sicherung vor einer Formatmigration bereithalten (Prüfbefund C-16): Download in der Ansicht „Daten“
   const onBeforeMigration = (backup) => { S.preMigrationBackup = backup; };
-  try { S.mem = await OpponentMemory.open(new IndexedDbBackend(DB_NAME), { onBeforeMigration }); S.backend = 'IndexedDB (dieser Browser)'; S.storageError = null; }
+  // Einzige Auswahlstelle des Speichers (0.5.0): Desktop-Anwendung (preload stellt paiDesktop.db bereit) ⇒ SQLite im Hauptprozess
+  // mit Übernahme einer vorhandenen IndexedDB; Browser ⇒ IndexedDB wie bisher.
+  const desktopDb = globalThis.paiDesktop && globalThis.paiDesktop.db;
+  try {
+    if (desktopDb) await openDesktopMemory(desktopDb, onBeforeMigration);
+    else { S.mem = await OpponentMemory.open(new IndexedDbBackend(DB_NAME), { onBeforeMigration }); S.backend = 'IndexedDB (dieser Browser)'; }
+    S.storageError = null;
+  }
   catch (e) {
     // Nicht still weiterarbeiten (Prüfrunde 3, H-1): Fehler sichtbar, Daten werden NICHT dauerhaft gespeichert
     S.storageError = e.message;
@@ -189,6 +198,41 @@ async function openMemory() {
     S.backend = 'nur Arbeitsspeicher – Daten gehen beim Schließen verloren';
     note(`Speicher konnte nicht geöffnet werden: ${e.message}`);
   }
+}
+/** IndexedDB dieses Profils vorhanden? (ohne sie anzulegen; ohne databases() wird angenommen, dass sie existiert) */
+async function idbExists() {
+  if (!globalThis.indexedDB) return false;
+  if (typeof indexedDB.databases !== 'function') return true;
+  return (await indexedDB.databases()).some((d) => d.name === DB_NAME);
+}
+/**
+ * Desktop: SQLite öffnen und beim ersten Start eine vorhandene IndexedDB übernehmen (Sicherung, Import, Prüfung beider Seiten,
+ * Vergleich; src/memory/idb-migration.js). Erst bei vollem Erfolg ist SQLite aktiv; sonst weiter IndexedDB (unverändert) mit
+ * sichtbarer Meldung, und der nächste Start versucht es erneut.
+ */
+async function openDesktopMemory(desktopDb, onBeforeMigration) {
+  const openIdb = () => OpponentMemory.open(new IndexedDbBackend(DB_NAME), { onBeforeMigration });
+  let sql;
+  try { sql = await OpponentMemory.open(new IpcProxyBackend((n, a) => desktopDb.call(n, a)), { onBeforeMigration }); }
+  catch (e) {
+    S.migration = { state: 'failed', stage: 'SQLite öffnen', error: e.message };
+    S.mem = await openIdb(); S.backend = 'IndexedDB (Rückfall: SQLite nicht verfügbar)';
+    note(`SQLite konnte nicht geöffnet werden (${e.message}); es wird weiter IndexedDB verwendet.`);
+    return;
+  }
+  const state = { get: () => sql.b.migrationState(), set: (v) => sql.b.setMigrationState(v) };
+  const r = await migrateFromIndexedDb({ target: sql, state, hasSource: idbExists, openSource: openIdb, saveBackup: (b) => sql.b.saveBackup(b) });
+  S.migration = { state: r.state, stage: r.stage, error: r.error, report: r.report };
+  if (r.state === 'failed') {
+    await sql.close();
+    S.mem = r.source || await openIdb();
+    S.backend = 'IndexedDB (Rückfall: Übernahme nach SQLite fehlgeschlagen)';
+    note(`Übernahme nach SQLite fehlgeschlagen (${r.stage}: ${r.error}). Es wird weiter IndexedDB verwendet; der nächste Start versucht es erneut.`);
+    return;
+  }
+  S.mem = sql;
+  S.backend = `SQLite (Desktop, Datei ${sql.b.info.file})`;
+  if (r.state === 'done') note(`Gegnergedächtnis nach SQLite übernommen: ${r.report.hands} Hände, ${r.report.profiles} Profile geprüft und gleich; IndexedDB bleibt unverändert als Rückweg.`);
 }
 /** Datenbank dieses Browsers vollständig löschen (auch wenn sie sich nicht öffnen lässt). */
 function deleteDatabase() {
@@ -309,6 +353,7 @@ VIEWS.dashboard = async () => {
   const loss = graded ? prof.reduce((a, e) => a + e.lossSum, 0) / graded : null;
   const empty = !hands && !S.session.history.length;
   return `
+  ${S.migration && S.migration.state === 'failed' ? `<div class="card alert" role="alert"><h3>Übernahme nach SQLite fehlgeschlagen</h3><p>${esc(S.migration.stage)}: ${esc(S.migration.error)}</p><p>Das Gegnergedächtnis arbeitet weiter mit der unveränderten IndexedDB; beim nächsten Start wird die Übernahme wiederholt.</p></div>` : ''}
   ${S.storageError ? `<div class="card alert" role="alert"><h3>Speicher nicht verfügbar</h3><p>Das Gegnergedächtnis dieses Browsers ließ sich nicht öffnen: ${esc(S.storageError)}. PAI arbeitet nur im Arbeitsspeicher; neue Daten gehen beim Schließen verloren.</p><p>Abhilfe unter „Datenverwaltung“: Datenbank dieses Browsers löschen und neu beginnen (vorhandene Sicherungen danach wieder einspielen).</p></div>` : ''}
   ${empty ? `<div class="card"><h3>Erste Schritte</h3><ol>
     <li>PokerTrainer öffnen: <a href="${PT_URL}" target="_blank" rel="noopener">${PT_URL}</a> (gleiche Website wie diese Seite).</li>
@@ -665,7 +710,10 @@ function versionOverview(D) {
 VIEWS.data = async () => {
   const hands = await S.mem.b.countHands();
   let est = '';
-  try { const e = await navigator.storage.estimate(); est = `${num(e.usage / 1048576, 1)} MB von ${num(e.quota / 1048576, 0)} MB`; } catch { est = 'unbekannt'; }
+  try {
+    if (S.mem.b.kind === 'sqlite-desktop') { const i = await S.mem.b.stats(); est = `${num((i.bytes + i.walBytes) / 1048576, 1)} MB (SQLite-Datei)`; }
+    else { const e = await navigator.storage.estimate(); est = `${num(e.usage / 1048576, 1)} MB von ${num(e.quota / 1048576, 0)} MB`; }
+  } catch { est = 'unbekannt'; }
   return `<div class="grid">
     <div class="card"><h3>Speicher</h3>${S.storageError ? `<p class="g2" role="alert">Fehler beim Öffnen: ${esc(S.storageError)}</p>` : ''}<p>${esc(S.backend)}</p><p>${hands} Hände · belegt ${esc(est)}</p><p class="note">Speicherversion ${SCHEMA.store}, Handformat ${esc(SCHEMA.hand)}. Rohdaten sind unveränderlich; Profile werden daraus berechnet.</p></div>
     <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung <input type="file" accept=".json" data-action="import-pt"></label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p>
@@ -678,6 +726,17 @@ VIEWS.data = async () => {
     <div class="card"><h3>Löschen</h3><div class="row"><button class="danger" data-action="wipe">Datenbank dieses Browsers löschen …</button></div><p class="note">Einzelne Spieler: Ansicht „Gegnergedächtnis“. Heruntergeladene Sicherungen bleiben davon unberührt.</p></div>
   </div>${await dbDiagnosis(hands, est)}<div class="card mt"><h3>Protokoll</h3><pre class="log">${esc(S.log.join('\n')) || '–'}</pre></div>`;
 };
+
+/** Zustand der Übernahme IndexedDB → SQLite in Worten (nur gespeicherte bzw. gemessene Werte). */
+function migrationText(m) {
+  if (m.state === 'failed') return `fehlgeschlagen (${m.stage}: ${m.error}) – IndexedDB in Gebrauch, erneuter Versuch beim nächsten Start`;
+  if (m.state === 'none') return 'nicht nötig (keine IndexedDB-Daten)';
+  const r = m.report || {};
+  if (r.state === 'wiped') return 'Daten gelöscht – keine erneute Übernahme';
+  if (r.state === 'none') return `nicht nötig (${r.reason || 'keine IndexedDB-Daten'})`;
+  if (r.state === 'done') return `${m.state === 'done' ? 'in dieser Sitzung' : 'am'} ${dt(r.at)}: ${r.hands} Hände, ${r.profiles} Profile, ${r.hypotheses} Hypothesen geprüft und gleich (größte relative Abweichung ${r.maxRelDiff}); IndexedDB unverändert als Rückweg; Sicherung ${r.backup && r.backup.file ? r.backup.file : '–'}`;
+  return m.state;
+}
 
 /** Datenbankdiagnose: Formate, Zählwerte, Zustand, letzte Prüfungen – nur gemessene bzw. gespeicherte Werte. */
 async function dbDiagnosis(hands, est) {
@@ -699,6 +758,7 @@ async function dbDiagnosis(hands, est) {
     ['Schreibzähler (generation)', String(S.mem.generation ?? '–')],
     ['Beim Lesen übersprungene beschädigte Datensätze', String(S.mem.corrupt ? S.mem.corrupt.size : 0)],
     ['Sicherung vor einer Formatumstellung', S.preMigrationBackup ? 'vorhanden (herunterladbar)' : 'keine Umstellung in dieser Sitzung'],
+    ...(S.migration ? [['Übernahme IndexedDB → SQLite (Desktop)', migrationText(S.migration)]] : []),
     ['Letzte Prüfung in dieser Sitzung', S.lastVerify ? `${dt(S.lastVerify.at)}: ${S.lastVerify.ok ? 'in Ordnung' : 'Abweichungen'} (${S.lastVerify.kind})` : 'noch nicht geprüft'],
   ];
   return `<div class="card mt"><h3>Datenbankdiagnose (Module D/I)</h3><div class="tablewrap"><table class="kv"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
@@ -812,6 +872,10 @@ async function onAction(el) {
     else if (act === 'verify-sample') { const r = await S.mem.verifySample({ every: 5 }); const text = r.ok ? `Stichprobe in Ordnung: ${r.sampled} von ${r.profiles} Profilen (Versatz ${r.offset}) aus ${r.hands} Händen neu berechnet und gleich.` : `Stichprobe mit Abweichungen: ${r.mismatches.length} Profile, ${r.indexErrors.length} Indexfehler, ${r.corrupt.length} beschädigte Hände.`; S.lastVerify = { at: Date.now(), ok: r.ok, kind: 'Stichprobe', text }; $('verifyOut').textContent = text; }
     else if (act === 'wipe') {
       if (!confirm('Alle PAI-Daten in diesem Browser löschen (Gegnergedächtnis, Coach-Verlauf, Einstellungen)? Vorher eine Sicherung herunterladen. Nicht rückgängig zu machen.')) return;
+      if (S.mem.b.kind === 'sqlite-desktop') { // SQLite leeren, Sicherungsdatei der Übernahme entfernen, keine erneute Übernahme
+        await S.mem.clearAll(); await S.mem.b.compact(); await S.mem.b.removeBackups();
+        await S.mem.b.setMigrationState({ state: 'wiped', at: Date.now() });
+      }
       try { await S.mem.close(); } catch { /* bereits geschlossen */ }
       await deleteDatabase(); try { localStorage.removeItem('pai-settings'); localStorage.removeItem(OVERLAY_KEY); } catch { /* egal */ } location.reload();
     } else if (act === 'db-log') { S.dbLog = await S.mem.b.getLog(10); render();

@@ -1,8 +1,11 @@
 // Rauchtest der gebauten Desktop-Anwendung (Linux-Build desselben Codes; Windows-Start nur auf Windows prüfbar).
 // Prüft: Start ohne Browser, Oberfläche geladen, Worker/IndexedDB aktiv, Netzsperre wirksam (Negativkontrolle), Neustart
 // behält Nutzerdaten, Daten im userData-Verzeichnis statt im Programmordner.
+// 0.5.0: Gegnergedächtnis in SQLite (Hauptprozess) – Datei in userData, Daten über Neustart erhalten, schmale Brücke (nur
+// zugelassene Methoden, nur Hauptseite), Übernahme einer vorhandenen IndexedDB (mit Sicherung und Prüfung) und Wiederholung nach
+// einem Prozessabbruch während der Übernahme.
 import { _electron as electron } from 'playwright-core';
-import { mkdtempSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, existsSync, readdirSync, rmSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { writeFileSync } from 'node:fs';
@@ -11,6 +14,8 @@ import { encodePng } from '../vision/png.js';
 import { Rng } from '../../src/core/rng.js';
 import { newRecording, addFrame, finishRecording } from '../../src/vision/recording.js';
 import { exportLayout } from '../../src/vision/layout.js';
+import { generate } from '../../src/sim/generate.js';
+import { publicView } from '../../src/data/hand.js';
 
 const exe = process.argv[2];
 const userData = mkdtempSync(join(tmpdir(), 'pai-desktop-'));
@@ -18,8 +23,8 @@ const results = [];
 const pageErrors = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); };
 
-async function launch() {
-  const app = await electron.launch({ executablePath: exe, args: ['--no-sandbox', '--ozone-platform=headless', `--user-data-dir=${userData}`] });
+async function launch(dir = userData) {
+  const app = await electron.launch({ executablePath: exe, args: ['--no-sandbox', '--ozone-platform=headless', `--user-data-dir=${dir}`] });
   const win = await app.firstWindow();
   win.on('pageerror', (e) => pageErrors.push(String(e)));
   win.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) pageErrors.push(m.text()); });
@@ -77,8 +82,81 @@ await app.close();
 ({ app, win } = await launch());
 const kept = await win.evaluate(() => new Promise((res) => { const r = indexedDB.open('pai-smoke', 1); r.onsuccess = () => { const g = r.result.transaction('s').objectStore('s').get('k'); g.onsuccess = () => res(g.result); g.onerror = () => res(null); }; r.onerror = () => res(null); }));
 check('T8 Nutzerdaten überdauern Neustart', kept === 'wert', String(kept));
+// ---- 0.5.0: SQLite-Gedächtnis
+const smokeHands = (seed, n) => generate({ seed, players: [...Array(8)].map((_, i) => ({ id: `d${i}`, type: ['tag', 'lag'][i % 2] })), hands: n, sessionHands: 20, rotate: true }).hands.map(publicView);
+const waitMem = (w) => w.waitForFunction(() => window.__pai && window.__pai.mem && window.__pai.backend !== '–', null, { timeout: 120000 });
+await waitMem(win);
+const st1 = await win.evaluate(() => ({ backend: window.__pai.backend, kind: window.__pai.mem.b.kind, mig: window.__pai.migration && window.__pai.migration.state }));
+check('T15 Gegnergedächtnis in SQLite (Hauptprozess), Datei in userData', st1.kind === 'sqlite-desktop' && /^SQLite/.test(st1.backend) && existsSync(join(userData, 'pai-gedaechtnis.sqlite')), `${st1.backend} · Übernahme ${st1.mig}`);
+const put = await win.evaluate(async (hs) => { const m = window.__pai.mem; const r = await m.ingest(hs); const p = await m.rawProfile('sim/d1'); return { added: r.added, n: await m.b.countHands(), p: JSON.stringify(p) }; }, smokeHands('smoke-sql', 300));
+const bridge = await win.evaluate(async () => { const out = []; for (const [n, a] of [['exec', ['DROP TABLE hands']], ['_backupFile', ['x']], ['getMeta', ['../../x']], ['getMeta', 'kein Array']]) { try { const r = await window.paiDesktop.db.call(n, a); out.push(`${n}: ${r && r.ok === false ? 'abgelehnt' : 'angenommen'}`); } catch (e) { out.push(`${n}: abgelehnt`); } } return { out, keys: Object.keys(window.paiDesktop), dbKeys: Object.keys(window.paiDesktop.db), node: typeof require !== 'undefined' }; });
+check('T16 Brücke: nur db.call, unzulässige Methoden und Argumente abgewiesen', bridge.keys.join() === 'db' && bridge.dbKeys.join() === 'call' && bridge.out.every((x) => x.endsWith('abgelehnt')) && !bridge.node, bridge.out.join('; '));
 await app.close();
-check('T9 Daten im userData-Verzeichnis', existsSync(join(userData, 'IndexedDB')), 'IndexedDB vorhanden');
+({ app, win } = await launch());
+await waitMem(win);
+const again = await win.evaluate(async () => { const m = window.__pai.mem; const v = await m.verify(); return { n: await m.b.countHands(), p: JSON.stringify(await m.rawProfile('sim/d1')), ok: v.ok, storage: v.storage && v.storage.ok, kind: m.b.kind }; });
+check('T17 SQLite-Daten überdauern Neustart (Hände, Profil zeichengleich, Prüfung in Ordnung)', put.added === 300 && again.kind === 'sqlite-desktop' && again.n === put.n && again.p === put.p && again.ok && again.storage, `${again.n} Hände, verify ${again.ok}`);
+const offlineBridge = await (async () => { await win.goto('app://pai/app/offline.html'); await win.waitForLoadState('domcontentloaded'); return win.evaluate(() => typeof window.paiDesktop); })();
+check('T18 Offline-Seite ohne Datenbankbrücke', offlineBridge === 'undefined', offlineBridge);
+await app.close();
+check('T9 Daten im userData-Verzeichnis', existsSync(join(userData, 'IndexedDB')) && existsSync(join(userData, 'pai-gedaechtnis.sqlite')), 'IndexedDB und SQLite-Datei vorhanden');
+check('T9b keine Datenbank im Programmordner', !readdirSync(join(exe, '..')).some((f) => /\.sqlite|pai-sicherung/.test(f)));
+
+// ---- Übernahme aus einer vorhandenen IndexedDB (Stand einer Desktop-Fassung ohne SQLite)
+// Vorbereitung: IndexedDB „pai-memory“ im Format 3 mit dem Code der Oberfläche anlegen; danach Zustand und Datei von SQLite entfernen,
+// sodass der nächste Start wie nach einer Aktualisierung von einer IndexedDB-Fassung aussieht.
+async function prepareIdb(dir, n, seed) {
+  const a = await launch(dir);
+  await waitMem(a.win);
+  const info = await a.win.evaluate(async ({ hs }) => {
+    const { OpponentMemory } = await import('../src/memory/memory.js');
+    const { IndexedDbBackend } = await import('../src/memory/backends/indexeddb.js');
+    const m = await OpponentMemory.open(new IndexedDbBackend('pai-memory'));
+    await m.ingest(hs.slice(0, hs.length / 2)); await m.ingest(hs.slice(hs.length / 2));
+    await m.b.putHypotheses([{ id: 'smoke-h1', player: 'sim/d2', status: 'offen' }]);
+    const out = { n: await m.b.countHands(), sv: await m.b.getMeta('storeVersion'), p: JSON.stringify(await m.rawProfile('sim/d3')) };
+    await m.close();
+    return out;
+  }, { hs: smokeHands(seed, n) });
+  await a.app.close();
+  for (const f of readdirSync(dir)) if (f.startsWith('pai-gedaechtnis') || f.startsWith('pai-sicherung')) rmSync(join(dir, f), { force: true });
+  return info;
+}
+const migDir = mkdtempSync(join(tmpdir(), 'pai-desktop-mig-'));
+const before = await prepareIdb(migDir, 600, 'smoke-mig');
+({ app, win } = await launch(migDir));
+await waitMem(win);
+const mig = await win.evaluate(async () => { const S = window.__pai; const m = S.mem; return { kind: m.b.kind, state: S.migration && S.migration.state, error: S.migration && S.migration.error, report: S.migration && S.migration.report, n: await m.b.countHands(), hyp: (await m.b.allHypotheses()).length, p: JSON.stringify(await m.rawProfile('sim/d3')), ok: (await m.verify()).ok }; });
+const idbAfter = await win.evaluate(async () => { const { OpponentMemory } = await import('../src/memory/memory.js'); const { IndexedDbBackend } = await import('../src/memory/backends/indexeddb.js'); const m = await OpponentMemory.open(new IndexedDbBackend('pai-memory')); const n = await m.b.countHands(); await m.close(); return n; });
+const bakFile = join(migDir, 'pai-sicherung-indexeddb-vor-sqlite.json');
+const bak = existsSync(bakFile) ? JSON.parse(readFileSync(bakFile, 'utf8')) : null;
+check('T19 Übernahme IndexedDB → SQLite beim ersten Start: Sicherung in userData, beide Seiten geprüft, Profile gleich, IndexedDB unverändert',
+  before.sv === 3 && mig.kind === 'sqlite-desktop' && mig.state === 'done' && mig.n === before.n && mig.hyp === 1 && mig.ok && mig.p === before.p && idbAfter === before.n && bak && bak.payload.hands.length === before.n,
+  `${mig.state}${mig.error ? `: ${mig.error}` : ''} · ${mig.n}/${before.n} Hände · Sicherung ${bak ? bak.payload.hands.length : 'fehlt'} · IndexedDB danach ${idbAfter} · größte rel. Abweichung ${mig.report && mig.report.maxRelDiff}`);
+await app.close();
+({ app, win } = await launch(migDir));
+await waitMem(win);
+const mig2 = await win.evaluate(async () => ({ state: window.__pai.migration.state, n: await window.__pai.mem.b.countHands(), kind: window.__pai.mem.b.kind }));
+check('T20 zweiter Start: keine erneute Übernahme, SQLite aktiv', mig2.state === 'already' && mig2.kind === 'sqlite-desktop' && mig2.n === before.n, JSON.stringify(mig2));
+await app.close();
+
+// ---- Prozessabbruch während der Übernahme (SIGKILL des Hauptprozesses), danach sauberer Neustart
+const killDir = mkdtempSync(join(tmpdir(), 'pai-desktop-kill-'));
+const kbefore = await prepareIdb(killDir, 2000, 'smoke-kill');
+({ app, win } = await launch(killDir));
+await win.waitForFunction(() => window.__pai === undefined || window.__pai.backend === '–', null, { timeout: 30000 }).catch(() => {});
+await new Promise((r) => setTimeout(r, 1500)); // Übernahme läuft (Sicherung, Prüfung, Import)
+const stateFile = join(killDir, 'pai-gedaechtnis.uebernahme.json');
+const doneBeforeKill = existsSync(stateFile);
+app.process().kill('SIGKILL');
+await new Promise((r) => setTimeout(r, 1000));
+const afterKill = { state: existsSync(stateFile), tmp: readdirSync(killDir).filter((f) => f.endsWith('.tmp')).length, backup: existsSync(join(killDir, 'pai-sicherung-indexeddb-vor-sqlite.json')), sqlite: existsSync(join(killDir, 'pai-gedaechtnis.sqlite')) };
+({ app, win } = await launch(killDir));
+await waitMem(win);
+const k2 = await win.evaluate(async () => ({ state: window.__pai.migration.state, error: window.__pai.migration.error, n: await window.__pai.mem.b.countHands(), kind: window.__pai.mem.b.kind, ok: (await window.__pai.mem.verify()).ok }));
+check('T21 Abbruch (SIGKILL) während der Übernahme: nächster Start übernimmt vollständig und geprüft', !doneBeforeKill && !afterKill.state && k2.state === 'done' && k2.kind === 'sqlite-desktop' && k2.n === kbefore.n && k2.ok,
+  `Abbruch vor Abschluss: ${!doneBeforeKill} · Kennzeichen nach Abbruch: ${afterKill.state} · liegengebliebene .tmp: ${afterKill.tmp} · Sicherung schon gespeichert: ${afterKill.backup} · SQLite-Datei: ${afterKill.sqlite} · danach ${k2.state}${k2.error ? `: ${k2.error}` : ''}, ${k2.n}/${kbefore.n} Hände`);
+await app.close();
 const relevant = pageErrors.filter((e) => !/example\.org|ERR_BLOCKED_BY_CLIENT|etc\/passwd/.test(e));
 check('T10 keine Skriptfehler beim Start (außer der absichtlich blockierten Anfrage)', relevant.length === 0, relevant.slice(0, 3).join(' | '));
 const pass = results.filter((r) => r.ok).length;

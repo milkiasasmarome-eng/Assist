@@ -2,13 +2,18 @@
 // (gleiche Herkunft für ES-Module, Worker und IndexedDB), ohne Browser, ohne Internet.
 // Schutz: kein Node im Renderer, Sandbox, Kontextisolation; alle Anfragen außer app:// und devtools:// werden abgewiesen;
 // Berechtigungen (Kamera, Mikrofon, Benachrichtigungen …) werden verweigert; Bildschirmfreigabe nur für die Offline-Seite nach
-// sichtbarer Quellwahl im Dialog (Modul 06, Betriebsart A). Nutzerdaten (IndexedDB, Einstellungen) liegen in app.getPath('userData'),
-// getrennt von den Programmdateien.
+// sichtbarer Quellwahl im Dialog (Modul 06, Betriebsart A). Nutzerdaten (SQLite-Gedächtnis, IndexedDB, Einstellungen) liegen in
+// app.getPath('userData'), getrennt von den Programmdateien.
+// Gegnergedächtnis (0.5.0): SqliteBackend im Hauptprozess (node:sqlite), Datei fest in userData; die Oberfläche erreicht ihn nur über
+// preload.cjs (window.paiDesktop.db.call) und den Kanal 'pai:db' – nur von app://pai/app/index.html im Hauptrahmen, jeder Aufruf
+// geprüft (src/memory/backends/ipc-api.js). Offene Schreibabschnitte eines Fensters werden beim Neuladen, Absturz oder Schließen
+// zurückgerollt.
 'use strict';
-const { app, BrowserWindow, protocol, session, Menu, shell, desktopCapturer, dialog } = require('electron');
+const { app, BrowserWindow, protocol, session, Menu, shell, desktopCapturer, dialog, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
+const { pathToFileURL } = require('node:url');
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8' };
 
@@ -17,6 +22,30 @@ const ALLOWED_PREFIX = 'app://pai/';
 // Nur die Offline-Seite (Betriebsart A) darf eine Bildschirmfreigabe anfordern; der Coach (Betriebsart B) nie.
 const CAPTURE_PAGE = 'app://pai/app/offline.html';
 const fromCapturePage = (url) => typeof url === 'string' && url.split('#')[0].split('?')[0] === CAPTURE_PAGE;
+const DB_PAGE = 'app://pai/app/index.html';
+const DB_CHANNEL = 'pai:db';
+
+// Datenbankdienst: erst beim ersten Aufruf geladen (ES-Modul aus dem Paket); Fehler (z. B. node:sqlite fehlt) gehen als Meldung an
+// die Oberfläche, die dann bei IndexedDB bleibt.
+let dbService = null, dbReady = null;
+async function db() {
+  if (!dbService) {
+    dbService = import(pathToFileURL(path.join(ROOT, 'src', 'memory', 'backends', 'ipc-server.js')).href)
+      .then((m) => { dbReady = m.createDbService({ dir: app.getPath('userData') }); return dbReady; })
+      .catch((e) => { dbService = null; throw e; });
+  }
+  return dbService;
+}
+function trustedDbSender(e) {
+  const f = e.senderFrame;
+  return !!f && f === e.sender.mainFrame && typeof f.url === 'string' && f.url.split('#')[0].split('?')[0] === DB_PAGE;
+}
+ipcMain.handle(DB_CHANNEL, async (e, name, args) => {
+  if (!trustedDbSender(e)) return { ok: false, error: { name: 'Error', message: 'Absender für das Gegnergedächtnis nicht zugelassen' } };
+  try { return await (await db()).handle(e.sender.id, name, args); }
+  catch (err) { return { ok: false, error: { name: 'Error', message: `SQLite nicht verfügbar: ${String(err && err.message || err).slice(0, 500)}` } }; }
+});
+function abortDbOwner(id) { if (dbService) dbService.then((s) => s.abortOwner(id)).catch(() => {}); }
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false, stream: true } },
@@ -81,8 +110,17 @@ function resolveInside(urlStr) {
 function createWindow() {
   const win = new BrowserWindow({
     width: 1400, height: 900, title: 'Poker-Trainingsanalyse',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.cjs') },
   });
+  // Offene Schreibabschnitte dieses Fensters zurückrollen, sobald seine Seite wechselt, neu lädt, abstürzt oder geschlossen wird
+  const wcId = win.webContents.id;
+  win.webContents.on('did-start-navigation', (ev, _url, isInPlace, isMainFrame) => {
+    const main = ev && typeof ev.isMainFrame === 'boolean' ? ev.isMainFrame : isMainFrame;
+    const same = ev && typeof ev.isSameDocument === 'boolean' ? ev.isSameDocument : isInPlace;
+    if (main && !same) abortDbOwner(wcId);
+  });
+  win.webContents.on('render-process-gone', () => abortDbOwner(wcId));
+  win.webContents.on('destroyed', () => abortDbOwner(wcId));
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ALLOWED_PREFIX)) e.preventDefault(); });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadURL(`${ALLOWED_PREFIX}app/index.html`);
@@ -133,3 +171,5 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+// Datenbank beim Beenden synchron schließen: offene Schreibabschnitte rollt SQLite beim Schließen der Verbindung zurück
+app.on('will-quit', () => { if (dbReady) dbReady.closeSync(); });

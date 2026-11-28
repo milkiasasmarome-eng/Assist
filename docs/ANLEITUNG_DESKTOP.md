@@ -11,6 +11,11 @@ Windows 10/11 64 Bit, ≈ 500 MB freier Speicher, 4 GB RAM. Keine Installation, 
 2. Prüfsumme vergleichen: `certutil -hashfile Poker-Trainingsanalyse-win32-x64.zip SHA256` = Wert in `…zip.sha256`.
 3. `Poker-Trainingsanalyse.exe` starten. Das Paket ist unsigniert: SmartScreen „Weitere Informationen → Trotzdem ausführen“.
 4. Nutzerdaten liegen getrennt unter `%APPDATA%\Poker-Trainingsanalyse` (Menü Hilfe → Datenordner).
+5. Gegnergedächtnis (ab 0.5.0): SQLite-Datei `pai-gedaechtnis.sqlite` im Datenordner. Beim ersten Start mit dieser Fassung wird ein
+   vorhandenes Gedächtnis aus der IndexedDB übernommen: Sicherung `pai-sicherung-indexeddb-vor-sqlite.json` im Datenordner, Import,
+   Prüfung beider Seiten und Vergleich (Datenverwaltung → Datenbankdiagnose, Zeile „Übernahme“). Erst danach wird SQLite benutzt; die
+   IndexedDB bleibt unverändert erhalten. Schlägt ein Schritt fehl, arbeitet das Programm mit der IndexedDB weiter (rote Meldung auf
+   der Startseite) und versucht die Übernahme beim nächsten Start erneut.
 
 ## Betriebsarten
 - **B – Echtzeit mit dem eigenen PokerTrainer:** Kopfzeile „Betriebsart B“ einschalten. Ereignisse nur über die Trainer-Schnittstelle.
@@ -25,7 +30,9 @@ Windows 10/11 64 Bit, ≈ 500 MB freier Speicher, 4 GB RAM. Keine Installation, 
 - Layoutprofile: „Profil exportieren“ / „Profil laden“ (Prüfung beim Import, manipulierte Profile werden abgelehnt).
 - Aufzeichnungen: „Aufzeichnung speichern“ (mit SHA-256; veränderte Dateien werden beim Laden abgelehnt).
 - Vollständig: Programm schließen, Ordner `%APPDATA%\Poker-Trainingsanalyse` kopieren; zum Wiederherstellen zurückkopieren.
-- Rückweg zur Vorversion: ältere ZIP entpacken und starten (Speicherformat 3 unverändert).
+- Rückweg zur Vorversion: ältere ZIP entpacken und starten (Speicherformat 3 unverändert). Eine Vorversion ohne SQLite liest die
+  unverändert erhaltene IndexedDB, also den Stand **vor** der Übernahme; danach in SQLite gespeicherte Hände sind dort nicht enthalten
+  (vorher „Sicherung herunterladen“ und in der Vorversion importieren).
 
 ## Build (reproduzierbar, kostenlos)
 Voraussetzung: Node.js 22, Git, Internetzugang nur für den Download von Electron beim Build.
