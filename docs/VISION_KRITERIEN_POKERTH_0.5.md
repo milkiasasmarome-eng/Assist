@@ -37,3 +37,14 @@ Ergebnisse werden unverändert berichtet; Fehlschläge append-only unten ergänz
 - Aufzeichnung R1 (17:48–17:56, 414 Bilder, 9 Hände, Skriptfehler: altes Fenster lief weiter) dient **nur der Entwicklung**
   (Bereiche, Farbreihenfolge der Kodierung, Fehlersuche). Bewertet wird ausschließlich eine neue, längere Aufzeichnung R2 mit
   unverändertem Ablauf; Kalibrierung nur an den ersten 4 Händen von R2, Auswertung an allen übrigen Händen von R2.
+
+## Klarstellung vor der Auswertung von R2 (28.11.2026; R2 aufgezeichnet, noch nicht erkannt oder ausgewertet)
+
+- **Zuordnung Bild → Hand:** PokerTH schreibt Hand und Aktionen gemeinsam am Handende (Zähler in `logstate.txt` je Bild). Bild mit
+  Zählerstand c gehört zu Hand c + 1. Bilder bis 2 s vor oder nach einem Zählerwechsel gehen nicht in P3/P4 ein (Schreibzeitpunkt).
+- **Kalibrierung:** zuerst Hände 1–4; fehlen danach Ränge, Farben oder Ziffern, werden weitere Hände in Reihenfolge hinzugenommen, bis
+  das Profil vollständig ist (wie ein Nutzer nachkalibrieren würde). Ausgewertet werden nur die Hände danach.
+  Kartenbeschriftung: Board-Platz i zeigt Protokollkarte i (sobald eine Vorderseite sichtbar ist); eigene Karten nur bei Aufdeckung.
+  Ziffern: nur Stacks von Sitzen, deren Stack in der Hand unverändert bleibt (kein Blind, nur Check/Fold) – Sollwert = Protokollkasse.
+- **P4** wird entsprechend an genau diesen Sitzen gemessen (alle zugeordneten Bilder der Hand, ohne Grenzbilder), Sollwert =
+  Protokollkasse; „erste stabile Bild“ entfällt, weil der Stack dort über die ganze Hand gilt.
