@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28T18:49:05.407Z",
+ "date": "2026-11-28T19:33:24.155Z",
  "passed": 61,
  "total": 61,
  "checks": [
@@ -11,12 +11,12 @@
   {
    "name": "Beispielsituation berechnet",
    "ok": true,
-   "info": "{\"status\":\"angezeigt\",\"ms\":186.60000000149012,\"best\":\"Fold\"}"
+   "info": "{\"status\":\"angezeigt\",\"ms\":214.09999999962747,\"best\":\"Raise auf 2,5 BB\"}"
   },
   {
    "name": "Latenz ≤ 2 s",
    "ok": true,
-   "info": "187 ms"
+   "info": "214 ms"
   },
   {
    "name": "ML-Fold-Schätzung standardmäßig aktiv und geladen (konfiguriertes Modell, aus gespeicherten Händen aufgebaut)",
@@ -36,7 +36,7 @@
   {
    "name": "Schnittstellen-Latenz p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 42 ms, max 62 ms"
+   "info": "Median 61 ms, max 101 ms"
   },
   {
    "name": "Nach der Aktion keine „Empfehlung“ mehr für die alte Situation",
@@ -156,7 +156,7 @@
   {
    "name": "Import Trainer-Sicherung",
    "ok": true,
-   "info": "18:47:56 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
+   "info": "19:32:15 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
   },
   {
    "name": "Import Handhistorie ohne Bestätigung abgelehnt",
@@ -166,7 +166,7 @@
   {
    "name": "Import Handhistorie pseudonymisiert",
    "ok": true,
-   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme c67957ce2aab"
+   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 429aced90c92"
   },
   {
    "name": "Integritätsprüfung",
@@ -176,7 +176,7 @@
   {
    "name": "Stichprobenprüfung",
    "ok": true,
-   "info": "Stichprobe in Ordnung: 4 von 17 Profilen (Versatz 1) aus 285 Händen neu berechnet und gleich."
+   "info": "Stichprobe in Ordnung: 3 von 17 Profilen (Versatz 3) aus 180 Händen neu berechnet und gleich."
   },
   {
    "name": "Nachanalyse",
@@ -211,7 +211,7 @@
   {
    "name": "Coach-Karte: Unsicherheit in Alltagssprache (Intervall in Worten, Stichprobengröße, Datenbasis)",
    "ok": true,
-   "info": "Equity: wahrscheinlich zwischen 68 % und 73 % (Simulation mit 1500 Stichproben gegen 1 Gegner, 95 %)."
+   "info": "Equity: wahrscheinlich zwischen 42 % und 47 % (Simulation mit 1500 Stichproben gegen 1 Gegner, 95 %)."
   },
   {
    "name": "Modelle: Standard und Rückfall nebeneinander, aktives ML-Modell mit Zustand, Version und Quelle",

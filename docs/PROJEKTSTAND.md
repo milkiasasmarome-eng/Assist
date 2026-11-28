@@ -143,3 +143,26 @@ SHA-256 `8cae9e1dcbd65c4ccc573f29943154c5e91bde738fc8f4512a43c7382e3fbd80`.
 Desktop-Anwendung; 1 Mio. Hände nach der Änderung ohne Heap-Grenze.
 
 **Nächster konkreter Schritt:** unverändert Windows-FAT W1–W6 und A2 durch den Nutzer (jetzt mit SQLite und Übernahme).
+
+---
+
+## Nachtrag 28.11.2026 (3) – Fortsetzungsauftrag nach statischer Paketprüfung
+
+**Erledigt (aus ausgeführten Tests):**
+- **Betriebsart B in der Desktop-Anwendung:** eigener Trainer (Build mit `pai-events-v1`, z. B. 2.1 db0e80f) unter `app://pai/trainer/`;
+  5/5. PokerTrainer 2.3.0 enthält die Schnittstelle nicht (geprüft am Repository). Integrationstest Trainer↔PAI 15/15.
+- **Modul 06/07:** grafischer Kalibrierungsassistent (Maus und Tastatur, 15/15), Spielernamen (synthetisch N1–N6 im 2. Lauf), Trennung
+  Tatsachen/Ableitungen, Vollständigkeit je Aspekt, geprüfte Gedächtnis-Übernahme (nur vollständig und regelkonform, Namensraum je
+  Trainer), Zuschauermodus. tesseract.js gemessen und verworfen (5–12 % gegen 100 %).
+- **Unabhängiger Trainer PokerTH 1.1.2** (lokale Bot-Partien, Protokoll nur als Referenz): R2 nicht bestanden (Fehler im Testgerüst,
+  L-79); R4: Karten 1,000, Stacks 1,000/0,975, fremdes Profil 100 % abgelehnt – Handrekonstruktion 0/11 (L-80, danach Zuschauermodus).
+- **Fold-Überschätzung:** Ursache im Basismodell vor dem River (+0,135); Kandidat `pai-050` (vorhandener Kalibrator) dev03 −0,009,
+  val04 −0,002 und +11,5 [−14,1; 37,1] BB/100. Unabhängige Prüfung fand W1–W4 (Kalibrator dämpft auch die Anpassung; Plan unvollständig;
+  Fallzahl zu optimistisch; val04 mehrfach genutzt) – Plan vor test6 berichtigt. **Abschlusstest test6 läuft** (376 Tische je Variante,
+  eingefrorener Arbeitsbaum 36436c5, Blöcke unter `scratchpad/test6wt/tests/results/v05/test6/blocks`, Warteschlange `t6queue.sh`
+  fortsetzbar); Standard bleibt `pai-040` bis zur Entscheidung.
+- **Desktop-Datenbank SQLite** (Agent): IPC-Brücke, Übernahme aus IndexedDB, Rauchtest 23/23, SIGKILL 10/10; Spitzen-RSS 1 Mio. 1,45 GB.
+- Tests: `npm run check` 351/351, E2E 61/61, a11y 0 Verstöße (71 Prüfungen), Desktop 23/23 und 5/5 (Linux-Build). Qualität ≈ 8,6.
+
+**Nächster konkreter Schritt:** test6 auswerten (Plan KALIBRIERUNG_0.5.md); neue PokerTH-Bewertungsaufnahme mit Zuschauermodus nach vorab
+festgelegten Regeln; Aktionsbeschriftungen kalibrierbar machen (AW-12); Windows-FAT durch den Nutzer.
