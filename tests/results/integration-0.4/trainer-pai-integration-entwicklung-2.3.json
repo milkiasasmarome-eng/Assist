@@ -1,0 +1,81 @@
+{
+ "date": "2026-11-27T23:33:50.912Z",
+ "pokertrainer": "2.3.0",
+ "pai": "0.3.0-dev",
+ "paiRoot": "integration",
+ "results": [
+  {
+   "name": "Ereignisstrom: Schema, Prüfsumme, nur beobachtbare Informationen",
+   "ok": true,
+   "detail": "ok, 183 Ereignisse aus 59 Händen"
+  },
+  {
+   "name": "Ereignisstrom: keine später aufgedeckten Gegnerkarten und keine künftigen Boardkarten im Entscheidungsabschnitt",
+   "ok": true,
+   "detail": "0 Funde"
+  },
+  {
+   "name": "Ereignisstrom: Prüfung lehnt verdeckte Karten im beobachteten Zustand ab",
+   "ok": true,
+   "detail": "Hand 1, Ereignis 1: verdeckte Karten im beobachteten Zustand"
+  },
+  {
+   "name": "Empfehlungskanäle getrennt: Trainer füllt nur „pokertrainer-coach“, Kanal „pai“ bleibt leer",
+   "ok": true
+  },
+  {
+   "name": "Versionsprüfung: PAI 0.3.0-dev liest Sicherungen des Trainers (Format 3)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "PAI-Adapter und PAI-Validator akzeptieren die Hand-Datensätze des Trainers",
+   "ok": true,
+   "detail": "60 von 60 Händen, 0 Fehler"
+  },
+  {
+   "name": "Unabhängigkeit: PAI übernimmt keine Coach-Bewertungen des Trainers",
+   "ok": true
+  },
+  {
+   "name": "Kennzahlen VPIP/PFR: PAI und Trainer zählen auf denselben Händen gleich (unabhängige Implementierungen)",
+   "ok": true,
+   "detail": "12 Vergleiche, 0 Abweichungen"
+  },
+  {
+   "name": "Equity: PAI und Trainer stimmen auf denselben Spots überein (Abweichung ≤ 0,01)",
+   "ok": true,
+   "detail": "25 Spots, größte Abweichung 0.0059"
+  },
+  {
+   "name": "Reproduzierbarkeit: gleiche Seeds ergeben denselben Ereignisstrom",
+   "ok": false,
+   "detail": "d0dfe809 / 7f5fd29e"
+  },
+  {
+   "name": "Fehlerbehandlung: veränderter Ereignisstrom wird mit Meldung abgelehnt",
+   "ok": true,
+   "detail": "Prüfsumme stimmt nicht"
+  },
+  {
+   "name": "Fehlerbehandlung: PAI lehnt unbekannte Sicherungsversion 4 mit Meldung ab",
+   "ok": true,
+   "detail": "Nicht unterstützte Version 4 (unterstützt: 2, 3)"
+  },
+  {
+   "name": "Datenintegrität: Aktionen und Board je Hand vollständig übernommen",
+   "ok": true,
+   "detail": "0 Abweichungen in 60 Händen"
+  },
+  {
+   "name": "Keine Datenleckage: PAI erhält fremde Karten nur aus aufgedeckten Blättern",
+   "ok": true,
+   "detail": "0 Funde"
+  },
+  {
+   "name": "Nach Änderungsauftrag (Kopie von PAI): Format 3 wird gelesen, unbekannte Versionen weiter abgelehnt",
+   "ok": false,
+   "detail": "Stelle für den Änderungsauftrag nicht gefunden (PAI geändert?)"
+  }
+ ]
+}

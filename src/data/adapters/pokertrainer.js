@@ -1,12 +1,16 @@
 // Adapter: PokerTrainer-Sicherung (format "PokerTrainer-Backup", Version 2 = PokerTrainer 2.0, Version 3 = PokerTrainer 2.1)
 // → pai.hand/1. Version 3 ergänzt Gegnerdatensätze (recent, cards, chg), halfLife und Coach-Details je Entscheidung; das
 // Handformat (Datensatz v: 1) ist unverändert. PAI liest nur payload.hands (0.3.0, Prüfung der Versionskompatibilität).
+// Geprüft (0.4.0, docs/INTEGRATION_BERICHT_0.4.md): PokerTrainer 2.1.0, 2.2.0 und 2.3.0 schreiben weiterhin Version 3 mit Hand-
+// format 1; 2.2 ergänzt nur die Lerndaten (learning.pp), die PAI nicht liest. Die Prüfsumme des Trainers (FNV-1a über payload)
+// wird nachgerechnet und in meta.checksum gemeldet ("ok" | "abweichend" | "fehlt"); abgelehnt wird je Hand nach eigener Prüfung.
 // Übernommen werden nur abgeschlossene Hände mit ihren öffentlichen Informationen, den aufgedeckten
 // Karten und den eigenen Karten des Nutzers. Coach-Bewertungen des PokerTrainers werden NICHT übernommen
 // (Unabhängigkeit: PAI bewertet selbst).
 
 import { SCHEMA } from '../../core/version.js';
 import { validateHand } from '../hand.js';
+import { fnv1aHex } from './pokertrainer-events.js';
 
 export const NS = 'pokertrainer';
 const TYPE_MAP = { sb: 'sb', bb: 'bb', fold: 'fold', check: 'check', call: 'call', bet: 'bet', raise: 'raise' };
@@ -39,7 +43,8 @@ export function fromPokerTrainerBackup(json, { file = null, importedAt = Date.no
       errors.push({ index, id: rec && rec.id ? String(rec.id).slice(0, 80) : null, error: e.message });
     }
   });
-  return { hands, errors, meta: { format: json.format, version: json.version, app: json.app, exported: json.exported, total: json.payload.hands.length, trainingSkipped: training } };
+  const checksum = typeof json.checksum !== 'string' ? 'fehlt' : fnv1aHex(JSON.stringify(json.payload)) === json.checksum ? 'ok' : 'abweichend';
+  return { hands, errors, meta: { format: json.format, version: json.version, app: json.app, exported: json.exported, total: json.payload.hands.length, trainingSkipped: training, checksum } };
 }
 
 const SAFE_NAME = (s) => String(s ?? '').replace(/[^\p{L}\p{N} .'\-]/gu, '').slice(0, 40);

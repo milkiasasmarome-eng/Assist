@@ -1,0 +1,47 @@
+diff --git a/docs/PAI_AENDERUNGSAUFTRAG.md b/docs/PAI_AENDERUNGSAUFTRAG.md
+index d020673..88891a8 100644
+--- a/docs/PAI_AENDERUNGSAUFTRAG.md
++++ b/docs/PAI_AENDERUNGSAUFTRAG.md
+@@ -1,5 +1,9 @@
+ # Änderungsauftrag an das PAI-Projekt (Adaptive Poker Intelligence)
+ 
++**Status (Vorschlag aus der PAI-Integration 0.4.0):** umgesetzt in PAI 0.3.0 (`json.version !== 2 && json.version !== 3`, Tests A3/V3-C7);
++zusätzlich meldet PAI 0.4.0 die Prüfsumme der Sicherung (`meta.checksum`) und liest den Ereignisstrom Schema 1
++(`src/data/adapters/pokertrainer-events.js`, nur beobachteter Zustand, Kanal „pokertrainer-coach“ wird nicht gelesen).
++
+ Stand: 27.11.2026. Geprüft gegen https://github.com/milkiasasmarome-eng/Assist, Zweig `main`, Commit `1b0c4da` (Version 0.1.0, letzter Stand
+ vom 26.11.2026). Das PAI-Repository wurde nicht verändert.
+ 
+diff --git a/docs/PAI_INTEGRATION.md b/docs/PAI_INTEGRATION.md
+index f439c8e..6c80417 100644
+--- a/docs/PAI_INTEGRATION.md
++++ b/docs/PAI_INTEGRATION.md
+@@ -14,7 +14,7 @@ Engines; der Trainer ruft PAI nicht auf und PAI übernimmt keine Coach-Bewertung
+ | Prüfung (`tests/pai-integration.mjs`) | Ergebnis |
+ |---|---|
+ | PAI liest Handdatensätze des Trainers 2.2 (Handformat 1) mit eigenem Adapter und Validator | bestanden (60 von 60 Händen) |
+-| PAI liest eine Sicherungsdatei des Trainers 2.1/2.2 | **nicht kompatibel**: PAI 0.1.0 akzeptiert nur Sicherungsversion 2; der Trainer schreibt seit 2.1 Version 3 |
++| PAI liest eine Sicherungsdatei des Trainers 2.1/2.2/2.3 | PAI 0.1.0: **nicht kompatibel** (nur Version 2). Seit PAI 0.3.0 kompatibel (Versionen 2 und 3); geprüft in der PAI-Integration 0.4.0 gegen 2.1.0, 2.2.0 und 2.3.0 (`docs/INTEGRATION_BERICHT_0.4.md` im PAI-Repository) |
+ | VPIP/PFR auf denselben Händen, unabhängig gezählt | gleich |
+ | Equity auf denselben Spots, unabhängig gerechnet | gleich (Abweichung 0,0000) |
+ 
+diff --git a/tests/pai-integration.mjs b/tests/pai-integration.mjs
+index 7b52935..5270ea5 100644
+--- a/tests/pai-integration.mjs
++++ b/tests/pai-integration.mjs
+@@ -86,7 +86,14 @@ check('Datenintegrität: Aktionen und Board je Hand vollständig übernommen', i
+ check('Keine Datenleckage: PAI erhält fremde Karten nur aus aufgedeckten Blättern', leakPai === 0, leakPai + ' Funde');
+ // (10) Kompatibilität nach dem Änderungsauftrag (docs/PAI_AENDERUNGSAUFTRAG.md): Kopie von PAI mit der beschriebenen Änderung, das PAI-Repository bleibt unverändert
+ let patchedOk = null, patchedDetail = '';
+-try {
++// Vorschlag aus PAI-Integration 0.4.0: Liest PAI Format 3 bereits selbst (umgesetzt in PAI 0.3.0), entfällt die Kopie mit Ersetzung;
++// geprüft wird dann direkt am PAI-Stand, dass Format 3 gelesen und Version 4 abgelehnt wird.
++if (v3err === null) {
++  let r4 = null; try { fromPokerTrainerBackup(Object.assign({}, backupV3, { version: 4 })); } catch (e) { r4 = e.message; }
++  const r3 = fromPokerTrainerBackup(backupV3);
++  patchedOk = r3.errors.length === 0 && r3.hands.length === hands.length && !!r4;
++  patchedDetail = 'Auftrag in PAI umgesetzt: ' + r3.hands.length + ' von ' + hands.length + ' Händen aus Format 3, Version 4 abgelehnt: ' + !!r4;
++} else try {
+   const os = await import('os'); const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pai-auftrag-'));
+   fs.cpSync(path.join(PAI, 'src'), path.join(tmp, 'src'), { recursive: true }); fs.copyFileSync(path.join(PAI, 'package.json'), path.join(tmp, 'package.json'));
+   const f = path.join(tmp, 'src', 'data', 'adapters', 'pokertrainer.js'); const src0 = fs.readFileSync(f, 'utf8');

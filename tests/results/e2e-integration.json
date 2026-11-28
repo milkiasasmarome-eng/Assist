@@ -1,20 +1,30 @@
 {
- "date": "2026-11-27T19:49:21.595Z",
+ "date": "2026-11-28T00:18:42.421Z",
  "trainer": {
-  "dir": "/home/claude/pokertrainer"
+  "dir": "/home/claude/wt/pt-21s",
+  "commit": "db0e80f476d07d78435df3cbb5b571e519b2ea81",
+  "branch": "HEAD",
+  "version": "2.1.0",
+  "bridge": true,
+  "channel": "pai-events-v1",
+  "events": false,
+  "backupVersion": 3
  },
  "passed": 15,
+ "notApplicable": 0,
+ "failed": 0,
  "total": 15,
+ "note": "Zeitangaben unter Last, falls parallel Simulationen liefen",
  "checks": [
   {
    "name": "Kopplung: Entscheidungen, Aktionen und Hände kommen in PAI an",
    "ok": true,
-   "info": "{\"sent\":{\"dec\":39,\"acted\":39,\"hands\":12},\"pai\":{\"decisions\":39,\"graded\":39,\"hands\":12,\"lat\":{\"n\":26,\"median\":74.69999999925494,\"p95\":136.29999999701977,\"max\":193.70000000298023,\"withinTarget\":1},\"rejected\":[]}}"
+   "info": "{\"sent\":{\"dec\":35,\"acted\":35,\"hands\":12},\"pai\":{\"decisions\":35,\"graded\":35,\"hands\":12,\"lat\":{\"n\":34,\"median\":170.29999999981374,\"p95\":348.1000000005588,\"max\":1164.1000000005588,\"withinTarget\":1},\"rejected\":[]}}"
   },
   {
    "name": "Nachbewertung je eigener Aktion",
    "ok": true,
-   "info": "39/39"
+   "info": "35/35"
   },
   {
    "name": "Keine abgelehnten Ereignisse",
@@ -24,7 +34,7 @@
   {
    "name": "Antwortzeit p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 75 ms, p95 136 ms"
+   "info": "Median 170 ms, p95 348 ms"
   },
   {
    "name": "Entscheidungsereignis: genau die beobachtbaren Felder",
@@ -49,7 +59,7 @@
   {
    "name": "PAI-Empfehlung aus eigener Engine (pai-g-0.3.0, Methode model)",
    "ok": true,
-   "info": "{\"engine\":\"pai-g-0.3.0\",\"method\":\"model\",\"cfg\":{\"robustRule\":\"ctx\",\"reraise\":true,\"calibration\":\"foldcal-0.3.0-2026-11-27\",\"targeted\":0}}"
+   "info": "{\"engine\":\"pai-g-0.3.0\",\"method\":\"model\",\"cfg\":{\"strategy\":\"pai-ctx-ml\",\"label\":\"Standard 0.3.0 (Engine 0.3.0, Regel ctx, ML gbm-v6, kalibriert)\",\"validated\":\"test3 (K6, K8)\",\"fallback\":false,\"mlModel\":\"gbm-v6\",\"robustRule\":\"ctx\",\"reraise\":true,\"features\":{\"ties\":\"exact\",\"preRoles\":true,\"relevance\":true},\"calibration\":\"foldcal-0.3.0-2026-11-27\",\"targeted\":0}}"
   },
   {
    "name": "Beide unabhängigen Empfehlungen sichtbar (PAI-Coach und Trainer-Coach in getrennten Fenstern)",
@@ -74,7 +84,7 @@
   {
    "name": "Trainer-Sicherung nachträglich: verpasste Hände ergänzt, bekannte als Dubletten, keine Konflikte",
    "ok": true,
-   "info": "{\"added\":4,\"duplicates\":16,\"conflicts\":0,\"rejected\":0}"
+   "info": "{\"version\":3,\"checksum\":\"ok\",\"total\":20,\"added\":4,\"duplicates\":16,\"conflicts\":0,\"rejected\":0,\"errors\":0}"
   },
   {
    "name": "Keine Konsolenfehler (Trainer und PAI)",

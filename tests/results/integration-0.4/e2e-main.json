@@ -1,0 +1,95 @@
+{
+ "date": "2026-11-27T21:38:01.176Z",
+ "trainer": {
+  "dir": "/home/claude/wt/pt-main",
+  "commit": "270ed7e1b8684bf4e6b960159c312505bdcfb547",
+  "branch": "HEAD",
+  "version": "2.1.0",
+  "bridge": false,
+  "channel": null,
+  "events": false,
+  "backupVersion": 3
+ },
+ "passed": 4,
+ "notApplicable": 11,
+ "failed": 0,
+ "total": 15,
+ "note": "Zeitangaben unter Last, falls parallel Simulationen liefen",
+ "checks": [
+  {
+   "name": "Kopplung: Entscheidungen, Aktionen und Hände kommen in PAI an",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Nachbewertung je eigener Aktion",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Keine abgelehnten Ereignisse",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Antwortzeit p95 ≤ 2 s",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Entscheidungsereignis: genau die beobachtbaren Felder",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Entscheidungsereignis: eigene Karten vorhanden, Aktionen vollständig nachspielbar",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Keine verbotenen Felder (Seeds, Bot-Stile, Coach-Daten, fremde Karten) in Ereignissen",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Handereignis: nur öffentliche Form + eigene Karten",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "PAI-Empfehlung aus eigener Engine (pai-g-0.3.0, Methode model)",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Beide unabhängigen Empfehlungen sichtbar (PAI-Coach und Trainer-Coach in getrennten Fenstern)",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Trainer läuft ohne PAI-Seite weiter (keine Fehler)",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Nach Wiederöffnen: Gedächtnis erhalten und neue Hände kommen an (verpasste Hände über Trainer-Sicherung nachholbar)",
+   "ok": null,
+   "info": "nicht anwendbar: Trainer-Stand ohne Schnittstelle pai-events-v1"
+  },
+  {
+   "name": "Unbekannte Schnittstellenversion wird abgelehnt",
+   "ok": true,
+   "info": "nicht angenommen"
+  },
+  {
+   "name": "Trainer-Sicherung nachträglich: verpasste Hände ergänzt, bekannte als Dubletten, keine Konflikte",
+   "ok": true,
+   "info": "{\"version\":3,\"checksum\":\"ok\",\"total\":20,\"added\":20,\"duplicates\":0,\"conflicts\":0,\"rejected\":0,\"errors\":0}"
+  },
+  {
+   "name": "Keine Konsolenfehler (Trainer und PAI)",
+   "ok": true,
+   "info": ""
+  }
+ ]
+}

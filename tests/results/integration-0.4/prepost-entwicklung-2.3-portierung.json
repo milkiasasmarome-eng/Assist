@@ -1,0 +1,53 @@
+{
+ "date": "2026-11-27T23:26:05.794Z",
+ "trainer": {
+  "dir": "/home/claude/wt/pt-23port",
+  "commit": "3cb136d27d491a2f207036252fcad77d705909df",
+  "uncommitted": [
+   "M CHANGELOG.md",
+   " M assets/js/ui/app.js",
+   " M assets/js/ui/views.js",
+   " M dist/PokerTrainer_2.3.html",
+   " M index.html",
+   " M sw.js",
+   " M tests/load.js",
+   " M tests/results/build-check.json",
+   " M tests/results/unit-quick.json",
+   " M tests/run.js",
+   " M tests/sim-lib.js",
+   "?? assets/js/engine/pai-bridge.js",
+   "?? tests/results/unit-filter.json",
+   "?? tests/run-filter.js"
+  ],
+  "version": "2.3.0",
+  "bridge": true,
+  "pp": true
+ },
+ "checks": [
+  {
+   "name": "Positivkontrolle: normale Hände senden Entscheidungen",
+   "ok": true,
+   "info": "{\"n\":22,\"dec\":10}"
+  },
+  {
+   "name": "Vorher-Test lief mit eigenen Entscheidungen (Testaufbau)",
+   "ok": true,
+   "info": "{\"n\":12,\"test\":\"Vorher-Test\",\"saved\":true,\"heroTurns\":36}"
+  },
+  {
+   "name": "Während des Vorher-Nachher-Tests sendet die Schnittstelle nichts an PAI",
+   "ok": true,
+   "info": "Ereignisse vorher 22, nach dem Test 22"
+  },
+  {
+   "name": "Nach dem Test sendet die Schnittstelle wieder (Einstellung unverändert)",
+   "ok": true,
+   "info": "{\"n\":46,\"dec\":21}"
+  },
+  {
+   "name": "Keine Konsolenfehler im Trainer",
+   "ok": true,
+   "info": ""
+  }
+ ]
+}

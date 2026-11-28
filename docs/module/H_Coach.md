@@ -34,3 +34,40 @@
 - Kopplung mit dem PokerTrainer: Zweig `pai-schnittstelle-2.1` auf aktuellem `main` (Entwurfs-Pull-Request), gemeinsamer E2E-Test
   `tests/e2e-integration.mjs`.
 - Weiterhin offen: Hörtest der Sprachausgabe und Test mit einem Screenreader (nur logisch bzw. über ARIA-Attribute geprüft).
+
+## Integration 0.4.0 (27.11.2026, Arbeitspaket 13, Entwicklungsfassung)
+
+Kompatibilität mit festen PokerTrainer-Ständen, Einzelheiten und Kompatibilitätsmatrix in `docs/INTEGRATION_BERICHT_0.4.md`.
+
+| Stand (Zweig) | Commit | Version | Echtzeit-Schnittstelle `pai-events-v1` | Sicherung / Handformat | Ereignisstrom „PokerTrainer-Ereignisse“ |
+|---|---|---|---|---|---|
+| `pai-schnittstelle-2.1` | db0e80f | 2.1.0 | ja | Version 3 / 1 | nein |
+| `main` | 270ed7e | 2.1.0 | nein | Version 3 / 1 | nein |
+| `entwicklung-2.2` | 0dbb859 | 2.2.0 (nicht freigegeben) | nein | Version 3 / 1 (neu: `learning.pp`) | Schema 1 |
+| `entwicklung-2.3` | 3cb136d | 2.3.0 (in Arbeit) | nein | Version 3 / 1 | Schema 1 |
+
+- **Echtzeit-Coach** nur mit `pai-schnittstelle-2.1`. `main`, 2.2 und 2.3 enthalten die Schnittstelle nicht; dort arbeitet PAI über
+  die Sicherung (Gedächtnis, Nachanalyse) und ab 2.2 über den Ereignisstrom (Nachanalyse). Portierungsvorschlag für 2.3.0 (nur als
+  Patch, nicht im Trainer-Repository): `docs/patches/pokertrainer-2.3.0-pai-schnittstelle.patch`; er unterdrückt Ereignisse während
+  des Vorher-Nachher-Tests des Trainers (sonst flössen PAI-Empfehlungen in dessen Messung ein).
+- **Neu in PAI:** Adapter `src/data/adapters/pokertrainer-events.js` (`fromPokerTrainerEvents`) für den Ereignisstrom Schema 1 und
+  `decisionEventsFromTrainerEvents` (`src/coach/replay.js`) mit Abgleich gegen die eigene Regel-Engine (Pot, Call-Betrag,
+  Raise-Grenzen). Gelesen wird nur der beobachtete Zustand (`observed.publicView`, Positivliste); nicht gelesen werden der Kanal
+  `pokertrainer-coach`, die Gegnerwerte des Trainers (`observed.opponents`), `afterHand` und `handRecord` (ohne Zeitstempel, nicht
+  sprechende ID ⇒ für das Gedächtnis ungeeignet; Hände ins Gedächtnis weiter über Sicherung oder Live-Schnittstelle). Abgelehnt mit
+  Grund: verdeckte Karten (auch unter anderem Feldnamen), `oracle`, spätere Boardkarten oder Aktionen, gefüllter Kanal `pai`,
+  unbekannte Felder, falsche Prüfsumme, unbekannte Schema-Version.
+- **Sicherungsadapter:** meldet die nachgerechnete Prüfsumme des Trainers (`meta.checksum`: ok/abweichend/fehlt); abgelehnt wird
+  weiterhin je Hand nach eigener Prüfung.
+- **Tests:** `tests/unit/v04-integration.test.js` (I1–I7, Fixtures aus PokerTrainer 2.3.0, mit Mutationsprobe), Kompatibilitätstest
+  je Stand `tests/compat-pokertrainer.mjs` (Generator `tests/compat/pt-generate.cjs` in eigenem Prozess, Laufzeittrennung),
+  `tests/e2e-integration.mjs` hält Commit, Version und Schnittstelle des Stands fest und führt ohne Schnittstelle die davon abhängigen
+  Prüfungen als „nicht anwendbar“ (vorher wären leere Ereignislisten als bestanden gezählt worden), `tests/compat/pt-prepost-silence.mjs`
+  für den Portierungsvorschlag.
+- **Ergebnisse (unter Last):** Kompatibilitätstest je Stand ohne Fehlschlag (S21/M je 14 bestanden + 4 nicht anwendbar, E22/E23 je
+  18 bestanden); Browser-Test S21 15/15, M/E22/E23 je 4 bestanden + 11 nicht anwendbar, Portierungsvorschlag 15/15 und
+  Vorher-Nachher-Test 5/5; Trainer-eigener Test `tests/pai-integration.mjs` (E23) 13/15 (Prüfung 7 lastabhängiger Trainer-Coach,
+  Prüfung 10 veraltete Suchzeile; Vorschlag `docs/patches/pokertrainer-2.3.0-pai-integrationstest.patch`).
+- **Unabhängigkeit:** Trainer-Coach und PAI-Empfehlung bleiben getrennte Rechnungen; Equity (exakt), Handbewertung, Pot Odds und
+  VPIP/PFR beider Engines stimmen an festen Situationen überein; die Empfehlungen selbst unterscheiden sich modellbedingt
+  (beschreibender Vergleich im Bericht).

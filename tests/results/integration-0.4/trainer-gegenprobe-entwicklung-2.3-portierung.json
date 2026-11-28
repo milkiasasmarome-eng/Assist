@@ -1,0 +1,66 @@
+{
+ "app": "2.3.0",
+ "date": "2026-11-27T21:53:53.380Z",
+ "node": "v22.23.5",
+ "quick": true,
+ "passed": 0,
+ "failed": 6,
+ "tests": [
+  {
+   "name": "Coach: Obergrenze von 5.000 Simulationen je Entscheidung, Antwortzeit, keine Ausnahme",
+   "ok": false,
+   "checks": 298,
+   "notes": [
+    "maximale Rechenzeit 10893 ms",
+    "296 Analysen, max. 5000 Simulationen, max. 10893 ms (Node, ein Kern)"
+   ],
+   "ms": 252275
+  },
+  {
+   "name": "Benchmark: Nachrechnung aus dem Export (gleicher Seed, gleiche Gegnerwerte) ergibt dieselbe Empfehlung und dieselben EV",
+   "ok": false,
+   "checks": 3,
+   "notes": [
+    "gleiche EV und Unsicherheit: 22 von 24"
+   ],
+   "ms": 74102
+  },
+  {
+   "name": "A1: Ergebnisse beider Modi unabhängig von der Reihenfolge; faire Budgetverteilung; erschöpftes Budget ohne ungültige Werte",
+   "ok": false,
+   "checks": 3,
+   "notes": [
+    "gleiche Ergebnisse bei umgekehrter Reihenfolge (18 gleich, 8 verschieden, 7 Multiway)"
+   ],
+   "ms": 90478
+  },
+  {
+   "name": "Import: Größenlimit PT.stats.MAX_IMPORT (keine Verarbeitung zu großer Dateien), große gültige Sicherung in vertretbarer Zeit",
+   "ok": false,
+   "checks": 4,
+   "notes": [
+    "sofort abgelehnt (7498 ms)",
+    "Prüfzeit 22205 ms (im Browser im Web Worker, Oberfläche bleibt bedienbar)"
+   ],
+   "ms": 83608
+  },
+  {
+   "name": "Prüfbefund C-12: Gegner aus Format 1 (Aktionszähler 0) werden wie Gegner ohne Zähler nach Händen bewertet",
+   "ok": false,
+   "checks": 1,
+   "notes": [
+    "Bet Pot:674.3:30.7|Bet ¾ Pot:648.0:29.5|Bet ½ Pot:624.2:29.1|Bet ⅓ Pot:600.8:29.2|Check:487.5:27.6 / Bet Pot:678.8:31.1|Bet ¾ Pot:652.2:29.9|Bet ½ Pot:629.3:29.5|Bet ⅓ Pot:607.0:29.6|Check:497.6:27.6"
+   ],
+   "ms": 15659
+  },
+  {
+   "name": "Prüfer B 6: Ergebnis unabhängig von Reihenfolge der Modi, Cache-Zustand und Wiederholung (Seeds 77 und 991)",
+   "ok": false,
+   "checks": 2,
+   "notes": [
+    "37 Entscheidungen (16 Multiway): kalt, umgekehrt und wiederholt gleich (5 verschieden)"
+   ],
+   "ms": 62705
+  }
+ ]
+}

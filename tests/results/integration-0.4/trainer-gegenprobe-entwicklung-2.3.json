@@ -1,0 +1,67 @@
+{
+ "app": "2.3.0",
+ "date": "2026-11-27T21:44:05.764Z",
+ "node": "v22.23.5",
+ "quick": true,
+ "passed": 0,
+ "failed": 6,
+ "tests": [
+  {
+   "name": "Coach: Obergrenze von 5.000 Simulationen je Entscheidung, Antwortzeit, keine Ausnahme",
+   "ok": false,
+   "checks": 307,
+   "notes": [
+    "maximale Rechenzeit 5079 ms",
+    "305 Analysen, max. 4468 Simulationen, max. 5079 ms (Node, ein Kern)"
+   ],
+   "ms": 294017
+  },
+  {
+   "name": "Benchmark: Nachrechnung aus dem Export (gleicher Seed, gleiche Gegnerwerte) ergibt dieselbe Empfehlung und dieselben EV",
+   "ok": false,
+   "checks": 3,
+   "notes": [
+    "gleiche Empfehlung erwartet 24, erhalten 22",
+    "gleiche EV und Unsicherheit: 21 von 24"
+   ],
+   "ms": 81179
+  },
+  {
+   "name": "A1: Ergebnisse beider Modi unabhängig von der Reihenfolge; faire Budgetverteilung; erschöpftes Budget ohne ungültige Werte",
+   "ok": false,
+   "checks": 3,
+   "notes": [
+    "gleiche Ergebnisse bei umgekehrter Reihenfolge (19 gleich, 7 verschieden, 7 Multiway)"
+   ],
+   "ms": 96807
+  },
+  {
+   "name": "Import: Größenlimit PT.stats.MAX_IMPORT (keine Verarbeitung zu großer Dateien), große gültige Sicherung in vertretbarer Zeit",
+   "ok": false,
+   "checks": 4,
+   "notes": [
+    "sofort abgelehnt (7633 ms)",
+    "Prüfzeit 18093 ms (im Browser im Web Worker, Oberfläche bleibt bedienbar)"
+   ],
+   "ms": 76555
+  },
+  {
+   "name": "Prüfbefund C-12: Gegner aus Format 1 (Aktionszähler 0) werden wie Gegner ohne Zähler nach Händen bewertet",
+   "ok": false,
+   "checks": 1,
+   "notes": [
+    "Bet Pot:675.0:30.0|Bet ¾ Pot:647.2:28.9|Bet ½ Pot:619.5:28.5|Bet ⅓ Pot:591.3:28.5|Check:471.5:27.5 / Bet Pot:699.3:30.7|Bet ¾ Pot:668.9:29.5|Bet ½ Pot:640.8:29.0|Bet ⅓ Pot:613.6:29.0|Check:495.3:27.5"
+   ],
+   "ms": 7637
+  },
+  {
+   "name": "Prüfer B 6: Ergebnis unabhängig von Reihenfolge der Modi, Cache-Zustand und Wiederholung (Seeds 77 und 991)",
+   "ok": false,
+   "checks": 2,
+   "notes": [
+    "37 Entscheidungen (16 Multiway): kalt, umgekehrt und wiederholt gleich (8 verschieden)"
+   ],
+   "ms": 76880
+  }
+ ]
+}
