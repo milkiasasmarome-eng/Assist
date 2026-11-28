@@ -1,0 +1,124 @@
+{
+ "exe": "dist/desktop/Poker-Trainingsanalyse-linux-x64/Poker-Trainingsanalyse",
+ "pass": 23,
+ "total": 23,
+ "results": [
+  {
+   "name": "T1 Fenster mit Oberfläche geladen",
+   "ok": true,
+   "detail": "app://pai/app/index.html"
+  },
+  {
+   "name": "T2 IndexedDB und Worker verfügbar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3 kein Node im Renderer (Sandbox)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T4 Oberfläche initialisiert (Kopfzeile, Navigation, deutsche Bedienelemente)",
+   "ok": true,
+   "detail": "Navigation 8"
+  },
+  {
+   "name": "T4b Diagnose meldet aktiven Rechen-Worker",
+   "ok": true,
+   "detail": "ja"
+  },
+  {
+   "name": "T5 Netzsperre: externe Anfrage blockiert",
+   "ok": true,
+   "detail": "blockiert"
+  },
+  {
+   "name": "T6 Positivkontrolle: eigene Datei über app:// lesbar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T7 kein Ausbruch aus dem Programmordner",
+   "ok": true,
+   "detail": "404"
+  },
+  {
+   "name": "T11 Coach-Seite erhält keine Bildschirmfreigabe",
+   "ok": true,
+   "detail": "abgelehnt (NotAllowedError)"
+  },
+  {
+   "name": "T12 ohne Betriebsart A keine Auswertung (Gegenprobe)",
+   "ok": true,
+   "detail": "Auswertung nicht möglich: Auswertung von Aufzeichnungen nur in Betriebsart A"
+  },
+  {
+   "name": "T13 Offline-Auswertung in der gebauten Anwendung: alle Hände vollständig und richtig",
+   "ok": true,
+   "detail": "6/6 · 66 Bilder, Layout unpassend: 0, unsicher: 9. Hände: 6 (vollständig 6, unvollständig 0, unsicher 0)."
+  },
+  {
+   "name": "T14 veränderte Aufzeichnung wird abgelehnt",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T8 Nutzerdaten überdauern Neustart",
+   "ok": true,
+   "detail": "wert"
+  },
+  {
+   "name": "T15 Gegnergedächtnis in SQLite (Hauptprozess), Datei in userData",
+   "ok": true,
+   "detail": "SQLite (Desktop, Datei /tmp/pai-desktop-zMC33Z/pai-gedaechtnis.sqlite) · Übernahme already"
+  },
+  {
+   "name": "T16 Brücke: nur db.call, unzulässige Methoden und Argumente abgewiesen",
+   "ok": true,
+   "detail": "exec: abgelehnt; _backupFile: abgelehnt; getMeta: abgelehnt; getMeta: abgelehnt"
+  },
+  {
+   "name": "T17 SQLite-Daten überdauern Neustart (Hände, Profil zeichengleich, Prüfung in Ordnung)",
+   "ok": true,
+   "detail": "300 Hände, verify true"
+  },
+  {
+   "name": "T18 Offline-Seite ohne Datenbankbrücke",
+   "ok": true,
+   "detail": "undefined"
+  },
+  {
+   "name": "T9 Daten im userData-Verzeichnis",
+   "ok": true,
+   "detail": "IndexedDB und SQLite-Datei vorhanden"
+  },
+  {
+   "name": "T9b keine Datenbank im Programmordner",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T19 Übernahme IndexedDB → SQLite beim ersten Start: Sicherung in userData, beide Seiten geprüft, Profile gleich, IndexedDB unverändert",
+   "ok": true,
+   "detail": "done · 600/600 Hände · Sicherung 600 · IndexedDB danach 600 · größte rel. Abweichung 0"
+  },
+  {
+   "name": "T20 zweiter Start: keine erneute Übernahme, SQLite aktiv",
+   "ok": true,
+   "detail": "{\"state\":\"already\",\"n\":600,\"kind\":\"sqlite-desktop\"}"
+  },
+  {
+   "name": "T21 Abbruch (SIGKILL) während der Übernahme: nächster Start übernimmt vollständig und geprüft",
+   "ok": true,
+   "detail": "Abbruch vor Abschluss: true · Kennzeichen nach Abbruch: false · liegengebliebene .tmp: 0 · Sicherung schon gespeichert: true · SQLite-Datei: true · danach done, 2000/2000 Hände"
+  },
+  {
+   "name": "T10 keine Skriptfehler beim Start (außer der absichtlich blockierten Anfrage)",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "buildCommit": "07b8d2a",
+ "note": "Linux-Build (node tools/build-desktop.mjs linux x64, dirty=false), Electron 45.2.3; Pfade sind temporäre Verzeichnisse des Laufs"
+}

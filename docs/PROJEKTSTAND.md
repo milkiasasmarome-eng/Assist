@@ -122,3 +122,24 @@ Betriebsart B in der Desktop-Anwendung (AW-4), Fold-Überschätzung, Musterende,
 SHA-256 `8cae9e1dcbd65c4ccc573f29943154c5e91bde738fc8f4512a43c7382e3fbd80`.
 
 **Nächster konkreter Schritt:** Windows-FAT W1–W6 und A2 durch den Nutzer; parallel Fold-Überschätzung auf `dev03`/`val04`.
+
+---
+
+## Nachtrag 28.11.2026 (3) – SQLite in der Desktop-Anwendung, Übernahme aus IndexedDB, Ressourcen bei 8 GB
+
+**Erledigt (aus ausgeführten Tests; Einzelheiten [DATENBANK_BERICHT_0.5.md](DATENBANK_BERICHT_0.5.md)):**
+- Desktop: Gegnergedächtnis im vorhandenen `SqliteBackend` im Hauptprozess, Datei `userData/pai-gedaechtnis.sqlite`; Renderer über
+  `IpcProxyBackend` und `desktop/preload.cjs` (nur `db.call`, Methodenliste mit Argumentprüfung, im Hauptprozess erneut geprüft);
+  Sandbox und contextIsolation an; Browser unverändert IndexedDB (Auswahl an einer Stelle, `openMemory`).
+- Übernahme einer vorhandenen IndexedDB beim ersten Start: Sicherung (Datei in userData, geprüft), verify beider Seiten, Vergleich
+  (Ganzzahlen exakt, Gleitkomma 1e-9), Kennzeichen erst bei vollem Erfolg; sonst weiter IndexedDB mit Meldung. Echte SIGKILL-Abbrüche
+  in 10 Stufen (V5-D7) und im gebauten Programm (T21): Wiederholung jeweils vollständig und gleich der Referenz.
+- Spitzen-RSS beim 1-Mio.-Import: Ursache unbegrenzter Profil-Zwischenspeicher (plus V8-Heap-Grenze); behoben (LRU 1.000 Profile),
+  Ergebnisse gleich (Prüfsummen 100k/200k). 1 Mio. Hände mit Heap-Grenze 2 GB: Spitzen-RSS 1,45 GB statt 5,1 GB, alle Prüfungen ok,
+  Profilabruf Median 1,94 ms / P95 8,0 ms. Rohdaten `tests/results/v05/db/ressourcen-8gb.json`.
+- Tests: `npm run check` 326/326, E2E 61/61, Desktop-Rauchtest 23/23 (Linux-Build 07b8d2a).
+
+**Nicht geprüft / offen:** Windows (W1–W6) einschließlich Übernahme; echter 8-GB-Rechner; Übernahme sehr großer IndexedDB-Bestände in der
+Desktop-Anwendung; 1 Mio. Hände nach der Änderung ohne Heap-Grenze.
+
+**Nächster konkreter Schritt:** unverändert Windows-FAT W1–W6 und A2 durch den Nutzer (jetzt mit SQLite und Übernahme).
