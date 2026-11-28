@@ -25,6 +25,8 @@ const store = {
 // Gedächtnis gemeinsam wachsen). Bis die Oberfläche die gespeicherten Hände übergeben hat (cmd 'ml' mit hands), gilt ML als nicht bereit
 // und der Coach entscheidet mit dem validierten Rückfall ohne ML.
 let ml = null, mlState = 'aus', primed = false, mlStatus = { state: 'aus' }, mlLoad = null;
+// Prüfbericht E, M-1: Hände, die vor dem Aufbau eintreffen, werden gepuffert und danach übernommen (Dubletten zählen einmal)
+let pending = [];
 
 /**
  * Zustand des ML-Modells für die Anzeige: geladen | wird vorbereitet | fehlt | beschädigt | nicht verfügbar | aus.
@@ -41,7 +43,7 @@ function classify(fold, err) {
 }
 
 async function ensureMl(on) {
-  if (!on) { ml = null; mlLoad = null; mlState = 'aus'; primed = false; mlStatus = { state: 'aus' }; return; }
+  if (!on) { ml = null; mlLoad = null; mlState = 'aus'; primed = false; mlStatus = { state: 'aus' }; pending = []; return; }
   if (!mlLoad) {
     // einmal laden, auch wenn mehrere Anfragen gleichzeitig eintreffen
     mlLoad = (async () => {
@@ -62,7 +64,10 @@ const mlText = () => (ml && !primed ? `${mlState} – wird vorbereitet (Rückfal
 // runtimeErrors: Vorhersagefehler der ML-Brücke (Prüfbefund B5/N-5).
 const reply = (id, extra = {}) => self.postMessage({ id, ok: true, ml: mlText(), mlStatus: { ...(ml ? classify(ml, null) : mlStatus), runtimeErrors: ml && Number.isFinite(ml.runtimeErrors) ? ml.runtimeErrors : 0 }, engine: engineConfig(primed ? ml : null).config, ...extra });
 
-self.onmessage = async (e) => {
+// Prüfbericht E, M-1: Nachrichten strikt nacheinander verarbeiten (kein Wettlauf zwischen Laden, Abschalten und Neuaufbau)
+let chain = Promise.resolve();
+self.onmessage = (e) => { if (e.data && e.data.cmd === 'replay') { handle(e); return; } chain = chain.then(() => handle(e)); }; // Nachanalyse blockiert den Live-Coach nicht
+async function handle(e) {
   const m = e.data || {};
   try {
     if (m.cmd === 'decide') {
@@ -89,12 +94,19 @@ self.onmessage = async (e) => {
     } else if (m.cmd === 'observe') {
       // Hand-IDs zählen nur einmal (Prüfbefund C M-2); vor dem Aufbau aus den gespeicherten Händen nichts übernehmen
       if (ml && primed) ml.observeMany(m.hands, m.selfKey || null);
+      else if (m.hands) pending.push(...m.hands.map((h) => [h, m.selfKey || null]));
       self.postMessage({ id: m.id, ok: true });
     } else if (m.cmd === 'ml') {
       // optional: lokales Hauptregister (Rückkehr) setzen oder entfernen – betrifft nicht das Modell der Strategie
       if ('overlay' in m) overlay = m.overlay && typeof m.overlay === 'object' ? m.overlay : null;
+      // Aufbau mit gespeicherten Händen ersetzt immer die bisherigen Profile (neue Brücke), Prüfbericht E, M-1
+      if (m.on && Array.isArray(m.hands)) { ml = null; mlLoad = null; primed = false; }
       await ensureMl(!!m.on);
-      if (ml && Array.isArray(m.hands) && !primed) { const n = ml.observeMany(m.hands, m.selfKey || null); primed = true; mlState = `${ml.version} (${ml.source}), ${n} gespeicherte Hände eingelesen`; }
+      if (ml && Array.isArray(m.hands)) {
+        let n = ml.observeMany(m.hands, m.selfKey || null);
+        for (const [h, k] of pending) if (ml.observe(h, k)) n++;
+        pending = []; primed = true; mlState = `${ml.version} (${ml.source}), ${n} gespeicherte Hände eingelesen`;
+      }
       reply(m.id);
     } else if (m.cmd === 'ml-verify') {
       // Prüfsummen aller Versionen des Hauptregisters und des Registers der Strategie (falls eigenes Verzeichnis)

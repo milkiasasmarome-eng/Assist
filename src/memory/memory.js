@@ -437,6 +437,19 @@ export class OpponentMemory {
    * Vollständige Sicherung (Rohdaten + Hypothesen) mit Prüfsumme. Profile sind ableitbar und nicht enthalten.
    * raw: Rohform {id, ts, hash, json} (vor Migrationen, ohne erneute Prüfung wiederherstellbar).
    */
+  /**
+   * Alle gespeicherten Hände (öffentliche Sicht), ohne Prüfsumme und Sicherungshülle – für den Aufbau abgeleiteter Zustände wie der
+   * ML-Profile im Coach (Prüfbericht E, M-2: vorher über exportBackup mit Kanonisierung und SHA-256 des gesamten Bestands).
+   */
+  async allHands() {
+    return this._read(async () => {
+      const out = [];
+      const stream = this.b.iterHands ? this.b.iterHands() : (async function* (b) { for (const id of await b.allHandIds()) yield await b.getHand(id); })(this.b);
+      for await (const r of stream) { try { out.push(JSON.parse(r.json)); } catch { /* beschädigt: verify meldet es */ } }
+      return out;
+    });
+  }
+
   async exportBackup(o = {}) { return this._read(() => this._exportBackup(o)); }
 
   async _exportBackup({ raw = false } = {}) {

@@ -152,10 +152,12 @@ export class CoachSession {
     if (sized && !entry.regraded) {
       // gewählte Größe zusätzlich durchrechnen (gleicher Seed), dann exakt bewerten
       entry.regraded = true;
-      Promise.resolve(this.compute(entry.event, { extraTo: [c.a] })).then((out) => { entry.result = out.result; this._grade(entry); this.onUpdate(this); }, () => { entry.grade = gradeDecision(entry.result, c); this.onUpdate(this); });
+      // Prüfbericht E, H-1 (0.4.0): Die angezeigte (und gesprochene) Empfehlung bleibt unverändert; die Nachberechnung liefert nur die
+      // EV-Werte für die Bewertung, gegen die ursprünglich empfohlene Option.
+      Promise.resolve(this.compute(entry.event, { extraTo: [c.a] })).then((out) => { entry.gradeResult = { ...out.result, best: entry.result.best }; this._grade(entry); this.onUpdate(this); }, () => { entry.grade = gradeDecision(entry.result, c); this.onUpdate(this); });
       return;
     }
-    const g = gradeDecision(entry.result, c);
+    const g = gradeDecision(entry.gradeResult || entry.result, c);
     if (!g) return;
     entry.grade = g;
     if (g.level == null) return; // nicht bewertbar ⇒ nicht ins Fehlerprofil

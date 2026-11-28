@@ -41,7 +41,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: milkiasasmarome-eng/pokertrainer
-          ref: pai-schnittstelle-2.1
+          # Prüfbericht E, N-2: fester Commit statt beweglichem Zweig (Stand pai-schnittstelle-2.1, Integrationsbericht 0.4.0)
+          ref: db0e80f476d07d78435df3cbb5b571e519b2ea81
           path: _pokertrainer
       - uses: actions/setup-node@v4
         with:

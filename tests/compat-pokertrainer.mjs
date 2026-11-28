@@ -276,7 +276,9 @@ for (const f of ptFiles) {
 }
 pass('U2', 'Statische Unabhängigkeit: PAI-Quellen importieren nur eigene Module; Trainer-Code verweist nicht auf PAI', paiBad.length === 0 && ptBad.length === 0,
   `${paiSrc.length} PAI-Dateien, ${ptFiles.length} Trainer-Dateien; Funde PAI: ${paiBad.slice(0, 3).join('; ') || 'keine'}, Trainer-Code: ${ptBad.slice(0, 3).join('; ') || 'keine'}${ptComment.length ? ` (Erwähnung nur in Kommentaren: ${ptComment.join(', ')})` : ''}`);
-const ORACLE_OK = new Set(['src/sim/table.js', 'src/data/hand.js', 'src/memory/import-history.js', 'src/patterns/targeted.js', 'src/benchmark/format.js', 'src/benchmark/session.js', 'src/data/adapters/pokertrainer-events.js']);
+const ORACLE_OK = new Set(['src/sim/table.js', 'src/data/hand.js', 'src/memory/import-history.js', 'src/patterns/targeted.js', 'src/benchmark/format.js', 'src/benchmark/session.js', 'src/data/adapters/pokertrainer-events.js',
+  // 0.4.0: Ablehnung in Wiederherstellung und Integritätsprüfung (Prüfbericht D, H-1); Benchmark-Validator (System C) prüft Referenzfelder
+  'src/memory/memory.js', 'src/benchmark/validator/records.js']);
 const oracleUse = paiSrc.filter((f) => /oracle/.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f));
 pass('U3', '`oracle` nur im Simulator (Erzeugung), in Referenz-/Benchmark-Prüfungen und in Ablehnungen; nicht in Coach, Strategie, ML, Gedächtnis-Auswertung', oracleUse.every((f) => ORACLE_OK.has(f)) && !oracleUse.some((f) => /src\/(coach|strategy|ml)\//.test(f)), oracleUse.join(', '));
 

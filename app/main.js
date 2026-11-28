@@ -213,7 +213,7 @@ function scheduleSave() {
 async function primeMl() {
   if (!S.settings.useMl) return;
   try {
-    const hands = (await S.mem.exportBackup()).payload.hands.map((x) => x.hand);
+    const hands = await S.mem.allHands();
     const r = await call('ml', { on: true, hands, selfKey: SELF_KEY });
     S.mlInfo = r.ml;
   } catch (e) { note(`ML-Vorbereitung: ${e.message}`); }
@@ -297,7 +297,7 @@ VIEWS.dashboard = async () => {
   ${S.storageError ? `<div class="card alert" role="alert"><h3>Speicher nicht verfügbar</h3><p>Das Gegnergedächtnis dieses Browsers ließ sich nicht öffnen: ${esc(S.storageError)}. PAI arbeitet nur im Arbeitsspeicher; neue Daten gehen beim Schließen verloren.</p><p>Abhilfe unter „Datenverwaltung“: Datenbank dieses Browsers löschen und neu beginnen (vorhandene Sicherungen danach wieder einspielen).</p></div>` : ''}
   ${empty ? `<div class="card"><h3>Erste Schritte</h3><ol>
     <li>PokerTrainer öffnen: <a href="${PT_URL}" target="_blank" rel="noopener">${PT_URL}</a> (gleiche Website wie diese Seite).</li>
-    <li>Dort unter Einstellungen „PAI-Schnittstelle“ einschalten (ab PokerTrainer 2.1.0; diese Version ist derzeit eine Entwicklungsfassung und noch nicht veröffentlicht).</li>
+    <li>Dort unter Einstellungen „PAI-Schnittstelle“ einschalten (nur im PokerTrainer-Zweig <code>pai-schnittstelle-2.1</code>; die veröffentlichten Versionen 2.1.0–2.3.0 enthalten die Schnittstelle nicht).</li>
     <li>Diese Seite offen lassen: PAI rechnet jede deiner Entscheidungen selbst und lernt die Gegner aus abgeschlossenen Händen.</li>
   </ol><p class="note">Ohne Trainer zum Ausprobieren: Ansicht „Coach“ → „Beispielsituation analysieren“.</p></div>` : ''}
   <div class="grid">
@@ -609,7 +609,7 @@ VIEWS.ml = async () => {
     <p class="note">${R.active === STANDARD.mlModel && !STANDARD.mlRegistry ? 'Das aktive Modell des Hauptregisters ist das Modell der Strategie.' : `Das aktive Modell des Hauptregisters (${esc(R.active)}) wird von der Strategie ${esc(STANDARD.id)} <strong>nicht</strong> verwendet; sie nutzt ${esc(cfgModel)}. Eine Rückkehr im Hauptregister ändert daher nichts an den Empfehlungen.`}</p>
     <div class="tablewrap"><table><thead><tr><th>Version</th><th>Modell</th><th>Status</th><th>validiert</th><th>Prüfsumme</th><th class="num">Log Loss bekannt</th><th class="num">unbekannt</th><th class="num">Wechsel</th><th class="num">neue Gegner</th><th class="num expert-only">ECE</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="row"><button data-action="ml-verify">Prüfsummen prüfen</button>${prev ? `<button data-action="ml-rollback">Zur validierten Vorversion ${esc(prev)} zurückkehren (nur dieser Browser)</button>` : '<span class="muted">keine frühere validierte Version für eine Rückkehr</span>'}${local ? '<button data-action="ml-reset">Veröffentlichtes Register wieder verwenden</button>' : ''}</div>
-    <div id="mlOut" class="note" role="status">${V ? `Prüfsummen geprüft ${dt(V.at)}: ${V.list.filter((x) => x.ok).length} von ${V.list.length} Versionen in Ordnung${V.list.some((x) => !x.ok) ? ` (${V.list.filter((x) => !x.ok).map((x) => x.id).join(', ')} nicht ladbar)` : ''}.` : ''}</div>
+    <div id="mlOut" class="note" role="status">${V ? `Prüfsummen geprüft ${dt(V.at)}: ${V.list.filter((x) => x.ok).length} von ${V.list.length} Versionen in Ordnung${V.list.some((x) => !x.ok) ? ` (${V.list.filter((x) => !x.ok).map((x) => esc(x.id)).join(', ')} nicht ladbar)` : ''}.` : ''}</div>
     <p class="note">Welches Modell die Strategie verwendet, legt in 0.4.0 die Konfiguration fest (src/strategy/config.js, Übernahmeregel 3 in docs/STRATEGIE_WIEDERAUFBAU_0.4.md), nicht das aktive Modell des Hauptregisters. Die Rückkehr wählt im Hauptregister die zuletzt aktive, validierte und unbeschädigte frühere Version (ModelRegistry.rollback); sie gilt nur in diesem Browser, die veröffentlichten Dateien bleiben unverändert. Verlauf aktiver Modelle im Hauptregister: ${esc(hist.join(' → '))}. „neue Gegner“: Gegnerfamilien, die weder im Training noch in der Kalibrierung vorkamen. Synthetische Trainingsdaten, keine echten Spieler. Vergleich der Strategieversionen: Ansicht „Versionen“.</p>${cfgVerifyHtml(V)}</div>`;
 };
 
@@ -623,7 +623,7 @@ VIEWS.versions = async () => {
     const vr = [...run.variants].sort((a, b) => (b.bb100 ?? -1e9) - (a.bb100 ?? -1e9)).map((v) => `<tr class="${v.id === run.standard ? 'best' : ''}"><td>${esc(v.id)}${mark(v.id)}${v.id === run.standard ? '<span class="sr-only"> (Standard nach diesem Lauf)</span>' : ''}</td><td>${esc(v.engine || (v.id === 'tag' ? 'Referenz-Bot' : '–'))}</td><td>${esc(v.ml || '–')}</td><td>${esc(v.robustRule || v.mode || '–')}</td><td class="num">${signed(v.bb100, 1)}</td><td>${v.ci95 ? between(v.ci95[0], v.ci95[1], (x) => signed(x, 1)) : '–'}</td><td class="expert-only">${esc(v.calibration || '–')}</td><td class="num expert-only">${v.foldPredicted != null ? `${num(v.foldPredicted, 3)} / ${num(v.foldObserved, 3)}` : '–'}</td><td class="num expert-only">${num(v.ece, 3)}</td><td class="num expert-only">${num(v.decisionMsP95, 1)}</td></tr>`).join('');
     const crit = run.criteria.map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(c.comparison || '–')}${c.foldPredicted != null ? `: vorhergesagt ${num(c.foldPredicted, 3)}, beobachtet ${num(c.foldObserved, 3)}` : ''}${c.p95Ms != null ? `: ${num(c.p95Ms, 1)} ms` : ''}</td><td class="num">${c.diff != null ? signed(c.diff, 1) : '–'}</td><td>${c.ci95 ? between(c.ci95[0], c.ci95[1], (x) => signed(x, 1)) : '–'}</td><td>${esc(c.verdict || c.lineupCluster || (c.passed === true ? 'bestanden' : c.passed === false ? 'nicht bestanden' : '–'))}</td><td>${esc(c.decision || '–')}</td></tr>`).join('');
     const pr = run.paired.map((p) => `<tr><td>${esc(p.comparison)}</td><td class="num">${signed(p.diff, 1)}</td><td>${p.ci95 ? between(p.ci95[0], p.ci95[1], (x) => signed(x, 1)) : '–'}</td><td>${esc(p.verdict || '–')}</td><td class="expert-only">${esc(p.lineupCluster || '–')}</td></tr>`).join('');
-    return `<div class="card mt"><h3>Lauf ${esc(run.id)} · ${day(run.date)} · ${run.tables ?? '–'} Tische × ${run.handsPerTable ?? '–'} Hände${run.lineups ? `, ${run.lineups} Besetzungen` : ''}${run.standard ? ` · Standard danach: ${esc(run.standard)}` : ''}</h3>
+    return `<div class="card mt"><h3>Lauf ${esc(run.id)} · ${day(run.date)} · ${esc(run.tables ?? '–')} Tische × ${esc(run.handsPerTable ?? '–')} Hände${run.lineups ? `, ${esc(run.lineups)} Besetzungen` : ''}${run.standard ? ` · Standard danach: ${esc(run.standard)}` : ''}</h3>
       <div class="tablewrap"><table><thead><tr><th>Variante</th><th>Engine</th><th>ML-Modell</th><th>Regel / Modus</th><th class="num">BB/100</th><th>95-%-Intervall</th><th class="expert-only">Kalibrierung</th><th class="num expert-only">Fold vorhergesagt / beobachtet</th><th class="num expert-only">ECE</th><th class="num expert-only">p95 ms</th></tr></thead><tbody>${vr}</tbody></table></div>
       ${crit ? `<h4>Vorab festgelegte Kriterien</h4><div class="tablewrap"><table><thead><tr><th>Kriterium</th><th>Vergleich</th><th class="num">Differenz BB/100</th><th>95-%-Intervall</th><th>Urteil</th><th>Entscheidung</th></tr></thead><tbody>${crit}</tbody></table></div>` : ''}
       ${pr ? `<h4>Gepaarte Vergleiche</h4><div class="tablewrap"><table><thead><tr><th>Vergleich</th><th class="num">Differenz BB/100</th><th>95-%-Intervall</th><th>Urteil</th><th class="expert-only">über Besetzungen</th></tr></thead><tbody>${pr}</tbody></table></div>` : ''}
@@ -688,7 +688,7 @@ async function dbDiagnosis(hands, est) {
   ];
   return `<div class="card mt"><h3>Datenbankdiagnose (Module D/I)</h3><div class="tablewrap"><table class="kv"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
     <div class="row"><button data-action="db-log">Speicherprotokoll anzeigen</button></div>
-    ${S.dbLog ? `<h4>Letzte Einträge im Speicherprotokoll</h4>${S.dbLog.length ? `<ul class="plain">${[...S.dbLog].reverse().map((e) => `<li>${dt(e.ts)} · ${esc(e.kind)}${e.added != null ? ` · ${e.added} neu, ${e.duplicates ?? 0} Dubletten` : ''}${e.hands != null ? ` · ${e.hands} Hände` : ''}${e.lines != null ? ` · ${e.lines} Zeilen` : ''}</li>`).join('')}</ul>` : '<p class="note">leer</p>'}` : ''}
+    ${S.dbLog ? `<h4>Letzte Einträge im Speicherprotokoll</h4>${S.dbLog.length ? `<ul class="plain">${[...S.dbLog].reverse().map((e) => `<li>${dt(e.ts)} · ${esc(e.kind)}${e.added != null ? ` · ${esc(e.added)} neu, ${esc(e.duplicates ?? 0)} Dubletten` : ''}${e.hands != null ? ` · ${esc(e.hands)} Hände` : ''}${e.lines != null ? ` · ${e.lines} Zeilen` : ''}</li>`).join('')}</ul>` : '<p class="note">leer</p>'}` : ''}
     <p class="note">„Integrität prüfen“ rechnet alle Profile aus den Rohdaten neu und vergleicht Prüfsummen, Index und Populationswerte; die Stichprobe prüft jedes fünfte Profil mit zufälligem Versatz.</p></div>`;
 }
 

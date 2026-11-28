@@ -1,5 +1,13 @@
 # Integrationsbericht 0.4.0 – PAI ↔ PokerTrainer (Arbeitspaket 13)
 
+> **Gültigkeit (Prüfbericht E, M-4):** Die Matrix unten entstand mit dem Code-Stand 0ceda36 (0.3.0-dev, ML `gbm-v6`). Nach dem Einfrieren
+> von 0.4.0 wurden am 28.11.2026 mit dem Stand `entwicklung/0.4.0` (Strategie `pai-040`, ML `ensemble-v8@0.2`, ML-Profile aus
+> gespeicherten Händen) gegen den PokerTrainer-Commit `db0e80f` (Zweig `pai-schnittstelle-2.1`) erneut ausgeführt:
+> `tests/compat-pokertrainer.mjs` 14 bestanden, 4 nicht anwendbar, 1 beschreibend, 0 fehlgeschlagen
+> (`tests/results/integration-0.4/compat-schnittstelle-db0e80f.json`; U3-Positivliste um die Ablehnungen in `src/memory/memory.js` und
+> den Benchmark-Validator ergänzt) und der gemeinsame Test `tests/e2e-integration.mjs` 15/15 bestanden.
+
+
 Stand 27.11.2026, Entwicklungsfassung (keine Freigabe). PAI: Zweig `agent/integration`, Basis `0ceda36` (Version `0.3.0-dev`, Engine
 `pai-g-0.3.0`), Änderungen dieses Arbeitspakets im Commit „Integration 0.4.0 …“. Der PokerTrainer (System A) wurde nicht verändert:
 alle Prüfungen liefen in eigenen, losgelösten Git-Arbeitsbäumen des Klons; Vorschläge für den Trainer liegen nur als Patch-Dateien
