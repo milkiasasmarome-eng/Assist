@@ -9,16 +9,16 @@ neu, Re-Raise-Modell, S7/S8, Handverlauf bei 1 Mio. Händen, Profil-Stichprobe b
 | 1 | H0a-Korrektur (L-73) auf `dev03`/`val04` Ende-zu-Ende gegen 0.4.0 bestätigen, dann neue unberührte Testgruppe; Häufigkeit des SIR-Rückfalls und der Lockerung berichten | G | Korrektur erledigt |
 | 1 | Modul 06 mit einem **unabhängigen Trainer** prüfen (Kandidat PokerTH 2.1.11, lokale Bot-Partien; Nutzerentscheidung zur Installation), Kriterien vorab wie VISION_KRITERIEN_0.5 | 06 | AW-3 |
 | 1 | Aufnahme unter Windows prüfen (Quellwahl-Dialog, Entzug der Freigabe, DPI 125 %/150 %, verschobenes Fenster) | 06, 10 | FAT A2 |
-| 2 | Spielernamen per OCR (tesseract.js, lokale tessdata_fast) für Spieleridentität aus Bildern; bis dahin keine Gegnerprofile aus Bildauswertung | 06, 04 | |
+| 2 | Spielernamen aus Bildern: Zeichen- und Wortvorlagen umgesetzt (tesseract.js verworfen); am echten Trainer Abdeckung gering (R5 0,076) – Abdeckung erhöhen (mehr Vorlagen, Unterscheidung ähnlicher Namen) | 06, 04 | AW-13 |
 | 2 | Desktop: SQLite im Hauptprozess (node:sqlite, IPC) statt IndexedDB prüfen – 100k: Speicher 80 statt 450 MB, Handverlauf 17 statt 175 ms; Migration mit Sicherung | 05, 10 | tests/results/v05/db |
 | 2 | ML: Wahl Ensemble vs. gbm-v6 mit vorab festgelegtem Maß über `promote`; eindeutige Modellkennungen (`ML_MODULE_VERSION`), Hash-Arten in MODELLREGISTER.md kennzeichnen | 03 | ML_PRUEFUNG_0.5 |
-| 2 | Veränderungserkennung „Musterende“ mit e-CUSUM/E-Detektor (präregistrierte Fehlalarmschranke) | 03 | Recherche |
+| 2 | ~~Veränderungserkennung „Musterende“ mit e-CUSUM~~ – **erledigt 0.5.0** (MUSTERENDE_KRITERIEN_0.5.md); offen: Wiederkehr eines Musters nach „verändert“ (neue Formation mit Fehleraufteilung), Beginn-Option nach Strategieprüfung | 03 | AW-15 |
 | 2 | Fold-Kalibrierung mit IPS/Doubly-Robust-Gewichten (Auswahlverzerrung) | 02, 03 | Recherche |
 | 1 | Betriebsart B in der Desktop-Hülle (eigener Trainer unter `app://pai/`) | H | AW-4 |
 | 2 | PHH-Adapter und ≤ 5.000 Hände aus dem PHH-Datensatz (Datenlizenz vorher prüfen), getrennt von Gegnerprofilen | A, D | |
 | 2 | Sitzungen mit wenigen akzeptierten Stichproben (< 10 % des Ziels) zählen und bewerten | G | nur Diagnose ergänzt |
 | 1 | Fold-Überschätzung in der Engine (vorhergesagt „alle folden“ 0,43 gegen beobachtet 0,35 auch mit ML) – Ursache zwischen Gegnerprognose und Nutzung in der Engine klären (Abhängigkeit innerhalb der Hand, Selektion, Skalierung auf Einsatzgrößen) | G, F | ML-Bericht 0.4.0 §12 |
-| 2 | Veraltete Schlussfolgerungen gezielter Muster nach Musterende (T9: 0/16 „verändert“ in 12.000 Händen): Bruchpunkt-Neustart oder E-Prozess mit Vergessen, präregistriertes Kriterium „Zeit bis verändert“ | E | Gedächtnisbericht 0.4.0 |
+| 2 | ~~Veraltete Schlussfolgerungen nach Musterende~~ – **erledigt 0.5.0**: e-CUSUM-Überwachung Standard, T9-Wiederholung 15/16 „verändert“ | E | AW-15 |
 | 2 | Variante ohne Robustheitsprüfung (`pai-040-adaptive`, test5 beschreibend +21,1 [−13,4; 55,7] gegen 0.2.0) unter falschen Modellannahmen prüfen, ggf. als Hypothese präregistrieren | G | nur beschreibend |
 | 2 | Übernahmeregeln vollständig präregistrieren (Prognosemaß, Datensätze, Mehrfachkorrektur, Verhältnis zu `promote`); ML-Wahl über das Register statt nur über die Konfiguration | F | L-64 |
 | 3 | 1-Mio.-Skalierung mit Speicherformat 3 und Profilabruf ≤ 5 ms ohne Last wiederholen; Speicherbedarf beim Import (≈ 2,7 GB bei 100.000 Händen) | I | DB-Bericht 0.4.0 |
