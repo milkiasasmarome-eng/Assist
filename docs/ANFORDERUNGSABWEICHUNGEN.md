@@ -1,27 +1,21 @@
-# Anforderungsabweichungen
+# Anforderungsabweichungen (aktueller Stand)
 
-Stand 28.11.2026. Jede Zeile: ursprüngliche Anforderung → tatsächlicher Umfang. Eingeschränkte Funktionen gelten nicht als umgesetzt.
+Stand 28.11.2026, 0.5.0-dev. Eine Zeile je Abweichung, **aktueller** Stand (frühere Fassungen: Git-Verlauf und `PROJEKTSTAND.md`).
+Eingeschränkte Funktionen gelten nicht als umgesetzt.
 
-| Nr. | Ursprüngliche Anforderung | Tatsächlich | Grund | Modul | Zulässige Alternative / Voraussetzung einer Erweiterung |
+| Nr. | Anforderung | Stand | Grund / Nachweis | Modul | Nächster Schritt / Voraussetzung |
 |---|---|---|---|---|---|
-| AW-1 | (Auftrag 2.0 und 4.0) Live-Bildschirmauslesung beliebiger Poker-Clients mit Echtzeitempfehlungen, trainerunabhängig, bis 4 Tische | **abgelehnt**, nicht umgesetzt | technisch nicht auf Trainingssimulationen begrenzbar; entspräche einem Echtzeit-Hilfsprogramm für Echtgeld-Plattformen | 06, 11 | Betriebsart A (offline, abgeschlossene Aufzeichnungen) und B (eigener Trainer über Schnittstelle). Keine Erweiterung vorgesehen. |
-| AW-2 | Lokale Bildschirmaufnahme autorisierter Trainingsaufzeichnungen | **nicht implementiert**; Desktop-Hülle verweigert Bildschirmfreigabe | Reihenfolge: zuerst H0a, Desktop-Hülle | 06 | sichtbare Freigabe über `setDisplayMediaRequestHandler`, Aufnahme nur in Datei, Analyse erst nach Abschluss (BETRIEBSARTEN Regel 3) |
-| AW-3 | Offline-Bilderkennung unterschiedlicher Trainer | nur eigene Oberfläche (Modul B 0.4.0, Python, synthetische Renderings) | kein zweiter autorisierter Trainer und keine Fremdaufzeichnungen verfügbar | 06 | [OFFEN: kostenloser, autorisierter zweiter Trainer oder Nutzeraufzeichnungen]; Kompatibilität bis dahin **offen** |
-| AW-4 | Betriebsart B in der Windows-Anwendung | Browser-App (BroadcastChannel, gleiche Herkunft) funktioniert; Desktop-Hülle noch ohne Trainer-Anbindung | Trainer läuft in eigenem Browser, BroadcastChannel wirkt nur innerhalb derselben Herkunft | 10, 11 | eigenen Trainer (`dist/PokerTrainer_2.3.html`) als zweites Fenster unter `app://pai/` laden. [OFFEN: enthält 2.3.0 die Schnittstelle `pai-bridge`?] |
-| AW-5 | Tatsächlich getestete Windows-Ausführung | Windows-Paket gebaut (ZIP, `.exe`), **nicht auf Windows gestartet**; derselbe Code als Linux-Build 11/11 Rauchtests | kein Windows-Rechner in der Arbeitsumgebung | 10, 12 | Nutzerhandlung: FAT-Fälle W1–W6 auf Windows |
-| AW-6 | Qualität ≥ 9,0 | ≈ 8,3 (0.4.0); H0a behoben, keine neue Messung | Abschlussmessung erst nach Korrekturen und neuer unberührter Testgruppe | 01, 02, 12 | Fold-Überschätzung, Musterende, dann präregistrierte Messung |
-| AW-7 | Profilabruf ≤ 5 ms bei 100.000 Händen; 1-Mio.-Test | offen (11,7 ms gemessen in 0.4.0) | noch nicht bearbeitet | 05 | DB-Leistungstest wiederholen |
-| AW-8 | Mehrtisch (2–4 Tische) | nicht begonnen | erst nach Einzel-Tisch-Abnahme und Freigabe | 09 | – |
-| AW-9 | Externe Recherche vollständig | erste Auswahl (PokerKit, PHH-Datensatz, Electron-Capture, Tesseract.js); OpenSpiel, TexasSolver, Pluribus, Trainer nicht geprüft | Ressourcen; Priorität H0a | alle | Fortsetzung in 0.5 |
-| AW-10 | Eigene Engine-Kennung bei Verhaltensänderung | `ENGINE_VERSION` bleibt `pai-g-0.3.0` trotz H0a-Korrektur | Kennung steht in reproduzierbaren Referenzdaten (L-72) | 01 | Kennung mit neuer Referenzerzeugung für 0.5.0 erhöhen |
-
-## Nachtrag 28.11.2026 (Fortsetzungsauftrag, Auswertung des Windows-Pakets)
-
-| Nr. | Stand |
-|---|---|
-| AW-2 | **teilweise behoben:** Aufnahme, Import, Kalibrierung, Erkennung und Rekonstruktion in JavaScript im Paket (`app/offline.html`). Echte Bildschirmaufnahme nur unter Windows prüfbar (Dialog zur Quellwahl, FAT M2). Spielernamen werden nicht erkannt (Spieleridentität bleibt bei Bildauswertung offen). |
-| AW-3 | offen; Kandidat PokerTH 2.1.11 (AGPL-3.0, Bots, kein Echtgeld) – Installation ist Nutzerentscheidung |
-| AW-9 | **behoben** (Recherche in MODULARCHITEKTUR.md); offen nur Lizenzen Zenodo/IRC-Datenbank (Seiten im Sitzungsnetz gesperrt) |
-| AW-10 | **behoben:** `pai-g-0.5.0`, Programmversion 0.5.0-dev überall (docs/VERSIONEN.md, Test V5-V1–V3) |
-| AW-11 | Paket 0.5.0-dev (db0b86c) enthielt keine Bilderkennung: Modul B ist Python (PIL, scipy) und nicht paketierbar. Jetzt JS-Erkennung im Paket; Python-Modul B bleibt Forschungswerkzeug im Repository. Im Paket fehlen bewusst: `vision/` (Python), `tools/`, `tests/` (außer Demo-Fixture), Entwicklerdoku. |
-| AW-12 | Mehrtisch: Kern mit technischer Grenze 4 und Stufe 1 (`src/tables/manager.js`); in der Oberfläche nicht verwendet, bis die Einzeltisch-Abnahme bestanden und Stufe 2 freigegeben ist |
+| AW-1 | (Aufträge 2.0/4.0) Live-Bildschirmauslesung beliebiger Clients mit Echtzeitempfehlungen | **abgelehnt** | nicht auf Trainingssimulationen begrenzbar; Echtzeit-Hilfsprogramm für Echtgeld-Plattformen | 06, 11 | keine Erweiterung vorgesehen |
+| AW-2 | Lokale Aufnahme und Offline-Auswertung autorisierter Trainer | **umgesetzt, auf Windows ungeprüft** | `app/offline.html`: Aufnahme (Quellwahl-Dialog), Import Bild/Video, grafischer Kalibrierungsassistent, Karten/Zahlen/Namen, Rekonstruktion; synthetisch V1–V9 und N1–N6 erfüllt | 06, 07 | FAT A2 unter Windows |
+| AW-3 | Nachweis an einem unabhängigen Trainer | **in Arbeit** | PokerTH 1.1.2 (AGPL, Bots, Spielgeld) lokal; Bewertung R2 nicht bestanden wegen Zuordnungsfehler im Testgerüst (L-79), Bewertung R4 siehe `VISION_KRITERIEN_POKERTH_0.5.md` | 06 | Ergebnis R4 |
+| AW-4 | Betriebsart B in der Windows-Anwendung | **umgesetzt** | Menü „Eigenen PokerTrainer öffnen“, Trainer unter `app://pai/trainer/`; Desktop-Test 5/5 mit Build 2.1 (db0e80f). PokerTrainer 2.3.0 enthält die Schnittstelle **nicht** | 10, 11 | Schnittstelle nach 2.3 portieren (PokerTrainer-Repository, eigener Auftrag) |
+| AW-5 | Getestete Windows-Ausführung | **offen** | kein Windows-Rechner; Linux-Build desselben Codes getestet (ersetzt keinen Windows-Test) | 10, 12 | FAT W1–W6 durch den Nutzer |
+| AW-6 | Qualität ≥ 9,0; strategischer Mehrwert gegenüber 0.2.0 | **offen** | Fold-Überschätzung diagnostiziert (Basismodell), Kandidat `pai-050` bestand dev03/val04; Abschlusstest test6 (376 Tische je Variante) läuft | 01–03 | Auswertung test6 nach Plan `KALIBRIERUNG_0.5.md` |
+| AW-7 | Profilabruf ≤ 5 ms (100k), Test mit 1 Mio. Händen | **erfüllt** | 100k Median 1,66 ms; 1 Mio. Median 2,07 ms / P95 11,9 ms, Stichprobe 0 Abweichungen | 05 | Spitzen-RSS 5,1 GB bei 1 Mio. (siehe DATENBANK_BERICHT_0.5) |
+| AW-8 | Mehrtisch 2–4 Tische | **gesperrt** | Kern mit Grenze 4 und Stufe 1 (`src/tables/manager.js`); Erweiterung erst nach Einzeltisch-FAT und Freigabe | 09 | Freigabe |
+| AW-9 | Externe Recherche | **erfüllt** | MODULARCHITEKTUR.md (Lizenzen geprüft); offen nur Zenodo-/IRC-Datenlizenzen | alle | – |
+| AW-10 | Einheitliche Versionen | **erfüllt** | `VERSIONEN.md`, Test V5-V1–V3 | alle | – |
+| AW-11 | Bilderkennung im ausgelieferten Paket | **erfüllt** | JS-Module im Paket, Paketprüfung im Build; Python-Modul B bleibt Forschungswerkzeug | 06, 10 | – |
+| AW-12 | Spielhandlungen aus Bildern | **teilweise** | Tatsachen (sichtbare Beschriftungen) und Ableitungen (Stack-Abnahmen ohne Aktionstyp) getrennt; Gedächtnis-Übernahme nur vollständig und regelgeprüft (V5-VM1–3). Lesen der Aktionsbeschriftungen ist im Profil noch nicht kalibrierbar ⇒ derzeit keine visuelle Hand vollständig übernehmbar | 07, 04 | Aktionsbeschriftungen als Textbereiche im Assistenten |
+| AW-13 | Gegnerprofile aus Bildauswertung | **teilweise** | Namen erkennbar (synthetisch), Identität je Quelle getrennt (`visuell-<trainer>`); ohne vollständige Aktionen kein Profilbeitrag | 04, 07 | wie AW-12 |
+| AW-14 | Desktop-Datenbank SQLite | siehe `DATENBANK_BERICHT_0.5.md` | Vergleich 100k: SQLite 80 MB / 17 ms Handverlauf gegen IndexedDB 450 MB / 175 ms | 05, 10 | Integration nach bestandenen Tests |
