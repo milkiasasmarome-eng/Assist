@@ -12,7 +12,7 @@ vierfarbiges Deck (Einstellung „fourColor“) und das eigene responsive Layout
 import hashlib
 import os
 
-MODULE_VERSION = "0.3.0"
+MODULE_VERSION = "0.4.0"
 DATASET_FORMAT = "pai.vision.dataset/1"
 RESULT_FORMAT = "pai.vision.result/1"
 

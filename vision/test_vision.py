@@ -1,7 +1,7 @@
 """Tests für Modul B (Computer Vision Research, offline). Aufruf: python3 -m pytest vision/test_vision.py -q
 
 Tests, die ein trainiertes Modell brauchen, werden übersprungen (nicht als bestanden gewertet), wenn
-tests/results/vision/tmp/model-v1.npz fehlt; vorher `python3 vision/generate.py && python3 vision/evaluate.py`.
+tests/results/vision/tmp/model-v2.npz (0.4.0) fehlt; vorher `python3 vision/generate.py && python3 vision/evaluate.py`.
 """
 import hashlib
 import json
@@ -226,3 +226,99 @@ def test_pot_gelesen_oder_nicht_erkannt(bundle):
             else:
                 wrong += 1
     assert wrong == 0 and ok >= 2
+
+
+# ---------------------------------------------------------------- 0.4.0: Pot-Segmentierung, fremde Schriften, Datensätze
+def _render_entry(split, idx, profile, cond=None):
+    """Bild und Sollwerte eines Generator-Eintrags (ohne Datei)."""
+    import io
+    from PIL import Image
+    data, entry, _ = G.make_entry(split, 4242, idx, profile, cond)
+    return np.asarray(Image.open(io.BytesIO(data)).convert('RGB')), entry
+
+
+def _pot_line(an, box):
+    best, bv = None, 0.0
+    for ln in an['pot_lines']:
+        b = ln['box']
+        ix = max(0, min(b[2], box[2]) - max(b[0], box[0]))
+        iy = max(0, min(b[3], box[3]) - max(b[1], box[1]))
+        a_ = (b[2] - b[0]) * (b[3] - b[1])
+        v = ix * iy / float(a_) if a_ > 0 else 0
+        if v > bv:
+            best, bv = ln, v
+    return best if bv > 0.5 else None
+
+
+def test_pot_segmentierung_zaehlt_glyphen_ohne_modell():
+    """Wortweise Segmentierung (0.4.0): bei kleinen, unscharfen Darstellungen stimmt die Glyphenzahl der Pot-Zeile."""
+    ok = n = 0
+    for i in range(24):
+        a, e = _render_entry('pytest-seg', i, 'standard')
+        pt = e['truth']['pot']
+        if pt['occluded'] > 0.02:
+            continue
+        an = R.analyze(a)
+        ln = _pot_line(an, pt['box'])
+        n += 1
+        ok += ln is not None and len(ln['glyphs']) == len('Pot' + pt['text'])
+    assert n >= 15 and ok / float(n) >= 0.9, '%d/%d' % (ok, n)
+
+
+def test_satzzeichen_an_ziffer_wird_abgetrennt():
+    """Ein mit der Ziffer verschmolzenes Komma (Spalten ohne Tinte im oberen Band, Tinte an der Grundlinie) wird abgetrennt;
+    eine einzelne Ziffer normaler Breite (z. B. 1 mit Fuß) nicht."""
+    LH, TOP, BOT = 30, 10, 40
+    ink = np.zeros((60, 60), np.float32)
+    ink[TOP:BOT, 4:27] = 1.0                 # „Ziffer“: volle Höhe, Breite 0,77·LH
+    ink[BOT - 6:BOT + 6, 29:37] = 1.0        # „Komma“: unten, Breite ≈ 0,27·LH
+    ink[BOT - 2:BOT, 27:29] = 1.0            # Brücke durch Unschärfe
+    lab, _ = R.ndi.label(ink > 0.5)
+    c = dict(ids=[1], y0=TOP, y1=BOT + 6, x0=4, x1=37)
+    nd = lambda w: max(1, int(round((w + (R.POT_PITCH - R.POT_DIGIT_W) * LH) / (R.POT_PITCH * LH))))  # noqa: E731
+    pieces = R._split_punct_tails(c, lab, ink, LH, TOP, BOT, nd)
+    assert [k for _, _, k in pieces] == ['d', 'p'] and 25 <= pieces[0][1] <= 29
+    ink2 = np.zeros((60, 60), np.float32)
+    ink2[TOP:BOT, 12:18] = 1.0               # Stamm
+    ink2[BOT - 4:BOT, 4:26] = 1.0            # breiter Fuß (Breite 0,73·LH)
+    lab2, _ = R.ndi.label(ink2 > 0.5)
+    c2 = dict(ids=[1], y0=TOP, y1=BOT, x0=4, x1=26)
+    assert [k for _, _, k in R._split_punct_tails(c2, lab2, ink2, LH, TOP, BOT, nd)] == ['d']
+
+
+def test_fremde_entwicklungsschrift_pot_nie_falsch(bundle):
+    """Darstellung mit fremden Systemschriften (nur Entwicklungsschriften DejaVu/Carlito/DM Sans): Pot nie falsch akzeptiert."""
+    wrong = n = 0
+    for i, fam in enumerate(['dejavu', 'carlito', 'dmsans'] * 3):
+        a, e = _render_entry('pytest-font', i, 'v4', 'sys_' + fam)
+        res = R.recognize(a, bundle)
+        n += 1
+        if res['pot']['status'] == 'erkannt' and res['pot']['cents'] != e['truth']['pot']['cents']:
+            wrong += 1
+    assert n == 9 and wrong == 0
+
+
+def test_manifest_test4_getrennt_und_reproduzierbar():
+    """Abschlussdaten 0.4.0: eigene Seeds, Prüfschriften nur in test4v, keine Bildüberschneidung mit älteren Splits."""
+    p4 = os.path.join(R.REPO, 'vision', 'dataset', 'manifest-test4.json')
+    if not os.path.exists(p4):
+        pytest.skip('manifest-test4.json fehlt – Abschlussdaten nicht erzeugt')
+    man = json.load(open(p4, encoding='utf-8'))
+    assert {e['split'] for e in man['images']} == {'test4s', 'test4v'}
+    seeds = [v['seed'] for v in G.SPLITS.values()]
+    assert len(seeds) == len(set(seeds))
+    old = set()
+    for f in ('manifest-v1.json', 'manifest-test2.json', 'manifest-test2b.json', 'manifest-dev4.json'):
+        pf = os.path.join(R.REPO, 'vision', 'dataset', f)
+        if os.path.exists(pf):
+            m = json.load(open(pf, encoding='utf-8'))
+            old |= {e['sha256_pixels'] for e in m['images']}
+            if f == 'manifest-dev4.json':
+                fams = {e['cond'].get('font_family') for e in m['images']} - {None}
+                assert fams <= set(G.DEV_FAMILIES)
+    assert not old & {e['sha256_pixels'] for e in man['images']}
+    fams4 = {e['cond'].get('font_family') for e in man['images'] if e['split'] == 'test4v'} - {None}
+    assert fams4 <= set(G.TEST_FAMILIES) and not fams4 & set(G.DEV_FAMILIES)
+    assert all(e['cond']['condition'] == 'standard' for e in man['images'] if e['split'] == 'test4s')
+    ok, bad = G.verify(p4, 1)
+    assert bad == 0 and ok == 2

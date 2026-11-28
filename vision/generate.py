@@ -29,7 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pt_layout as L  # noqa: E402
 
-GENERATOR_VERSION = '1.0.0'
+GENERATOR_VERSION = '1.1.0'   # 1.1.0 (Modul B 0.4.0): Systemschriften, Textdarstellung, Gamma, Splits dev4/test4s/test4v; ältere Splits unverändert
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_OUT = os.path.join(REPO, 'tests', 'results', 'vision', 'tmp', 'images')
 DEFAULT_MANIFEST = os.path.join(REPO, 'vision', 'dataset', 'manifest-v1.json')
@@ -52,7 +52,50 @@ SPLITS = {
     # Nachtrag 0.3.0 (L-41): weiterer unabhängiger Split für die Lückenprüfung, zusätzlich mit starker Skalierung
     'test2b': dict(seed=66, count=30 * (len(NEW_CONDITIONS) + 1), profile='neu', per_condition=30, conditions=NEW_CONDITIONS + ['skalierung_neu']),
 }
-OVERRIDE = {}  # Schriftdatei je Schlüssel für das aktuelle Bild (nur Pot-Zeile, Split test2)
+
+# ---- 0.4.0: Darstellungen des eigenen Trainers unter anderen Betriebssystemen ----
+# Der Trainer setzt Pot, Kartenwerte und Beschriftungen in `system-ui` (assets/css/app.css). Unter Windows/macOS/Android/
+# anderen Linux-Systemen löst `system-ui` zu anderen Schriften auf, und die Textglättung unterscheidet sich (Hinting,
+# Subpixel-Glättung, keine Glättung, kräftigere Darstellung). Die hier verfügbaren Schriften sind Stellvertreter für „eine
+# andere Systemschrift“ (Segoe UI und SF Pro sind nicht installiert); ausgewählt nur, um die eigene Oberfläche unter anderen
+# Systemen nachzubilden, nicht um fremde Programme abzudecken. Kartensymbole bleiben DejaVu Sans (CSS-Liste der Symbole).
+_GF = '/usr/share/fonts/truetype/google-fonts/ofl/'
+FONT_FAMILIES = {
+    # Entwicklungsschriften (schon in test2/test2b für die Pot-Zeile verwendet) – nur für die Entwicklungsdaten dev4
+    'dejavu': {400: ('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', None), 700: ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', None)},
+    'carlito': {400: ('/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf', None), 700: ('/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf', None)},
+    'dmsans': {w: (_GF + 'dmsans/DMSans[opsz,wght].ttf', w) for w in (400, 500, 600, 700, 800)},
+    # Prüfschriften – ausschließlich im unabhängigen Split test4v, in keiner Entwicklung verwendet oder angesehen
+    'roboto': {w: (_GF + 'roboto/Roboto[wdth,wght].ttf', w) for w in (400, 500, 600, 700, 800)},      # Android/ChromeOS
+    'opensans': {w: (_GF + 'opensans/OpenSans[wdth,wght].ttf', w) for w in (400, 500, 600, 700, 800)},
+    'firasans': {400: (_GF + 'firasans/FiraSans-Regular.ttf', None), 500: (_GF + 'firasans/FiraSans-Medium.ttf', None),
+                 600: (_GF + 'firasans/FiraSans-SemiBold.ttf', None), 700: (_GF + 'firasans/FiraSans-Bold.ttf', None),
+                 800: (_GF + 'firasans/FiraSans-ExtraBold.ttf', None)},
+    'liberation': {400: ('/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', None),
+                   700: ('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', None)},          # Arial-metrisch (Windows-ähnlich)
+    'sourcesans': {w: (_GF + 'sourcesans3/SourceSans3[wght].ttf', w) for w in (400, 500, 600, 700, 800)},
+    'freesans': {400: ('/usr/share/fonts/truetype/freefont/FreeSans.ttf', None),
+                 700: ('/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', None)},                   # Helvetica-ähnlich (macOS-ähnlich)
+}
+DEV_FAMILIES = ['dejavu', 'carlito', 'dmsans']
+TEST_FAMILIES = ['roboto', 'opensans', 'firasans', 'liberation', 'sourcesans', 'freesans']
+# CSS-Gewicht je Schlüssel (pt_layout.FONT_FILES): .card b 750, .pot/.stk 650, Beschriftungen 400–800
+KEY_WEIGHT = {'rank': 750, 'bold': 650, 'semibold': 600, 'medium': 500, 'regular': 400, 'logo': 800}
+RENDER_MODES = ['ohne_hinting', 'subpixel', 'monochrom', 'kraeftig']
+V4_DEV_PLAN = ([('standard', 120)] + [('sys_' + f, 30) for f in DEV_FAMILIES]
+               + [('render_' + m, 20) for m in RENDER_MODES] + [('dpr_fraktional', 20), ('kontrast_gamma', 20)])
+# Abschlussprüfung 0.4.0 (vision/KRITERIEN_0.4.md, vor der Erzeugung festgelegt): test4s = Standardbedingungen mit neuem
+# Seed (Nachfolger von `test` für K8 & Co.), test4v = Varianten mit ausschließlich hier verwendeten Prüfschriften und
+# Prüfvarianten (DPR-Werte und Gammabereich außerhalb von dev4); die vier Textglättungen sind aus dev4 bekannt (neue Seeds).
+# Der im Entwurf vorgesehene Split test3v (Seed 99) wurde nie erzeugt und ist durch test4v ersetzt.
+V4_TEST_PLAN = ([('standard_v', 60)] + [('sys_' + f, 40) for f in TEST_FAMILIES] + [('render_' + m, 25) for m in RENDER_MODES]
+                + [('dpr_pruef', 30), ('gamma_pruef', 30), ('os_kombiniert', 40)])
+SPLITS['dev4'] = dict(seed=77, count=sum(n for _, n in V4_DEV_PLAN), profile='v4', plan=V4_DEV_PLAN)
+SPLITS['test4s'] = dict(seed=88, count=300, profile='standard')
+SPLITS['test4v'] = dict(seed=99, count=sum(n for _, n in V4_TEST_PLAN), profile='v4', plan=V4_TEST_PLAN)
+NEW_SPLITS_04 = ('dev4', 'test4s', 'test4v')
+RENDER = {}    # Textdarstellung des aktuellen Bildes (0.4.0); leer = FreeType-Standard (Graustufen mit Hinting)
+OVERRIDE = {}  # Schriftdatei je Schlüssel für das aktuelle Bild (Pot-Zeile in test2/test2b; alle system-ui-Texte in dev4/test4v)
 NAMES = ['Anton', 'Emil', 'Lina', 'Dana', 'Jule', 'Sven', 'Udo', 'Carlo', 'Nina', 'Selma', 'Fiona', 'Yara', 'Tilda',
          'Jan', 'Ines', 'Aylin', 'Nele', 'Valentin', 'Enno', 'Pia', 'Clea', 'Yusuf', 'Björn', 'Vera', 'Mara', 'Timo',
          'Lea', 'Hanna', 'Ole', 'Kai']
@@ -69,9 +112,62 @@ def font(key, px):
     k = (path, px)
     f = _FONTS.get(k)
     if f is None:
-        f = ImageFont.truetype(path, px)
+        if isinstance(path, tuple):   # (Datei, Gewicht einer variablen Schrift oder None)
+            f = ImageFont.truetype(path[0], px)
+            if path[1] is not None:
+                vals = []
+                for ax in f.get_variation_axes():
+                    nm = ax['name'].decode() if isinstance(ax['name'], bytes) else str(ax['name'])
+                    v = {'Weight': path[1], 'Width': 100, 'Optical size': 14}.get(nm, ax['default'])
+                    vals.append(max(ax['minimum'], min(ax['maximum'], v)))
+                f.set_variation_by_axes(vals)
+        else:
+            f = ImageFont.truetype(path, px)
         _FONTS[k] = f
     return f
+
+
+def css_weight_match(available, want):
+    """CSS-Schriftabgleich (font-weight): passende verfügbare Stufe zu einem gewünschten Gewicht."""
+    av = sorted(available)
+    if want in av:
+        return want
+    if 400 <= want <= 500:
+        up = [w for w in av if want < w <= 500]
+        if up:
+            return up[0]
+        down = [w for w in av if w < want]
+        return down[-1] if down else av[0]
+    if want > 500:
+        up = [w for w in av if w > want]
+        return up[0] if up else av[-1]
+    down = [w for w in av if w < want]
+    return down[-1] if down else av[0]
+
+
+def family_override(fam):
+    """Schriftdateien je Schlüssel für eine Systemschrift-Familie (alle system-ui-Texte; Symbole bleiben)."""
+    spec = FONT_FAMILIES[fam]
+    out = {}
+    for key, w in KEY_WEIGHT.items():
+        fw = css_weight_match(spec.keys(), w)
+        out[key] = spec[fw]
+    out['pot'] = out['bold']
+    return out
+
+
+def families_fingerprint():
+    out = {}
+    for fam, spec in sorted(FONT_FAMILIES.items()):
+        files = sorted({p for p, _ in spec.values()})
+        out[fam] = {}
+        for p in files:
+            if os.path.exists(p):
+                with open(p, 'rb') as fh:
+                    out[fam][p] = hashlib.sha256(fh.read()).hexdigest()
+            else:
+                out[fam][p] = None
+    return out
 
 
 def _dmsans():
@@ -138,7 +234,66 @@ class Canvas:
         f = font(key, size * self.s)
         X, Y = self.px(x, 0)
         Yb = baseline * self.s - self.oy
-        self.draw.text((X, Yb), s, font=f, fill=fill, anchor=anchor, features=features)
+        mode = RENDER.get('mode')
+        if not mode:
+            self.draw.text((X, Yb), s, font=f, fill=fill, anchor=anchor, features=features)
+            return
+        self._text_mode(mode, X, Yb, s, key, size * self.s, f, fill, anchor, features)
+
+    def _text_mode(self, mode, X, Yb, s, key, px, f, fill, anchor, features):
+        """0.4.0: andere Textglättung (Betriebssystem-/Browser-Einstellungen), nur für dev4/test4v.
+
+        monochrom    – keine Kantenglättung (FreeType Schwarzweiß)
+        kraeftig     – Graustufen mit Stammverstärkung (Deckung 1−(1−a)^1,8, wie kräftige Schriftglättung)
+        ohne_hinting – 4-fache Überabtastung mit Box-Filter: ungehintet, Subpixel-Positionierung
+        subpixel     – RGB-Subpixel-Glättung (3-fache horizontale Auflösung, FreeType-LCD-Filter)"""
+        if mode == 'monochrom':
+            old = self.draw.fontmode
+            self.draw.fontmode = '1'
+            self.draw.text((X, Yb), s, font=f, fill=fill, anchor=anchor, features=features)
+            self.draw.fontmode = old
+            return
+        bx = f.getbbox(s, anchor=anchor, features=features)
+        W, H = self.img.size
+        ix0, iy0 = max(0, int(math.floor(X + bx[0])) - 2), max(0, int(math.floor(Yb + bx[1])) - 2)
+        ix1, iy1 = min(W, int(math.ceil(X + bx[2])) + 3), min(H, int(math.ceil(Yb + bx[3])) + 3)
+        if ix1 <= ix0 or iy1 <= iy0:
+            return
+        w, h = ix1 - ix0, iy1 - iy0
+        if mode == 'kraeftig':
+            m = Image.new('L', (w, h), 0)
+            ImageDraw.Draw(m).text((X - ix0, Yb - iy0), s, font=f, fill=255, anchor=anchor, features=features)
+            a = np.asarray(m, np.float32) / 255.0
+            a = 1.0 - (1.0 - a) ** 1.8
+            alpha = np.repeat(a[..., None], 3, axis=2)
+        elif mode == 'ohne_hinting':
+            k = 4
+            f4 = font(key, px * k)
+            m = Image.new('L', (w * k, h * k), 0)
+            ImageDraw.Draw(m).text(((X - ix0) * k, (Yb - iy0) * k), s, font=f4, fill=255, anchor=anchor, features=features)
+            a = np.asarray(m.resize((w, h), Image.BOX), np.float32) / 255.0
+            alpha = np.repeat(a[..., None], 3, axis=2)
+        elif mode == 'subpixel':
+            k = 3
+            f3 = font(key, px * k)
+            m = Image.new('L', (w * k, h * k), 0)
+            ImageDraw.Draw(m).text(((X - ix0) * k, (Yb - iy0) * k), s, font=f3, fill=255, anchor=anchor, features=features)
+            a = np.asarray(m.resize((w * k, h), Image.BOX), np.float32) / 255.0
+            fir = np.array([0x08, 0x4D, 0x56, 0x4D, 0x08], np.float32) / 256.0   # FreeType-Standard-LCD-Filter
+            ap_ = np.pad(a, ((0, 0), (2, 2)))
+            a = np.clip(sum(fir[j] * ap_[:, j:j + a.shape[1]] for j in range(5)), 0, 1)
+            alpha = np.stack([a[:, 0::3], a[:, 1::3], a[:, 2::3]], axis=2)
+        else:
+            raise ValueError('unbekannte Textdarstellung %r' % mode)
+        reg = np.asarray(self.img.crop((ix0, iy0, ix1, iy1)), np.float32)
+        if reg.ndim == 2:   # Maske (alpha_shape): Mittel der Kanäle
+            fv = float(fill if not isinstance(fill, tuple) else np.mean(fill))
+            out = reg * (1 - alpha.mean(2)) + fv * alpha.mean(2)
+            self.img.paste(Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8), 'L'), (ix0, iy0))
+            return
+        fv = np.array(fill if isinstance(fill, tuple) else (fill, fill, fill), np.float32)
+        out = reg * (1 - alpha) + fv * alpha
+        self.img.paste(Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8), 'RGB'), (ix0, iy0))
 
     def text_len(self, s, key, size, features=None):
         return font(key, size * self.s).getlength(s, features=features) / self.s
@@ -378,6 +533,32 @@ def _occluder_spec(rng, fraction):
 
 
 def sample_conditions(rng, profile, condition=None):
+    if profile == 'v4':
+        # 0.4.0: Grundlage sind die Standard-Bildbedingungen; dazu genau eine neue Darstellungsvariante
+        c = sample_conditions(rng, 'standard')
+        c['condition'] = condition
+        if condition in ('standard', 'standard_v'):
+            pass
+        elif condition.startswith('render_'):
+            c['text_render'] = condition[len('render_'):]
+        elif condition == 'dpr_fraktional':
+            c['dpr'] = rng.choice([0.9, 1.1, 1.75, 2.25])
+        elif condition == 'kontrast_gamma':
+            c['gamma'] = round(rng.uniform(0.6, 1.5), 3)
+            c['contrast'] = round(rng.uniform(0.55, 0.8), 3)
+        elif condition == 'dpr_pruef':       # nur test4v: DPR-Werte, die in keinem anderen Split vorkommen
+            c['dpr'] = rng.choice([1.2, 1.33, 1.6, 2.5])
+        elif condition == 'gamma_pruef':     # nur test4v: Gamma außerhalb des dev4-Bereichs 0,6–1,5
+            c['gamma'] = round(rng.uniform(0.5, 0.6), 3) if rng.random() < 0.5 else round(rng.uniform(1.5, 1.8), 3)
+            c['contrast'] = round(rng.uniform(0.55, 0.8), 3)
+        elif condition.startswith('sys_'):
+            c['font_family'] = condition[len('sys_'):]
+        elif condition == 'os_kombiniert':
+            c.update(font_family=rng.choice(TEST_FAMILIES), text_render=rng.choice(RENDER_MODES),
+                     dpr=rng.choice([1.0, 1.25, 1.5, 1.75]), jpeg=rng.randint(75, 90))
+        else:
+            raise ValueError('unbekannte Bedingung %r' % condition)
+        return c
     if profile == 'neu':
         c = sample_conditions(rng, 'standard')
         c['condition'] = condition
@@ -696,8 +877,10 @@ def degrade(img, cond, seed):
         img = img.resize((max(1, int(round(img.width * f))), max(1, int(round(img.height * f)))), Image.BILINEAR)
     if cond['blur'] > 0:
         img = img.filter(ImageFilter.GaussianBlur(cond['blur']))
-    if cond['contrast'] != 1.0 or cond['brightness'] != 0.0 or cond['noise'] > 0:
+    if cond['contrast'] != 1.0 or cond['brightness'] != 0.0 or cond['noise'] > 0 or cond.get('gamma'):
         arr = np.asarray(img, np.float32)
+        if cond.get('gamma'):   # 0.4.0: abweichende Anzeige-/Aufnahme-Gammakurve
+            arr = 255.0 * (arr / 255.0) ** float(cond['gamma'])
         arr = (arr - 128.0) * cond['contrast'] + 128.0 + cond['brightness'] * 255.0
         if cond['noise'] > 0:
             arr = arr + np.random.default_rng(seed).normal(0.0, cond['noise'], arr.shape).astype(np.float32)
@@ -726,12 +909,18 @@ def make_entry(split, seed, index, profile, condition=None):
     cond = sample_conditions(rng, profile, condition)
     noise_seed = rng.getrandbits(63)
     OVERRIDE.clear()
+    RENDER.clear()
     if cond.get('font_pot'):
         OVERRIDE['pot'] = cond['font_pot']
+    if cond.get('font_family'):
+        OVERRIDE.update(family_override(cond['font_family']))
+    if cond.get('text_render'):
+        RENDER['mode'] = cond['text_render']
     try:
         img, truth = render_scene(scene, cond)
     finally:
         OVERRIDE.clear()
+        RENDER.clear()
     s = cond['dpr']
     f = cond['scale']
     ox, oy = truth['offset']
@@ -800,6 +989,12 @@ def make_entry(split, seed, index, profile, condition=None):
 def iter_split(name, limit=None):
     sp = SPLITS[name]
     n = sp['count'] if limit is None else min(limit, sp['count'])
+    if sp['profile'] == 'v4':
+        conds = [c for c, k in sp['plan'] for _ in range(k)]
+        order = range(n) if limit is None else sorted(range(len(conds)), key=lambda i: (i % 7, i))[:n]
+        for i in order:
+            yield i, conds[i]
+        return
     for i in range(n):
         cond = None
         if sp['profile'] in ('robust', 'neu'):
@@ -842,20 +1037,45 @@ def manifest_header():
         sha256='SHA-256 der Bilddatei; sha256_pixels = SHA-256 über "BxH|" + RGB-Rohdaten (unabhängig vom PNG-Encoder)',
         images_location='nicht im Repository; Standard tests/results/vision/tmp/images (gitignored)',
         usage='Nur Forschung an der eigenen Trainingsoberfläche (siehe docs/module/B_Computer_Vision_Research.md, „Zulässiger Nutzungsumfang“).',
+        v4=dict(note='0.4.0: Darstellung des eigenen Trainers unter anderen Systemschriften (alle system-ui-Texte) und Textglättungen; '
+                     'Entwicklungsschriften nur in dev4, Prüfschriften nur in test4v',
+                font_families=families_fingerprint(), dev_families=DEV_FAMILIES, test_families=TEST_FAMILIES,
+                key_weight=KEY_WEIGHT, render_modes=RENDER_MODES),
     )
 
 
-def build(out_dir, manifest_path, splits, limit=None, quiet=False):
+def build(out_dir, manifest_path, splits, limit=None, quiet=False, budget_s=None):
+    """Erzeugt die Bilder. 0.4.0: fortsetzbar – je Bild wird der Manifesteintrag neben dem Bild abgelegt
+    (`<bild>.entry.json`, nicht versioniert); vorhandene Bilder mit passender Prüfsumme werden übernommen.
+    Mit budget_s endet der Lauf nach dieser Zeit ohne Manifest (Rückgabe None) und wird später fortgesetzt."""
     entries = []
     t0 = time.time()
     for sp in splits:
         prof = SPLITS[sp]['profile']
         for idx, cond in iter_split(sp, limit):
-            data, entry, _ = make_entry(sp, SPLITS[sp]['seed'], idx, prof, cond)
-            p = os.path.join(out_dir, entry['file'])
-            os.makedirs(os.path.dirname(p), exist_ok=True)
-            with open(p, 'wb') as fh:
-                fh.write(data)
+            side = os.path.join(out_dir, sp, '%s-%05d.entry.json' % (sp, idx))
+            entry = None
+            if os.path.exists(side):
+                with open(side, encoding='utf-8') as fh:
+                    cached = json.load(fh)
+                p = os.path.join(out_dir, cached['file'])
+                if os.path.exists(p):
+                    with open(p, 'rb') as fh:
+                        if hashlib.sha256(fh.read()).hexdigest() == cached['sha256']:
+                            entry = cached
+            if entry is None:
+                if budget_s is not None and time.time() - t0 > budget_s:
+                    print('Zeitbudget erreicht nach %d Bildern; erneut aufrufen zum Fortsetzen' % len(entries), flush=True)
+                    return None, entries
+                data, entry, _ = make_entry(sp, SPLITS[sp]['seed'], idx, prof, cond)
+                p = os.path.join(out_dir, entry['file'])
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, 'wb') as fh:
+                    fh.write(data)
+                if sp in NEW_SPLITS_04:
+                    with open(side + '.tmp', 'w', encoding='utf-8') as fh:
+                        json.dump(entry, fh, ensure_ascii=False)
+                    os.replace(side + '.tmp', side)
             entries.append(entry)
             if not quiet and len(entries) % 100 == 0:
                 print('  %d Bilder, %.1f s' % (len(entries), time.time() - t0), flush=True)
@@ -882,7 +1102,8 @@ def verify(manifest_path, per_split):
     for sp, lst in by_split.items():
         for e in lst[:per_split]:
             idx = int(e['id'].rsplit('-', 1)[1])
-            data, entry, _ = make_entry(sp, SPLITS[sp]['seed'], idx, SPLITS[sp]['profile'], e['cond'].get('condition') if sp in ('robust', 'test2', 'test2b') else None)
+            data, entry, _ = make_entry(sp, SPLITS[sp]['seed'], idx, SPLITS[sp]['profile'],
+                                        e['cond'].get('condition') if SPLITS[sp]['profile'] != 'standard' else None)
             same = entry['sha256'] == e['sha256'] and entry['sha256_pixels'] == e['sha256_pixels'] and entry['truth'] == e['truth']
             ok += same
             bad += not same
@@ -939,6 +1160,7 @@ def main(argv=None):
     ap.add_argument('--limit', type=int, default=None, help='höchstens N Bilder je Split (Probelauf, eigenes Manifest verwenden)')
     ap.add_argument('--verify', type=int, default=None, help='N Bilder je Split neu erzeugen und mit dem Manifest vergleichen')
     ap.add_argument('--samples', default=None, help='Beispielbilder in diesen Ordner schreiben (z. B. vision/samples)')
+    ap.add_argument('--budget', type=float, default=None, help='0.4.0: nach N Sekunden ohne Manifest enden (fortsetzbar, nur Splits dev4/test4s/test4v)')
     a = ap.parse_args(argv)
     if a.samples:
         meta = write_samples(a.samples)
@@ -949,7 +1171,9 @@ def main(argv=None):
         print('Reproduzierbarkeit: %d identisch, %d abweichend' % (ok, bad))
         return 1 if bad else 0
     t0 = time.time()
-    header, entries = build(a.out, a.manifest, [s.strip() for s in a.splits.split(',') if s.strip()], a.limit)
+    header, entries = build(a.out, a.manifest, [s.strip() for s in a.splits.split(',') if s.strip()], a.limit, budget_s=a.budget)
+    if header is None:
+        return 3
     print('%d Bilder in %.1f s erzeugt; Manifest: %s' % (len(entries), time.time() - t0, a.manifest))
     return 0
 
