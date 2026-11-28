@@ -21,6 +21,14 @@ import { STAT_DEFS } from './extract.js';
 import { wilson, reliability, betaPosterior, lnBetaBinomialKernel, betaInc } from '../math/statistics.js';
 
 export const PROFILE_VERSION = 2;
+/**
+ * Kennzahlen vom Typ "ratio" (Aggression Factor: [Bets+Raises, Calls], x > n möglich) haben keine Relevanz-Sicht: Das
+ * Beta-Binomial-Modell der Verträglichkeit setzt x ≤ n voraus; mit x > n ergab compatibilityWeight NaN. NaN wird als null
+ * gespeichert, so dass ein nach dem Laden fortgeschriebenes Profil von einer Neuberechnung abwich (0.4.0, Arbeitspaket 9,
+ * Abbruchversuch mit Fortsetzung; Test V4-P1). Speicherformat 3 berechnet die Profile neu (migrate.js).
+ */
+const NO_REL = new Set(STAT_DEFS.filter((d) => d.kind === 'ratio').map((d) => d.key));
+const hasRel = (k) => !NO_REL.has(k.split('@')[0]);
 export const DEFAULTS = {
   halfLifeHands: 300, halfLifeDays: 30, sessionGapMs: 4 * 3600 * 1000, priorStrength: 10, maxLines: 400,
   // Relevanz nach Pausen (0.3.0): neuer Abschnitt ab 12 h Pause, Untergrenze 0,2, Prior-Konzentration κ = 2
@@ -146,6 +154,7 @@ export function applyObservation(p, obs, hand, cfg = DEFAULTS) {
     T[0] = T[0] * fT + x; T[1] = T[1] * fT + n; T[2] = ts;
     const S = p.session[k] || (p.session[k] = [0, 0]);
     S[0] += x; S[1] += n;
+    if (!hasRel(k)) continue;
     const V = p.rel[k] || (p.rel[k] = [0, 0, 0, 0, p.hands, 1]);
     const fV = Math.pow(lam, p.hands - V[4]);
     V[0] *= fV; V[1] *= fV; V[2] = V[2] * fV + x; V[3] = V[3] * fV + n; V[4] = p.hands;
@@ -171,7 +180,8 @@ function startEpoch(p, gapMs, ts, cfg) {
   const d = pauseDiscount(gapMs, cfg);
   const lam = Math.pow(0.5, 1 / cfg.halfLifeHands);
   const weights = [];
-  for (const V of Object.values(p.rel)) {
+  for (const [k, V] of Object.entries(p.rel)) {
+    if (!hasRel(k)) { delete p.rel[k]; continue; } // Profil aus Speicherformat 2 vor der Neuberechnung
     const f = Math.pow(lam, p.hands - V[4]);
     const xo = V[0] * f, no = V[1] * f, xn = V[2] * f, nn = V[3] * f;
     const w = compatibilityWeight(xo, no, xn, nn, V[5], cfg.relevanceKappa);

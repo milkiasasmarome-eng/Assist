@@ -8,10 +8,17 @@
 //    SHA-256 als 32 Byte, Profile komprimiert. Die Schnittstelle bleibt gleich (getHand liefert {id, ts, hash, json}),
 //    der Inhalt ist verlustfrei identisch (Prüfsummen unverändert). Layout 1 wird beim Öffnen migriert; vorher wird eine
 //    Kopie der Datei als <datei>.layout1.bak angelegt (Datenformat nur mit Migration und Sicherung, AGENTS.md Nr. 6).
+//  Reparatur innerhalb von Layout 2 (0.4.0, Arbeitspaket 9): Der veröffentlichte Entwicklungsstand cae3b43 legte die Tabelle
+//    players ohne AUTOINCREMENT an; SQLite vergibt dort freigegebene Spieler-IDs neu (Prüfbefund C-1). Solche Dateien werden beim
+//    Öffnen nach einer geprüften Sicherung (<datei>.players-autoinc.bak) auf AUTOINCREMENT umgebaut; die IDs bleiben erhalten.
+//    Das Layout bleibt 2 (0.3.0 öffnet die reparierte Datei unverändert).
+//
+// Sicherungsdateien entstehen atomar: VACUUM INTO in <name>.bak.<pid>.tmp, Zählprüfung aller Tabellen und quick_check der Kopie,
+// fsync, erst dann Umbenennung in <name>.bak. Ein Abbruch hinterlässt höchstens eine .tmp-Datei, nie eine unvollständige .bak.
 
 import { DatabaseSync } from 'node:sqlite';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, renameSync, rmSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { dirname, basename, join } from 'node:path';
 import { DICT_V1 } from './dict-v1.js';
 
@@ -58,40 +65,97 @@ CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT 
 // Sperre je Datei innerhalb eines Prozesses: mehrere Verbindungen auf dieselbe Datei warten aufeinander, statt sich mit
 // BEGIN IMMEDIATE gegenseitig synchron zu blockieren (Prüfrunde 3). Über Prozesse hinweg wirkt busy_timeout.
 const PATH_LOCKS = new Map();
+/** Anzahl offener Sperr-Einträge (Langzeittest V4-S1: Einträge werden nach dem letzten Abschnitt entfernt). */
+export function pathLockCount() { return PATH_LOCKS.size; }
 
 export class SqliteBackend {
   constructor(path) { this.kind = 'sqlite'; this.path = path; }
   async init() {
     this.db = new DatabaseSync(this.path);
-    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON; PRAGMA busy_timeout = 60000;');
+    // busy_timeout zuerst: Der Wechsel in den WAL-Modus braucht bei Dateien im Rollback-Modus (z. B. Sicherungen aus VACUUM INTO)
+    // eine exklusive Sperre und scheiterte sonst sofort, wenn ein zweiter Prozess gleichzeitig öffnet (Test V4-M3).
+    this.db.exec('PRAGMA busy_timeout = 60000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;');
     // Schutz vor neueren Layouts (Prüfbefund C-13): nie herabstufen
     const uv = Number(this.db.prepare('PRAGMA user_version').get().user_version);
     if (uv > LAYOUT) { this.db.close(); this.db = null; throw new Error(`Datenbank-Layout ${uv} ist neuer als diese Software (Layout ${LAYOUT}); bitte aktuelle Version verwenden`); }
-    const hasOld = this.db.prepare("SELECT 1 AS x FROM pragma_table_info('hands') WHERE name = 'json'").get();
-    if (hasOld) this._migrateLayout1();
+    if (this._hasLayout1()) this._migrateLayout1();
     this.db.exec(SCHEMA_V2);
+    if (!this._playersAutoinc()) this._repairPlayersAutoinc();
     this._prepare();
     if (uv !== LAYOUT) this.db.exec(`PRAGMA user_version = ${LAYOUT}`); // erst nach erfolgreichem Aufbau
     return this;
   }
-  /** Layout 1 → 2: Sicherungskopie der Datei, dann Umbau in einer Transaktion, danach VACUUM. */
-  _migrateLayout1() {
-    // Sicherung als konsistente Kopie über VACUUM INTO (enthält auch Inhalte der WAL-Datei; Prüfbefund C-3); eine ältere
-    // Sicherung wird nie überschrieben, sondern mit Zeitstempel ergänzt. Scheitert die Sicherung, unterbleibt die Migration.
-    let bak = null;
-    if (this.path !== ':memory:') {
-      bak = `${this.path}.layout1.bak`;
-      if (existsSync(bak)) bak = `${this.path}.layout1-${new Date().toISOString().replace(/[:.]/g, '-')}.bak`;
-      this.db.prepare('VACUUM INTO ?').run(bak);
-      const chk = new DatabaseSync(bak, { readOnly: true });
+  _hasLayout1() { return !!this.db.prepare("SELECT 1 AS x FROM pragma_table_info('hands') WHERE name = 'json'").get(); }
+  _playersAutoinc() {
+    const r = this.db.prepare("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'players'").get();
+    return !r || /AUTOINCREMENT/i.test(r.sql);
+  }
+  /**
+   * Geprüfte Sicherungskopie der Datei (vor jeder Format- oder Layoutänderung): VACUUM INTO in eine temporäre Datei
+   * (enthält auch Inhalte der WAL-Datei; Prüfbefund C-3), Zeilenzahl jeder Tabelle und quick_check der Kopie prüfen, fsync,
+   * dann atomar umbenennen. Eine ältere Sicherung wird nie überschrieben, sondern mit Zeitstempel ergänzt. Scheitert die
+   * Prüfung, wird die Kopie entfernt und der Fehler weitergegeben (die Änderung unterbleibt).
+   * Aufruf nur unter BEGIN IMMEDIATE dieser Verbindung (VACUUM INTO ist in einer Transaktion nicht möglich, deshalb über eine
+   * zweite, lesende Verbindung): So ist die Kopie genau der Stand, auf den die Änderung angewandt wird, und zwei gleichzeitig
+   * öffnende Prozesse schreiben nie in dieselbe Datei (Test V4-M3: „disk I/O error“, als beide dieselbe .tmp-Datei nutzten).
+   */
+  _backupFile(tag) {
+    if (this.path === ':memory:') return null;
+    let bak = `${this.path}.${tag}.bak`;
+    if (existsSync(bak)) bak = `${this.path}.${tag}-${new Date().toISOString().replace(/[:.]/g, '-')}.bak`;
+    const tmp = `${bak}.${process.pid}.tmp`;
+    // liegengebliebene Kopien früherer Abbrüche dieser Sicherung entfernen (nie vollständig geprüft, nie als Sicherung gezählt)
+    const dir = dirname(this.path), pre = basename(bak);
+    for (const x of readdirSync(dir)) if (x.startsWith(`${pre}.`) && x.endsWith('.tmp')) rmSync(join(dir, x), { force: true });
+    try {
+      const src = new DatabaseSync(this.path);
+      try { src.exec('PRAGMA busy_timeout = 60000'); src.prepare('VACUUM INTO ?').run(tmp); } finally { src.close(); }
+      const chk = new DatabaseSync(tmp, { readOnly: true });
       try {
-        const a = chk.prepare('SELECT COUNT(*) AS n FROM hands').get().n, b = this.db.prepare('SELECT COUNT(*) AS n FROM hands').get().n;
-        if (a !== b) throw new Error(`Sicherung vor der Layout-Migration unvollständig (${a}/${b} Hände)`);
+        const qc = chk.prepare('PRAGMA quick_check').all().map((r) => Object.values(r)[0]);
+        if (qc.length !== 1 || qc[0] !== 'ok') throw new Error(`Sicherung ${tag} beschädigt: ${qc.slice(0, 3).join('; ')}`);
+        const tables = this.db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((r) => r.name);
+        for (const t of tables) {
+          const a = Number(chk.prepare(`SELECT COUNT(*) AS n FROM "${t}"`).get().n), b = Number(this.db.prepare(`SELECT COUNT(*) AS n FROM "${t}"`).get().n);
+          if (a !== b) throw new Error(`Sicherung ${tag} unvollständig (Tabelle ${t}: ${a}/${b} Zeilen)`);
+        }
       } finally { chk.close(); }
-    }
-    this.migratedFromLayout1 = { backup: bak };
+      const fd = openSync(tmp, 'r+');
+      try { fsyncSync(fd); } finally { closeSync(fd); }
+      renameSync(tmp, bak);
+    } catch (e) { rmSync(tmp, { force: true }); throw e; }
+    return bak;
+  }
+  /**
+   * Reparatur innerhalb Layout 2 (Prüfbefund C-1, Dateien aus cae3b43): players mit AUTOINCREMENT neu aufbauen, IDs erhalten.
+   * Unter BEGIN IMMEDIATE erneut prüfen (zwei gleichzeitig öffnende Prozesse reparieren nicht doppelt).
+   */
+  _repairPlayersAutoinc() {
+    this.db.exec('BEGIN IMMEDIATE');
+    let bak = null;
+    try {
+      if (this._playersAutoinc()) { this.db.exec('ROLLBACK'); return; }
+      const rows = Number(this.db.prepare('SELECT COUNT(*) AS n FROM players').get().n);
+      if (rows > 0) bak = this._backupFile('players-autoinc');
+      this.db.exec(`CREATE TABLE players_ai (pid INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE);
+        INSERT INTO players_ai(pid, key) SELECT pid, key FROM players ORDER BY pid;
+        DROP TABLE players; ALTER TABLE players_ai RENAME TO players;`);
+      const n = Number(this.db.prepare('SELECT COUNT(*) AS n FROM players').get().n);
+      if (n !== rows) throw new Error(`Reparatur der Spieler-Tabelle unvollständig (${n}/${rows})`);
+      this.db.prepare('INSERT INTO log(json) VALUES(?)').run(JSON.stringify({ ts: Date.now(), kind: 'layout-repair', what: 'players-autoincrement', players: n }));
+      this.db.exec('COMMIT');
+    } catch (e) { try { this.db.exec('ROLLBACK'); } catch { /* bereits beendet */ } throw e; }
+    this.repairedPlayersAutoinc = { backup: bak };
+  }
+  /** Layout 1 → 2: geprüfte Sicherungskopie der Datei, dann Umbau in einer Transaktion, danach VACUUM. */
+  _migrateLayout1() {
     this.db.exec('BEGIN IMMEDIATE');
     try {
+      // Zwei Prozesse öffnen gleichzeitig: der zweite findet nach dem Warten auf die Sperre bereits Layout 2 vor
+      if (!this._hasLayout1()) { this.db.exec('ROLLBACK'); return; }
+      // Scheitert die Sicherung, unterbleibt die Migration.
+      const bak = this._backupFile('layout1');
+      this.migratedFromLayout1 = { backup: bak };
       this.db.exec(`ALTER TABLE hands RENAME TO hands_l1; ALTER TABLE hand_players RENAME TO hand_players_l1; ALTER TABLE profiles RENAME TO profiles_l1;
         DROP INDEX IF EXISTS hp_player_ts; DROP INDEX IF EXISTS hp_hand; DROP INDEX IF EXISTS hands_ts;`);
       this.db.exec(SCHEMA_V2);
@@ -133,15 +197,19 @@ export class SqliteBackend {
       log: q('INSERT INTO log(json) VALUES(?)'), getLog: q('SELECT json FROM log ORDER BY id DESC LIMIT ?'),
     };
   }
+  /**
+   * Spieler-ID zu einem Schlüssel. Zwischengespeichert nur innerhalb eines Schreibabschnitts (inLock; der Speicher wird zu
+   * Beginn jedes Abschnitts, nach ROLLBACK und nach forgetPlayer geleert). Außerhalb der Sperre kann eine andere Verbindung
+   * den Spieler inzwischen gelöscht und neu angelegt haben (Prüfbefund C-1, Gegenbeispiel V4-D1): dort immer frisch lesen.
+   */
   _pid(key, create = true) {
-    let p = this.pids.get(key);
-    if (p !== undefined) return p;
+    const cache = this.inLock;
+    if (cache) { const p = this.pids.get(key); if (p !== undefined) return p; }
     if (create) this.s.putPlayer.run(key);
     const r = this.s.pidOf.get(key);
     if (!r) return null;
-    p = Number(r.pid);
-    if (this.pids.size > 200000) this.pids.clear();
-    this.pids.set(key, p);
+    const p = Number(r.pid);
+    if (cache) { if (this.pids.size > 200000) this.pids.clear(); this.pids.set(key, p); }
     return p;
   }
   _putHand(r) {
@@ -178,7 +246,10 @@ export class SqliteBackend {
     };
     const prev = PATH_LOCKS.get(this.path) || Promise.resolve();
     const p = prev.then(run, run);
-    PATH_LOCKS.set(this.path, p.catch(() => {}));
+    const tail = p.catch(() => {});
+    PATH_LOCKS.set(this.path, tail);
+    // Eintrag entfernen, sobald kein weiterer Abschnitt wartet (sonst ein Eintrag je jemals geöffneter Datei)
+    tail.then(() => { if (PATH_LOCKS.get(this.path) === tail) PATH_LOCKS.delete(this.path); });
     return p;
   }
   async getMeta(k) { const r = this.s.getMeta.get(k); return r ? JSON.parse(r.v) : undefined; }
@@ -218,11 +289,31 @@ export class SqliteBackend {
     });
     this.pids = new Map();
   }
-  /** Vorhandene Sicherungsdateien der Layout-Migration (enthalten gelöschte Spieler weiterhin). */
+  /**
+   * Vorhandene Sicherungsdateien von Layout-Migration und -Reparatur (enthalten gelöschte Spieler weiterhin), einschließlich
+   * liegengebliebener temporärer Kopien (<name>.bak.<pid>.tmp) nach einem Abbruch während der Sicherung.
+   */
   backupFiles() {
     if (this.path === ':memory:') return [];
     const dir = dirname(this.path), base = basename(this.path);
-    try { return readdirSync(dir).filter((f) => f.startsWith(`${base}.layout1`) && f.endsWith('.bak')).map((f) => join(dir, f)); } catch { return []; }
+    try { return readdirSync(dir).filter((f) => f.startsWith(`${base}.`) && (f.endsWith('.bak') || (f.includes('.bak.') && f.endsWith('.tmp')))).sort().map((f) => join(dir, f)); } catch { return []; }
+  }
+  /**
+   * Physische Integrität (Arbeitspaket 9, 0.4.0): quick_check und verwaiste Datensätze – Zuordnungen ohne Hand oder mit
+   * abweichendem Zeitstempel, Zuordnungen ohne Spieler, Spieler ohne Zuordnung. Synchron, ohne Sperre (eine Lesetransaktion).
+   */
+  integrity() {
+    const one = (sql) => Number(this.db.prepare(sql).get().n);
+    const qc = this.db.prepare('PRAGMA quick_check').all().map((r) => Object.values(r)[0]);
+    const r = {
+      quickCheck: qc.length === 1 && qc[0] === 'ok' ? 'ok' : qc.slice(0, 10),
+      orphanIndex: one('SELECT COUNT(*) AS n FROM hand_players hp LEFT JOIN hands h ON h.rid = hp.rid WHERE h.rid IS NULL OR h.ts <> hp.ts'),
+      unknownPlayers: one('SELECT COUNT(*) AS n FROM hand_players hp LEFT JOIN players p ON p.pid = hp.pid WHERE p.pid IS NULL'),
+      orphanPlayers: one('SELECT COUNT(*) AS n FROM players WHERE pid NOT IN (SELECT pid FROM hand_players)'),
+      playersAutoincrement: this._playersAutoinc(),
+    };
+    r.ok = r.quickCheck === 'ok' && !r.orphanIndex && !r.unknownPlayers && !r.orphanPlayers && r.playersAutoincrement;
+    return r;
   }
   async putHypotheses(list) { this._tx(() => { for (const h of list) this.s.putHyp.run(h.id, h.player, JSON.stringify(h)); }); }
   async hypothesesOf(key) { return this.s.hypsOf.all(key).map((r) => JSON.parse(r.json)); }

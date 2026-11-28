@@ -1,0 +1,1131 @@
+{
+ "tool": "tools/db-crash-test.js",
+ "date": "2026-11-27T22:26:49.503Z",
+ "node": "v22.23.5",
+ "quick": false,
+ "code": {
+  "commit": "b580d30",
+  "uncommittedChanges": true
+ },
+ "machine": {
+  "cpus": 2
+ },
+ "load": {
+  "start": [
+   11.49,
+   9.47,
+   5.58
+  ],
+  "end": [
+   16.89,
+   14.87,
+   14.77
+  ]
+ },
+ "scenarios": {
+  "delete": {
+   "description": "deletePlayer eines Spielers mit 50 Händen (Bestand 1500 Hände) in beiden Modi; SIGKILL nach Vermerk des Auftrags, nach der Hälfte der Rohdaten, nach dem Entfernen aus der Spieler-Tabelle, vor und nach COMMIT, während VACUUM",
+   "trials": [
+    {
+     "mode": "pseudonymize",
+     "kill": {
+      "point": "del-pending"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "unverändert (zurückgerollt)",
+     "expected": "unverändert (zurückgerollt)",
+     "nameInFileAfterReopenClose": true,
+     "repeated": {
+      "compacted": true,
+      "verifyOk": true,
+      "nameInFile": false
+     },
+     "passed": true
+    },
+    {
+     "mode": "pseudonymize",
+     "kill": {
+      "point": "del-mid"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "unverändert (zurückgerollt)",
+     "expected": "unverändert (zurückgerollt)",
+     "nameInFileAfterReopenClose": true,
+     "repeated": {
+      "compacted": true,
+      "verifyOk": true,
+      "nameInFile": false
+     },
+     "passed": true
+    },
+    {
+     "mode": "pseudonymize",
+     "kill": {
+      "point": "del-forget"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "unverändert (zurückgerollt)",
+     "expected": "unverändert (zurückgerollt)",
+     "nameInFileAfterReopenClose": true,
+     "repeated": {
+      "compacted": true,
+      "verifyOk": true,
+      "nameInFile": false
+     },
+     "passed": true
+    },
+    {
+     "mode": "pseudonymize",
+     "kill": {
+      "point": "del-precommit"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "unverändert (zurückgerollt)",
+     "expected": "unverändert (zurückgerollt)",
+     "nameInFileAfterReopenClose": true,
+     "repeated": {
+      "compacted": true,
+      "verifyOk": true,
+      "nameInFile": false
+     },
+     "passed": true
+    },
+    {
+     "mode": "pseudonymize",
+     "kill": {
+      "point": "del-postcommit"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "vollständig gelöscht",
+     "expected": "vollständig gelöscht",
+     "nameInFileAfterReopenClose": false,
+     "repeated": null,
+     "passed": true
+    },
+    {
+     "mode": "pseudonymize",
+     "kill": {
+      "point": "del-vacuum",
+      "delayMs": 24,
+      "ms": 59471,
+      "why": "während VACUUM (24 ms nach „VAC“)",
+      "afterMarker": "VAC"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "vollständig gelöscht",
+     "expected": "vollständig gelöscht",
+     "nameInFileAfterReopenClose": false,
+     "repeated": null,
+     "passed": true
+    },
+    {
+     "mode": "remove-hands",
+     "kill": {
+      "point": "del-pending"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "unverändert (zurückgerollt)",
+     "expected": "unverändert (zurückgerollt)",
+     "nameInFileAfterReopenClose": true,
+     "repeated": {
+      "compacted": true,
+      "verifyOk": true,
+      "nameInFile": false
+     },
+     "passed": true
+    },
+    {
+     "mode": "remove-hands",
+     "kill": {
+      "point": "del-mid"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "unverändert (zurückgerollt)",
+     "expected": "unverändert (zurückgerollt)",
+     "nameInFileAfterReopenClose": true,
+     "repeated": {
+      "compacted": true,
+      "verifyOk": true,
+      "nameInFile": false
+     },
+     "passed": true
+    },
+    {
+     "mode": "remove-hands",
+     "kill": {
+      "point": "del-forget"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "unverändert (zurückgerollt)",
+     "expected": "unverändert (zurückgerollt)",
+     "nameInFileAfterReopenClose": true,
+     "repeated": {
+      "compacted": true,
+      "verifyOk": true,
+      "nameInFile": false
+     },
+     "passed": true
+    },
+    {
+     "mode": "remove-hands",
+     "kill": {
+      "point": "del-precommit"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "unverändert (zurückgerollt)",
+     "expected": "unverändert (zurückgerollt)",
+     "nameInFileAfterReopenClose": true,
+     "repeated": {
+      "compacted": true,
+      "verifyOk": true,
+      "nameInFile": false
+     },
+     "passed": true
+    },
+    {
+     "mode": "remove-hands",
+     "kill": {
+      "point": "del-postcommit"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1450
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1450,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "vollständig gelöscht",
+     "expected": "vollständig gelöscht",
+     "nameInFileAfterReopenClose": false,
+     "repeated": null,
+     "passed": true
+    },
+    {
+     "mode": "remove-hands",
+     "kill": {
+      "point": "del-vacuum",
+      "delayMs": 105,
+      "ms": 67981,
+      "why": "während VACUUM (105 ms nach „VAC“)",
+      "afterMarker": "VAC"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1450
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1450,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "state": "vollständig gelöscht",
+     "expected": "vollständig gelöscht",
+     "nameInFileAfterReopenClose": false,
+     "repeated": null,
+     "passed": true
+    }
+   ]
+  },
+  "migrate": {
+   "description": "Datei mit 4000 Händen, angelegt mit dem Code von PAI 0.2.0 (Layout 1, Speicherformat 1); Öffnen mit dem aktuellen Code (Sicherung, Umbau, VACUUM), SIGKILL in jeder Phase",
+   "trials": [
+    {
+     "killDuring": "BK0",
+     "delayMs": 231,
+     "killedAt": {
+      "ms": 299,
+      "why": "Phase BK0 (231 ms nach „BK0 layout1“)",
+      "afterMarker": "BK0 layout1"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": true,
+      "hands": 4000
+     },
+     "backupsAfterKill": {
+      "complete": 0,
+      "incomplete": 0,
+      "tmpLeftovers": 1
+     },
+     "verifyAfterReopen": {
+      "ok": true,
+      "hands": 4000,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "rawDataUnchanged": true,
+     "storeVersion": 2,
+     "backupsAfterReopen": 1,
+     "passed": true
+    },
+    {
+     "killDuring": "BK1",
+     "delayMs": 139,
+     "killedAt": {
+      "ms": 2778,
+      "why": "Phase BK1 (139 ms nach „BK1 layout1“)",
+      "afterMarker": "COPY"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": true,
+      "hands": 4000
+     },
+     "backupsAfterKill": {
+      "complete": 1,
+      "incomplete": 0,
+      "tmpLeftovers": 0
+     },
+     "verifyAfterReopen": {
+      "ok": true,
+      "hands": 4000,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "rawDataUnchanged": true,
+     "storeVersion": 2,
+     "backupsAfterReopen": 2,
+     "passed": true
+    },
+    {
+     "killDuring": "COPY",
+     "delayMs": 327,
+     "killedAt": {
+      "ms": 1410,
+      "why": "Phase COPY (327 ms nach „COPY“)",
+      "afterMarker": "COPY"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": true,
+      "hands": 4000
+     },
+     "backupsAfterKill": {
+      "complete": 1,
+      "incomplete": 0,
+      "tmpLeftovers": 0
+     },
+     "verifyAfterReopen": {
+      "ok": true,
+      "hands": 4000,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "rawDataUnchanged": true,
+     "storeVersion": 2,
+     "backupsAfterReopen": 2,
+     "passed": true
+    },
+    {
+     "killDuring": "mig-precommit",
+     "delayMs": null,
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": true,
+      "hands": 4000
+     },
+     "backupsAfterKill": {
+      "complete": 1,
+      "incomplete": 0,
+      "tmpLeftovers": 0
+     },
+     "verifyAfterReopen": {
+      "ok": true,
+      "hands": 4000,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "rawDataUnchanged": true,
+     "storeVersion": 2,
+     "backupsAfterReopen": 2,
+     "passed": true
+    },
+    {
+     "killDuring": "VAC",
+     "delayMs": 307,
+     "killedAt": {
+      "ms": 8470,
+      "why": "Phase VAC (307 ms nach „VAC“)",
+      "afterMarker": "VAC"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 4000
+     },
+     "backupsAfterKill": {
+      "complete": 1,
+      "incomplete": 0,
+      "tmpLeftovers": 0
+     },
+     "verifyAfterReopen": {
+      "ok": true,
+      "hands": 4000,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "rawDataUnchanged": true,
+     "storeVersion": 2,
+     "backupsAfterReopen": 1,
+     "passed": true
+    },
+    {
+     "killDuring": "BK0",
+     "delayMs": 228,
+     "killedAt": {
+      "ms": 818,
+      "why": "Phase BK0 (228 ms nach „BK0 layout1“)",
+      "afterMarker": "BK0 layout1"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": true,
+      "hands": 4000
+     },
+     "backupsAfterKill": {
+      "complete": 0,
+      "incomplete": 0,
+      "tmpLeftovers": 1
+     },
+     "verifyAfterReopen": {
+      "ok": true,
+      "hands": 4000,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "rawDataUnchanged": true,
+     "storeVersion": 2,
+     "backupsAfterReopen": 1,
+     "passed": true
+    },
+    {
+     "killDuring": "COPY",
+     "delayMs": 121,
+     "killedAt": {
+      "ms": 1561,
+      "why": "Phase COPY (121 ms nach „COPY“)",
+      "afterMarker": "COPY"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": true,
+      "hands": 4000
+     },
+     "backupsAfterKill": {
+      "complete": 1,
+      "incomplete": 0,
+      "tmpLeftovers": 0
+     },
+     "verifyAfterReopen": {
+      "ok": true,
+      "hands": 4000,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "rawDataUnchanged": true,
+     "storeVersion": 2,
+     "backupsAfterReopen": 2,
+     "passed": true
+    },
+    {
+     "killDuring": "VAC",
+     "delayMs": 199,
+     "killedAt": {
+      "ms": 6443,
+      "why": "Phase VAC (199 ms nach „VAC“)",
+      "afterMarker": "VAC"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 4000
+     },
+     "backupsAfterKill": {
+      "complete": 1,
+      "incomplete": 0,
+      "tmpLeftovers": 0
+     },
+     "verifyAfterReopen": {
+      "ok": true,
+      "hands": 4000,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "rawDataUnchanged": true,
+     "storeVersion": 2,
+     "backupsAfterReopen": 1,
+     "passed": true
+    }
+   ]
+  },
+  "restore": {
+   "description": "importBackup einer Sicherung mit 1500 Händen in eine leere Datei (ein Schreibabschnitt); SIGKILL nach zufälligem Anteil der geschätzten Dauer",
+   "trials": [
+    {
+     "kill": {
+      "fraction": 0.942,
+      "ms": 9055,
+      "why": "zufällig (7536 ms nach „B“)",
+      "afterMarker": "B"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 0
+     },
+     "handsAfterKill": 0,
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 0,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "restoredAgain": 1500,
+     "finalEqualsSource": true,
+     "passed": true
+    },
+    {
+     "kill": {
+      "fraction": 0.182,
+      "ms": 2012,
+      "why": "zufällig (1456 ms nach „B“)",
+      "afterMarker": "B"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 0
+     },
+     "handsAfterKill": 0,
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 0,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "restoredAgain": 1500,
+     "finalEqualsSource": true,
+     "passed": true
+    },
+    {
+     "kill": {
+      "fraction": 0.539,
+      "ms": 5752,
+      "why": "zufällig (4312 ms nach „B“)",
+      "afterMarker": "B"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 0
+     },
+     "handsAfterKill": 0,
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 0,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "restoredAgain": 1500,
+     "finalEqualsSource": true,
+     "passed": true
+    }
+   ]
+  },
+  "longterm": {
+   "description": "120 Sitzungen à 40 Hände (120 Spieler) mit Öffnen/Schließen je Sitzung, Profilabrufen, Handverlauf, Löschung alle 30 Sitzungen, Stichprobenprüfung und GC alle 15 Sitzungen",
+   "seconds": 814.5,
+   "series": [
+    {
+     "session": 15,
+     "hands": 600,
+     "heapMB": 129.9,
+     "rssMB": 448,
+     "fileMB": 0.75,
+     "fds": 0,
+     "sampleOk": true
+    },
+    {
+     "session": 30,
+     "hands": 1200,
+     "heapMB": 137.8,
+     "rssMB": 448,
+     "fileMB": 1.36,
+     "fds": 0,
+     "sampleOk": true
+    },
+    {
+     "session": 45,
+     "hands": 1800,
+     "heapMB": 130,
+     "rssMB": 448,
+     "fileMB": 1.98,
+     "fds": 0,
+     "sampleOk": true
+    },
+    {
+     "session": 60,
+     "hands": 2400,
+     "heapMB": 139.1,
+     "rssMB": 449,
+     "fileMB": 2.35,
+     "fds": 0,
+     "sampleOk": true
+    },
+    {
+     "session": 75,
+     "hands": 3000,
+     "heapMB": 130.2,
+     "rssMB": 449,
+     "fileMB": 2.83,
+     "fds": 0,
+     "sampleOk": true
+    },
+    {
+     "session": 90,
+     "hands": 3600,
+     "heapMB": 139.7,
+     "rssMB": 449,
+     "fileMB": 3.18,
+     "fds": 0,
+     "sampleOk": true
+    },
+    {
+     "session": 105,
+     "hands": 4200,
+     "heapMB": 130.2,
+     "rssMB": 449,
+     "fileMB": 3.65,
+     "fds": 0,
+     "sampleOk": true
+    },
+    {
+     "session": 120,
+     "hands": 4800,
+     "heapMB": 140.3,
+     "rssMB": 425,
+     "fileMB": 3.93,
+     "fds": 0,
+     "sampleOk": true
+    }
+   ],
+   "deleted": [
+    "sim/L83",
+    "sim/L53",
+    "sim/L23",
+    "sim/L113"
+   ],
+   "verify": {
+    "ok": true,
+    "storage": {
+     "quickCheck": "ok",
+     "orphanIndex": 0,
+     "unknownPlayers": 0,
+     "orphanPlayers": 0,
+     "playersAutoincrement": true,
+     "ok": true
+    }
+   },
+   "equalsReference": true,
+   "growth": {
+    "firstHalfMBPerKHand": 0.867,
+    "secondHalfMBPerKHand": 0.611
+   },
+   "heapTrendLastToEarly": 1.01,
+   "fdLeak": 0,
+   "passed": true
+  }
+ },
+ "data": {
+  "players": 300,
+  "baseHands": 1500,
+  "importHands": 6000,
+  "delivery": 2000
+ },
+ "seconds": 3629.2,
+ "parentCpuSeconds": 157.9,
+ "summary": {
+  "trials": 23,
+  "passed": 23,
+  "sigkill": 23,
+  "longtermPassed": true,
+  "skipped": []
+ },
+ "passed": true
+}

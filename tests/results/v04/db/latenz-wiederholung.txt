@@ -1,0 +1,5 @@
+ok 1 - H2 Empfehlungen für alle Ereignisse: legal und innerhalb von 2 s
+ok 2 - C1 Entscheidung ⇒ eigene Empfehlung angezeigt und gesprochen, Latenz gemessen (≤ 2 s)
+ok 3 - C5 Fehlerprofil und Latenzübersicht über eine Sitzung
+# pass 3
+# fail 0

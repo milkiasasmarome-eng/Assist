@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Speicherformat 2 (Meta-Schlüssel `storeVersion`, seit 0.3.0; Format 1 = 0.1.0/0.2.0), Profilformat 2, physisches SQLite-Layout 2
+Speicherformat 3 (Meta-Schlüssel `storeVersion`, seit 0.4.0; Format 2 = 0.3.0, Format 1 = 0.1.0/0.2.0), Profilformat 2, physisches SQLite-Layout 2
 (`PRAGMA user_version`). Alle Backends bieten dieselbe Schnittstelle (`src/memory/backends/*`).
 
 ## Logische Bereiche
@@ -22,7 +22,7 @@ Layout 2 (seit 0.3.0, Arbeitspaket 9):
 
 ```sql
 CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
-CREATE TABLE players (pid INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE);
+CREATE TABLE players (pid INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE);
 CREATE TABLE hands (rid INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, ts REAL NOT NULL, hash BLOB NOT NULL, body BLOB NOT NULL);
 CREATE INDEX hands_ts ON hands(ts, id);
 CREATE TABLE hand_players (pid INTEGER NOT NULL, ts REAL NOT NULL, rid INTEGER NOT NULL, PRIMARY KEY (pid, ts, rid)) WITHOUT ROWID;
@@ -41,6 +41,13 @@ CREATE TABLE log (id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL);
 - `hand_players` ohne eigene Zeilen-ID, Primärschlüssel (Spieler, Zeit, Hand) = Reihenfolge von `handIdsOf`.
 - `forgetPlayer(key)` löscht bei gezielter Löschung auch den Eintrag in `players`; `secure_delete`, Checkpoint und `VACUUM` wie bisher.
 - WAL-Modus, Schreibvorgänge in Transaktionen (`BEGIN IMMEDIATE`).
+- `players` mit `AUTOINCREMENT` (Spieler-IDs werden nie wiederverwendet, Prüfbefund C-1). Dateien aus dem Entwicklungsstand `cae3b43`
+  (Tabelle ohne AUTOINCREMENT) werden beim Öffnen nach einer geprüften Sicherung `<datei>.players-autoinc.bak` umgebaut; IDs bleiben
+  erhalten, das Layout bleibt 2 (0.4.0). Spieler-IDs werden nur innerhalb eines Schreibabschnitts zwischengespeichert.
+- Sicherungsdateien vor Layoutänderungen entstehen atomar unter der Schreibsperre: `VACUUM INTO <name>.bak.<pid>.tmp` über eine zweite
+  Verbindung, `quick_check` und Zeilenzahl jeder Tabelle, fsync, Umbenennen in `<name>.bak`. `backupFiles()` meldet auch liegengebliebene `.tmp`.
+- `integrity()` (0.4.0): `quick_check`, Zuordnungen ohne Hand oder mit abweichendem Zeitstempel, Zuordnungen ohne Spieler, Spieler ohne
+  Zuordnung, AUTOINCREMENT; `verify()` meldet das Ergebnis unter `storage`.
 
 Layout 1 (0.1.0/0.2.0) wird beim Öffnen automatisch umgebaut: zuerst Dateikopie `<datei>.layout1.bak`, dann Umbau in einer
 Transaktion mit Zählprüfung (Hände, Zuordnungen, Profile), danach `VACUUM`. Die Kopie wird nicht automatisch gelöscht.
@@ -92,4 +99,6 @@ Profile sind nicht enthalten; sie werden beim Wiederherstellen aus den Händen n
 
 `src/memory/migrate.js`: Liste `{from, to, up(backend)}`. Vor jeder Migration ruft `OpponentMemory.open` den Rückruf `onBeforeMigration` mit einer vollständigen Rohdatensicherung auf. Version 0 (Hände ohne Versionskennung) ⇒ 1: Profile verwerfen und neu berechnen. 1 ⇒ 2 (0.3.0): `needsRebuild` setzen; die Profile werden
 beim nächsten Öffnen aus den unveränderten Rohdaten im Format 2 neu berechnet (Gedächtnisszenario S14: kein Verlust).
+2 ⇒ 3 (0.4.0): `needsRebuild` setzen – Verhältnis-Kennzahlen (`af`, `af@POS`) haben keine Relevanz-Sicht mehr (`rel`), weil das
+Beta-Binomial-Modell bei Bets+Raises > Calls NaN ergab und Profile nach dem Laden (NaN → null) von der Neuberechnung abwichen (Test V4-P1).
 Das physische SQLite-Layout wird unabhängig davon migriert (siehe oben).
