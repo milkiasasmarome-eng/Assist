@@ -53,6 +53,14 @@ export function reconstruct(frames, opts = {}) {
     cur.end = endT;
     if (!observedEnd) cur.issues.push('Ende nicht beobachtet');
     // R5: Board (bzw. eigene Karten) zuletzt nur unsicher gesehen und danach nie wieder stabil ⇒ Karten nicht vollständig belegt
+    if (cur.pendingHero) cur.issues.push('Karten unsicher: eigene Karten');
+    // Über Pot/Board beendet und Board kürzer als 5: Handende nur belegt, wenn alle Sitze mit Stack bis auf einen sichtbar gefoldet haben
+    if (cur.closedBy === 'Pot/Board' && cur.board.length < 5) {
+      const active = Object.keys(cur.series).filter((k) => cur.series[k].length).map(Number);
+      const folded = new Set(cur.actions.filter((a) => a.type === 'fold').map((a) => a.seat));
+      if (active.filter((k) => !folded.has(k)).length > 1) cur.issues.push('Handende vor dem River nicht belegt');
+    }
+    delete cur.closedBy;
     if ((cur.boardUnsure || 0) >= 3) cur.issues.push('Karten unsicher: Board');
     if ((cur.heroUnsure || 0) >= 3 && !cur.observer) cur.issues.push('Karten unsicher: eigene Karten');
     delete cur.boardUnsure; delete cur.heroUnsure;
@@ -81,6 +89,7 @@ export function reconstruct(frames, opts = {}) {
     const stacks = ob.stacks.map((v, i) => st(`stack${i}`, v, t));
     if (hero) {
       if (hero.value === '' && cur && !cur.observer) close(hero.since, true);                      // Karten weg ⇒ Hand beendet
+      else if (hero.value && cur && cur.pendingHero) { if (hero.since >= cur.start) { cur.hero = hero.value; cur.pendingHero = false; } } // Hand schon über den Pot begonnen; alte Karten zählen nicht
       else if (hero.value && (!cur || cur.hero !== hero.value)) {                  // neue Startkarten ⇒ neue Hand
         if (cur) close(hero.since, true);
         cur = { start: hero.since, end: null, hero: hero.value, board: [], potPath: [], contributions: [], actions: [], stacks: {}, series: {}, names: {}, button: null, issues: [], frames: 0 };
@@ -91,13 +100,17 @@ export function reconstruct(frames, opts = {}) {
     if (!cur && hero && hero.value === '' && ((pot && pot.value !== null) || (board && board.value && board.value.length))) {
       cur = { start: Math.min(pot ? pot.since : t, board ? board.since : t), end: null, hero: null, observer: true, board: [], potPath: [], contributions: [], actions: [], stacks: {}, series: {}, names: {}, button: null, issues: [], frames: 0 };
     }
-    if (cur && cur.observer) {
+    // Auch mit eigenem Platz (nach R5): leeres Board bzw. sinkender Pot beendet die Hand, falls die neuen eigenen Karten (noch) nicht
+    // sicher erkannt sind; die neue Hand übernimmt die eigenen Karten, sobald sie stabil sind (pendingHero).
+    if (cur) {
       const last = cur.potPath[cur.potPath.length - 1];
-      const boardCleared = board && board.value && board.value.length === 0 && cur.board.length > 0;
+      const boardCleared = cur.observer && board && board.value && board.value.length === 0 && cur.board.length > 0; // mit eigenem Platz nur der Pot
       const potReset = pot && pot.value !== null && last && pot.value < last.pot;
       if (boardCleared || potReset) {
+        const wasObserver = !!cur.observer;
+        cur.closedBy = 'Pot/Board';
         close(boardCleared ? board.since : pot.since, true);
-        if (potReset) cur = { start: pot.since, end: null, hero: null, observer: true, board: [], potPath: [], contributions: [], actions: [], stacks: {}, series: {}, names: {}, button: null, issues: [], frames: 0 };
+        if (potReset) cur = { start: pot.since, end: null, hero: null, observer: wasObserver, pendingHero: !wasObserver, board: [], potPath: [], contributions: [], actions: [], stacks: {}, series: {}, names: {}, button: null, issues: [], frames: 0 };
       }
     }
     if (!cur) continue;
@@ -116,7 +129,8 @@ export function reconstruct(frames, opts = {}) {
       const all = [...(cur.hero ? [cur.hero.slice(0, 2), cur.hero.slice(2)] : []), ...cur.board];
       if (new Set(all).size !== all.length && !cur.issues.includes('Widerspruch: doppelte Karte')) cur.issues.push('Widerspruch: doppelte Karte');
     }
-    const street = STREET(cur.board.length);
+    // Straße nur, solange das Board sicher ist (R5: bei unsicherem Board wurden Aktionen fälschlich der Vorflop-Runde zugeordnet)
+    const street = cur.boardUnsure ? null : STREET(cur.board.length);
     if (pot && pot.value !== null && cur.potPath[cur.potPath.length - 1]?.pot !== pot.value) {
       const prev = cur.potPath[cur.potPath.length - 1];
       if (prev && pot.value < prev.pot && !cur.issues.includes('Widerspruch: Pot sinkt')) cur.issues.push('Widerspruch: Pot sinkt');
@@ -126,6 +140,7 @@ export function reconstruct(frames, opts = {}) {
     (ob.acts || []).forEach((label, seat) => {
       const a = st(`act${seat}`, label, t);
       if (!a || !a.value) return;
+      if (street === null) return; // Beschriftung bleibt sichtbar: wird erfasst, sobald das Board wieder sicher ist
       const last = cur.actions.filter((x) => x.seat === seat).at(-1);
       if (!last || last.type !== a.value || last.street !== street) cur.actions.push({ t: a.since, seat, street, type: a.value, source: 'sichtbare Beschriftung' });
     });

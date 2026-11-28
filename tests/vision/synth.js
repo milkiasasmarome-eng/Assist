@@ -111,11 +111,11 @@ function drawNumber(img, S, rect, value) {
   let cx = x + 4;
   for (const ch of txt) { bitmap(img, S.font[ch], cx, y + 2, s, S.text); cx += (ch === ',' ? 3 : 6) * s; }
 }
-function drawName(img, styleName, rect, name, dx = 0, dy = 0) {
+function drawName(img, styleName, rect, name, dx = 0, dy = 0, gap = 1) {
   const S = STYLES[styleName], F = NAME_FONTS[styleName], s = S.nameScale;
   let cx = rect[0] + 4 + dx;
   const y = rect[1] + Math.floor((rect[3] - 9 * s) / 2) + dy;
-  for (const ch of name) { if (ch === ' ') { cx += 4 * s; continue; } bitmap(img, F[ch], cx, y, s, S.nameText); cx += (F[ch][0].length + 1) * s; }
+  for (const ch of name) { if (ch === ' ') { cx += 4 * s; continue; } bitmap(img, F[ch], cx, y, s, S.nameText); cx += (F[ch][0].length + gap) * s; }
 }
 function noise(img, rng, amp) {
   for (let i = 0; i < img.data.length; i += 4) for (let k = 0; k < 3; k++) img.data[i + k] = img.data[i + k] + Math.round((rng.float() - 0.5) * 2 * amp);
@@ -133,7 +133,8 @@ export function render(styleName, st, rng) {
   // Namen nur in Folgen mit names (Verschiebung vorab gezogen: verändert den Zufallsstrom der Bildstörung nicht)
   if (st.names) S.names.forEach((r, i) => { if (st.names[i]) drawName(img, styleName, r, st.names[i], st.nameJit ? st.nameJit[i][0] : 0, st.nameJit ? st.nameJit[i][1] : 0); });
   // 0.5.0: sichtbare Aktionsbeschriftungen und Dealer-Button (nur in Folgen aus simulierten Händen, tests/vision/synth-hand.js)
-  if (st.acts) S.acts.forEach((r, i) => { if (st.acts[i]) drawName(img, styleName, r, st.acts[i]); });
+  // touch: Buchstaben ohne Abstand (wie fette Schrift mit Kontur, PokerTH R5)
+  if (st.acts) S.acts.forEach((r, i) => { if (st.acts[i]) drawName(img, styleName, r, st.acts[i], st.actJit ? st.actJit[i][0] : 0, st.actJit ? st.actJit[i][1] : 0, st.touch ? 0 : 1); });
   if (st.button != null) { const [x, y, w, h] = S.btn[st.button]; fill(img, x, y, w, h, [220, 40, 40]); }
   noise(img, rng, 6);
   return img;

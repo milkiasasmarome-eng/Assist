@@ -2,7 +2,7 @@
 // Jede Angabe trägt eine Sicherheit; unter den Schwellen des Profils lautet das Ergebnis „unsicher“ (Wert null), nie ein Rateergebnis.
 // Methode der Ergebnisse: method: 'model' (Mustervergleich), kein exaktes Verfahren.
 import { grayCrop, meanColor, resize, otsu, inkBox, normalize, ncc, toPixels } from './image.js';
-import { GLYPH, NAME_CHARS, NAME_MAX, MAX_NAME_TEMPLATES } from './layout.js';
+import { GLYPH, NAME_CHARS, NAME_MAX, MAX_NAME_TEMPLATES, WORD, MAX_WORDS, MAX_WORD_TEMPLATES } from './layout.js';
 
 const sub = (outer, inner) => ({ x: outer.x + inner.x * outer.w, y: outer.y + inner.y * outer.h, w: inner.w * outer.w, h: inner.h * outer.h });
 const DEFAULT_STRIP = { x: 0.1, y: 0.82, w: 0.8, h: 0.12 };
@@ -277,17 +277,71 @@ function bestLine(seg, Hf, templates, th, labels = null) {
 
 const nameTh = (L) => ({ minScore: L.thresholds.nameMinScore ?? 0.96, minMargin: L.thresholds.nameMinMargin ?? 0.03 });
 
+// ---- Wortvorlagen (0.5.0, nach PokerTH R5) ---------------------------------------------------------------------------
+// Fette Schrift mit Kontur: Buchstaben berühren sich, die Zeichentrennung findet zu wenige Glyphen. Dann wird das ganze Wort
+// verglichen: Tinte (wie bei Namen, Polarität nach Otsu) im gemeinsamen Rahmen aller Glyphen, auf WORD Raster gebracht, dazu das
+// Seitenverhältnis. Nur für eine geschlossene Menge (Aktionswörter, Namen am Tisch); unbekannte Wörter bleiben „unsicher“.
+function wordFeature(seg) {
+  if (seg.empty || !seg.glyphs.length) return null;
+  const x0 = Math.min(...seg.glyphs.map((q) => q.x0)), x1 = Math.max(...seg.glyphs.map((q) => q.x1));
+  const y0 = Math.min(...seg.glyphs.map((q) => q.y0)), y1 = Math.max(...seg.glyphs.map((q) => q.y1));
+  const bw = x1 - x0, bh = y1 - y0;
+  if (bw < 3 || bh < 3) return null;
+  const [W, H] = WORD, out = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const xa = x0 + (x * bw) / W, xb = x0 + ((x + 1) * bw) / W, ya = y0 + (y * bh) / H, yb = y0 + ((y + 1) * bh) / H;
+    let s = 0, n = 0;
+    for (let yy = Math.floor(ya); yy < Math.ceil(yb); yy++) for (let xx = Math.floor(xa); xx < Math.ceil(xb); xx++) { s += seg.v[yy * seg.w + xx]; n++; }
+    out[y * W + x] = n ? s / n : 0;
+  }
+  return { v: normalize(out), aspect: bw / bh };
+}
+/** Ganzes Wort lernen (Name oder Aktionswort). Liefert die Zahl der Vorlagen des Wortes. */
+export function learnWord(img, r, text, L) {
+  if (!isValidName(text)) throw new Error(`Ungültiges Wort "${text}"`);
+  const f = wordFeature(segmentName(img, r));
+  if (!f) throw new Error('Kein Text im Bereich gefunden');
+  L.words ||= {};
+  if (!L.words[text] && Object.keys(L.words).length >= MAX_WORDS) throw new Error(`Höchstens ${MAX_WORDS} Wörter`);
+  const e = (L.words[text] ||= { aspect: f.aspect, t: [] });
+  e.aspect = (e.aspect * e.t.length + f.aspect) / (e.t.length + 1);
+  if (e.t.length < MAX_WORD_TEMPLATES) e.t.push(f.v);
+  return e.t.length;
+}
+/** Wort aus einer Kandidatenmenge erkennen: { word | null, score, margin }. */
+export function recognizeWord(img, r, L, candidates = null) {
+  const seg = segmentName(img, r);
+  if (seg.empty) return { state: 'leer', word: null };
+  const f = wordFeature(seg);
+  if (!f || !L.words) return { state: 'unsicher', word: null };
+  const minScore = L.thresholds.wordMinScore ?? 0.85, minMargin = L.thresholds.wordMinMargin ?? 0.05;
+  const scored = Object.entries(L.words).filter(([w]) => !candidates || candidates.includes(w)).map(([w, e]) => {
+    const okAspect = Math.abs(Math.log(f.aspect / e.aspect)) <= Math.log(1.3);
+    let s = -1; for (const t of e.t) s = Math.max(s, ncc(f.v, t));
+    return { w, s: okAspect ? s : -1 };
+  }).sort((a, b) => b.s - a.s);
+  if (!scored.length) return { state: 'unsicher', word: null };
+  const best = scored[0], margin = best.s - (scored[1] ? Math.max(scored[1].s, 0) : 0);
+  return best.s >= minScore && margin >= minMargin ? { state: 'erkannt', word: best.w, score: best.s, margin } : { state: 'unsicher', word: null, score: best.s, margin };
+}
+
 /** Spielernamen erkennen: { name: 'Text' | null, state: 'erkannt' | 'unsicher' | 'leer', confidence, text } */
 export function recognizeName(img, r, L) {
   const seg = segmentName(img, r);
   if (seg.empty) return { name: null, state: 'leer', confidence: 1 };
   if (!Object.keys(L.templates.name || {}).length) return { name: null, state: 'unsicher', confidence: 0, reason: 'keine Namensvorlagen' };
   if (seg.glyphs.length > NAME_MAX) return { name: null, state: 'unsicher', confidence: 0, reason: 'zu viele Glyphen' };
+  if (!Object.keys(L.templates.name || {}).length && L.words) { const names = Object.keys(L.words).filter((w) => !(L.actionWords || {})[w]); const w = recognizeWord(img, r, L, names); return w.state === 'erkannt' ? { name: w.word, state: 'erkannt', confidence: w.score, text: w.word, via: 'Wort' } : { name: null, state: 'unsicher', confidence: w.score ?? 0 }; }
   const line = bestLine(seg, frameHeight(img, r, L), L.templates.name, nameTh(L));
   let text = '', conf = 1, sure = true;
   const gapTh = L.nameFrame && typeof L.nameFrame.spaceGap === 'number' ? L.nameFrame.spaceGap * frameHeight(img, r, L) : Infinity;
   line.res.forEach((c, i) => { if (i > 0 && seg.glyphs[i].x0 - seg.glyphs[i - 1].x1 > gapTh) text += ' '; text += c.label || '?'; conf = Math.min(conf, c.score); if (!c.label) sure = false; });
-  if (!sure) return { name: null, state: 'unsicher', confidence: conf, text };
+  if (!sure) {
+    // Wortvorlagen (nur gelernte Namen, keine Aktionswörter), wenn die Zeichenerkennung nicht sicher ist
+    const names = Object.keys(L.words || {}).filter((w) => !(L.actionWords || {})[w]);
+    if (names.length) { const w = recognizeWord(img, r, L, names); if (w.state === 'erkannt') return { name: w.word, state: 'erkannt', confidence: w.score, text: w.word, via: 'Wort' }; }
+    return { name: null, state: 'unsicher', confidence: conf, text };
+  }
   return { name: text, state: 'erkannt', confidence: conf, text };
 }
 
@@ -358,6 +412,12 @@ export function recognizeFrame(img, L) {
 
 /** Sichtbare Aktionsbeschriftung: Wort über die Namensvorlagen lesen, über actionWords einem Typ zuordnen; sonst „unsicher“. */
 export function recognizeAction(img, r, L) {
+  const aw = Object.keys(L.actionWords || {}).filter((w) => L.words && L.words[w]);
+  if (aw.length) {
+    const w = recognizeWord(img, r, L, aw);
+    if (w.state === 'leer') return { state: 'leer', label: null, text: null };
+    if (w.state === 'erkannt') return { state: 'erkannt', label: L.actionWords[w.word], text: w.word, via: 'Wort' };
+  }
   const n = recognizeName(img, r, L);
   if (n.state !== 'erkannt') return { state: n.state, label: null, text: n.text ?? null };
   const type = (L.actionWords || {})[n.name ?? n.text];
@@ -387,7 +447,9 @@ export function recognizeButton(img, L) {
 /** Aktionswort lernen: Zeichenvorlagen wie bei Namen, Zuordnung Wort → Typ im Profil. */
 export function learnAction(img, r, word, type, L) {
   if (!['fold', 'check', 'call', 'bet', 'raise', 'sb', 'bb'].includes(type)) throw new Error(`Unbekannter Aktionstyp ${type}`);
-  learnName(img, r, word, L);
+  // 0.5.0: immer als ganzes Wort; Zeichenvorlagen zusätzlich, wenn die Zeichentrennung passt
+  learnWord(img, r, word, L);
+  try { learnName(img, r, word, L); } catch { /* sich berührende Buchstaben: nur Wortvorlage */ }
   (L.actionWords ||= {})[word] = type;
 }
 /** Button-Farbe lernen (Bereich, in dem der Dealer-Button gerade sichtbar ist). */

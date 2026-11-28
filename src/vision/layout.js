@@ -30,6 +30,9 @@ const vecList = (list, len, name, max = MAX_TEMPLATES) => {
   });
 };
 export const GLYPH = { rank: [12, 16], suit: [12, 12], digit: [10, 14], name: [12, 16] };
+/** 0.5.0 (nach R5): Wortvorlage – ganzes Wort (Name oder Aktionswort), wenn sich Buchstaben berühren. */
+export const WORD = [40, 10];
+export const MAX_WORDS = 40, MAX_WORD_TEMPLATES = 12;
 const glyphLen = (k) => GLYPH[k][0] * GLYPH[k][1];
 
 /** Leeres Profil für einen Trainer (Quelle = Datenquellengruppe; trennt Spieleridentitäten verschiedener Trainer). */
@@ -92,6 +95,16 @@ export function validateLayout(x) {
       L.templates[kind][k] = vecList(src[k], glyphLen(kind), `templates.${kind}.${k}`, kind === 'name' ? MAX_NAME_TEMPLATES : MAX_TEMPLATES);
     }
   }
+  // 0.5.0: Wortvorlagen (ganzes Wort) mit Seitenverhältnis
+  if (x.words != null) {
+    if (typeof x.words !== 'object' || Array.isArray(x.words) || Object.keys(x.words).length > MAX_WORDS) throw new Error('words ungültig');
+    L.words = {};
+    for (const [w, e] of Object.entries(x.words)) {
+      if (typeof w !== 'string' || w.length < 1 || w.length > NAME_MAX || !/^[A-Za-z0-9_.-]+( [A-Za-z0-9_.-]+)*$/.test(w)) throw new Error(`words: ungültiges Wort "${w}"`);
+      if (!e || typeof e.aspect !== 'number' || !(e.aspect > 0 && e.aspect < 40)) throw new Error(`words.${w}.aspect`);
+      L.words[w] = { aspect: e.aspect, t: vecList(e.t, WORD[0] * WORD[1], `words.${w}.t`, MAX_WORD_TEMPLATES) };
+    }
+  }
   if (x.nameFrame != null) {
     const h = x.nameFrame && x.nameFrame.h;
     if (typeof h !== 'number' || !Number.isFinite(h) || h <= 0 || h > 1) throw new Error('nameFrame.h: Wert 0..1 erwartet');
@@ -115,7 +128,8 @@ export function validateLayout(x) {
 export function exportLayout(L) {
   const T = {};
   for (const kind of Object.keys(L.templates)) { T[kind] = {}; for (const [k, list] of Object.entries(L.templates[kind])) T[kind][k] = list.map((v) => Array.from(v, (x) => Math.round(x * 1e4) / 1e4)); }
-  return { ...L, templates: T };
+  const W = L.words ? Object.fromEntries(Object.entries(L.words).map(([w, e]) => [w, { aspect: Math.round(e.aspect * 1e4) / 1e4, t: e.t.map((v) => Array.from(v, (x) => Math.round(x * 1e4) / 1e4)) }])) : undefined;
+  return { ...L, templates: T, ...(W ? { words: W } : {}) };
 }
 
 /** Vollständigkeit eines Profils (für die Anzeige „unterstütztes Layout“). Nie „unterstützt“ ohne Kalibrierung. */

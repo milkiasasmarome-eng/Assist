@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { decodePng } from '../../tests/vision/png.js';
 import { pokerthLayout, CHECKS } from './profile.mjs';
 import { layoutStatus, validateLayout, exportLayout } from '../../src/vision/layout.js';
-import { recognizeFrame, recognizeCard, recognizeNumber, learnCard, learnFace, learnCheck, learnNumber, learnName, learnAction, learnToken, cardPresent } from '../../src/vision/recognize.js';
+import { recognizeFrame, recognizeCard, recognizeNumber, learnCard, learnFace, learnCheck, learnNumber, learnName, learnWord, learnAction, learnToken, cardPresent } from '../../src/vision/recognize.js';
 import { memoryCandidates } from '../../src/vision/to-memory.js';
 import { reconstruct } from '../../src/vision/reconstruct.js';
 import { calibrateSynthetic } from '../../tests/vision/synth.js';
@@ -82,7 +82,7 @@ for (const hid of handIds) {
     }
     T.board.forEach((c, i) => { if (cardPresent(im, L.regions.board[i], L).present && (cnt('rank', c[0]) < 3 || cnt('suit', c[1]) < 3)) learnCard(im, L.regions.board[i], c, L); });
     if (T.hero) [T.hero.slice(0, 2), T.hero.slice(2)].forEach((c, i) => { if (cardPresent(im, L.regions.hero[i], L).present && (cnt('rank', c[0]) < 3 || cnt('suit', c[1]) < 3)) learnCard(im, L.regions.hero[i], c, L); });
-    for (const i of T.active) { const nm = NAMES[i + 1]; if (nm && !(L.learnedNames ||= new Set()).has(nm)) { try { learnName(im, L.regions.seats[i].name, nm, L); L.learnedNames.add(nm); } catch (e) { calErrors.push([f.file, i + 1, e.message]); } } }
+    for (const i of T.active) { const nm = NAMES[i + 1]; if (nm && !(L.learnedNames ||= new Set()).has(nm)) { try { learnName(im, L.regions.seats[i].name, nm, L); L.learnedNames.add(nm); } catch (e) { calErrors.push([f.file, i + 1, e.message]); if (/Glyphen/.test(e.message) && (L.words?.[nm]?.t.length || 0) < 3) learnWord(im, L.regions.seats[i].name, nm, L); } } }
     for (const lb of LABELS.actions.filter((x) => x.file === f.file)) { try { learnAction(im, L.regions.seats[lb.seat - 1].action, lb.word, lb.type, L); } catch (e) { calErrors.push([f.file, lb.seat, e.message]); } }
     for (const lb of LABELS.tokens.filter((x) => x.file === f.file)) learnToken(im, L.regions.seats[lb.seat - 1].token, lb.kind, L);
     for (const lb of LABELS.calibration.filter((x) => x.file === f.file && x.value != null)) {
@@ -116,7 +116,9 @@ if (process.argv.includes('--selftest')) {
   process.exit(0);
 }
 // ---------- Auswertung
-const evalFrames = frames.filter((f) => f.hand > calibratedThrough);
+// --dev: Entwicklungsprüfung NUR an Kalibrierungshänden 6 … calibratedThrough (Aktionsbeschriftungen stammen aus Händen 1–5)
+const DEV = process.argv.includes('--dev');
+const evalFrames = frames.filter((f) => (DEV ? f.hand > 5 && f.hand <= calibratedThrough : f.hand > calibratedThrough));
 const results = [];
 const m = { cardOk: 0, cardRec: 0, cardWrong: [], stackOk: 0, stackRec: 0, stackVis: 0, stackWrong: [] };
 for (const f of evalFrames) {
@@ -140,7 +142,7 @@ for (const f of evalFrames) {
 }
 if (process.argv.includes('--debug-hand')) { const hd = Number(process.argv[process.argv.indexOf('--debug-hand') + 1]); for (const f of evalFrames.filter((x) => x.hand === hd)) { const r = results.find((x) => x.t === f.t).res; console.log(f.file, f.boundary ? 'G' : ' ', r.layout, 'board', r.board.map((b) => (b.state === 'erkannt' ? b.card : b.state[0])).join(','), 'pot', r.pot?.value ?? r.pot?.state, 'st', r.stacks.map((x) => (x?.state === 'erkannt' ? x.value : '-')).join(','), 'nm', r.names.map((x) => (x?.state === 'erkannt' ? 'N' : x?.state?.[0] ?? '-')).join(''), 'act', (r.actions || []).map((x) => (x?.state === 'erkannt' ? x.type : x?.state?.[0] ?? '-')).join(',')); } process.exit(0); }
 const rec = reconstruct(results, { heroSeat: 0 });
-const evalHands = handIds.filter((h) => h > calibratedThrough);
+const evalHands = handIds.filter((h) => (DEV ? h > 5 && h <= calibratedThrough : h > calibratedThrough));
 const hands = rec.hands.map((h) => {
   const ids = evalFrames.filter((f) => f.t >= h.start && f.t <= h.end).map((f) => f.hand);
   const hid = ids.sort((a, b) => ids.filter((x) => x === b).length - ids.filter((x) => x === a).length)[0];
@@ -152,8 +154,8 @@ const hands = rec.hands.map((h) => {
 const complete = hands.filter((h) => h.status === 'vollständig');
 const right = complete.filter((h) => h.boardOk && h.heroOk !== false);
 // R5-A: sichtbare Aktionen je zugeordneter Hand
-let aObs = 0, aOk = 0, aLog = 0, aCov = 0;
-for (const x of hands) { const T = truth.get(x.hand); if (!T) continue; const obs = x.h.actions || []; aObs += obs.length; aOk += obs.filter((o) => T.vol.some((v) => v.seat === o.seat && v.street === o.street && v.types.includes(o.type))).length; aLog += T.vol.length; aCov += T.vol.filter((v) => obs.some((o) => v.seat === o.seat && v.street === o.street && v.types.includes(o.type))).length; }
+let aObs = 0, aOk = 0, aLog = 0, aCov = 0; const aWrong = [];
+for (const x of hands) { const T = truth.get(x.hand); if (!T) continue; const obs = x.h.actions || []; aObs += obs.length; aOk += obs.filter((o) => T.vol.some((v) => v.seat === o.seat && v.street === o.street && v.types.includes(o.type))).length; for (const o of obs) if (!T.vol.some((v) => v.seat === o.seat && v.street === o.street && v.types.includes(o.type))) aWrong.push([x.hand, o.seat + 1, o.street, o.type, new Date(o.t).toISOString().slice(14, 19), T.vol.filter((v) => v.seat === o.seat).map((v) => `${v.street}:${v.types[0]}`).join(' ')]); aLog += T.vol.length; aCov += T.vol.filter((v) => obs.some((o) => v.seat === o.seat && v.street === o.street && v.types.includes(o.type))).length; }
 // R5-M/R5-Z: Gedächtnis-Übernahme gegen Protokoll (Namen, Typen, Chip-Bilanz bis zum Stack der Folgehand)
 const cand = memoryCandidates({ hands: rec.hands, recording: 'r5' }, { trainer: 'PokerTH 1.1.2' });
 let mWrong = 0, zWrong = 0; const mDetail = [];
@@ -180,7 +182,7 @@ const report = {
   P4: { accuracy: m.stackOk / m.stackRec, coverage: m.stackRec / m.stackVis, n: m.stackVis, wrong: m.stackWrong.slice(0, 10), limits: [0.99, 0.9] },
   P5: { unpassend: p5.filter((x) => x === 'unpassend').length, of: p5.length },
   'R5-N': { accuracy: m.nameOk / m.nameRec, coverage: m.nameRec / m.nameVis, n: m.nameVis, wrong: (m.nameWrong || []).slice(0, 8), limits: [0.99, 0.9] },
-  'R5-A': { precision: aOk / aObs, coverage: aCov / aLog, observed: aObs, logged: aLog, limits: [0.99, 0.5] },
+  'R5-A': { wrong: aWrong.slice(0, 30), precision: aOk / aObs, coverage: aCov / aLog, observed: aObs, logged: aLog, limits: [0.99, 0.5] },
   'R5-M': { accepted: cand.accepted.length, of: evalHands.length, rate: cand.accepted.length / evalHands.length, wrong: mWrong, wrongIds: mDetail.slice(0, 5), topReasons: [...cand.rejected.flatMap((r) => r.reasons).reduce((mm, r) => mm.set(r, (mm.get(r) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).slice(0, 4), limits: [0, 0.3] },
   'R5-Z': { wrongNames: zWrong, limit: 0 },
   reconstruction: { unmatchedFrames: rec.unmatchedFrames, uncertainFrames: rec.uncertainFrames }, hands,

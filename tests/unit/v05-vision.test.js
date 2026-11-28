@@ -107,10 +107,13 @@ test('V5-CV L-80 Zuschauermodus: Hände ohne eigenen Platz über Board/Pot abgeg
     const rng = new Rng(`obs-${style}`);
     const { states, truth } = handSequence(`obs-${style}`, 20, { observer: true });
     const out = reconstruct(states.map((st) => ({ t: st.t, res: recognizeFrame(render(style, st, rng), L) })));
-    const withBoard = truth.filter((t) => t.board.length);
-    const right = out.hands.filter((h) => h.status === 'vollständig' && h.hero === null && withBoard.some((t) => JSON.stringify(t.board) === JSON.stringify(h.board)));
+    // Nach R5: Ohne sichtbare Folds ist ein Handende vor dem River nicht belegt ⇒ nur Hände mit vollem Board können „vollständig“ sein
+    const full = truth.filter((t) => t.board.length === 5);
+    const right = out.hands.filter((h) => h.status === 'vollständig' && h.hero === null && full.some((t) => JSON.stringify(t.board) === JSON.stringify(h.board)));
     assert.ok(out.hands.every((h) => h.hero === null), 'keine erfundenen eigenen Karten');
-    assert.ok(right.length >= 0.9 * withBoard.length, `${style}: ${right.length}/${withBoard.length} Hände mit Board rekonstruiert`);
+    assert.ok(full.length >= 3 && right.length >= 0.9 * full.length, `${style}: ${right.length}/${full.length} Hände mit vollem Board rekonstruiert`);
+    const short = out.hands.filter((h) => h.status === 'vollständig' && h.board.length < 5);
+    assert.equal(short.length, 0, 'kein „vollständig“ ohne belegtes Handende');
   }
 });
 

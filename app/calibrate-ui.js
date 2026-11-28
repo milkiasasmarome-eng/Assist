@@ -6,7 +6,7 @@ import {
   nextFreeType, STEPS, stepStatus, progress, frameReport, summarizeReports, sampleFrames, labelOf, kindOf,
 } from '../src/vision/regions.js';
 import { layoutStatus } from '../src/vision/layout.js';
-import { recognizeFrame, learnCard, learnFace, learnNumber, learnName, learnAction, learnButton, cardBounds } from '../src/vision/recognize.js';
+import { recognizeFrame, learnCard, learnFace, learnNumber, learnName, learnWord, learnAction, learnButton, cardBounds } from '../src/vision/recognize.js';
 import { meanColor } from '../src/vision/image.js';
 
 const COLORS = { check: '#ffffff', card: '#ffcc00', number: '#ff66cc', name: '#33dd77', glyph: '#ff8800', action: '#66b3ff', button: '#ff4444' };
@@ -331,7 +331,7 @@ export function createWizard(env) {
   $('bLearnButton').onclick = () => withFrame((img) => { learnButton(img, selOf('button', 'einen Button-Bereich'), L()); return 'Button-Farbe gelernt.'; });
   $('calHeroSeat').onfocus = () => { const sel = $('calHeroSeat'); const v = sel.value; sel.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '–'; sel.append(o0); (L() ? L().regions.seats : []).forEach((_, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = `Sitz ${i + 1}`; sel.append(o); }); sel.value = v; };
   $('calHeroSeat').onchange = () => { if (L()) { const v = $('calHeroSeat').value; if (v === '') delete L().heroSeat; else L().heroSeat = Number(v); env.setLayout(L()); } };
-  $('bLearnName').onclick = () => withFrame((img) => { const t = $('calLabel').value.trim(); const n = learnName(img, selOf('name', 'ein Namensfeld'), t, L()); return `Name ${t} gelernt (${n} Zeichenvorlagen).`; });
+  $('bLearnName').onclick = () => withFrame((img) => { const t = $('calLabel').value.trim(); const r = selOf('name', 'ein Namensfeld'); try { const n = learnName(img, r, t, L()); return `Name ${t} gelernt (${n} Zeichenvorlagen).`; } catch (e) { if (!/Glyphen/.test(e.message)) throw e; const k = learnWord(img, r, t, L()); return `Buchstaben berühren sich – Name ${t} als ganzes Wort gelernt (${k} Vorlagen).`; } });
 
   // ---------------------------------------------------------------- Kontrolle an mehreren Bildern
   $('bCheckFrames').onclick = async () => {
