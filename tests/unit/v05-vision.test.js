@@ -100,3 +100,16 @@ test('V5-CV Kalibrierung lehnt unpassende Zahlbeschriftung ab', () => {
   const img = render('A', { hero: [], board: [], pot: 1250, stacks: [] }, new Rng(1));
   assert.throws(() => learnNumber(img, regionsOf('A').pot, '125', L), /passen nicht/);
 });
+
+test('V5-CV L-80 Zuschauermodus: Hände ohne eigenen Platz über Board/Pot abgegrenzt, eigene Karten null', () => {
+  for (const style of ['A', 'B']) {
+    const L = getLayout(style);
+    const rng = new Rng(`obs-${style}`);
+    const { states, truth } = handSequence(`obs-${style}`, 20, { observer: true });
+    const out = reconstruct(states.map((st) => ({ t: st.t, res: recognizeFrame(render(style, st, rng), L) })));
+    const withBoard = truth.filter((t) => t.board.length);
+    const right = out.hands.filter((h) => h.status === 'vollständig' && h.hero === null && withBoard.some((t) => JSON.stringify(t.board) === JSON.stringify(h.board)));
+    assert.ok(out.hands.every((h) => h.hero === null), 'keine erfundenen eigenen Karten');
+    assert.ok(right.length >= 0.9 * withBoard.length, `${style}: ${right.length}/${withBoard.length} Hände mit Board rekonstruiert`);
+  }
+});

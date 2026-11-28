@@ -163,7 +163,7 @@ export function randomName(rng, exclude = '') {
 }
 
 /** Folge von Händen als Bildzustände mit Wahrheit. Jede sichtbare Lage dauert `hold` Bilder; Animationsbilder beim Aufdecken. */
-export function handSequence(seed, nHands, { hold = 3, conflictHand = -1, names = false, exclude = '' } = {}) {
+export function handSequence(seed, nHands, { hold = 3, conflictHand = -1, names = false, exclude = '', observer = false } = {}) {
   const rng = new Rng(seed);
   // Namen mit eigenem Zufallsstrom: Folgen ohne names bleiben bitgleich zu früheren Läufen
   const nrng = names ? new Rng(`${seed}-names`) : null;
@@ -175,7 +175,7 @@ export function handSequence(seed, nHands, { hold = 3, conflictHand = -1, names 
     // Spielerwechsel: je Sitz mit Wahrscheinlichkeit 0,35 neuer Zustand, davon 0,1 (absolut) freier Sitz
     if (names && h > 0) seatNames = seatNames.map((n) => { const u = nrng.float(); return u < 0.1 ? null : u < 0.35 ? randomName(nrng, exclude) : n; });
     const deck = rng.shuffle(DECK.slice());
-    const hero = [deck[0], deck[1]], full = deck.slice(2, 7);
+    const hero = observer ? [] : [deck[0], deck[1]], full = deck.slice(2, 7); // observer: kein eigener Platz (L-80)
     const streets = [0, 3, 4, 5].slice(0, 1 + rng.int(4));
     let pot = 150;
     const push = (st, n = hold) => { for (let k = 0; k < n; k++) { states.push({ t, ...st, jitter: true }); t += 400; } };
@@ -188,7 +188,7 @@ export function handSequence(seed, nHands, { hold = 3, conflictHand = -1, names 
     }
     if (h === conflictHand) { const b = full.slice(0, 3); b[1] = deck[10]; push({ hero, board: b, pot, stacks, animation: null }); }
     push({ hero: [], board: [], pot: null, stacks, animation: null }, 2); // Hand beendet
-    truth.push({ hero: hero.join(''), board: full.slice(0, streets[streets.length - 1]), conflict: h === conflictHand, ...(names ? { names: seatNames.slice() } : {}) });
+    truth.push({ hero: observer ? null : hero.join(''), board: full.slice(0, streets[streets.length - 1]), conflict: h === conflictHand, ...(names ? { names: seatNames.slice() } : {}) });
     if (names) for (let k = first; k < states.length; k++) Object.assign(states[k], { hand: h, names: seatNames.slice(), nameJit: [0, 1].map(() => [nrng.int(3) - 1, nrng.int(3) - 1]) });
     if (stacks[0] < 3000) stacks = [10000, 10000];
   }

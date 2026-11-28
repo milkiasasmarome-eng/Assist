@@ -72,10 +72,24 @@ export function reconstruct(frames, opts = {}) {
     const hero = st('hero', ob.hero, t), board = st('board', ob.board, t), pot = st('pot', ob.pot, t);
     const stacks = ob.stacks.map((v, i) => st(`stack${i}`, v, t));
     if (hero) {
-      if (hero.value === '' && cur) close(hero.since, true);                      // Karten weg ⇒ Hand beendet
+      if (hero.value === '' && cur && !cur.observer) close(hero.since, true);                      // Karten weg ⇒ Hand beendet
       else if (hero.value && (!cur || cur.hero !== hero.value)) {                  // neue Startkarten ⇒ neue Hand
         if (cur) close(hero.since, true);
         cur = { start: hero.since, end: null, hero: hero.value, board: [], potPath: [], contributions: [], actions: [], stacks: {}, issues: [], frames: 0 };
+      }
+    }
+    // Zuschauermodus (L-80): ohne eigene Karten beginnt eine Hand mit dem ersten stabilen Pot bzw. Board nach einem leeren Board
+    // und endet, wenn das Board leer wird oder der Pot sinkt (neue Hand). Eigene Karten bleiben dann null.
+    if (!cur && hero && hero.value === '' && ((pot && pot.value !== null) || (board && board.value && board.value.length))) {
+      cur = { start: Math.min(pot ? pot.since : t, board ? board.since : t), end: null, hero: null, observer: true, board: [], potPath: [], contributions: [], actions: [], stacks: {}, issues: [], frames: 0 };
+    }
+    if (cur && cur.observer) {
+      const last = cur.potPath[cur.potPath.length - 1];
+      const boardCleared = board && board.value && board.value.length === 0 && cur.board.length > 0;
+      const potReset = pot && pot.value !== null && last && pot.value < last.pot;
+      if (boardCleared || potReset) {
+        close(boardCleared ? board.since : pot.since, true);
+        if (potReset) cur = { start: pot.since, end: null, hero: null, observer: true, board: [], potPath: [], contributions: [], actions: [], stacks: {}, issues: [], frames: 0 };
       }
     }
     if (!cur) continue;
@@ -88,7 +102,7 @@ export function reconstruct(frames, opts = {}) {
       } else if (STREET(b.length) < 0) {
         if (!cur.issues.includes('Widerspruch: Boardlänge')) cur.issues.push('Widerspruch: Boardlänge');
       } else cur.board = b.slice();
-      const all = [cur.hero.slice(0, 2), cur.hero.slice(2), ...cur.board];
+      const all = [...(cur.hero ? [cur.hero.slice(0, 2), cur.hero.slice(2)] : []), ...cur.board];
       if (new Set(all).size !== all.length && !cur.issues.includes('Widerspruch: doppelte Karte')) cur.issues.push('Widerspruch: doppelte Karte');
     }
     const street = STREET(cur.board.length);
