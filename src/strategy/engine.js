@@ -43,6 +43,7 @@ import { opponentParams, pickBound } from './opponent-model.js';
 import { preflopLine, preflopRange, updateRange, strength, preflopStrength, bandRange } from './range-model.js';
 import { BASE } from './opponent-model.js';
 import { relevanceCounts } from '../memory/profile.js';
+import { Range } from '../math/ranges.js';
 
 export const ENGINE_VERSION = 'pai-g-0.3.0';
 /**
@@ -135,8 +136,10 @@ export function decide(view, ctx = {}) {
   // Stichproben je Variante (gemeinsame Zufallszahlen über den Seed)
   const N = ctx.samples ?? 1500;
   const evs = {};
+  const sampling = {};
   for (const vr of variants) {
     const S = sample(view, villains, ranges[vr], N, new Rng(ctx.seed ?? 1));
+    sampling[vr] = S.diag;
     evs[vr] = evaluateOptions(view, L, hero, villains, options, S, paramsBy, vr, R0, ctx);
   }
   // Entscheidung
@@ -196,6 +199,8 @@ export function decide(view, ctx = {}) {
     action: { type: chosen.opt.type, to: chosen.opt.to },
     best: describe(chosen.opt, view), options: table, adaptation,
     equity: { value: eqBase.mean, se: eqBase.se, method: 'monte-carlo', samples: N, versus: villains.length },
+    // Stichprobenverfahren je Variante; relaxed ≠ [] heißt: Range eines Gegners war mit den bekannten Karten unverträglich
+    sampling,
     potOdds: po, mdf: L.toCall > 0 ? mdf(winnable - 2 * Math.min(L.toCall, hero.stack), Math.min(L.toCall, hero.stack)) : null, inPosition: ip, realization: R0,
     opponents: villains.map((v) => ({ seat: v.seat, key: v.key, pos: v.pos, params: summarizeParams(paramsBy[v.seat].info), rangeCombos: round2(ranges.base[v.seat].count([...view.hole, ...view.board])) })),
     ms: 0,
@@ -367,8 +372,81 @@ function sample(view, villains, ranges, N, rng) {
     const vScores = vh.map((c) => evaluate([c.a, c.b, ...full]));
     out.push({ vh, heroScore, vScores });
   }
-  if (!out.length) throw new Error('Keine gültigen Stichproben (Ranges schließen sich aus)');
-  return out;
+  if (out.length) { out.diag = { method: 'rejection', accepted: out.length, target: N, relaxed: [] }; return out; }
+  // Rückfall (0.5.0, H0a): Zurückweisung fand keine verträgliche Kombination. Sequentielle Importance-Stichprobe mit
+  // Resampling (SIR) – exakt im Grenzwert, auch bei stark überlappenden Ranges. Ist die gemeinsame Lage selbst damit
+  // unmöglich (Range eines Gegners durch bekannte Karten oder andere Ranges vollständig ausgeschlossen), wird nur die Range
+  // der betroffenen Gegner auf „alle verbleibenden Hände“ gelockert und das in diag.relaxed ausdrücklich gemeldet.
+  return sampleSir(view, villains, ranges, N, rng, known, k);
+}
+
+/** SIR-Rückfall für sample(); wirft SamplingError nur, wenn auch gelockerte Ranges keine Lage zulassen. */
+function sampleSir(view, villains, ranges, N, rng, known, k) {
+  const knownSet = new Set(known);
+  const relaxed = new Set();
+  const M = Math.max(200, 4 * N);
+  for (let round = 0; round <= villains.length; round++) {
+    const lists = villains.map((v) => (relaxed.has(v.seat) ? Range.all() : ranges[v.seat]).combos(known));
+    const draws = [], weights = [];
+    const deadEnds = new Array(villains.length).fill(0);
+    let total = 0;
+    for (let m = 0; m < M; m++) {
+      const used = new Set(knownSet);
+      const vh = [];
+      let wgt = 1;
+      for (let i = 0; i < lists.length; i++) {
+        let tot = 0;
+        for (const c of lists[i]) if (!used.has(c.a) && !used.has(c.b)) tot += c.w;
+        if (tot <= 0) { wgt = 0; deadEnds[i]++; break; }
+        let x = rng.float() * tot, pick = null;
+        for (const c of lists[i]) {
+          if (used.has(c.a) || used.has(c.b)) continue;
+          pick = c; x -= c.w;
+          if (x < 0) break;
+        }
+        used.add(pick.a); used.add(pick.b);
+        vh.push(pick);
+        wgt *= tot;
+      }
+      if (wgt > 0) { draws.push(vh); weights.push(wgt); total += wgt; }
+    }
+    if (total > 0) {
+      // systematisches Resampling auf N gleichgewichtete Stichproben, Runout erst danach (gegeben die Hände gleichverteilt)
+      const out = [];
+      const step = total / N;
+      let u = rng.float() * step, acc = 0, j = 0;
+      for (let n = 0; n < N; n++) {
+        const target = u + n * step;
+        while (j < draws.length - 1 && acc + weights[j] <= target) { acc += weights[j]; j++; }
+        const vh = draws[j];
+        const used = new Set(knownSet);
+        for (const c of vh) { used.add(c.a); used.add(c.b); }
+        const deck = deckWithout([...used]);
+        const run = [];
+        while (run.length < k) { const c = deck[rng.int(deck.length)]; if (!used.has(c)) { used.add(c); run.push(c); } }
+        const full = [...view.board, ...run];
+        out.push({ vh, heroScore: evaluate([...view.hole, ...full]), vScores: vh.map((c) => evaluate([c.a, c.b, ...full])) });
+      }
+      out.diag = { method: 'sir', accepted: draws.length, proposals: M, target: N, relaxed: [...relaxed] };
+      return out;
+    }
+    // Minimale Lockerung: je Runde genau einen Gegner auf alle verbleibenden Hände setzen – den mit den meisten Sackgassen,
+    // bei Gleichstand den mit der kleinsten Range (Gewicht nach Card Removal); so bleibt das Modell der übrigen Gegner erhalten
+    let pick = -1;
+    villains.forEach((v, i) => {
+      if (relaxed.has(v.seat)) return;
+      const w = lists[i].reduce((a, c) => a + c.w, 0);
+      if (pick < 0 || deadEnds[i] > deadEnds[pick] || (deadEnds[i] === deadEnds[pick] && w < lists[pick].reduce((a, c) => a + c.w, 0))) pick = i;
+    });
+    if (pick < 0) break;
+    relaxed.add(villains[pick].seat);
+  }
+  throw new SamplingError('Keine gültigen Stichproben, auch nicht mit gelockerten Ranges', { villains: villains.map((v) => v.seat), known });
+}
+
+/** Eindeutiger Fehlerstatus der Stichprobenziehung (kein stiller Rückfall auf Check/Fold). */
+export class SamplingError extends Error {
+  constructor(message, detail) { super(message); this.name = 'SamplingError'; this.code = 'SAMPLING_IMPOSSIBLE'; this.detail = detail; }
 }
 
 function share(heroScore, scores) {
@@ -829,3 +907,6 @@ function explain(res, view) {
 }
 
 export { cardsStr };
+
+/** Nur für Tests (Regression H0a): Stichprobenziehung direkt prüfbar. */
+export { sample as _sampleForTest, sampleSir as _sampleSirForTest };
