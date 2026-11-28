@@ -21,7 +21,7 @@ bzw. mit Nutzerhandlung durchführbar, **O** offen (Funktion fehlt oder Nachweis
 | S1 | Strategie H0a | `node --test tests/unit/v05-sampling.test.js`; `python3 tests/reference/sir_check.py` | Entscheidung statt Abbruch; Verteilung = exakte Enumeration | B |
 | S2 | Regressionen | `npm run check`, `npm run test:reference` | 0 Fehler | B |
 | D1 | Profilabruf 100.000 Hände | `node tools/scale-test.js 100000` | Median ≤ 5 ms | B (1,66 ms, ohne Last) |
-| D2 | 1 Mio. Hände | `node tools/scale-test.js 1000000` | Prüfung ok, Abfragen gemessen | siehe PROJEKTSTAND |
+| D2 | 1 Mio. Hände | `node tools/scale-test.js 1000000` | Prüfung ok, Abfragen gemessen | B (Median 2,07 ms, Stichprobe 0 Abweichungen) |
 | M1 | Betriebsart B in der Desktop-Anwendung | eigenen Trainer in der Anwendung nutzen | Coach erhält Entscheidungen | O (AW-4) |
 | T1 | Mehrtisch | – | erst nach bestandener Einzeltisch-Abnahme und Freigabe | O (Kern mit Grenze 4 vorhanden) |
 | R1 | Rückweg | ältere ZIP starten bzw. `git checkout 37ef67a` | Stand 0.4.0 | B |

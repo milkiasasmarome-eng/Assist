@@ -81,3 +81,44 @@ Wiederherstellung: `git checkout 37ef67a` bzw. `git clone <bündel>`.
 1. Windows-Test der ZIP (FAT W1–W6 in [FAT_0.5.md](FAT_0.5.md)).
 2. Zweiter, unabhängiger autorisierter Trainer oder eigene Aufzeichnungen davon für Modul 06 (sonst bleibt Kompatibilität offen).
 3. Angabe, ob PokerTrainer 2.3.0 die Schnittstelle `pai-bridge` enthält (sonst Portierung von PR #1 nötig).
+
+---
+
+## Nachtrag 28.11.2026 (2) – Fortsetzungsauftrag: Auswertung des Windows-Pakets
+
+**Befund der Paketprüfung bestätigt:** Das Paket aus db0b86c enthielt keine Bilderkennung (Modul B ist Python, nicht paketierbar), die
+Versionen waren uneinheitlich (Paket 0.5.0-dev, Kern 0.4.0-dev, Engine pai-g-0.3.0). Beides behoben (L-77, AW-10, AW-11).
+
+**Erledigt (aus ausgeführten Tests):**
+- Versionen: 0.5.0-dev überall, Engine `pai-g-0.5.0`, Konfiguration als `pai-040@pai-g-0.5.0` (docs/VERSIONEN.md, V5-V1–V3); Referenzdaten
+  weiterhin bitgleich (948).
+- Stichprobe (H0a): unabhängige Referenz mit exakter Enumeration und eval7 (`tests/reference/sir_check.py`): Totalvariation ≤ 0,007,
+  Equity innerhalb 4 SE, Negativkontrolle (ungewichtete Sequenz, TV 0,168) erkannt. Bestehende Python-Referenzen und F8 (scikit-learn)
+  bestanden.
+- Modul 06 in JavaScript im Paket: sichtbare Aufnahme, Import (Aufzeichnung, Bilder, Video), Layoutprofile mit Kalibrierung,
+  Erkennung mit Unsicherheit, zeitliche Rekonstruktion. Synthetisch (2 Stile, 1,25-fache Skalierung) V1–V9 erfüllt – erst im dritten
+  Lauf; die beiden Fehlschläge sind dokumentiert (VISION_KRITERIEN_0.5.md, L-74, L-75). Unabhängiger Trainer: **offen**.
+- Modul 11 durchgesetzt: sicherer Standard, B nur aus der Trainer-Schnittstelle und nicht während einer Aufnahme, A nur für
+  abgeschlossene geprüfte Aufzeichnungen; verbotene Abhängigkeiten 06↔G/H in der CI-Prüfung; Bildschirmfreigabe nur für die Offline-Seite.
+- Modul 09: Kern mit technischer Grenze 4, Stufe 1 freigegeben, Isolation je Tisch (nicht in der Oberfläche).
+- Datenbank: 100.000 Hände ohne Last – Profilabruf Median 1,66 ms, P95 3,14 ms (Kriterium ≤ 5 ms **bestanden**; 0.4.0 unter Last
+  11,7 ms), vollständige Prüfung ok. Vergleich mit echtem IndexedDB (100k): Profilabruf 1,6/2,7/9 ms gegenüber SQLite 1,5/2,4/10 ms;
+  Speicher 450 gegenüber 80 MB, Handverlauf 175 gegenüber 17 ms; Profile gleich innerhalb 8·10⁻¹⁵ (L-76).
+- ML: Algorithmen, Gewichte und validierte Modelle getrennt (ML_PRUEFUNG_0.5.md); produktiv unverändert Ensemble 0.2 + Rückfall.
+- Recherche abgeschlossen (MODULARCHITEKTUR.md): keine externe Engine zur Laufzeit; AGPL-Solver ausgeschlossen; PokerKit als
+  Testreferenz, PokerTH als Kandidat für den zweiten Trainer.
+- Windows-Paket aus 4729637: `BUILD.json`, `SHA256SUMS.txt` (80 Dateien), ZIP-SHA-256, Lizenzübersicht, Anleitung; Build bricht bei
+  unvollständigem Paket ab. Unabhängig geprüft: ZIP- und asar-Integrität, alle neuen Module und 13 Modellgewichte enthalten.
+  Tests: `npm run check` 317/317, E2E 61/61, a11y 0 Verstöße, Desktop-Rauchtest 15/15 (Linux-Build desselben Codes).
+
+**Nicht getestet / offen:** Start auf Windows (W1–W6), echte Bildschirmaufnahme mit Quellwahl-Dialog, unabhängiger Trainer (AW-3),
+Betriebsart B in der Desktop-Anwendung (AW-4), Fold-Überschätzung, Musterende, strategische Abschlussmessung auf neuer Testgruppe.
+- **Langzeittest 1.000.000 Hände (offen seit 0.3.0): bestanden.** SQLite, 4 Kerne Xeon 2,1 GHz, 16 GB, Last ≈ 1,2, Code fb236e3:
+  Import 2.350 s (2.413 CPU-s), Datenbank 681 MB, Profilabruf Median 2,07 ms / P95 11,9 ms (500 Abrufe), Handverlauf Median 64,5 ms,
+  Stichprobenprüfung 240/4.800 Spieler (300.000 Hände neu berechnet) 0 Abweichungen, Integrität ok, JSON-Lines-Rundreise ok.
+  Spitzen-RSS 5,1 GB (Import) – für Rechner mit 8 GB knapp; Senkung steht in SPAETER. Rohdaten: `tests/results/v05/db/scale-1m.json`.
+
+**Windows-Paket:** `dist/desktop/Poker-Trainingsanalyse-win32-x64.zip` (lokal, nicht im Repository), Build-Commit 4729637,
+SHA-256 `8cae9e1dcbd65c4ccc573f29943154c5e91bde738fc8f4512a43c7382e3fbd80`.
+
+**Nächster konkreter Schritt:** Windows-FAT W1–W6 und A2 durch den Nutzer; parallel Fold-Überschätzung auf `dev03`/`val04`.

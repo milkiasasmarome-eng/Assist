@@ -7,8 +7,13 @@ neu, Re-Raise-Modell, S7/S8, Handverlauf bei 1 Mio. Händen, Profil-Stichprobe b
 |---|---|---|---|
 | 1 | Freigabe: Abnahmetest (inkl. Windows-FAT W1–W6, Hör-/Screenreader-Test), PokerTrainer-PR #1 übernehmen; **keine Pages** (Auftrag 5.0) | K, H | Nutzerhandlung |
 | 1 | H0a-Korrektur (L-73) auf `dev03`/`val04` Ende-zu-Ende gegen 0.4.0 bestätigen, dann neue unberührte Testgruppe; Häufigkeit des SIR-Rückfalls und der Lockerung berichten | G | Korrektur erledigt |
-| 1 | `ENGINE_VERSION` für 0.5.0 erhöhen, Referenzdaten neu erzeugen (AW-10) | G, J | |
-| 1 | Modul 06: sichtbare Aufnahme (Electron `setDisplayMediaRequestHandler`), Datei nur nach Aktivierung, Analyse erst nach Abschluss; Konfigurationsmodul der Betriebsarten im Code mit sicherem Standard | B, 11 | BETRIEBSARTEN Regel 3/4 |
+| 1 | Modul 06 mit einem **unabhängigen Trainer** prüfen (Kandidat PokerTH 2.1.11, lokale Bot-Partien; Nutzerentscheidung zur Installation), Kriterien vorab wie VISION_KRITERIEN_0.5 | 06 | AW-3 |
+| 1 | Aufnahme unter Windows prüfen (Quellwahl-Dialog, Entzug der Freigabe, DPI 125 %/150 %, verschobenes Fenster) | 06, 10 | FAT A2 |
+| 2 | Spielernamen per OCR (tesseract.js, lokale tessdata_fast) für Spieleridentität aus Bildern; bis dahin keine Gegnerprofile aus Bildauswertung | 06, 04 | |
+| 2 | Desktop: SQLite im Hauptprozess (node:sqlite, IPC) statt IndexedDB prüfen – 100k: Speicher 80 statt 450 MB, Handverlauf 17 statt 175 ms; Migration mit Sicherung | 05, 10 | tests/results/v05/db |
+| 2 | ML: Wahl Ensemble vs. gbm-v6 mit vorab festgelegtem Maß über `promote`; eindeutige Modellkennungen (`ML_MODULE_VERSION`), Hash-Arten in MODELLREGISTER.md kennzeichnen | 03 | ML_PRUEFUNG_0.5 |
+| 2 | Veränderungserkennung „Musterende“ mit e-CUSUM/E-Detektor (präregistrierte Fehlalarmschranke) | 03 | Recherche |
+| 2 | Fold-Kalibrierung mit IPS/Doubly-Robust-Gewichten (Auswahlverzerrung) | 02, 03 | Recherche |
 | 1 | Betriebsart B in der Desktop-Hülle (eigener Trainer unter `app://pai/`) | H | AW-4 |
 | 2 | PHH-Adapter und ≤ 5.000 Hände aus dem PHH-Datensatz (Datenlizenz vorher prüfen), getrennt von Gegnerprofilen | A, D | |
 | 2 | Sitzungen mit wenigen akzeptierten Stichproben (< 10 % des Ziels) zählen und bewerten | G | nur Diagnose ergänzt |
