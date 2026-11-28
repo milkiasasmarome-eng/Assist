@@ -9,24 +9,31 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
 <header class="top">
   <h1 class="brand"><strong>PAI</strong> <span class="muted">Adaptive Poker Intelligence</span> <span id="ver" class="badge"></span></h1>
   <div class="status" id="bridgeStatus" role="status" aria-live="polite">Schnittstelle: wartet</div>
+  <div class="status" id="cfgStatus">Strategie: wird ermittelt</div>
   <div class="toggles">
     <button id="bExpert" class="ghost" aria-pressed="false" title="Zusätzliche Spalten und ausführliche Begründungen">Expertenansicht</button>
   </div>
 </header>
-<nav class="tabs" role="tablist" aria-label="Bereiche">
-  <button role="tab" aria-controls="main" data-view="dashboard" aria-selected="true">Dashboard</button>
-  <button role="tab" aria-controls="main" data-view="coach">Coach</button>
-  <button role="tab" aria-controls="main" data-view="analyse">Trainingsanalyse</button>
-  <button role="tab" aria-controls="main" data-view="memory">Gegnergedächtnis</button>
-  <button role="tab" aria-controls="main" data-view="ml">Machine Learning</button>
-  <button role="tab" aria-controls="main" data-view="data">Datenverwaltung</button>
-  <button role="tab" aria-controls="main" data-view="system">Systemübersicht</button>
+<nav class="tabbar" aria-label="Bereiche">
+  <div class="tabs" role="tablist" aria-label="Ansichten">
+    <button role="tab" id="tab-dashboard" aria-controls="main" data-view="dashboard" aria-selected="true">Dashboard</button>
+    <button role="tab" id="tab-coach" aria-controls="main" data-view="coach">Coach</button>
+    <button role="tab" id="tab-analyse" aria-controls="main" data-view="analyse">Trainingsanalyse</button>
+    <button role="tab" id="tab-memory" aria-controls="main" data-view="memory">Gegnergedächtnis</button>
+    <button role="tab" id="tab-ml" aria-controls="main" data-view="ml">Modelle</button>
+    <button role="tab" id="tab-versions" aria-controls="main" data-view="versions">Versionen</button>
+    <button role="tab" id="tab-data" aria-controls="main" data-view="data">Datenverwaltung</button>
+    <button role="tab" id="tab-system" aria-controls="main" data-view="system">Systemübersicht</button>
+  </div>
 </nav>
-<main id="main" tabindex="-1" role="tabpanel"></main>
-<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<main class="content">
+  <div id="main" tabindex="-1" role="tabpanel" aria-labelledby="tab-dashboard"></div>
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+</main>
 <footer class="foot muted">Nur für eigene Trainings- und Forschungsumgebungen (PokerTrainer, Simulation). Empfehlungen sind Modellschätzungen (Methode „model“), keine gelöste GTO-Strategie. Daten bleiben in diesem Browser.</footer>
 <script type="module" src="main.js"></script>
 </body>

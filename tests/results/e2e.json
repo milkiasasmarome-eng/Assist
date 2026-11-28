@@ -1,7 +1,7 @@
 {
- "date": "2026-11-28T10:39:53.387Z",
- "passed": 37,
- "total": 37,
+ "date": "2026-11-28T10:47:37.558Z",
+ "passed": 60,
+ "total": 60,
  "checks": [
   {
    "name": "Dashboard gerendert",
@@ -11,12 +11,12 @@
   {
    "name": "Beispielsituation berechnet",
    "ok": true,
-   "info": "{\"status\":\"angezeigt\",\"ms\":108.29999999993015,\"best\":\"Raise auf 8,8 BB\"}"
+   "info": "{\"status\":\"angezeigt\",\"ms\":321,\"best\":\"Bet 3 BB\"}"
   },
   {
    "name": "Latenz ≤ 2 s",
    "ok": true,
-   "info": "108 ms"
+   "info": "321 ms"
   },
   {
    "name": "ML-Fold-Schätzung standardmäßig aktiv und geladen (konfiguriertes Modell, aus gespeicherten Händen aufgebaut)",
@@ -36,7 +36,7 @@
   {
    "name": "Schnittstellen-Latenz p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 40 ms, max 87 ms"
+   "info": "Median 112 ms, max 536 ms"
   },
   {
    "name": "Nach der Aktion keine „Empfehlung“ mehr für die alte Situation",
@@ -66,72 +66,82 @@
   {
    "name": "Ansicht dashboard (Kompakt)",
    "ok": true,
-   "info": "Gegnergedächtnis 30 Hände · 5 Gegner Coach-Entscheidungen 14"
+   "info": "Dashboard Gegnergedächtnis 30 Hände · 5 Gegner  Speicher: In"
   },
   {
    "name": "Ansicht dashboard (Experte)",
    "ok": true,
-   "info": "Gegnergedächtnis 30 Hände · 5 Gegner Coach-Entscheidungen 14"
+   "info": "Dashboard Gegnergedächtnis 30 Hände · 5 Gegner  Speicher: In"
   },
   {
    "name": "Ansicht coach (Kompakt)",
    "ok": true,
-   "info": " Sprachausgabe Modell  robust (Standard) nur Basismodell ada"
+   "info": "Coach  Sprachausgabe Modell  robust (Standard) nur Basismode"
   },
   {
    "name": "Ansicht coach (Experte)",
    "ok": true,
-   "info": " Sprachausgabe Tempo  Modell  robust (Standard) nur Basismod"
+   "info": "Coach  Sprachausgabe Tempo  Modell  robust (Standard) nur Ba"
   },
   {
    "name": "Ansicht analyse (Kompakt)",
    "ok": true,
-   "info": "Bewertungen dieser Sitzung Fehler 3 Kleiner Fehler 3 Gut 7 P"
+   "info": "Trainingsanalyse Bewertungen dieser Sitzung Fehler 3 Kleiner"
   },
   {
    "name": "Ansicht analyse (Experte)",
    "ok": true,
-   "info": "Bewertungen dieser Sitzung Fehler 3 Kleiner Fehler 3 Gut 7 P"
+   "info": "Trainingsanalyse Bewertungen dieser Sitzung Fehler 3 Kleiner"
   },
   {
    "name": "Ansicht memory (Kompakt)",
    "ok": true,
-   "info": "5 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1970, 01:00:00 Alm"
+   "info": "Gegnergedächtnis 5 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1"
   },
   {
    "name": "Ansicht memory (Experte)",
    "ok": true,
-   "info": "5 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1970, 01:00:00 Alm"
+   "info": "Gegnergedächtnis 5 Gegner Name\tHände\tzuletzt Quirin\t30\t1.1.1"
   },
   {
    "name": "Ansicht ml (Kompakt)",
    "ok": true,
-   "info": "Modellregister (Modul F) · aktiv: gbm-v6 Version\tModell\tStat"
+   "info": "Modelle Aktive Strategie (Modul G, aus der Konfiguration)  S"
   },
   {
    "name": "Ansicht ml (Experte)",
    "ok": true,
-   "info": "Modellregister (Modul F) · aktiv: gbm-v6 Version\tModell\tStat"
+   "info": "Modelle Aktive Strategie (Modul G, aus der Konfiguration)  S"
+  },
+  {
+   "name": "Ansicht versions (Kompakt)",
+   "ok": true,
+   "info": "Versionen Vergleich früherer Strategie- und Modellversionen "
+  },
+  {
+   "name": "Ansicht versions (Experte)",
+   "ok": true,
+   "info": "Versionen Vergleich früherer Strategie- und Modellversionen "
   },
   {
    "name": "Ansicht data (Kompakt)",
    "ok": true,
-   "info": "Speicher  IndexedDB (dieser Browser)  30 Hände · belegt 0,3 "
+   "info": "Datenverwaltung Speicher  IndexedDB (dieser Browser)  30 Hän"
   },
   {
    "name": "Ansicht data (Experte)",
    "ok": true,
-   "info": "Speicher  IndexedDB (dieser Browser)  30 Hände · belegt 0,3 "
+   "info": "Datenverwaltung Speicher  IndexedDB (dieser Browser)  30 Hän"
   },
   {
    "name": "Ansicht system (Kompakt)",
    "ok": true,
-   "info": "Versionen  PAI 0.3.0-dev (Entwicklungsfassung) · Engine pai-"
+   "info": "Systemübersicht Versionen  PAI 0.3.0-dev (Entwicklungsfassun"
   },
   {
    "name": "Ansicht system (Experte)",
    "ok": true,
-   "info": "Versionen  PAI 0.3.0-dev (Entwicklungsfassung) · Engine pai-"
+   "info": "Systemübersicht Versionen  PAI 0.3.0-dev (Entwicklungsfassun"
   },
   {
    "name": "Gedächtnis: Relevanz, Verlauf und Beleglage sichtbar",
@@ -146,7 +156,7 @@
   {
    "name": "Import Trainer-Sicherung",
    "ok": true,
-   "info": "11:39:31 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
+   "info": "11:46:25 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
   },
   {
    "name": "Import Handhistorie ohne Bestätigung abgelehnt",
@@ -156,7 +166,7 @@
   {
    "name": "Import Handhistorie pseudonymisiert",
    "ok": true,
-   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 0b5765ed8fec"
+   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme ed4cdc89f5a5"
   },
   {
    "name": "Integritätsprüfung",
@@ -166,7 +176,7 @@
   {
    "name": "Stichprobenprüfung",
    "ok": true,
-   "info": "Stichprobe in Ordnung: 4 von 17 Profilen (Versatz 0) aus 195 Händen neu berechnet und gleich."
+   "info": "Stichprobe in Ordnung: 3 von 17 Profilen (Versatz 4) aus 180 Händen neu berechnet und gleich."
   },
   {
    "name": "Nachanalyse",
@@ -182,6 +192,111 @@
    "name": "Smartphone mit Inhalt: kein horizontaler Überlauf (alle Ansichten, beide Darstellungen)",
    "ok": true,
    "info": "0 px"
+  },
+  {
+   "name": "Dashboard: aktive Strategie aus der Konfiguration (Kennung, Bezeichnung, Validierungsnachweis), kein Rückfall bei geladenem ML-Modell",
+   "ok": true,
+   "info": "Strategie: pai-040 · ML-Modell ensemble-v8 geladen, noch keine Entscheidung"
+  },
+  {
+   "name": "Kopfzeile: „ML aktiv“ erst, nachdem die Engine laut result.config ML verwendet hat (Prüfbefund B4)",
+   "ok": true,
+   "info": "vorher: Strategie: pai-040 · ML-Modell ensemble-v8 geladen, noch keine Entscheidung | nachher: Strategie: pai-040 · ML aktiv (ensemble-v8)"
+  },
+  {
+   "name": "Coach-Karte: Strategie und ML-Modell aus result.config",
+   "ok": true,
+   "info": "{\"strategy\":\"pai-040\",\"mlModel\":\"ensemble-v8\",\"fallback\":false}"
+  },
+  {
+   "name": "Coach-Karte: Unsicherheit in Alltagssprache (Intervall in Worten, Stichprobengröße, Datenbasis)",
+   "ok": true,
+   "info": "Equity: wahrscheinlich zwischen 20 % und 24 % (Simulation mit 1500 Stichproben gegen 5 Gegner, 95 %)."
+  },
+  {
+   "name": "Modelle: Standard und Rückfall nebeneinander, aktives ML-Modell mit Zustand, Version und Quelle",
+   "ok": true,
+   "info": "Zustand\tgeladen"
+  },
+  {
+   "name": "Modelle: angezeigtes Modell entspricht mlMatches (Version, Register, Prüfsumme); aktives Modell des Hauptregisters getrennt gekennzeichnet (Prüfbefund C M-4)",
+   "ok": true,
+   "info": "ensemble-v8@0.2 (Register models/ref-0.2.0, Prüfsumme 34a429dd…)"
+  },
+  {
+   "name": "Modellregister: Prüfsummen aller Versionen geprüft (gespeicherte Gewichte in Ordnung, nicht gespeicherte gemeldet)",
+   "ok": true,
+   "info": "bayes-v1:ok sequence-v2:ok logreg-v3:ok tree-v4:ok forest-v5:nein gbm-v6:ok mlp-v7:ok ensemble-v8:nein"
+  },
+  {
+   "name": "Modellregister: Rückkehr im Hauptregister zur validierten Vorversion (nur dieser Browser); Strategie und angezeigtes Modell folgen result.config",
+   "ok": true,
+   "info": "gbm-v6 → logreg-v3; result.config: pai-040, mlModel ensemble-v8, fallback false"
+  },
+  {
+   "name": "Modellregister: Rückkehr zum veröffentlichten Register; veröffentlichte Dateien unverändert",
+   "ok": true,
+   "info": "aktiv dort gbm-v6"
+  },
+  {
+   "name": "Versionen: Vergleich aus vorhandenen Ergebnisdateien (je Lauf Varianten, Intervalle in Worten, Kriterien)",
+   "ok": true,
+   "info": "4 Läufe: test4, robstudy, test3, test2"
+  },
+  {
+   "name": "Versionen: Überblick 0.1.0–0.4.0; 0.4.0 ohne Ergebnisdatei test5 „ausstehend“ und ohne Zahlen",
+   "ok": true,
+   "info": "0.1.0 0.1.0 – Entscheidungen nur in Limp-Situationen, sonst  | 0.2.0 0.2.0 – Engine pai-g-0.2.1, ML-Modell ensemble-v8 (Ref | 0.3.0 Standard 0.3.0 (Engine 0.3.0, Regel ctx, ML gbm-v6, ka | 0.4.0 0.4.0 – Endergebnis aus dem Abschlusstest test5 (Varia"
+  },
+  {
+   "name": "Gegnergedächtnis: Hypothesenstatus mit sechs Kategorien, Bruchpunkt-Test und Kennzahlen in Worten",
+   "ok": true,
+   "info": "Bruchpunkt-Test für 9 Kennzahlen: 0 prüfbar (mindestens 60 Gelegenheiten), 0 mit nachhalti"
+  },
+  {
+   "name": "Gegnergedächtnis: Beleglage je gezieltem Muster (vorhanden · ausgeschlossen · verändert · unzureichende Daten · widersprüchlich) mit Fällen seit der Schlussfolgerung und letztem bestätigenden Fall",
+   "ok": true,
+   "info": "unzureichende Daten, unzureichende Daten | angezeigt: unzureichende Daten, unzureichende Daten"
+  },
+  {
+   "name": "Trainingsanalyse: Analysehistorie mit Strategie und ML-Modell je Entscheidung",
+   "ok": true,
+   "info": "Analysehistorie (15 Einträge)"
+  },
+  {
+   "name": "Analysehistorie nach Neustart erhalten (gespeicherte Einträge mit Strategie)",
+   "ok": true,
+   "info": "13 Einträge"
+  },
+  {
+   "name": "Datenverwaltung: Datenbankdiagnose (Formate, Zählwerte, Prüfstatus)",
+   "ok": true,
+   "info": "Hände · Profile · gespeicherte Hypothesen\t165 · 17 · 0"
+  },
+  {
+   "name": "Systemübersicht: Modulübersicht A–K vollständig",
+   "ok": true,
+   "info": "ABCDEFGHIJK"
+  },
+  {
+   "name": "Systemübersicht: Diagnose zeigt result.config vollständig (alle Felder der letzten Entscheidung)",
+   "ok": true,
+   "info": "strategy, label, validated, fallback, mlModel, robustRule, reraise, features, calibration, targeted"
+  },
+  {
+   "name": "Rückfall ohne ML aktiv und begründet, wenn das ML-Modell fehlt",
+   "ok": true,
+   "info": "fehlt: Gewichte von ensemble-v8 fehlen (ensemble-v8.json)"
+  },
+  {
+   "name": "Rückfall ohne ML aktiv und begründet, wenn das ML-Modell beschädigt ist",
+   "ok": true,
+   "info": "beschädigt: Prüfsumme von ensemble-v8 weicht ab (beschädigt oder verändert)"
+  },
+  {
+   "name": "Prüfbefund B4: anderes Modell geladen (Zustand „geladen“) ⇒ Engine ohne ML; Kopfzeile, Ansicht „Modelle“ und Coach-Karte zeigen „Rückfall ohne ML (validiert …)“ mit Grund, nie „ML aktiv“",
+   "ok": true,
+   "info": "geladen bayes-v1; result.config pai-040-noml/null; Kopfzeile: Strategie: pai-040-noml · Rückfall ohne ML"
   },
   {
    "name": "Keine Konsolenfehler",

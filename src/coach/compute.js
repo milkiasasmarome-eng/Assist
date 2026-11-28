@@ -9,7 +9,22 @@ import { calibratorFor } from '../strategy/calibrators.js';
 /** Ist das übergebene ML-Objekt nutzbar (geladen, kompatibel)? Ein beschädigtes Modell liefert source !== 'active'. */
 // Prüfbefund B3 (0.4.0): zusätzlich muss die geladene Version die der Konfiguration sein (z. B. nicht bayes-v1 nach einem rollback)
 // Prüfbefund B3 (0.4.0): ML nur, wenn die geladene Brücke genau das Modell der Konfiguration ist (Quelle, Version, Prüfsumme)
-const mlUsable = (ml) => mlMatches(ml, configFor(true));
+export const mlUsable = (ml) => mlMatches(ml, configFor(true));
+
+/**
+ * Konfiguration, mit der computeDecision bei diesem ML-Objekt entscheidet – ohne die entscheidungsabhängige Angabe `targeted`.
+ * computeDecision baut result.config daraus; der Worker meldet sie der Oberfläche vor der ersten Entscheidung (Prüfbefund B4:
+ * die Anzeige folgt der Engine, nicht dem Ladezustand des Modells).
+ * @returns {{C:object, useMl:boolean, cal:object|null, config:object}}
+ */
+export function engineConfig(ml, o = {}) {
+  const useMl = mlUsable(ml);
+  const C = configFor(useMl);
+  const cal = o.calibration !== false ? calibratorFor(C) : null;
+  const config = { strategy: C.id, label: C.label, validated: C.validated, fallback: C !== configFor(true), mlModel: useMl ? (ml.version || C.mlModel) : null,
+    robustRule: o.robustRule || C.robustRule, reraise: C.reraise, features: C.features, calibration: cal ? cal.version : null };
+  return { C, useMl, cal, config };
+}
 
 /**
  * @param {object} ev  Entscheidungsereignis "pai-events-v1"
@@ -19,18 +34,15 @@ export function computeDecision(ev, o = {}) {
   const view = fromTrainerDecision(ev);
   const profiles = new Map(Object.entries(o.profiles || {}));
   const samples = Math.min(20000, Math.max(200, Number(o.samples) || 1500)); // begrenzt (Prüfrunde 3, N-7)
-  const useMl = mlUsable(o.ml);
-  const C = configFor(useMl);
+  const { C, useMl, cal, config } = engineConfig(o.ml, o);
   const hyps = o.hypotheses && C.targeted ? new Map(Object.entries(o.hypotheses)) : null;
-  const cal = o.calibration !== false ? calibratorFor(C) : null;
   const result = decide(view, { mode: ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : C.mode, profiles, samples, seed: String(ev.decisionId), explain: true, ml: useMl ? o.ml : null, extraTo: o.extraTo || null,
     hypotheses: hyps, now: o.now ?? (Number.isFinite(ev.ts) ? ev.ts : Date.now()), robustRule: o.robustRule || C.robustRule, reraise: C.reraise, foldCalibration: cal, features: C.features });
   // Zählt die belastbaren Muster, die das Range-Modell tatsächlich nutzt: nur Gegner noch im Pot, nicht im Basismodus (C-12)
   const mode = ['base', 'adaptive', 'robust'].includes(o.mode) ? o.mode : 'robust';
   const live = new Set(view.players.filter((p) => p.seat !== view.hero && !p.folded).map((p) => p.key));
   const used = mode === 'base' || !hyps ? 0 : [...hyps.entries()].filter(([k]) => live.has(k)).reduce((a, [, c]) => a + Object.keys(c || {}).length, 0);
-  result.config = { strategy: C.id, label: C.label, validated: C.validated, fallback: C !== configFor(true), mlModel: useMl ? (o.ml.version || C.mlModel) : null,
-    robustRule: o.robustRule || C.robustRule, reraise: C.reraise, features: C.features, calibration: cal ? cal.version : null, targeted: used };
+  result.config = { ...config, targeted: used };
   return {
     result,
     view: {

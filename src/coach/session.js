@@ -193,7 +193,10 @@ export class CoachSession {
     return {
       v: 1, stats: { ...this.stats, latencies: this.stats.latencies.slice(-1000) },
       errors: [...this.errors.values()],
-      history: this.history.filter((h) => h.grade).slice(-200).map((h) => ({ id: h.id, handId: h.handId, rec: h.result.best.label, chosen: h.grade.matched, grade: h.grade.grade, lossBB: h.grade.lossBB, latencyMs: h.latencyMs, situation: situationKey(h.view) })),
+      // 0.4.0: zusätzlich Zeitpunkt laut Trainer und verwendete Konfiguration (optionale Felder, ältere Auszüge bleiben lesbar)
+      // frühere Sitzungen (archived) bleiben erhalten, damit die Analysehistorie über Neustarts hinweg nicht verloren geht
+      history: [...(this.archived || []), ...this.history.filter((h) => h.grade).map((h) => ({ id: h.id, handId: h.handId, rec: h.result.best.label, chosen: h.grade.matched, grade: h.grade.grade, lossBB: h.grade.lossBB, latencyMs: h.latencyMs, situation: situationKey(h.view),
+        ts: Number.isFinite(h.event && h.event.ts) ? h.event.ts : null, strategy: h.result.config ? h.result.config.strategy : null, mlModel: h.result.config ? h.result.config.mlModel : null, fallback: h.result.config ? !!h.result.config.fallback : null }))].slice(-200),
     };
   }
 
