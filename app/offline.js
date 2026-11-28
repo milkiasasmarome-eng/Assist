@@ -162,6 +162,7 @@ $('bLearnNum').onclick = () => calibrate((img) => learnNumber(img, regionOf($('c
 async function frameUi() {
   const n = S.rec ? S.rec.frames.length : 0;
   $('frameIdx').max = String(Math.max(0, n - 1));
+  $('preview').hidden = !n;
   if (!n) { $('frameLbl').textContent = ''; return; }
   const i = +$('frameIdx').value;
   $('frameLbl').textContent = `Bild ${i + 1} von ${n}`;

@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28T16:18:22.052Z",
+ "date": "2026-11-28T16:19:43.623Z",
  "tool": "axe-core 4.14.1",
  "tags": [
   "wcag2a",
@@ -20,7 +20,7 @@
   "system"
  ],
  "summary": {
-  "scans": 54,
+  "scans": 56,
   "scansWithViolations": 0,
   "violations": 0,
   "nodes": 0,
@@ -745,6 +745,16 @@
      ]
     }
    ]
+  },
+  {
+   "name": "offline · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "offline · dunkel",
+   "violations": [],
+   "incomplete": []
   },
   {
    "name": "dashboard · Kompakt · ML-Modell fehlt",

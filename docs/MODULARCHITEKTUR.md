@@ -35,21 +35,29 @@ flowchart LR
 | 03 | Lernsystem und ML | F, E | `src/ml/*`, `src/patterns/*`, `models/registry.json` | Register mit Prüfsumme, `createMlFold()` | ML-, Muster-Tests | übernehmen (`ensemble-v8@0.2`, Rückfall ohne ML) | Musterende 0/16 erkannt |
 | 04 | Gegnergedächtnis | D | `src/memory/memory.js`, `profile.js`, `extract.js` | `OpponentMemory` | 13/13 Szenarien | übernehmen | Identität je Quelle über Namensraum `ns` |
 | 05 | Datenbank | I | `src/memory/backends/*`, `migrate.js` | SQLite / IndexedDB, Speicherformat 3 | 33/33 Abbruchtests | übernehmen | Profilabruf 11,7 ms, 1-Mio.-Test offen |
-| 06 | Bildschirmerfassung, visuelle Analyse | B | `vision/*` (Python) | Bilddatei → JSON | 37/37 Kriterien | teilweise; Aufnahme fehlt | nur eigene Oberfläche |
+| 06 | Bildschirmerfassung, visuelle Analyse | B (Python, offline, nicht im Paket) + **neu JS** | `src/vision/*`, `src/capture/recorder.js`, `app/offline.*` | Layout `pai.layout/1`, Aufzeichnung `pai.aufzeichnung/1`, `recognizeFrame`, `reconstruct` | v05-vision (V1–V9 synthetisch erfüllt), v05-modes, Desktop T11–T14 | neu entwickelt (fehlte im Paket) | nur synthetische Stile geprüft; unabhängiger Trainer offen (AW-3); Spielernamen nicht erkannt |
 | 07 | Spielzustand + Validierung | A | `src/data/*` | `validateHand`, `pai.hand/1` | Unit | übernehmen | – |
 | 08 | Handhistorien | A, D | `src/memory/import-history.js`, `src/data/adapters/*` | Import mit Herkunft | Unit | übernehmen; PHH-Adapter fehlt | nur eigene Formate |
-| 09 | Mehrtisch | – | – | – | – | neu (später) | nicht begonnen |
-| 10 | Windows-Oberfläche | H | `app/*`, `desktop/main.cjs`, `tools/build-desktop.mjs` | Electron, `app://pai/` | 60/60 UI (Browser), Desktop-Rauchtest 11/11 (Linux) | neu: Hülle; App übernommen | Windows-Start ungetestet |
-| 11 | Betriebsarten | – | `docs/BETRIEBSARTEN.md`, Schutz in `desktop/main.cjs`, `memory/ingest` | – | T5, D10 | neu (Dokumentation + Schutz) | Konfigurationsmodul im Code [OFFEN] |
+| 09 | Mehrtisch | – | `src/tables/manager.js` | `TableManager` (Grenze 4, Stufe 1 freigegeben) | v05-tables | Kern neu, nicht in der Oberfläche | Erweiterung erst nach Einzeltisch-FAT und Freigabe |
+| 10 | Windows-Oberfläche | H | `app/*`, `desktop/main.cjs`, `tools/build-desktop.mjs`, `tools/package-check.mjs` | Electron, `app://pai/` | E2E 61/61, a11y 0 Verstöße (inkl. Offline-Seite), Desktop-Rauchtest 15/15 (Linux) | übernommen + Hülle | Windows-Start ungetestet |
+| 11 | Betriebsarten | – | `src/modes/modes.js`, `docs/BETRIEBSARTEN.md`, Durchsetzung in `app/main.js`, `app/offline.js`, `desktop/main.cjs`, `tools/deps.js` | `loadModeConfig`, `assertLiveRecommendation`, `assertOfflineAnalysis` | v05-modes (Gegenproben), E2E „Betriebsart B aus“, Desktop T11/T12 | neu | – |
 | 12 | Qualitätssicherung | K, J | `tests/*`, `tools/*` | `npm run check` | 297/298 (1 übersprungen) | übernehmen | – |
 
-## Externe Komponenten (Erstprüfung 28.11.2026)
+## Externe Komponenten (Recherche 28.11.2026, Lizenzen aus LICENSE-Dateien bzw. npm-Registry)
 
-| Kandidat | Lizenz | Eignung | Entscheidung |
+| Kandidat | Lizenz | Leistung / Grenzen | Entscheidung |
 |---|---|---|---|
-| Electron 45.2.3 + @electron/packager 20.3.0 | MIT / BSD-2-Clause (npm) | führt die vorhandene JS-App ohne Umschreiben als Windows-Programm aus; Bau von Linux aus möglich | **übernommen** (Modul 10) |
-| PokerKit (uoftcprg) | MIT (laut PyPI/GitHub) | Python ≥ 3.11, Mehrspieler-Simulation; als unabhängige Regel-Referenz geeignet, nicht als Laufzeitkomponente (JS-App) | Kandidat für `test:reference` |
-| PHH-Datensatz (uoftcprg) | Repository MIT; Datenlizenz [OFFEN: Zenodo-Eintrag prüfen] | Pluribus- und WSOP-Hände im PHH-Format; Quelle für ≤ 5.000 allgemeine Hände (Modul 08, getrennt von Gegnerprofilen) | Kandidat, PHH-Adapter nötig |
-| Electron desktopCapturer / getDisplayMedia | Teil von Electron | sichtbare, vom Nutzer gewählte Quelle; Freigabe nicht dauerhaft speicherbar (W3C) | Kandidat für Modul 06 |
-| Tesseract.js | [OFFEN: LICENSE prüfen] | WebAssembly-OCR, offline mit lokal mitgelieferten Sprachdaten | Kandidat für fremde Schriften (Modul 06) |
-| OpenSpiel, TexasSolver, Pluribus | nicht geprüft | – | AW-9 |
+| Electron 45.2.3 + @electron/packager 20.3.0 | MIT / BSD-2-Clause | führt die vorhandene JS-App ohne Umschreiben als Windows-Programm aus | **übernommen** (Modul 10) |
+| OpenSpiel | Apache-2.0 | universal_poker 2–10 Spieler über ACPC („not extensively reviewed or tested“), CFR/MCCFR/Deep CFR | nur als mögliche Regel-/Forschungsreferenz; 6–8-Spieler-NL nicht praktisch lösbar |
+| TexasSolver | AGPL-3.0 | Postflop-Solver (Heads-up) | **nicht** einbinden (AGPL, kein Mehrspieler) |
+| postflop-solver (b-inary) | AGPL-3.0 | Postflop 2 Spieler, Entwicklung seit 10/2023 ausgesetzt | **nicht** einbinden |
+| PokerKit | MIT | Mehrspieler-NLHE-Simulation, Pots, Handbewertung (Python ≥ 3.11) | Kandidat für unabhängige Regel-/Side-Pot-Referenz in Tests |
+| pokersolver / phe (npm) | MIT | JS-Handbewertung | nicht nötig (eigener Evaluator gegen eval7/treys/phevaluator geprüft, 0 Abweichungen) |
+| Pluribus | kein Code veröffentlicht | – | nur als Datenquelle (10.000 Hände im PHH-Satz) |
+| ReBeL | Apache-2.0 | Implementierung nur für Liar's Dice | nicht geeignet |
+| PHH-Datensatz (GitHub) | Repository MIT; Rechte an Original-Logs [OFFEN]; Zenodo-Lizenz [OFFEN] | HandHQ-NLHE, Pluribus 6-max, WSOP | Kandidat für ≤ 5.000 allgemeine Hände (Modul 08), nicht mitliefern |
+| tesseract.js + tessdata_fast | Apache-2.0 | WASM-OCR, offline mit lokalen Pfaden | zurückgestellt: eigener Vorlagenvergleich erfüllt V1–V9 synthetisch; Kandidat für Spielernamen |
+| opencv.js / onnxruntime-web | Apache-2.0 / MIT | allgemeine CV / Modelle | zurückgestellt (kein gemessener Bedarf) |
+| PokerTH 2.1.11 | AGPL-3.0 | unabhängig entwickelter Hold'em-Trainer, 2–10 Spieler gegen Bots, kein Echtgeld, Windows-Installer | **Kandidat für den zweiten Trainer** (Offline-Aufzeichnungen lokaler Bot-Partien, keine Lobby) – nicht installiert, Nutzerentscheidung |
+| e-CUSUM / E-Detektoren (Shin, Ramdas, Rinaldo, arXiv:2203.03532), BOCPD (arXiv:0710.3742) | Verfahren | Veränderungserkennung mit präregistrierbarer Fehlalarmschranke | Kandidat für „Musterende“ (offen) |
+| IPS/Doubly Robust (arXiv:1103.4601), gewichtete Conformal-Intervalle (arXiv:1904.06019) | Verfahren | Kalibrierung bei Selektion (Fold-Überschätzung) | Kandidat (offen) |

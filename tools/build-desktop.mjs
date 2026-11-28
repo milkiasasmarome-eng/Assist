@@ -1,7 +1,12 @@
 // Reproduzierbarer Build der Desktop-Anwendung (Modul 10). Kostenlos: Electron (MIT) + @electron/packager (BSD-2-Clause),
 // keine Codesignierung. Aufruf: node tools/build-desktop.mjs [win32|linux] [x64]
 // Ergebnis: dist/desktop/Poker-Trainingsanalyse-<plattform>-<arch>/ und daneben eine ZIP-Datei (portabel, ohne Installation).
-import { cpSync, mkdirSync, rmSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, existsSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { checkPackage } from './package-check.mjs';
+import { VERSION, SCHEMA } from '../src/core/version.js';
+import { ENGINE_VERSION } from '../src/strategy/engine.js';
+import { STANDARD, FALLBACK } from '../src/strategy/config.js';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,11 +22,25 @@ const stage = join(out, 'stage');
 rmSync(stage, { recursive: true, force: true });
 mkdirSync(join(stage, 'web', 'tests', 'fixtures'), { recursive: true });
 cpSync(join(root, 'desktop', 'main.cjs'), join(stage, 'main.cjs'));
-cpSync(join(root, 'desktop', 'package.json'), join(stage, 'package.json'));
+{ // Paketversion = Programmversion (eine Quelle)
+  const pkg = JSON.parse(readFileSync(join(root, 'desktop', 'package.json'), 'utf8'));
+  if (pkg.version !== VERSION) throw new Error(`desktop/package.json ${pkg.version} ≠ VERSION ${VERSION}`);
+  writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2));
+}
 for (const d of ['app', 'src', 'models']) cpSync(join(root, d), join(stage, 'web', d), { recursive: true });
 cpSync(join(root, 'tests', 'fixtures', 'pt-events.json'), join(stage, 'web', 'tests', 'fixtures', 'pt-events.json'));
-const commit = execFileSync('git', ['-C', root, 'rev-parse', '--short', 'HEAD']).toString().trim();
-writeFileSync(join(stage, 'BUILD.json'), JSON.stringify({ commit, electron: ELECTRON, packager: PACKAGER, platform, arch, built: new Date().toISOString() }, null, 2));
+const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD']).toString().trim();
+const dirty = execFileSync('git', ['-C', root, 'status', '--porcelain', '--', 'app', 'src', 'models', 'desktop']).toString().trim() !== '';
+if (dirty && !process.argv.includes('--allow-dirty')) throw new Error('Nicht committete Änderungen in app/src/models/desktop – Build-Commit wäre nicht eindeutig (--allow-dirty erzwingt)');
+const check = checkPackage(join(stage, 'web'));
+if (!check.ok) throw new Error(`Paket unvollständig: ${check.missing.join(', ')}`);
+const build = { product: 'Poker-Trainingsanalyse', version: VERSION, engine: ENGINE_VERSION, strategy: `${STANDARD.id}@${STANDARD.engine}`, fallback: `${FALLBACK.id}@${FALLBACK.engine}`,
+  mlModel: `${STANDARD.mlModel}@${STANDARD.mlRegistry}`, mlChecksum: STANDARD.mlChecksum, storeFormat: SCHEMA.store, commit, dirty,
+  electron: ELECTRON, packager: PACKAGER, platform, arch, node: process.version, built: new Date().toISOString(),
+  packageCheck: { modules: check.modules, models: check.models.length, missing: 0 } };
+writeFileSync(join(stage, 'BUILD.json'), JSON.stringify(build, null, 2));
+mkdirSync(join(stage, 'Dokumentation'), { recursive: true });
+for (const d of ['ANLEITUNG_DESKTOP.md', 'BETRIEBSARTEN.md', 'LIZENZEN.md', 'VERSIONEN.md', 'ANFORDERUNGSABWEICHUNGEN.md', 'FAT_0.5.md']) cpSync(join(root, 'docs', d), join(stage, 'Dokumentation', d));
 
 execFileSync('npx', ['-y', `@electron/packager@${PACKAGER}`, stage, 'Poker-Trainingsanalyse',
   `--platform=${platform}`, `--arch=${arch}`, `--electron-version=${ELECTRON}`, `--out=${out}`, '--overwrite', '--asar'], { stdio: 'inherit' });
@@ -29,5 +48,14 @@ execFileSync('npx', ['-y', `@electron/packager@${PACKAGER}`, stage, 'Poker-Train
 const dir = join(out, `Poker-Trainingsanalyse-${platform}-${arch}`);
 if (!existsSync(dir)) throw new Error(`Build fehlt: ${dir}`);
 cpSync(join(stage, 'BUILD.json'), join(dir, 'BUILD.json'));
+cpSync(join(stage, 'Dokumentation'), join(dir, 'Dokumentation'), { recursive: true });
+// Prüfsummen aller ausgelieferten Dateien (sha256sum-Format) und der ZIP-Datei
+const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
+const files = [];
+const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else files.push(p); } };
+walk(dir);
+writeFileSync(join(dir, 'SHA256SUMS.txt'), files.filter((f) => !f.endsWith('SHA256SUMS.txt')).sort().map((f) => `${sha(f)}  ${f.slice(dir.length + 1).split('\\').join('/')}`).join('\n') + '\n');
 execFileSync('python3', ['-c', `import shutil,sys; shutil.make_archive(sys.argv[1], 'zip', sys.argv[2])`, `${dir}`, dir], { stdio: 'inherit' });
-console.log(JSON.stringify({ ok: true, dir, zip: `${dir}.zip`, commit }));
+const zipSha = sha(`${dir}.zip`);
+writeFileSync(`${dir}.zip.sha256`, `${zipSha}  ${dir.split('/').pop()}.zip\n`);
+console.log(JSON.stringify({ ok: true, dir, zip: `${dir}.zip`, zipSha256: zipSha, ...build }));

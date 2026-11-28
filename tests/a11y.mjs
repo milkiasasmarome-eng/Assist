@@ -125,6 +125,13 @@ for (const expert of [false, true]) {
   for (const v of V) { await openView(m, v); await axeScan(m, `${v} · ${expert ? 'Experte' : 'Kompakt'} · Smartphone`); }
 }
 await m.close();
+// 0.5.0: Offline-Seite (Betriebsart A), hell und dunkel
+for (const scheme of ['light', 'dark']) {
+  await page.emulateMedia({ colorScheme: scheme });
+  await page.goto(`${BASE}/app/offline.html`);
+  await page.waitForTimeout(400);
+  await axeScan(page, `offline · ${scheme === 'dark' ? 'dunkel' : 'hell'}`);
+}
 await page.close();
 await ctx.close();
 

@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 const ROOT = resolve(new URL('../', import.meta.url).pathname);
-const MOD = { core: 'Basis', math: 'C', data: 'A', sim: 'A', memory: 'D/I', patterns: 'E', ml: 'F', strategy: 'G', coach: 'H', benchmark: 'J', vision: '06', capture: '06', modes: '11' };
+const MOD = { core: 'Basis', math: 'C', data: 'A', sim: 'A', memory: 'D/I', patterns: 'E', ml: 'F', strategy: 'G', coach: 'H', benchmark: 'J', vision: '06', capture: '06', modes: '11', tables: '09' };
 // Verbotene Kanten (BETRIEBSARTEN Regel 2): Bildverarbeitung darf weder Coach noch Strategie verwenden, der Coach nie die Bildverarbeitung.
 export const FORBIDDEN = ['06→H', '06→G', 'H→06', 'G→06'];
 const files = [];
@@ -21,7 +21,7 @@ for (const f of files) {
     edges.set(k, (edges.get(k) || 0) + 1);
   }
 }
-const mods = ['Basis', 'A', 'C', 'D/I', 'E', 'F', 'G', 'H', 'J', '06', '11'];
+const mods = ['Basis', 'A', 'C', 'D/I', 'E', 'F', 'G', 'H', 'J', '06', '09', '11'];
 export const forbiddenEdges = (e = edges) => FORBIDDEN.filter((k) => e.has(k));
 let md = `| importiert ↓ / von → | ${mods.join(' | ')} |\n|---|${mods.map(() => '---').join('|')}|\n`;
 for (const a of mods) md += `| **${a}** | ${mods.map((b) => (a === b ? '·' : edges.has(`${a}→${b}`) ? `${edges.get(`${a}→${b}`)}` : '')).join(' | ')} |\n`;

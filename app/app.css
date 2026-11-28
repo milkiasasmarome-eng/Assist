@@ -87,3 +87,9 @@ details.legend summary { cursor: pointer; color: var(--link); }
 details.legend dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; }
 details.legend dd { margin: 0; color: var(--muted); }
 @media (max-width: 600px) { details.legend dl { grid-template-columns: 1fr; } }
+
+/* 0.5.0 Offline-Analyse (Betriebsart A) */
+#lRegions { display: block; width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 0.85rem; margin: 0.3rem 0; }
+#preview { display: block; max-width: 100%; height: auto; margin-top: 0.5rem; border: 1px solid currentColor; }
+#preview[hidden] { display: none; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }

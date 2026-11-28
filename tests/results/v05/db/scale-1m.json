@@ -1,0 +1,64 @@
+{
+ "n": 1000000,
+ "players": 5000,
+ "date": "2026-11-28T16:45:48.381Z",
+ "node": "v22.23.5",
+ "code": {
+  "version": "0.5.0-dev",
+  "commit": "6a5fd5e",
+  "uncommittedChanges": true
+ },
+ "machine": {
+  "cpus": 4,
+  "nice": 0
+ },
+ "partial": true,
+ "stage": "import 100000",
+ "ingestBlocks": [
+  {
+   "upTo": 20000,
+   "wallS": 11.7,
+   "cpuS": 12.74,
+   "loadavg1": 2.19
+  },
+  {
+   "upTo": 40000,
+   "wallS": 18.95,
+   "cpuS": 19.3,
+   "loadavg1": 3.46
+  },
+  {
+   "upTo": 60000,
+   "wallS": 33.52,
+   "cpuS": 35.01,
+   "loadavg1": 2.86
+  },
+  {
+   "upTo": 80000,
+   "wallS": 38.03,
+   "cpuS": 38.48,
+   "loadavg1": 2.44
+  },
+  {
+   "upTo": 100000,
+   "wallS": 40.36,
+   "cpuS": 40.99,
+   "loadavg1": 2.21
+  }
+ ],
+ "memoryByPhase": {},
+ "peakRssMB": 2944,
+ "loadSamplesSoFar": 5,
+ "sessions": [
+  {
+   "started": "2026-11-28T16:45:48.382Z",
+   "code": {
+    "version": "0.5.0-dev",
+    "commit": "6a5fd5e",
+    "uncommittedChanges": true
+   },
+   "fromHand": 0,
+   "stage": "import 100000"
+  }
+ ]
+}
