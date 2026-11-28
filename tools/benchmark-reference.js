@@ -26,6 +26,9 @@ const OUT = 'tests/results/benchmark/referenz-v1.jsonl.gz', MAN = 'tests/results
 const SOURCES = [['dev', 0], ['dev03', 0], ['dev03', 1], ['dev03', 2]];
 const HANDS = 150;
 
+// 0.4.0: Beim Prüfen (--verify) wird mit der Softwareversion des gespeicherten Datensatzes erzeugt – die Versionskennung steht in
+// jedem Datensatz; der übrige Inhalt muss mit dem heutigen Code bitgleich entstehen (sonst „reproduced: false“).
+const RECORD_SOFTWARE = process.argv.includes('--verify') && existsSync(MAN) ? JSON.parse(readFileSync(MAN, 'utf8')).software : VERSION;
 async function build() {
   const records = [];
   const cal = activeCalibrator();
@@ -47,7 +50,7 @@ async function build() {
         const exact = d.view.street >= 2;
         const eq = equity({ players: [d.view.hole, 'random'], board: d.view.board, method: exact ? 'exact' : 'monte-carlo', maxSims: 20000, minSims: 20000, maxMs: 1e9, seed: `ref-v1-${h.id}-${k}` });
         dt.math = { equityVsRandom: { value: +eq.equity[0].toFixed(6), method: eq.method, ci95HalfWidth: eq.method === 'exact' ? 0 : +eq.ci95[0].toFixed(6), samples: eq.samples ?? null }, liveOpponents: live };
-        dt.versions = { software: VERSION, engine: ENGINE_VERSION, calibration: cal ? cal.version : null, profileFormat: PROFILE_VERSION, handFormat: SCHEMA.hand, ml: null };
+        dt.versions = { software: RECORD_SOFTWARE, engine: ENGINE_VERSION, calibration: cal ? cal.version : null, profileFormat: PROFILE_VERSION, handFormat: SCHEMA.hand, ml: null };
         const rec = await sealDecision({ session: `ref-v1-${pool}-${t}`, hand: h.id, decision: `${h.id}#${k++}`, ts: h.ts }, dt);
         const content = canonical({ ...dt, result: { ...dt.result, computeMs: undefined } });
         rec.contentHash = await sha256(content);
