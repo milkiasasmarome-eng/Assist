@@ -94,7 +94,8 @@ const shownOk = hands.every((h) => h.record.shown.every((x) => typeof x.seat ===
 ok('Handereignis: nur öffentliche Form + eigene Karten', hands.length > 0 && shownOk, '', true);
 // Unabhängigkeit der Engines: PAI rechnet selbst; Trainer-Coach-Ausgaben sind weder im Ereignis noch in PAI
 const indep = await pai.evaluate(() => { const h = window.__pai.session.history.filter((x) => x.result).at(-1); return h ? { engine: h.result.engine, method: h.result.method, cfg: h.result.config } : null; });
-ok('PAI-Empfehlung aus eigener Engine (pai-g-0.3.0, Methode model)', indep && indep.engine === 'pai-g-0.3.0' && indep.method === 'model', JSON.stringify(indep), true);
+const { ENGINE_VERSION: EV } = await import(new URL('../src/strategy/engine.js', import.meta.url));
+ok(`PAI-Empfehlung aus eigener Engine (${EV}, Methode model)`, indep && indep.engine === EV && indep.method === 'model', JSON.stringify(indep), true);
 // beide Empfehlungen sichtbar: Trainer-Coach im Trainer, PAI-Empfehlung in PAI
 await pai.click('button[data-view="coach"]'); await pai.waitForTimeout(400);
 const paiTxt = await pai.locator('#main').innerText();

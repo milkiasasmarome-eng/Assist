@@ -8,6 +8,7 @@
 const { app, BrowserWindow, protocol, session, Menu, shell, desktopCapturer, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8' };
 
@@ -21,9 +22,56 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false, stream: true } },
 ]);
 
+// Betriebsart B (Modul 11): Der Nutzer wählt seine eigene PokerTrainer-Datei; sie wird nach userData/trainer/trainer.html kopiert
+// und unter app://pai/trainer/trainer.html geöffnet (gleiche Herkunft ⇒ BroadcastChannel pai-events-v1 zum Coach). Nur diese
+// eine Datei wird ausgeliefert. Der Trainer ist keine Laufzeitabhängigkeit; ohne ihn funktioniert alles andere.
+const TRAINER_URL = 'app://pai/trainer/trainer.html';
+const trainerFile = () => path.join(app.getPath('userData'), 'trainer', 'trainer.html');
+const MAX_TRAINER_BYTES = 30 * 1024 * 1024;
+
+/** Prüft und übernimmt eine Trainer-Datei; Ergebnis { ok, bridge, reason }. */
+function installTrainer(src) {
+  const st = fsSync.statSync(src);
+  if (!st.isFile() || st.size > MAX_TRAINER_BYTES || !/\.html?$/i.test(src)) return { ok: false, reason: 'Keine HTML-Datei bis 30 MB' };
+  const text = fsSync.readFileSync(src, 'utf8');
+  if (!/<html/i.test(text)) return { ok: false, reason: 'Kein HTML-Dokument' };
+  fsSync.mkdirSync(path.dirname(trainerFile()), { recursive: true });
+  fsSync.writeFileSync(trainerFile(), text);
+  return { ok: true, bridge: text.includes('pai-events-v1') };
+}
+
+function openTrainerWindow() {
+  const win = new BrowserWindow({ width: 1300, height: 900, title: 'Eigener PokerTrainer (Betriebsart B)',
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ALLOWED_PREFIX)) e.preventDefault(); });
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.loadURL(TRAINER_URL);
+  return win;
+}
+
+/** Menü „Eigenen PokerTrainer öffnen…“ (auch für den Rauchtest über app.paiOpenTrainer(pfad) erreichbar). */
+async function chooseTrainer(givenPath) {
+  let src = givenPath;
+  if (!src) {
+    const r = await dialog.showOpenDialog({ title: 'Eigenen PokerTrainer wählen (HTML-Datei)', properties: ['openFile'], filters: [{ name: 'PokerTrainer', extensions: ['html', 'htm'] }] });
+    if (r.canceled || !r.filePaths.length) return { ok: false, reason: 'abgebrochen' };
+    src = r.filePaths[0];
+  }
+  const res = installTrainer(src);
+  if (!res.ok) { if (!givenPath) dialog.showMessageBox({ type: 'error', message: `Trainer nicht übernommen: ${res.reason}` }); return res; }
+  if (!res.bridge && !givenPath) {
+    await dialog.showMessageBox({ type: 'warning', message: 'Diese Trainer-Version enthält die PAI-Schnittstelle (pai-events-v1) nicht.',
+      detail: 'Der Trainer läuft, aber der Coach erhält keine Ereignisse. Die Schnittstelle enthält z. B. der Build 2.1.0 mit PAI-Schnittstelle; Version 2.3.0 enthält sie nicht.' });
+  }
+  openTrainerWindow();
+  return res;
+}
+app.paiOpenTrainer = (p) => chooseTrainer(p);
+
 function resolveInside(urlStr) {
   const u = new URL(urlStr);
   if (u.host !== 'pai') return null;
+  if (u.pathname === '/trainer/trainer.html') return fsSync.existsSync(trainerFile()) ? trainerFile() : null;
   const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
   const full = path.normalize(path.join(ROOT, rel));
   if (full !== ROOT && !full.startsWith(ROOT + path.sep)) return null; // kein Ausbruch aus dem Programmverzeichnis
@@ -76,7 +124,7 @@ app.whenReady().then(() => {
     } catch { cb({}); }
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'Datei', submenu: [{ role: 'reload', label: 'Neu laden' }, { type: 'separator' }, { role: 'quit', label: 'Beenden' }] },
+    { label: 'Datei', submenu: [{ label: 'Eigenen PokerTrainer öffnen … (Betriebsart B)', click: () => chooseTrainer() }, { label: 'Zuletzt gewählten PokerTrainer öffnen', click: () => { if (fsSync.existsSync(trainerFile())) openTrainerWindow(); } }, { type: 'separator' }, { role: 'reload', label: 'Neu laden' }, { type: 'separator' }, { role: 'quit', label: 'Beenden' }] },
     { label: 'Ansicht', submenu: [{ role: 'zoomIn', label: 'Vergrößern' }, { role: 'zoomOut', label: 'Verkleinern' }, { role: 'resetZoom', label: 'Originalgröße' }, { role: 'togglefullscreen', label: 'Vollbild' }, { role: 'toggleDevTools', label: 'Diagnose (Entwicklerwerkzeuge)' }] },
     { label: 'Hilfe', submenu: [{ label: `Datenordner: ${app.getPath('userData')}`, click: () => shell.openPath(app.getPath('userData')) }] },
   ]));
