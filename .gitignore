@@ -22,3 +22,4 @@ pai-backup*.json
 
 # Desktop-Builds (nicht versionieren)
 dist/
+.claude/worktrees/
