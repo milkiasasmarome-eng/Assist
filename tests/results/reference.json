@@ -1,5 +1,5 @@
 {
- "date": "2026-11-27 21:03",
+ "date": "2026-11-28 01:42",
  "checks": [
   {
    "id": "C9",
@@ -35,7 +35,7 @@
    "id": "C3a",
    "name": "Ordnung gegen phevaluator (1.000.000 Hände; ≙ alle Paarvergleiche)",
    "passed": true,
-   "detail": "0 Ordnungsverletzungen zwischen 4798 Rangklassen, 2.9 s"
+   "detail": "0 Ordnungsverletzungen zwischen 4798 Rangklassen, 3.2 s"
   },
   {
    "id": "C3b",
@@ -44,6 +44,6 @@
    "detail": "0 Ordnungsverletzungen zwischen 4715 Rangklassen"
   }
  ],
- "seconds": 37.7,
+ "seconds": 42.9,
  "passed": true
 }

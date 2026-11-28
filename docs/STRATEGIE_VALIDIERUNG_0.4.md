@@ -1,7 +1,7 @@
 # Strategische Abschlussvalidierung 0.4.0 – vorab festgelegte Kriterien (Präregistrierung)
 
 Festgelegt am 28.11.2026 **vor** dem ersten Lauf auf der abschließenden Testgruppe `test5` und nach dem Einfrieren aller Varianten
-(Commit EINGEFROREN_COMMIT). Werkzeuge: `tools/strategy-eval-03.js` (eine Variante je Prozess), `tools/strategy-compare-04.js`
+(Code-Stand Commit `1cb9464`; dieses Dokument im unmittelbar folgenden Commit). Werkzeuge: `tools/strategy-eval-03.js` (eine Variante je Prozess), `tools/strategy-compare-04.js`
 (Auswertung). Kriterien werden nach den Läufen nicht geändert. Wird ein Fehler im Messwerkzeug gefunden, wird er behoben, dokumentiert,
 und alle Varianten werden vollständig neu gemessen.
 
@@ -16,7 +16,23 @@ und alle Varianten werden vollständig neu gemessen.
 
 ## Varianten (eingefroren)
 
-VARIANTEN_TABELLE
+| Variante | Beschreibung | Herkunft (eingefroren) |
+|---|---|---|
+| `tag` | Referenz-Bot (ParamAgent `tag`) | Simulator |
+| `pai-010` | Nachbildung 0.1.0 (Pai010Agent) | `tools/strategy-eval-03.js` |
+| `pai-020` | 0.2.0 im Original-Code, ML `ensemble-v8` | Zweig `referenz/v0.2.0` (Commit `8f64825`), Verzeichnis `PAI_020_ROOT` |
+| `pai-030` | Standard 0.3.0 `pai-ctx-ml` (Regel `ctx`, Re-Raise-Modell, exakte Gleichstände, Rollen, ML `gbm-v6`, Kalibrator 0.3.0) | `STANDARD_030` in `src/strategy/config.js` |
+| `pai-040` | **Standard 0.4.0**: Strategie 0.2.0 (Gleichstände `v021`, keine Rollen, kein Re-Raise-Modell, Regel `v2`) + Relevanz-Sicht + gezielte Muster, ML `ensemble-v8` aus 0.2.0 (`models/ref-0.2.0`, Prüfsumme `34a429dd…`), kein Kalibrator | `STANDARD` |
+| `pai-040-noml` | **Rückfall 0.4.0**: wie `pai-040` ohne ML | `FALLBACK` |
+| `pai-040-base` | Rückfall im Basismodus (mathematische Basisstrategie ohne Anpassung) | `FALLBACK`, Modus `base` |
+| `pai-040-adaptive` | Standard ohne Robustheitsprüfung (ungeprüfte Anpassung) | `STANDARD`, Modus `adaptive` |
+
+Alle PAI-Varianten mit 600 Monte-Carlo-Stichproben je Entscheidung (`PAI_SAMPLES`, wie in allen Entwicklungs- und Validierungsläufen;
+der Coach verwendet 1.500). Reproduktion vor dem Abschlusstest (`tools/repro-04.js`, 20 Fälle, je 300 Hände): alle Hand für Hand
+identisch, darunter `pai-040` ≡ 0.2.0, `pai-040-noml` ≡ 0.2.0 ohne ML und `pai-040-base` ≡ Basisstrategie auf `dev03`
+(`tests/results/v04/repro.json`). Erwartung, offen ausgesprochen: Lösen Relevanz-Sicht und gezielte Muster in `test5` nicht aus, ist
+`pai-040` mit `pai-020` Hand für Hand identisch und H1 entartet belegt; der Abschlusstest prüft dann vor allem, ob das zutrifft, und
+H2 (Rückfall) sowie die beschreibenden Vergleiche.
 
 ## Umfang und unabhängige Beobachtungen
 
