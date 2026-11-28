@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28T16:19:43.623Z",
+ "date": "2026-11-28T18:23:46.407Z",
  "tool": "axe-core 4.14.1",
  "tags": [
   "wcag2a",
@@ -20,7 +20,7 @@
   "system"
  ],
  "summary": {
-  "scans": 56,
+  "scans": 71,
   "scansWithViolations": 0,
   "violations": 0,
   "nodes": 0,
@@ -28,11 +28,12 @@
   "needsReview": [
    {
     "id": "color-contrast",
-    "scans": 16,
-    "nodes": 917,
+    "scans": 31,
+    "nodes": 1007,
     "reasons": [
      "Element's background color could not be determined because it's partially obscured by another element",
-     "Element content is too short to determine if it is actual text content"
+     "Element content is too short to determine if it is actual text content",
+     "Element content contains only non-text characters"
     ]
    }
   ]
@@ -755,6 +756,486 @@
    "name": "offline · dunkel",
    "violations": [],
    "incomplete": []
+  },
+  {
+   "name": "offline · Assistent Schritt 1 · hell",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 2 · hell",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "button[aria-current=\"step\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 3 · hell",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "button[aria-current=\"step\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 4 · hell",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "button[aria-current=\"step\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 5 · hell",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 6 · hell",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 7 · hell",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 1 · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 2 · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "button[aria-current=\"step\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 3 · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "button[aria-current=\"step\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 4 · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "button[aria-current=\"step\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 5 · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 6 · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Assistent Schritt 7 · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "offline · Expertenansicht aufgeklappt · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element content contains only non-text characters"
+     ],
+     "examples": [
+      {
+       "target": "li:nth-child(2) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(3) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      },
+      {
+       "target": "li:nth-child(4) > .done.stepbtn[type=\"button\"] > span[aria-hidden=\"true\"]",
+       "html": "<span aria-hidden=\"true\"> ✓</span>",
+       "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+      }
+     ]
+    }
+   ]
   },
   {
    "name": "dashboard · Kompakt · ML-Modell fehlt",

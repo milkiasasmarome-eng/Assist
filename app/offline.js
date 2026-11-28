@@ -4,8 +4,8 @@ import { loadModeConfig, assertOfflineAnalysis, MODE_A, MODES_FORMAT } from '../
 import { ScreenRecorder, HEARTBEAT_KEY } from '../src/capture/recorder.js';
 import { newRecording, addFrame, finishRecording, verifyRecording } from '../src/vision/recording.js';
 import { newLayout, validateLayout, exportLayout, layoutStatus } from '../src/vision/layout.js';
-import { recognizeFrame, learnCard, learnFace, learnNumber } from '../src/vision/recognize.js';
-import { meanColor } from '../src/vision/image.js';
+import { recognizeFrame } from '../src/vision/recognize.js';
+import { createWizard } from './calibrate-ui.js';
 import { reconstruct } from '../src/vision/reconstruct.js';
 
 const $ = (id) => document.getElementById(id);
@@ -111,25 +111,34 @@ async function frameImage(i) {
   return data;
 }
 
-// ---------------------------------------------------------------- Layout und Kalibrierung
-const editable = (L) => ({ board: L.regions.board, hero: L.regions.hero, pot: L.regions.pot, seats: L.regions.seats, card: { rank: L.card.rank, suit: L.card.suit }, checks: L.checks.map((c) => c.rect) });
+// ---------------------------------------------------------------- Layout und Kalibrierung (Assistent, Expertenansicht)
+const editable = (L) => ({ board: L.regions.board, hero: L.regions.hero, pot: L.regions.pot, seats: L.regions.seats, card: { rank: L.card.rank, suit: L.card.suit }, checks: L.pendingChecks || L.checks.map((c) => c.rect) });
+const wizard = createWizard({
+  $,
+  getLayout: () => S.layout,
+  setLayout: (L) => setLayout(L),
+  hasFrames: () => !!(S.rec && S.rec.frames.length),
+  frameImage: (i) => frameImage(i),
+  frameIndex: () => +$('frameIdx').value,
+  frameCount: () => (S.rec ? S.rec.frames.length : 0),
+  setFrame: (i) => { $('frameIdx').value = String(i); frameUi(); $('preview').focus(); },
+  redraw: () => frameUi(),
+});
+function saveLayout(L) {
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(exportLayout(L))); return true; } catch { return false; }
+}
 function setLayout(L) {
   S.layout = L;
-  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(exportLayout(L))); } catch { /* egal */ }
-  $('lRegions').value = JSON.stringify(editable(L), null, 1);
+  saveLayout(L);
+  if (document.activeElement !== $('lRegions')) $('lRegions').value = JSON.stringify(editable(L), null, 1);
   const st = layoutStatus(L);
-  $('layoutInfo').textContent = `Profil ${L.id} (${L.trainer}): ${st.calibrated ? 'vollständig kalibriert' : `nicht vollständig kalibriert – es fehlen: ${st.missing.join(', ')}`}. Nicht kalibrierte Layouts gelten als nicht unterstützt.`;
-  const sel = $('calRegion'); sel.innerHTML = '';
-  const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); };
-  L.regions.hero.forEach((_, i) => opt(`hero:${i}`, `Eigene Karte ${i + 1}`));
-  L.regions.board.forEach((_, i) => opt(`board:${i}`, `Board ${i + 1}`));
-  if (L.regions.pot) opt('pot', 'Pot');
-  L.regions.seats.forEach((s, i) => { if (s.stack) opt(`stack:${i}`, `Stack Sitz ${i + 1}`); });
+  $('layoutInfo').textContent = `Profil ${L.id} (${L.trainer}): ${st.calibrated ? 'vollständig kalibriert' : `nicht vollständig kalibriert – es fehlen: ${st.missing.slice(0, 20).join(', ')}${st.missing.length > 20 ? ' …' : ''}`}. Nicht kalibrierte Layouts gelten als nicht unterstützt.`;
   frameUi();
 }
 try { const raw = localStorage.getItem(LAYOUT_KEY); if (raw) setLayout(validateLayout(JSON.parse(raw))); } catch { /* beschädigtes Profil wird ignoriert */ }
 $('bLNew').onclick = () => { try { setLayout(newLayout({ id: $('lId').value.trim(), trainer: $('lTrainer').value.trim(), seats: Number($('lSeats').value) || 0 })); } catch (e) { $('layoutInfo').textContent = e.message; } };
 $('fLayout').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { setLayout(validateLayout(JSON.parse(await f.text()))); } catch (err) { $('layoutInfo').textContent = `Profil abgelehnt: ${err.message}`; } };
+$('bLSave').onclick = () => { if (S.layout) $('layoutInfo').textContent = saveLayout(S.layout) ? `Profil ${S.layout.id} im Browser gespeichert.` : 'Speichern im Browser nicht möglich – bitte exportieren.'; };
 $('bLExport').onclick = () => S.layout && download(`layout-${S.layout.id}.json`, exportLayout(S.layout));
 $('bLApply').onclick = () => {
   if (!S.layout) return;
@@ -140,46 +149,30 @@ $('bLApply').onclick = () => {
     x.card = { ...x.card, rank: e.card && e.card.rank, suit: e.card && e.card.suit };
     const oldChecks = new Map(S.layout.checks.map((c) => [JSON.stringify(c.rect), c]));
     x.checks = (e.checks || []).filter((r) => oldChecks.has(JSON.stringify(r))).map((r) => oldChecks.get(JSON.stringify(r)));
-    S.layout.pendingChecks = e.checks || [];
     const L = validateLayout(x); L.pendingChecks = e.checks || []; if (S.layout.suitRed) L.suitRed = S.layout.suitRed;
+    $('lRegions').blur();
     setLayout(L);
   } catch (err) { $('layoutInfo').textContent = `Bereiche abgelehnt: ${err.message}`; }
 };
-const regionOf = (key) => { const [k, i] = key.split(':'); const R = S.layout.regions; return k === 'hero' ? R.hero[+i] : k === 'board' ? R.board[+i] : k === 'pot' ? R.pot : R.seats[+i].stack; };
-async function calibrate(fn) {
-  if (!S.layout || !S.rec) { $('layoutInfo').textContent = 'Zuerst Aufzeichnung laden und Profil anlegen.'; return; }
-  try { fn(await frameImage(+$('frameIdx').value)); setLayout(S.layout); } catch (e) { $('layoutInfo').textContent = `Kalibrierung: ${e.message}`; }
-}
-$('bLearnChecks').onclick = () => calibrate((img) => {
-  const rects = S.layout.pendingChecks || S.layout.checks.map((c) => c.rect);
-  if (!rects.length) throw new Error('Unter „checks“ mindestens einen Bereich ohne wechselnde Inhalte (z. B. Filz) eintragen');
-  S.layout.checks = rects.map((r) => ({ rect: r, color: meanColor(img, r), tol: 40 }));
-});
-$('bLearnFace').onclick = () => calibrate((img) => learnFace(img, regionOf($('calRegion').value), S.layout));
-$('bLearnCard').onclick = () => calibrate((img) => { if (!learnCard(img, regionOf($('calRegion').value), $('calLabel').value.trim(), S.layout)) throw new Error('Kein Symbol im Bereich gefunden'); });
-$('bLearnNum').onclick = () => calibrate((img) => learnNumber(img, regionOf($('calRegion').value), $('calLabel').value.trim(), S.layout));
 
+let frameToken = 0;
 async function frameUi() {
   const n = S.rec ? S.rec.frames.length : 0;
   $('frameIdx').max = String(Math.max(0, n - 1));
-  $('preview').hidden = !n;
-  if (!n) { $('frameLbl').textContent = ''; return; }
-  const i = +$('frameIdx').value;
+  if (+$('frameIdx').value > n - 1) $('frameIdx').value = '0';
+  if (!n) { $('frameLbl').textContent = ''; $('frameResult').textContent = ''; wizard.showFrame(null, null); return; }
+  const i = +$('frameIdx').value, token = ++frameToken;
   $('frameLbl').textContent = `Bild ${i + 1} von ${n}`;
   const img = await frameImage(i);
-  const cv = $('preview'); cv.width = img.width; cv.height = img.height;
-  const ctx = cv.getContext('2d'); ctx.putImageData(img, 0, 0);
-  if (!S.layout) return;
-  ctx.lineWidth = 2;
-  const box = (r, color) => { if (!r) return; ctx.strokeStyle = color; ctx.strokeRect(r.x * img.width, r.y * img.height, r.w * img.width, r.h * img.height); };
-  S.layout.regions.board.forEach((r) => box(r, '#ffcc00')); S.layout.regions.hero.forEach((r) => box(r, '#00ccff'));
-  box(S.layout.regions.pot, '#ff66cc'); S.layout.regions.seats.forEach((s) => box(s.stack, '#ff66cc'));
-  (S.layout.pendingChecks || S.layout.checks.map((c) => c.rect)).forEach((r) => box(r, '#ffffff'));
-  if (layoutStatus(S.layout).calibrated) {
-    const r = recognizeFrame(img, S.layout);
+  if (token !== frameToken) return; // inzwischen anderes Bild gewählt
+  let res = null;
+  if (S.layout && layoutStatus(S.layout).calibrated) {
+    res = recognizeFrame(img, S.layout);
     const c = (x) => (x.state === 'erkannt' ? x.card : x.state === 'leer' ? '–' : '?');
-    $('frameResult').textContent = r.layout !== 'passend' ? 'Layout passt nicht zu diesem Bild' : `Eigene Karten: ${r.hero.map(c).join(' ')} · Board: ${r.board.map(c).join(' ')} · Pot: ${r.pot ? (r.pot.value ?? r.pot.state) : '–'} · Stacks: ${r.stacks.map((x) => (x ? x.value ?? x.state : '–')).join(', ')}`;
+    const v = (x) => (x ? x.value ?? x.name ?? x.state : '–');
+    $('frameResult').textContent = res.layout !== 'passend' ? 'Layout passt nicht zu diesem Bild' : `Eigene Karten: ${res.hero.map(c).join(' ')} · Board: ${res.board.map(c).join(' ')} · Pot: ${res.pot ? (res.pot.value ?? res.pot.state) : '–'} · Stacks: ${res.stacks.map(v).join(', ')}${res.names.some(Boolean) ? ` · Namen: ${res.names.map(v).join(', ')}` : ''}`;
   } else $('frameResult').textContent = '';
+  wizard.showFrame(img, wizard.step === 'control' ? res : null);
 }
 $('frameIdx').oninput = () => frameUi();
 

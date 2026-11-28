@@ -4,8 +4,12 @@
 
 export const LAYOUT_FORMAT = 'pai.layout/1';
 const MAX_TEMPLATES = 40;     // je Klasse
+export const MAX_NAME_TEMPLATES = 12; // je Namenszeichen (65 Klassen, begrenzt die Profilgröße)
 const MAX_SEATS = 8;
 const RANKS = '23456789TJQKA', SUITS = 'cdhs', DIGITS = '0123456789';
+/** Zeichenklassen für Spielernamen (Whitelist). */
+export const NAME_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-';
+export const NAME_MAX = 24;
 
 const rect = (r, name) => {
   if (!r || typeof r !== 'object') throw new Error(`${name}: Rechteck fehlt`);
@@ -18,14 +22,14 @@ const rect = (r, name) => {
   if (o.w <= 0 || o.h <= 0 || o.x + o.w > 1.0001 || o.y + o.h > 1.0001) throw new Error(`${name}: Rechteck außerhalb des Bildes`);
   return o;
 };
-const vecList = (list, len, name) => {
-  if (!Array.isArray(list) || list.length > MAX_TEMPLATES) throw new Error(`${name}: höchstens ${MAX_TEMPLATES} Vorlagen`);
+const vecList = (list, len, name, max = MAX_TEMPLATES) => {
+  if (!Array.isArray(list) || list.length > max) throw new Error(`${name}: höchstens ${max} Vorlagen`);
   return list.map((v, i) => {
     if (!Array.isArray(v) || v.length !== len || !v.every((x) => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= 1)) throw new Error(`${name}[${i}]: ungültige Vorlage`);
     return Float32Array.from(v);
   });
 };
-export const GLYPH = { rank: [12, 16], suit: [12, 12], digit: [10, 14] };
+export const GLYPH = { rank: [12, 16], suit: [12, 12], digit: [10, 14], name: [12, 16] };
 const glyphLen = (k) => GLYPH[k][0] * GLYPH[k][1];
 
 /** Leeres Profil für einen Trainer (Quelle = Datenquellengruppe; trennt Spieleridentitäten verschiedener Trainer). */
@@ -36,8 +40,9 @@ export function newLayout({ id, trainer, name = '', seats = 0 } = {}) {
     regions: { board: [], hero: [], pot: null, seats: Array.from({ length: seats }, () => ({ name: null, stack: null })) },
     card: { rank: { x: 0, y: 0, w: 0.45, h: 0.36 }, suit: { x: 0, y: 0.36, w: 0.45, h: 0.26 }, face: null, faceTol: 45 }, // relativ zur Kartenfläche
     checks: [],
-    templates: { rank: {}, suit: {}, digit: {} },
-    thresholds: { minScore: 0.72, minMargin: 0.06 },
+    templates: { rank: {}, suit: {}, digit: {}, name: {} },
+    nameFrame: null, // { h, base }: Rahmenhöhe für Namensglyphen relativ zur Bildhöhe, Lage der Grundlinie im Rahmen (erste Beschriftung)
+    thresholds: { minScore: 0.72, minMargin: 0.06, nameMinScore: 0.96, nameMinMargin: 0.03 },
   };
 }
 
@@ -66,16 +71,28 @@ export function validateLayout(x) {
   if (!Array.isArray(x.checks) || x.checks.length > 8) throw new Error('checks: höchstens 8');
   L.checks = x.checks.map((c, i) => ({ rect: rect(c.rect, `checks[${i}]`), color: (Array.isArray(c.color) && c.color.length === 3 && c.color.every((v) => typeof v === 'number' && v >= 0 && v <= 255)) ? c.color.slice() : (() => { throw new Error(`checks[${i}].color`); })(), tol: typeof c.tol === 'number' && c.tol > 0 && c.tol <= 255 ? c.tol : 40 }));
   const T = x.templates || {};
-  for (const [kind, labels] of [['rank', RANKS], ['suit', SUITS], ['digit', DIGITS]]) {
+  for (const [kind, labels] of [['rank', RANKS], ['suit', SUITS], ['digit', DIGITS], ['name', NAME_CHARS]]) {
     const src = T[kind] || {};
+    if (typeof src !== 'object' || Array.isArray(src)) throw new Error(`templates.${kind}: Objekt erwartet`);
     for (const k of Object.keys(src)) {
       if (k.length !== 1 || !labels.includes(k)) throw new Error(`templates.${kind}: unbekannte Klasse "${k}"`);
-      L.templates[kind][k] = vecList(src[k], glyphLen(kind), `templates.${kind}.${k}`);
+      L.templates[kind][k] = vecList(src[k], glyphLen(kind), `templates.${kind}.${k}`, kind === 'name' ? MAX_NAME_TEMPLATES : MAX_TEMPLATES);
+    }
+  }
+  if (x.nameFrame != null) {
+    const h = x.nameFrame && x.nameFrame.h;
+    if (typeof h !== 'number' || !Number.isFinite(h) || h <= 0 || h > 1) throw new Error('nameFrame.h: Wert 0..1 erwartet');
+    L.nameFrame = { h };
+    const base = x.nameFrame.base;
+    if (base != null) {
+      if (typeof base !== 'number' || !Number.isFinite(base) || base < 0 || base > 1) throw new Error('nameFrame.base: Wert 0..1 erwartet');
+      L.nameFrame.base = base;
     }
   }
   const th = x.thresholds || {};
-  if (typeof th.minScore === 'number' && th.minScore > 0 && th.minScore < 1) L.thresholds.minScore = th.minScore;
-  if (typeof th.minMargin === 'number' && th.minMargin >= 0 && th.minMargin < 1) L.thresholds.minMargin = th.minMargin;
+  for (const k of ['minScore', 'nameMinScore']) if (typeof th[k] === 'number' && th[k] > 0 && th[k] < 1) L.thresholds[k] = th[k];
+  for (const k of ['minMargin', 'nameMinMargin']) if (typeof th[k] === 'number' && th[k] >= 0 && th[k] < 1) L.thresholds[k] = th[k];
+
   return L;
 }
 
@@ -95,5 +112,6 @@ export function layoutStatus(L) {
   if (L.regions.pot || L.regions.seats.some((s) => s.stack)) for (const d of DIGITS) if (!(L.templates.digit[d] || []).length) missing.push(`Ziffer ${d}`);
   if (!L.card.face) missing.push('Kartenfarbe (Vorderseite)');
   if (!L.checks.length) missing.push('Layout-Prüfpunkte');
+  if (L.regions.seats.some((s) => s.name) && !Object.keys(L.templates.name).length) missing.push('Namenszeichen');
   return { calibrated: missing.length === 0, missing };
 }

@@ -45,20 +45,60 @@
   <section class="card" aria-labelledby="h-layout">
     <h2 id="h-layout">3. Layoutprofil und Kalibrierung</h2>
     <div class="row">
-      <label>Profil-ID <input id="lId" value="eigenes-layout"></label> <label>Trainer <input id="lTrainer" value=""></label> <label>Sitze mit Stack-Anzeige <input id="lSeats" type="number" min="0" max="8" value="0"></label>
-      <button id="bLNew">Neues Profil</button> <label>Profil laden <input type="file" id="fLayout" accept=".json"></label> <button id="bLExport">Profil exportieren</button>
+      <label>Profil-ID <input id="lId" value="eigenes-layout"></label> <label>Trainer <input id="lTrainer" value=""></label> <label>Sitze mit Stack- oder Namensanzeige <input id="lSeats" type="number" min="0" max="8" value="0"></label>
+      <button id="bLNew">Neues Profil</button> <label>Profil laden <input type="file" id="fLayout" accept=".json"></label> <button id="bLSave">Im Browser speichern</button> <button id="bLExport">Profil exportieren</button>
     </div>
-    <label for="lRegions">Bereiche (relativ 0..1 zum aufgezeichneten Bild): board[], hero[], pot, seats[{stack}], card.rank/suit (relativ zur Karte), checks[]</label>
-    <textarea id="lRegions" rows="8" spellcheck="false"></textarea>
-    <div class="row"><button id="bLApply">Bereiche übernehmen</button></div>
-    <div class="row">
-      <label>Bild <input type="range" id="frameIdx" min="0" max="0" value="0"></label> <span id="frameLbl" class="muted"></span>
-      <label>Bereich <select id="calRegion"></select></label> <label>Beschriftung <input id="calLabel" placeholder="Ah oder 12,450"></label>
-      <button id="bLearnChecks">Prüfpunkte lernen</button> <button id="bLearnFace">Kartenvorderseite lernen</button> <button id="bLearnCard">Karte lernen</button> <button id="bLearnNum">Zahl lernen</button>
+    <p id="layoutInfo" class="muted" role="status" aria-live="polite"></p>
+
+    <div id="wizard" class="wizard" role="group" aria-labelledby="h-wiz">
+      <h3 id="h-wiz">Kalibrierungsassistent</h3>
+      <div class="row"><label for="wizProgress">Fortschritt</label> <progress id="wizProgress" max="7" value="0"></progress> <span id="wizProgressTxt" class="muted"></span></div>
+      <nav aria-label="Schritte des Assistenten"><ol id="wizSteps" class="steps"></ol></nav>
+      <h4 id="wizTitle" tabindex="-1"></h4>
+      <p id="wizHint"></p>
+      <p id="wizMissing" class="note"></p>
+
+      <div class="row">
+        <label>Bild <input type="range" id="frameIdx" min="0" max="0" value="0"></label> <span id="frameLbl" class="muted"></span>
+      </div>
+      <div class="row" data-steps="checks cards numbers names">
+        <label>Neuer Bereich <select id="calType"></select></label>
+        <button id="bAddRect">Rechteck in der Bildmitte anlegen</button>
+        <button id="bAddSeat" data-steps="numbers names">Sitz hinzufügen</button>
+      </div>
+      <p id="kbdHelp" class="note">Maus: Rechteck aufziehen; ein ausgewähltes Rechteck an der Fläche verschieben oder an Ecken und Kanten in der Größe ändern. Tastatur (Bild fokussiert): Pfeiltasten verschieben, Strg + Pfeiltasten ändern die Größe, Umschalt = 10er-Schritte, Eingabetaste = neues Rechteck des gewählten Typs, Entf = löschen.</p>
+      <p id="calStatus" class="muted" role="status" aria-live="polite"></p>
+      <canvas id="preview" hidden width="800" height="500" tabindex="0" role="application" aria-roledescription="Bereichseditor" aria-label="Vorschau des gewählten Bildes mit Bereichen" aria-describedby="kbdHelp calStatus"></canvas>
+
+      <div class="row" data-steps="checks"><button id="bLearnChecks">Prüfpunkte lernen</button></div>
+      <div data-steps="face">
+        <div class="row"><button id="bLearnFace">Kartenvorderseite lernen</button> <label>Feld in der Karte <select id="zoomType"><option value="card.rank">Rangfeld</option><option value="card.suit">Farbfeld</option></select></label></div>
+        <p class="note">Vergrößerte Karte: Rechteck um den Rang (z. B. „A“) bzw. um das Farbsymbol aufziehen oder mit den Pfeiltasten anpassen. Die Felder gelten relativ zur Kartenfläche für alle Kartenpositionen.</p>
+        <canvas id="zoom" hidden width="240" height="340" tabindex="0" role="application" aria-roledescription="Bereichseditor" aria-label="Vergrößerte Karte mit Rang- und Farbfeld" aria-describedby="kbdHelp calStatus"></canvas>
+      </div>
+      <div class="row" data-steps="learn numbers names">
+        <label>Beschriftung <input id="calLabel" placeholder="Ah, 12,450 oder Spieler_7"></label>
+        <button id="bLearnCard" data-steps="learn">Karte lernen</button> <button id="bLearnNum" data-steps="numbers">Zahl lernen</button> <button id="bLearnName" data-steps="names">Namen lernen</button>
+      </div>
+      <div data-steps="checks cards face learn numbers names">
+        <h4 id="h-regions">Bereiche in diesem Schritt</h4>
+        <ul id="regionList" class="regions" aria-labelledby="h-regions"></ul>
+      </div>
+      <div data-steps="control">
+        <div class="row"><button id="bCheckFrames">Mehrere Bilder prüfen</button> <span class="legend"><span class="st st-erkannt">erkannt</span> <span class="st st-unsicher">unsicher</span> <span class="st st-leer">leer</span></span></div>
+        <p id="checkInfo" class="muted" role="status" aria-live="polite"></p>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Erkennung je Bild und Bereich"><table id="checkTable"></table></div>
+      </div>
+      <pre id="frameResult" class="muted"></pre>
+      <div class="row"><button id="bWizBack">Zurück</button> <button id="bWizNext" class="primary">Weiter</button></div>
     </div>
-    <p id="layoutInfo" class="muted"></p>
-    <canvas id="preview" hidden width="800" height="500" aria-label="Vorschau des gewählten Bildes mit Bereichen"></canvas>
-    <pre id="frameResult" class="muted"></pre>
+
+    <details id="expert" class="expert">
+      <summary>Expertenansicht: Bereiche als JSON</summary>
+      <label for="lRegions">Bereiche (relativ 0..1 zum aufgezeichneten Bild): board[], hero[], pot, seats[{name, stack}], card.rank/suit (relativ zur Karte), checks[]</label>
+      <textarea id="lRegions" rows="8" spellcheck="false"></textarea>
+      <div class="row"><button id="bLApply">Bereiche übernehmen</button></div>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-ana">
