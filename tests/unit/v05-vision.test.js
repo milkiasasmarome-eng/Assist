@@ -113,3 +113,26 @@ test('V5-CV L-80 Zuschauermodus: Hände ohne eigenen Platz über Board/Pot abgeg
     assert.ok(right.length >= 0.9 * withBoard.length, `${style}: ${right.length}/${withBoard.length} Hände mit Board rekonstruiert`);
   }
 });
+
+test('V5-CV R5 Board nie sicher erkannt ⇒ Hand nicht „vollständig“ (Zuschauermodus), Übergangsbilder bleiben erlaubt', () => {
+  const card = (c) => ({ state: 'erkannt', card: c }), leer = { state: 'leer' }, uns = { state: 'unsicher' };
+  const frame = (t, board, pot) => ({ t, res: { layout: 'passend', hero: [leer, leer], board, pot: { state: 'erkannt', value: pot }, stacks: [] } });
+  const fr = [];
+  let t = 0;
+  for (let i = 0; i < 3; i++) fr.push(frame((t += 1000), [leer, leer, leer, leer, leer], 100));
+  for (let i = 0; i < 6; i++) fr.push(frame((t += 1000), [uns, card('5d'), card('Jh'), leer, leer], 300)); // Platz 0 dauerhaft unsicher
+  for (let i = 0; i < 3; i++) fr.push(frame((t += 1000), [leer, leer, leer, leer, leer], 60)); // Pot sinkt ⇒ neue Hand
+  const r = reconstruct(fr);
+  assert.equal(r.hands[0].status, 'unvollständig');
+  assert.ok(r.hands[0].issues.includes('Karten unsicher: Board'));
+  // ein einzelnes unsicheres Übergangsbild vor einem stabilen Flop macht die Hand nicht unvollständig
+  const g = [];
+  t = 0;
+  for (let i = 0; i < 3; i++) g.push(frame((t += 1000), [leer, leer, leer, leer, leer], 100));
+  g.push(frame((t += 1000), [uns, card('5d'), leer, leer, leer], 300));
+  for (let i = 0; i < 3; i++) g.push(frame((t += 1000), [card('Tc'), card('5d'), card('Jh'), leer, leer], 300));
+  for (let i = 0; i < 3; i++) g.push(frame((t += 1000), [leer, leer, leer, leer, leer], 60));
+  const q = reconstruct(g);
+  assert.ok(!q.hands[0].issues.includes('Karten unsicher: Board'));
+  assert.deepEqual(q.hands[0].board, ['Tc', '5d', 'Jh']);
+});

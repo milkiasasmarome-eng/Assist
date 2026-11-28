@@ -52,6 +52,10 @@ export function reconstruct(frames, opts = {}) {
     if (!cur) return;
     cur.end = endT;
     if (!observedEnd) cur.issues.push('Ende nicht beobachtet');
+    // R5: Board (bzw. eigene Karten) zuletzt nur unsicher gesehen und danach nie wieder stabil ⇒ Karten nicht vollständig belegt
+    if ((cur.boardUnsure || 0) >= 3) cur.issues.push('Karten unsicher: Board');
+    if ((cur.heroUnsure || 0) >= 3 && !cur.observer) cur.issues.push('Karten unsicher: eigene Karten');
+    delete cur.boardUnsure; delete cur.heroUnsure;
     cur.status = cur.issues.some((i) => i.startsWith('Widerspruch')) ? 'unsicher' : cur.issues.length ? 'unvollständig' : 'vollständig';
     // Vollständigkeit je Aspekt: „vollständig“ bezieht sich auf Karten (eigene + Board). Stacks/Aktionen eigens bewertet:
     // Aktionen gelten nur als vollständig, wenn jede Stack-Abnahme einer sichtbaren Aktion derselben Straße und desselben Sitzes
@@ -98,6 +102,9 @@ export function reconstruct(frames, opts = {}) {
     }
     if (!cur) continue;
     cur.frames++;
+    // unsichere Bilder seit dem letzten stabilen Wert zählen (ein bis zwei Übergangsbilder beim Austeilen sind normal)
+    if (ob.board === undefined) cur.boardUnsure = (cur.boardUnsure || 0) + 1; else if (board) cur.boardUnsure = 0;
+    if (ob.hero === undefined) cur.heroUnsure = (cur.heroUnsure || 0) + 1; else if (hero) cur.heroUnsure = 0;
     if (board) {
       const b = board.value;
       const prefixOk = cur.board.every((c, i) => b[i] === c);
@@ -147,7 +154,7 @@ function buildFacts(h, o, lastFinal) {
   const issues = [];
   const seats = [...new Set([...Object.keys(h.series), ...Object.keys(h.names)].map(Number))].sort((a, b) => a - b);
   const valAt = (seat, t, before) => { const ser = h.series[seat] || []; let v = null; for (const e of ser) { if (before ? e.t < t : e.t <= t + 1) v = e.v; } return v; };
-  const actions = [], toBy = {};
+  const actions = [], toBy = {}, afterOf = new Map();
   let street = -1;
   // Blinds aus sichtbaren Marken (PokerTH u. a.): Betrag = Endstack der Vorhand − erster Stack der Hand (nur wenn beides bekannt)
   const src = [...h.actions];
@@ -167,6 +174,7 @@ function buildFacts(h, o, lastFinal) {
     const amount = before - after;
     if (['fold', 'check'].includes(a.type) ? amount !== 0 : amount <= 0) { issues.push(`Betrag passt nicht zur Beschriftung (Sitz ${a.seat + 1}, ${a.type})`); continue; }
     toBy[a.seat] = (toBy[a.seat] || 0) + amount;
+    afterOf.set(a.seat, after); // Stack nach der letzten gewerteten Aktion (auch Blind-Marke ohne Beschriftung, R5)
     actions.push({ st: a.street, seat: a.seat, type: a.type, amount, to: toBy[a.seat], allIn: after === 0 && amount > 0, source: blindTok ? 'sichtbare Blind-Marke' : 'sichtbare Beschriftung', amountSource: amount ? 'Stack-Differenz' : null });
   }
   const startOf = (seat) => {
@@ -179,7 +187,7 @@ function buildFacts(h, o, lastFinal) {
   const collected = {};
   for (const seat of seats) {
     const ser = h.series[seat] || []; const lastAct = actions.filter((a) => a.seat === seat).at(-1);
-    const afterLast = lastAct ? valAt(seat, h.actions.filter((x) => x.seat === seat).sort((x, y) => x.t - y.t).at(-1).t, false) : startOf(seat);
+    const afterLast = lastAct ? afterOf.get(seat) ?? null : startOf(seat);
     const final = ser.length ? ser[ser.length - 1].v : null;
     collected[seat] = final != null && afterLast != null && final >= afterLast ? final - afterLast : null;
   }

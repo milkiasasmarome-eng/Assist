@@ -138,6 +138,7 @@ for (const f of evalFrames) {
     m.stackVis++; if (r && r.state === 'erkannt') { m.stackRec++; if (r.value === lb.value) m.stackOk++; else m.stackWrong.push([f.file, lb.seat, r.value, lb.value]); }
   }
 }
+if (process.argv.includes('--debug-hand')) { const hd = Number(process.argv[process.argv.indexOf('--debug-hand') + 1]); for (const f of evalFrames.filter((x) => x.hand === hd)) { const r = results.find((x) => x.t === f.t).res; console.log(f.file, f.boundary ? 'G' : ' ', r.layout, 'board', r.board.map((b) => (b.state === 'erkannt' ? b.card : b.state[0])).join(','), 'pot', r.pot?.value ?? r.pot?.state, 'st', r.stacks.map((x) => (x?.state === 'erkannt' ? x.value : '-')).join(','), 'nm', r.names.map((x) => (x?.state === 'erkannt' ? 'N' : x?.state?.[0] ?? '-')).join(''), 'act', (r.actions || []).map((x) => (x?.state === 'erkannt' ? x.type : x?.state?.[0] ?? '-')).join(',')); } process.exit(0); }
 const rec = reconstruct(results, { heroSeat: 0 });
 const evalHands = handIds.filter((h) => h > calibratedThrough);
 const hands = rec.hands.map((h) => {
