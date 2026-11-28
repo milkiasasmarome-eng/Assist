@@ -25,3 +25,12 @@ sie eintragen würde); Auswertung auf allen späteren Händen. Bereiche einmal f
 | P5 | Kein Bild mit unpassendem Layout als Spielinformation ausgewertet; Profil des synthetischen Stils A auf PokerTH-Bildern | 100 % „unpassend“ |
 
 Ergebnisse werden unverändert berichtet; Fehlschläge append-only unten ergänzt. Ein Nicht-Erreichen ist kein Anlass, Grenzen zu senken.
+
+## Klarstellung vor der ersten Auswertung (28.11.2026, nach Sichtung des Protokollformats, vor jeder Erkennung)
+
+- PokerTHs Protokoll enthält eigene Karten nur bei Aufdeckung im Showdown. Hände ohne protokollierte eigene Karten werden für P1/P2/P3
+  nur am Board bewertet (eigene Karten dort nicht bewertbar); ihr Anteil wird berichtet.
+- Sichtbares Board je Hand = protokollierte Boardkarten bis zur letzten Setzrunde mit Aktionen (BeRo 1 → 3 Karten, 2 → 4, 3 → 5);
+  bei All-in-Showdown alle fünf.
+- Kartenkodierung des Protokolls: Rang = n mod 13 (0 = 2 … 12 = A; an zwei Händen gegen den Klartext geprüft), Farbe = ⌊n/13⌋ in einer
+  Reihenfolge, die an einem Kalibrierungsbild bestimmt wird.
