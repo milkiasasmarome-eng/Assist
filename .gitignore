@@ -12,3 +12,10 @@ pokertrainer-sicherung-*.json
 *.jsonl.gz
 # Referenzdatensatz Modul J wird versioniert (Prüfbefund C-5)
 !tests/results/benchmark/referenz-v1.jsonl.gz
+# Prüfbericht D, M-2: SQLite-Nebendateien und automatische Datenbankkopien (enthalten Spieler-Schlüssel und Hände)
+*.db-wal
+*.db-shm
+*-journal
+*.bak
+*.bak.*.tmp
+pai-backup*.json

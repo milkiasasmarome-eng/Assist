@@ -158,7 +158,7 @@ export const CRITERIA_03 = {
   S11: 'Neustart: Profil und gezielte Muster (Beleglage, Schlussfolgerungen) nach Schließen und Öffnen der SQLite-Datei identisch',
   S12: 'Mehrfache Pausen (4 × 90 Tage, je 150 Hände, gleiches Verhalten, 20 Seeds): lifetime = Summe aller Phasen, 4 Abschnitte; mittlerer absoluter Fehler der Relevanz-VPIP nach der letzten Phase kleiner als der nur aus der letzten Phase',
   S13: 'Keine Löschung durch Pause oder Pflege: nach 365 Tagen Pause, verify(), rebuild(), Sicherung und Wiederherstellung ist das Profil mit allen Händen vorhanden; erst deletePlayer() entfernt es',
-  S14: 'Migration 0.2.0 → 0.3.0: ein mit dem Code von 0.2.0 angelegter SQLite-Speicher wird mit Sicherung davor auf Format 2 migriert; Rohdaten (Anzahl, Hashes) unverändert, lifetime-Zähler gleich, Profile haben die Relevanz-Sicht',
+  S14: 'Migration 0.2.0 → aktuelles Speicherformat (0.4.0: Format 3): ein mit dem Code von 0.2.0 angelegter SQLite-Speicher wird mit Sicherung davor migriert; Rohdaten (Anzahl, Hashes) unverändert, lifetime-Zähler gleich, Profile haben die Relevanz-Sicht',
 };
 const only03 = process.argv.includes('--nur-03');
 const R3 = {};

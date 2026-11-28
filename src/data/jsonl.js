@@ -5,7 +5,7 @@
 // repariert. Die Herkunft (source.origin, app, file, importedAt) bleibt erhalten. Keine Live-Profile realer Spieler:
 // Daten anderer Plattformen sind nicht vorgesehen (AGENTS.md, Grundsatz 1).
 
-import { validateHand } from './hand.js';
+import { validateHand, knownFieldsOnly } from './hand.js';
 import { sha256 } from '../core/hash.js';
 import { SCHEMA } from '../core/version.js';
 
@@ -51,7 +51,7 @@ export async function pseudonymizeHand(h, salt, { dropHeroCards = false, dropSho
   if (!salt || String(salt).length < 16) throw new Error('Salz mit mindestens 16 Zeichen erforderlich');
   const map = new Map();
   for (const s of h.seats) map.set(s.player, `p${(await sha256(`${salt}|${h.source.ns}|${s.player}`)).slice(0, 16)}`);
-  const out = structuredClone(h);
+  const out = knownFieldsOnly(h); // Prüfbericht D, M-1: freie Zusatzfelder können Klarnamen enthalten
   out.seats = out.seats.map((s) => ({ ...s, player: map.get(s.player), name: '' }));
   out.source = { ns: h.source.ns, handId: h.source.handId, origin: h.source.origin };
   if (dropHeroCards) { out.heroCards = null; }

@@ -1,7 +1,7 @@
 // Permanentes Gegnergedächtnis (Modul D) über einem austauschbaren Speicher (Modul I).
 // Grundsatz: Rohdaten (geprüfte Hände ohne Oracle) sind die Quelle der Wahrheit, Profile sind abgeleitet.
 
-import { validateHand, publicView } from '../data/hand.js';
+import { validateHand, publicView, knownFieldsOnly } from '../data/hand.js';
 import { extractHand, STAT_KEYS } from './extract.js';
 import { newProfile, applyObservation, viewProfile, DEFAULTS, PROFILE_VERSION } from './profile.js';
 import { canonical, sha256 } from '../core/hash.js';
@@ -106,7 +106,11 @@ export class OpponentMemory {
     const target = Math.max(SCHEMA.store, ...migrations.map((x) => x.to));
     if (v > target) throw new Error(`Speicherversion ${v} ist neuer als diese Software (${target})`);
     if (v >= target) return;
+    // AGENTS.md Punkt 6 / Prüfbericht D, M-3: Sicherung vor jeder Formatmigration ist Pflicht – Rückruf (Browser: Download) oder,
+    // ohne Rückruf, geprüfte Dateikopie des Backends (SQLite); ohne beides wird nicht migriert
     if (onBefore) await onBefore(await this._exportBackup({ raw: true }));
+    else if (typeof this.b._backupFile === 'function') this.lastMigrationBackup = this.b._backupFile(`store-v${v}`);
+    else if (!this.b.volatile) throw new Error(`Migration von Speicherversion ${v} ohne Sicherung verweigert (onBeforeMigration fehlt)`);
     while (v < target) {
       const step = migrations.find((x) => x.from === v);
       if (!step) throw new Error(`Keine Migration von Version ${v}`);
@@ -318,6 +322,7 @@ export class OpponentMemory {
       if ((await sha256(hashText)) !== r.hash || json !== r.json) { report.hashErrors.push(id); continue; }
       const v = validateHand(h, { allowTombstones: true });
       if (!v.ok) { report.invalid.push({ id, error: v.errors[0] }); continue; }
+      if (Object.prototype.hasOwnProperty.call(h, 'oracle')) { report.invalid.push({ id, error: 'enthält verdeckte Karten (oracle)' }); continue; }
       if (profiles) for (const o of extractHand(h).values()) {
         if (isTombstone(o.key)) continue;
         let p = rebuilt.get(o.key);
@@ -409,7 +414,8 @@ export class OpponentMemory {
     const playerId = key.slice(key.indexOf('/') + 1);
     for (const id of ids) {
       if (mode === 'remove-hands') { await this.b.deleteHand(id); continue; }
-      const h = JSON.parse((await this.b.getHand(id)).json);
+      // Prüfbericht D, M-1: nur bekannte Felder behalten, Dateiname entfernen (Zusatzfelder/Dateinamen können den Klarnamen enthalten)
+      const h = knownFieldsOnly(JSON.parse((await this.b.getHand(id)).json), { keepFile: false });
       const tomb = TOMBSTONE + randomId();
       for (const s of h.seats) if (s.player === playerId) { s.player = tomb; s.name = ''; }
       const json = canonical(h);
@@ -473,10 +479,12 @@ export class OpponentMemory {
     for (const x of entries) {
       const hand = x.hand ?? (typeof x.json === 'string' ? JSON.parse(x.json) : null);
       if (!hand) throw new Error('Unbekannter Handeintrag in der Sicherung');
+      // Prüfbericht D, H-1: verdeckte Karten (oracle) gelangen nie in den Speicher, auch nicht über die Rohform
+      if (Object.prototype.hasOwnProperty.call(hand, 'oracle')) throw new Error(`Hand ${hand.id} enthält verdeckte Karten (oracle) und wird nicht übernommen`);
       if ((await contentHash(hand)) !== x.hash) throw new Error(`Prüfsumme der Hand ${hand.id} stimmt nicht`);
       if (ids.has(hand.id)) throw new Error(`Hand ${hand.id} doppelt in der Sicherung`);
       ids.add(hand.id);
-      if (!x.json || json.payload.storeVersion === SCHEMA.store) { // Rohform bei aktueller Version ebenfalls prüfen (P2-N5)
+      { // Rohform ebenfalls prüfen (P2-N5), seit 0.4.0 auch bei älterer Speicherversion (Prüfbericht D, H-1; Handformat seit 0.2.0 unverändert)
         const v = validateHand(hand, { allowTombstones: true });
         if (!v.ok) throw new Error(`Hand ${hand.id} ungültig: ${v.errors[0]}`);
       }

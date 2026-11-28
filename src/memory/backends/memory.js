@@ -1,7 +1,7 @@
 // Speicher im Arbeitsspeicher (Tests, Rückfallebene). Gleiche Schnittstelle wie SQLite und IndexedDB.
 
 export class MemoryBackend {
-  constructor() { this.kind = 'memory'; this.clearSync(); }
+  constructor() { this.kind = 'memory'; this.volatile = true; this.clearSync(); } // volatile: nur Arbeitsspeicher, Migration ohne Dateisicherung zulässig
   clearSync() {
     this.meta = new Map(); this.hands = new Map(); this.byPlayer = new Map();
     this.profiles = new Map(); this.hyps = new Map(); this.log = [];

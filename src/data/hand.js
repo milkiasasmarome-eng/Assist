@@ -22,6 +22,17 @@ import { SCHEMA } from '../core/version.js';
 
 const TYPES = new Set(['ante', 'sb', 'bb', 'fold', 'check', 'call', 'bet', 'raise']);
 const ID_RE = /^[A-Za-z0-9_.:\-]{1,120}$/;
+/** Bekannte Felder eines Datensatzes pai.hand/1 (Prüfbericht D, M-1: Pseudonymisierung und Löschung behalten nur diese). */
+export const HAND_KEYS = Object.freeze(['schema', 'id', 'source', 'ts', 'game', 'button', 'seats', 'hero', 'heroCards', 'actions', 'board', 'shown', 'result']);
+export const SEAT_KEYS = Object.freeze(['seat', 'player', 'name', 'stack']);
+/** Kopie nur mit bekannten Feldern (freie Zusatzfelder können Klarnamen enthalten). */
+export function knownFieldsOnly(h, { keepFile = true } = {}) {
+  const out = {};
+  for (const k of HAND_KEYS) if (k in h) out[k] = structuredClone(h[k]);
+  if (out.seats) out.seats = out.seats.map((s) => Object.fromEntries(SEAT_KEYS.filter((k) => k in s).map((k) => [k, s[k]])));
+  if (out.source && !keepFile) delete out.source.file;
+  return out;
+}
 const PLAYER_RE = /^[A-Za-z0-9_.\-]{1,64}$/;
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 const BOARD_LEN = [0, 3, 4, 5];
