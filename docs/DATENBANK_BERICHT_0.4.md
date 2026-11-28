@@ -42,7 +42,7 @@ Alle Läufe dieser Sitzung liefen mit niedrigster Priorität (`nice 15`, Autogru
 | bestanden | V4-P2 Migration Speicherformat 2 → 3: Sicherung davor, Rohdaten unverändert, Profile neu berechnet (ohne af-Relevanz) |
 | bestanden | V4-P0 val04: 30 neue Spieler-IDs, kein Typ-/Parametersatz aus einem bisherigen Pool |
 
-V4-DB: 17 von 17 bestanden. Gesamtlauf `npm test` (Ausgabe `tests/results/v04/db/npm-test.txt`, unter Last): 218 von 218 bestanden, 0 nicht bestanden, Dauer 96 s.
+V4-DB: 16 von 16 Tests aus `v04-db.test.js` bestanden (dazu V4-P0 aus `v04-pools.test.js`; Prüfbericht D, N-4). Gesamtlauf `npm test` (Ausgabe `tests/results/v04/db/npm-test.txt`, unter Last): 218 von 218 bestanden, 0 nicht bestanden, Dauer 96 s.
 
 Hinweis: In zwei früheren Gesamtläufen dieser Sitzung unter Lastmittel ≈ 15 (2 Kerne, `nice 15`) scheiterten ausschließlich die harten Zeitgrenzen H2, C1, C5 (≤ 2 s je Empfehlung); die Gegenprobe C1 scheiterte unter derselben Last ebenso mit dem unveränderten Ausgangsstand 0ceda36. Bei geringerer Last bestanden alle drei (`tests/results/v04/db/latenz-wiederholung.txt`) und der obige Gesamtlauf (L-45). `node tools/deps.js`: keine Zyklen zwischen Modulen.
 
@@ -184,7 +184,7 @@ Speicher je Phase (0.4.0, RSS / Heap MB): 30.000: import 1.089/882, nach Import 
 - Alle Zeitmessungen dieser Sitzung unter starker Parallellast; eine Wiederholung ohne Parallellast steht aus ([SPAETER](SPAETER.md)).
 - 1.000.000 Hände: siehe Tabelle in Abschnitt 7; ein nicht abgeschlossener Lauf lässt sich mit `node tools/scale-test.js 1000000 5000 tests/results/v04/scale/scale-1000000.json --work=<verzeichnis>` fortsetzen (Arbeitsverzeichnis mit Datenbank und Zwischenstand, nicht im Repository).
 - Der 1-Mio.-Lauf wurde bei 100.000 Händen vom Speicherwächter der Arbeitsumgebung beendet (gemeinsame Speichergrenze aller parallelen Läufe; RSS des Prozesses 2,76 GB laut Systemprotokoll) und danach wegen der Zeitvorgabe nicht fortgesetzt. Der Arbeitsspeicher während des Imports (≈ 2,7 GB RSS bereits bei 100.000 Händen, wie in 0.3.0) ist der nächste Ansatzpunkt: Zwischenspeicher begrenzen, Erzeugung in kleineren Blöcken.
-- 100.000 Hände: Import und Abfragen mit Code b580d30 (vor DB4-9), Fortsetzung nach Abbruch durch die Laufzeitgrenze mit 38302c5 – dabei lief die Migration 2 → 3 (Neuberechnung aller Profile) mit; die Prüfungen gelten für den neuen Stand. Das Kriterium Profilabruf ≤ 5 ms ist unter Last nicht bewertbar (L-45).
+- 100.000 Hände: Import und Abfragen mit Code b580d30 (vor DB4-9), Fortsetzung nach Abbruch durch die Laufzeitgrenze mit 38302c5 – dabei lief die Migration 2 → 3 (Neuberechnung aller Profile) mit; die Prüfungen gelten für den neuen Stand. Das Kriterium Profilabruf ≤ 5 ms ist mit 11,7 ms **nicht bestanden** (gemessen unter Last, L-45; Wiederholung ohne Last offen). Der 30.000-Hände-Lauf lief mit Code b580d30 (vor DB4-9, Speicherformat 2).
 - Verzicht auf den Index `hp_rid` (≈ 20 % der Datei bei 1 Mio. Händen, Messung 0.3.0) und Kompression je Stapel: Formatänderungen, nicht umgesetzt.
 - Der Profil-Zwischenspeicher einer Instanz ist nicht begrenzt (≈ 64 MB JSON bzw. ≈ 250 MB Heap bei 4.800 Profilen nach 20.000 Händen); für den Trainer mit wenigen Gegnern unkritisch, bei sehr vielen Spielern begrenzen.
 - Abbruchversuche prüfen Prozessabbrüche, keine Stromausfälle (synchronous = NORMAL: nach einem Betriebssystemabsturz können die letzten bestätigten Schreibabschnitte fehlen, die Datei bleibt konsistent).
