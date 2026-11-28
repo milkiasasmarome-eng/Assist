@@ -132,6 +132,38 @@ for (const scheme of ['light', 'dark']) {
   await page.waitForTimeout(400);
   await axeScan(page, `offline · ${scheme === 'dark' ? 'dunkel' : 'hell'}`);
 }
+// 0.5.0: Kalibrierungsassistent mit geladenen Bildern, jeder Schritt (hell und dunkel), Expertenansicht aufgeklappt
+{
+  const { render, handSequence, calibrateSynthetic, calibrateNames } = await import('./vision/synth.js');
+  const { exportLayout } = await import('../src/vision/layout.js');
+  const { encodePng } = await import('./vision/png.js');
+  const { Rng } = await import('../src/core/rng.js');
+  const rngW = new Rng('a11y-wizard');
+  const imgs = handSequence('a11y-wizard', 2, { hold: 1, names: true }).states.slice(0, 4).map((st, i) => {
+    const f = join(ROOT, `tests/results/tmp/a11y/assistent-${i}.png`); writeFileSync(f, encodePng(render('A', st, rngW))); return f;
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto(`${BASE}/app/offline.html`);
+  await page.setInputFiles('#fImgs', imgs);
+  await page.waitForFunction(() => /Prüfsumme bestätigt/.test(document.getElementById('recInfo').textContent));
+  const LA = calibrateSynthetic('A', 'kal-A'); calibrateNames(LA, 'A', 'kaln-A', { per: 1 });
+  const layFile = join(ROOT, 'tests/results/tmp/a11y/assistent-layout.json'); writeFileSync(layFile, JSON.stringify(exportLayout(LA)));
+  await page.setInputFiles('#fLayout', layFile);
+  await page.waitForFunction(() => /vollständig kalibriert/.test(document.getElementById('layoutInfo').textContent));
+  await page.waitForSelector('#preview:not([hidden])');
+  await page.focus('#preview'); await page.keyboard.press('Enter'); // ein Bereich per Tastatur
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (let i = 1; i <= 7; i++) {
+      await page.click(`#wizSteps li:nth-child(${i}) button`); await page.waitForTimeout(200);
+      if (i === 7) { await page.click('#bCheckFrames'); await page.waitForTimeout(300); }
+      await axeScan(page, `offline · Assistent Schritt ${i} · ${scheme === 'dark' ? 'dunkel' : 'hell'}`);
+    }
+  }
+  await page.click('#expert summary'); await page.waitForTimeout(100);
+  await axeScan(page, 'offline · Expertenansicht aufgeklappt · dunkel');
+  await page.emulateMedia({ colorScheme: 'light' });
+}
 await page.close();
 await ctx.close();
 
