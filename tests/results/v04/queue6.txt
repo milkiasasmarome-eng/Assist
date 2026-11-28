@@ -1,0 +1,5 @@
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-noml,cal=fold-calibration-0.4.0-noml tests/results/v04/abl-dev/n-noml-cal.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-noml,cal=fold-calibration-0.4.0-noml tests/results/v04/val/noml-cal.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,cal=fold-calibration-0.4.0-noml tests/results/v04/abl-dev/o-ens8-cal.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-ens8,rel=1,tgt=1,cal=fold-calibration-0.4.0-noml tests/results/v04/val/c5-cal.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-ens8,rel=1,tgt=1 tests/results/v04/val/c1-reltgt.json
