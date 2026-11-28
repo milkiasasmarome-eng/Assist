@@ -154,9 +154,9 @@ for (const scheme of ['light', 'dark']) {
   await page.focus('#preview'); await page.keyboard.press('Enter'); // ein Bereich per Tastatur
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
-    for (let i = 1; i <= 7; i++) {
+    for (let i = 1; i <= 8; i++) {
       await page.click(`#wizSteps li:nth-child(${i}) button`); await page.waitForTimeout(200);
-      if (i === 7) { await page.click('#bCheckFrames'); await page.waitForTimeout(300); }
+      if (i === 8) { await page.click('#bCheckFrames'); await page.waitForTimeout(300); }
       await axeScan(page, `offline · Assistent Schritt ${i} · ${scheme === 'dark' ? 'dunkel' : 'hell'}`);
     }
   }
