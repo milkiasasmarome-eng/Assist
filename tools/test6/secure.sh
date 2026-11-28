@@ -10,7 +10,7 @@ const m=JSON.parse(fs.readFileSync(p,"utf8"));
 for(const f of fs.readdirSync(d).filter(f=>f.endsWith(".json")&&!f.includes(".tmp")).sort()) m.blocksSecured[f]=c.createHash("sha256").update(fs.readFileSync(d+"/"+f)).digest("hex");
 fs.writeFileSync(p,JSON.stringify(m,null,1)+"\n");
 console.log(Object.keys(m.blocksSecured).length+" Blockdateien gesichert");'
-git add tools/test6/MANIFEST.json tests/results/v05/test6/blocks tests/results/v05/test6/logs/queue.log
+git add tools/test6/MANIFEST.json tests/results/v05/test6/blocks tests/results/v05/test6/logs
 git diff --cached --quiet && { echo "nichts Neues"; exit 0; }
 git commit -q -m "test6: fertige Blöcke sichern (blind, Prüfsummen)
 
