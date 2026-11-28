@@ -1,0 +1,151 @@
+{
+ "tool": "tools/db-bench.js",
+ "date": "2026-11-27T22:26:53.424Z",
+ "node": "v22.23.5",
+ "machine": {
+  "cpus": 2
+ },
+ "base": {
+  "rev": "0ceda36",
+  "commit": "0ceda36"
+ },
+ "current": {
+  "commit": "b580d30",
+  "uncommittedChanges": false
+ },
+ "hands": 3000,
+ "players": 300,
+ "deliveries": 2500,
+ "order": [
+  "Vergleich",
+  "aktuell",
+  "aktuell",
+  "Vergleich"
+ ],
+ "runs": [
+  {
+   "code": "Vergleich",
+   "rep": 0,
+   "loadavg1": 14.41,
+   "ingest": {
+    "wallS": 139.18,
+    "cpuS": 3.85
+   },
+   "verify": {
+    "wallS": 111.49,
+    "cpuS": 3.73,
+    "ok": true
+   },
+   "peakRssMB": 269
+  },
+  {
+   "code": "aktuell",
+   "rep": 0,
+   "loadavg1": 15.54,
+   "ingest": {
+    "wallS": 140.22,
+    "cpuS": 3.22
+   },
+   "verify": {
+    "wallS": 111.2,
+    "cpuS": 2.9,
+    "ok": true
+   },
+   "peakRssMB": 271
+  },
+  {
+   "code": "aktuell",
+   "rep": 1,
+   "loadavg1": 18.09,
+   "ingest": {
+    "wallS": 146.71,
+    "cpuS": 3.31
+   },
+   "verify": {
+    "wallS": 121.46,
+    "cpuS": 2.84,
+    "ok": true
+   },
+   "peakRssMB": 287
+  },
+  {
+   "code": "Vergleich",
+   "rep": 1,
+   "loadavg1": 20.5,
+   "ingest": {
+    "wallS": 180.1,
+    "cpuS": 3.97
+   },
+   "verify": {
+    "wallS": 184.4,
+    "cpuS": 3.92,
+    "ok": true
+   },
+   "peakRssMB": 254
+  }
+ ],
+ "load": {
+  "start": [
+   12.09,
+   9.62,
+   5.65
+  ],
+  "end": [
+   20.67,
+   19.34,
+   14.96
+  ]
+ },
+ "comparison": {
+  "tables": {
+   "hands": {
+    "rows": 3000,
+    "identical": true
+   },
+   "players": {
+    "rows": 300,
+    "identical": true
+   },
+   "hand_players": {
+    "rows": 18000,
+    "identical": true
+   },
+   "profiles": {
+    "rows": 300,
+    "identical": true
+   },
+   "meta": {
+    "rows": 4,
+    "identical": true
+   },
+   "hypotheses": {
+    "rows": 0,
+    "identical": true
+   }
+  },
+  "allIdentical": true
+ },
+ "median": {
+  "Vergleich": {
+   "ingestCpuS": 3.91,
+   "ingestWallS": 159.64,
+   "verifyCpuS": 3.83,
+   "verifyWallS": 147.94,
+   "verifyOk": true,
+   "peakRssMB": 269
+  },
+  "aktuell": {
+   "ingestCpuS": 3.27,
+   "ingestWallS": 143.47,
+   "verifyCpuS": 2.87,
+   "verifyWallS": 116.33,
+   "verifyOk": true,
+   "peakRssMB": 287
+  }
+ },
+ "ratio": {
+  "ingestCpu": 0.836,
+  "verifyCpu": 0.749
+ },
+ "passed": true
+}

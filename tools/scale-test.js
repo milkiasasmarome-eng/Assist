@@ -52,7 +52,10 @@ const sampler = setInterval(() => loadSamples.push(+loadavg()[0].toFixed(2)), 50
 sampler.unref();
 let phaseT = performance.now(), phaseC = process.cpuUsage(), phaseL = loadSamples.length;
 // Zwischenstand nach jedem Block und jeder Phase schreiben (L-37: ein Abbruch des Laufs kostet nicht alle Messwerte)
+// Der Zeitgeber läuft nur, wenn die Ereignisschleife frei ist (Import und Erzeugung rechnen lange am Stück); deshalb zusätzlich
+// je Block und Phase eine Messung.
 const partial = (stage) => {
+  loadSamples.push(+loadavg()[0].toFixed(2));
   session.stage = stage; st.peakRss = peakRss; save();
   try { writeFileSync(outFile, JSON.stringify({ ...res, partial: true, stage, ingestBlocks: st.blocks, memoryByPhase: phases, peakRssMB: Math.round(peakRss / 1048576), loadSamplesSoFar: loadSamples.length, sessions: st.sessions }, null, 1)); } catch { /* Zwischenstand optional */ }
 };

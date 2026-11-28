@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Speicherformat 2 (Meta-Schlüssel `storeVersion`, seit 0.3.0; Format 1 = 0.1.0/0.2.0), Profilformat 2, physisches SQLite-Layout 2
+Speicherformat 3 (Meta-Schlüssel `storeVersion`, seit 0.4.0; Format 2 = 0.3.0, Format 1 = 0.1.0/0.2.0), Profilformat 2, physisches SQLite-Layout 2
 (`PRAGMA user_version`). Alle Backends bieten dieselbe Schnittstelle (`src/memory/backends/*`).
 
 ## Logische Bereiche
@@ -99,4 +99,6 @@ Profile sind nicht enthalten; sie werden beim Wiederherstellen aus den Händen n
 
 `src/memory/migrate.js`: Liste `{from, to, up(backend)}`. Vor jeder Migration ruft `OpponentMemory.open` den Rückruf `onBeforeMigration` mit einer vollständigen Rohdatensicherung auf. Version 0 (Hände ohne Versionskennung) ⇒ 1: Profile verwerfen und neu berechnen. 1 ⇒ 2 (0.3.0): `needsRebuild` setzen; die Profile werden
 beim nächsten Öffnen aus den unveränderten Rohdaten im Format 2 neu berechnet (Gedächtnisszenario S14: kein Verlust).
+2 ⇒ 3 (0.4.0): `needsRebuild` setzen – Verhältnis-Kennzahlen (`af`, `af@POS`) haben keine Relevanz-Sicht mehr (`rel`), weil das
+Beta-Binomial-Modell bei Bets+Raises > Calls NaN ergab und Profile nach dem Laden (NaN → null) von der Neuberechnung abwichen (Test V4-P1).
 Das physische SQLite-Layout wird unabhängig davon migriert (siehe oben).
