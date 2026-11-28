@@ -68,3 +68,8 @@ nur an Sitzen mit unverändertem Stack“ ist damit nicht anwendbar. Ersatz, wie
   dadurch falsch beschriftete Vorlagen (Selbsttest auf Lernbildern 1/8). Korrektur: Zuordnung zur alten Hand, bis Board-Platz 0 wieder
   der leere Platzhalter ist (Streuung < 6, an R3 gemessen). Selbsttest auf Kalibrierungsbildern danach R3 573/573, R2 317/317.
   **R2 ist verbraucht.** Bewertet wird eine neue Aufzeichnung R4 mit unverändertem Profil, Regeln und Grenzen.
+- 28.11.2026, **R4 ausgewertet** (1.306 Bilder, 24 Hände; Kalibrierung bis Hand 13, ausgewertet Hände 14–24; Ergebnis
+  `tests/results/v05/pokerth/eval-R4.json`): **P3 1,000** (430 erkannte Karten, 0 falsch), **P4 1,000 / 0,975** (n = 40), **P5 27/27**,
+  P2 0 – erfüllt. **P1 0/11 – nicht erfüllt.** Ursache: Der eigene Platz schied in Hand 7 aus; die Rekonstruktion beginnt Hände an den
+  eigenen Karten und erkennt ohne eigenen Platz keine Hand (strukturelle Grenze, L-80). Die Bilderkennung selbst ist am unabhängigen
+  Trainer damit für Karten und Stacks belegt; die Handrekonstruktion nicht.

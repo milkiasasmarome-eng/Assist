@@ -1,0 +1,49 @@
+{
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR4",
+ "frames": 730,
+ "calibration": {
+  "hands": 13,
+  "through": 13,
+  "complete": true,
+  "missing": [],
+  "errors": []
+ },
+ "evaluatedHands": 11,
+ "heroTruthHands": 0,
+ "P1": {
+  "value": 0,
+  "right": 0,
+  "of": 11,
+  "limit": 0.8
+ },
+ "P2": {
+  "value": 0,
+  "limit": 0,
+  "hands": []
+ },
+ "P3": {
+  "value": 1,
+  "recognized": 430,
+  "wrong": [],
+  "limit": 0.995
+ },
+ "P4": {
+  "accuracy": 1,
+  "coverage": 0.975,
+  "n": 40,
+  "wrong": [],
+  "limits": [
+   0.99,
+   0.9
+  ]
+ },
+ "P5": {
+  "unpassend": 27,
+  "of": 27
+ },
+ "reconstruction": {
+  "unmatchedFrames": 0,
+  "uncertainFrames": 136
+ },
+ "hands": []
+}
