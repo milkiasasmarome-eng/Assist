@@ -45,7 +45,29 @@ import SELECTION from './data/selection.js';
 /** Premium-Hände nach üblicher Definition (AA–QQ, AK); unabhängig von den Testszenarien festgelegt. */
 export const PREMIUM = Object.freeze(['AA', 'KK', 'QQ', 'AKs', 'AKo']);
 
-export const TARGETED_CFG = Object.freeze({ alpha: 0.05, screenAlpha: 0.1, shrink: 4 });
+export const TARGETED_CFG = Object.freeze({ alpha: 0.05, screenAlpha: 0.1, shrink: 4, endDetector: 'kumulativ', onset: 'kumulativ' });
+
+// Musterende und Musterbeginn (0.5.0, docs/MUSTERENDE_KRITERIEN_0.5.md, vor der Messung festgelegt): e-CUSUM nach Shin, Ramdas und
+// Rinaldo (E-Detektoren, arXiv:2203.03532) über ein festes Raster von Alternativen q. Je q: W_n = max(W_{n−1}, 0) + ln LR_q(x_n),
+// also ln max_j Π_{i=j..n} LR_q(x_i). Unter jeder Rate p auf der Nullseite ist jedes Produkt ab einem Startpunkt j ein nicht-negatives
+// Supermartingal (E[LR_q] ≤ 1) ⇒ Ville je Startpunkt ⇒ P(Fehlalarm in den ersten N Fällen) ≤ G·N / c für G Rasterpunkte.
+// Schwelle Ende: c = G·N·K/α ⇒ falsches „verändert“ ≤ α/K je Muster innerhalb von N Überwachungsfällen; danach gilt die kumulative
+// Regel (ebenfalls gültig). Beginn (nur Vorstufe „Hypothese“): c = G/α_screen; die Fehlerkontrolle der Schlussfolgerung bleibt bei
+// der Bestätigung auf späteren Fällen (unverändert ≤ α/K je Muster).
+export const CHANGE_CFG = Object.freeze({ horizon: 1000, endFractions: Object.freeze([0.03, 0.15, 0.35, 0.6]), onsetFractions: Object.freeze([0.3, 0.55, 0.75, 0.9]) });
+const lnLR = (x, q, p0) => (x ? Math.log(q / p0) : Math.log((1 - q) / (1 - p0)));
+/** Neuer e-CUSUM-Zustand: Alternativen q unterhalb (Ende) bzw. oberhalb (Beginn) der Nullgrenze p0. */
+export function cusumState(p0, dir) {
+  const q = dir === 'unten' ? CHANGE_CFG.endFractions.map((f) => p0 * f) : CHANGE_CFG.onsetFractions.map((f) => p0 + (1 - p0) * f);
+  return { p0, q, w: q.map(() => 0), n: 0, lnMax: 0, signalAt: null, signalCase: null };
+}
+/** Fortschreiben um einen Fall x ∈ {0, 1}; liefert ln max_q M^q_n. */
+export function cusumStep(C, x) {
+  C.n++;
+  for (let i = 0; i < C.q.length; i++) C.w[i] = Math.max(C.w[i], 0) + lnLR(x, C.q[i], C.p0);
+  C.lnMax = Math.max(...C.w);
+  return C.lnMax;
+}
 
 /**
  * Familie der gezielten Muster. pi0 = Grenze "unauffällig" (Mischstrategien kommen auch bei guten Spielern vor).
@@ -139,6 +161,9 @@ function newState(pattern) {
     // 0.4.0 (Arbeitspaket 14), rein berichtend: bekannte Premium-Fälle nach der Schlussfolgerung (unabhängig vom späteren Status)
     // und Zeitpunkt des letzten bestätigenden Falls (Premium-Hand passiv gespielt); liest und schreibt nur diese Felder
     post: { k: 0, n: 0 }, lastConfirmingAt: null, lastKnownAt: null,
+    // 0.5.0: e-CUSUM für Musterende (immer berechnet, berichtend; steuert den Status nur mit cfg.endDetector = 'ecusum')
+    endWatch: cusumState(shiftedNull(pattern.pi0, sel.rhoMax), 'unten'),
+    onsetWatch: cusumState(shiftedNull(pattern.pi0, sel.rhoMax), 'oben'),
   };
 }
 
@@ -182,10 +207,13 @@ export class TargetedTracker {
     S.lastKnownAt = ts;
     if (o.passive) S.lastConfirmingAt = ts;
     const { alpha, screenAlpha } = this.cfg;
+    const G = CHANGE_CFG.endFractions.length;
     if (S.status === 'beobachtet') {
       S.formation.k += o.passive; S.formation.n++;
       setE(S.formation, lnEValueBernoulliGreater(S.formation.k, S.formation.n, S.nullShifted));
-      if (S.formation.lnE >= Math.log(1 / screenAlpha)) { S.status = 'Hypothese'; S.hypothesisAt = ts; }
+      const onset = cusumStep(S.onsetWatch, o.passive) >= Math.log(G / screenAlpha);
+      if (onset && S.onsetWatch.signalAt === null) { S.onsetWatch.signalAt = ts; S.onsetWatch.signalCase = S.onsetWatch.n; }
+      if (this.cfg.onset === 'ecusum' ? onset : S.formation.lnE >= Math.log(1 / screenAlpha)) { S.status = 'Hypothese'; S.hypothesisAt = ts; }
     } else if (S.status === 'Hypothese') {
       S.confirmation.k += o.passive; S.confirmation.n++;
       setE(S.confirmation, lnEValueBernoulliGreater(S.confirmation.k, S.confirmation.n, S.nullShifted));
@@ -194,7 +222,10 @@ export class TargetedTracker {
       S.monitor.k += o.passive; S.monitor.n++;
       // Gegenrichtung: H0 p ≥ π0' gegen p < π0' (Spiegelung)
       setE(S.monitor, lnEValueBernoulliGreater(S.monitor.n - S.monitor.k, S.monitor.n, 1 - S.nullShifted));
-      if (S.monitor.lnE >= Math.log(this.K / alpha)) { S.status = 'verändert'; S.changedAt = ts; }
+      const W = S.endWatch, endSig = cusumStep(W, o.passive) >= Math.log((G * CHANGE_CFG.horizon * this.K) / alpha) && W.n <= CHANGE_CFG.horizon;
+      if (endSig && W.signalAt === null) { W.signalAt = ts; W.signalCase = W.n; }
+      const cumulative = S.monitor.lnE >= Math.log(this.K / alpha);
+      if (this.cfg.endDetector === 'ecusum' ? endSig || cumulative : cumulative) { S.status = 'verändert'; S.changedAt = ts; }
     }
   }
 
@@ -236,6 +267,8 @@ export class TargetedTracker {
       // 0.4.0 (AP14): Fälle seit der Schlussfolgerung (null, solange keine Schlussfolgerung besteht) und letzter bestätigender Fall
       sinceConclusion: S.concludedAt === null ? null : { at: S.concludedAt, known: S.post.n, passive: S.post.k, changedAt: S.changedAt },
       lastConfirmingAt: S.lastConfirmingAt, lastKnownAt: S.lastKnownAt, unknownCards: S.unknown,
+      // 0.5.0: e-CUSUM-Musterende (Fälle seit der Schlussfolgerung, Signalzeitpunkt; steuert den Status nur mit endDetector 'ecusum')
+      endWatch: S.concludedAt === null ? null : { cases: S.endWatch.n, lnStat: +S.endWatch.lnMax.toFixed(3), lnThreshold: +Math.log((CHANGE_CFG.endFractions.length * CHANGE_CFG.horizon * this.K) / this.cfg.alpha).toFixed(3), horizon: CHANGE_CFG.horizon, signalAt: S.endWatch.signalAt, controlsStatus: this.cfg.endDetector === 'ecusum' },
     };
   }
 
