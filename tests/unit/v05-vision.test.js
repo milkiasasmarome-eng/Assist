@@ -8,7 +8,7 @@ import { newLayout, validateLayout, exportLayout, layoutStatus } from '../../src
 import { recognizeFrame, learnCard, learnFace, learnCheck, learnNumber, layoutMatches } from '../../src/vision/recognize.js';
 import { reconstruct } from '../../src/vision/reconstruct.js';
 
-const KAL = (s) => `kal-${s}`, TEST = (s) => `test2-${s}`; // test-* verbraucht (1. Lauf V1/V6 verfehlt, siehe Kriterien)
+const KAL = (s) => `kal-${s}`, TEST = (s) => `test3-${s}`; // test-* und test2-* verbraucht (siehe Kriterien, Verlauf)
 
 /** Kalibrierung wie durch einen Nutzer: Bereiche festlegen, an beschrifteten Bildern lernen (je Klasse höchstens 3 Vorlagen). */
 function calibrate(style) {

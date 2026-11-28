@@ -28,3 +28,7 @@ Genauigkeit und Abdeckung werden immer gemeinsam berichtet; hohe Genauigkeit dur
   (2) Gleitkomma-Rundung in `toPixels` (0,5075 · 800 → Pixel 405 statt 406) verschob Glyphenrahmen um eine Filzspalte. Korrektur:
   Kartenfläche über die kalibrierte Vorderseitenfarbe bestimmen (`cardBounds`), Tinte als Farbabstand zur Vorderseite, Rundung mit
   Toleranz. `test-*` gilt als verbraucht; Auswertung neu auf unberührten Seeds `test2-*` mit unveränderten Grenzen.
+- 28.11.2026, 2. Lauf auf `test2-*`: V1–V4, V6–V9 erreicht (Karten Genauigkeit und Abdeckung je 1,000; 30/30 Hände richtig je Stil);
+  **V5 nicht erreicht** (A: Genauigkeit 1,000, Abdeckung 0,619; B: 0,844 / 0,793). Ursache auf `dev-*`: Das Tausender-Komma berührt die
+  folgende Ziffer; die Spaltenprojektion verschmolz beide, auch beim Lernen der Vorlagen. Korrektur: Randspalten mit Tinte nur im
+  unteren Drittel der Zeile werden als Trennzeichen abgetrennt. `test2-*` verbraucht; Auswertung neu auf `test3-*`, Grenzen unverändert.
