@@ -5,3 +5,5 @@ __pycache__/
 # Bilder und Modelle entstehen reproduzierbar unter tests/results/vision/tmp/ (dort eigene .gitignore)
 dataset/images/
 dataset/*.tmp
+# lokale Entwicklungsskripte und Zwischenergebnisse (0.4.0)
+_dev/

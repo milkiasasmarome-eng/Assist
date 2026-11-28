@@ -1,1 +1,3 @@
 tmp/
+# Entwicklungsläufe (evaluate.py --dev) mit Modelldatei
+dev/

@@ -7,11 +7,12 @@ Ablauf (alles reproduzierbar aus dem Manifest):
   3. Drei Verfahren je Aufgabe (Rang, Farbe, Pot-Glyphe) auf train lernen: template, logreg, knn.
   4. Auf val: Temperatur (Kalibrierung), Schwellen für „nicht erkannt“, Auswahl des Verfahrens.
   5. Auf test, robust und den realen Bildschirmfotos auswerten; Kriterien (vorab festgelegt) prüfen.
-  6. tests/results/vision/report.json und REPORT.md schreiben, Modell nach tests/results/vision/tmp/model-v1.npz.
+  6. tests/results/vision/report.json und REPORT.md schreiben, Modell nach tests/results/vision/tmp/model-v2.npz
+     (0.4.0, Merkmalsversion 2; model-v1.npz von 0.2.0/0.3.0 bleibt unverändert).
 
 Aufruf:
-  nice -n 10 python3 vision/evaluate.py            # Abschlusslauf
-  nice -n 10 python3 vision/evaluate.py --dev      # Entwicklung: nur train/val, keine Test-/Robustheitsdaten
+  nice -n 10 python3 vision/evaluate.py            # Abschlusslauf (alle vorhandenen Manifeste, Kriterien vision/KRITERIEN_0.4.md)
+  nice -n 10 python3 vision/evaluate.py --dev      # Entwicklung: nur train/val/dev4, keine Test-/Robustheitsdaten
 """
 import argparse
 import datetime
@@ -34,6 +35,16 @@ OUT_DIR = os.path.join(REPO, 'tests', 'results', 'vision')
 IMG_DIR = os.path.join(OUT_DIR, 'tmp', 'images')
 MANIFEST = os.path.join(REPO, 'vision', 'dataset', 'manifest-v1.json')
 REAL = os.path.join(REPO, 'vision', 'dataset', 'real-v1.json')
+# 0.4.0: weitere Manifeste (werden im Abschlusslauf eingelesen, wenn vorhanden); dev4 = Entwicklungsdaten 0.4.0
+EXTRA_MANIFESTS = [os.path.join(REPO, 'vision', 'dataset', f) for f in
+                   ('manifest-test2.json', 'manifest-test2b.json', 'manifest-dev4.json', 'manifest-test4.json')]
+DEV_SPLITS = ('dev4',)                    # Entwicklung/Auswahl 0.4.0 (neben train/val)
+OLD_TEST_SPLITS = ('test', 'robust', 'test2', 'test2b')   # bis 0.3.0 ausgewertet ⇒ nur noch Regression
+NEW_TEST_SPLITS = ('test4s', 'test4v')    # Abschlussprüfung 0.4.0, genau einmal ausgewertet
+VAR_SPLITS = ('robust', 'test2', 'test2b', 'dev4', 'test4v')   # Splits mit Bedingungen (Auswertung je Bedingung)
+def is_font_cond(c):
+    """Bedingung mit fremder Systemschrift (test4v: nur Prüfschriften; dev4: Entwicklungsschriften)."""
+    return bool(c) and (c.startswith('sys_') or c == 'os_kombiniert')
 PT_DIR = os.environ.get('PAI_POKERTRAINER_DIR', os.path.join(os.path.dirname(REPO), 'milkiasasmarome-eng', 'pokertrainer'))
 
 # ---- vor dem Abschlusslauf festgelegt (siehe docs/module/B_Computer_Vision_Research.md, Abschnitt 13) ----
@@ -44,6 +55,12 @@ FULLOCC = 0.95           # „vollständig verdeckt“: verdeckter Anteil ≥ 95
 LOGREG_C = (0.05, 0.5)
 KNN_K = 5
 PLAUS_Q = 0.001          # Formprüfung: Mindestkorrelation = 0,1-%-Quantil der richtigen Trainingsglyphen
+# 0.4.0 (auf train/val/dev4 festgelegt): Formprüfung je Pot-Glyphe und Schriftprüfung der Pot-Zeile
+POT_NH_MIN = 0.003       # Lochzahl einer Klasse zulässig ab 0,3 % der richtigen Trainingsglyphen (mindestens 2)
+POT_TOPO_Q = 0.002       # Lage/Höhe des größten Lochs: 0,2-%/99,8-%-Quantil …
+POT_TOPO_PAD = 0.04      # … erweitert um 0,04 (relativ zur Glyphenhöhe)
+POT_FONT_Q = 0.005       # Schriftbild: 0,5-%/99,5-%-Quantil der richtigen Trainingszeilen …
+POT_FONT_PAD = 0.10      # … erweitert um 10 % der Spannweite
 # Während der Entwicklung für die Fehlersuche der Kartenfindung angesehene Robustheitsbilder – im Abschlusslauf ausgeschlossen
 DEV_SEEN_ROBUST = {'robust-%05d' % i for i in (0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 1, 31)}
 CRITERIA = [
@@ -70,7 +87,27 @@ CRITERIA = [
     ('K19', 'test2b (alle Bedingungen): Fehlerrate akzeptierter Pot-Werte', '<=', 0.005),
     ('K20', 'test2b, starke Skalierung: falsch akzeptierte Pot-Werte', '<=', 0),
     ('K21', 'test2b, Standardbedingungen: Pot richtig gelesen (unverdeckt)', '>=', 0.90),
+    # 0.4.0 – Abschlussprüfung auf neuen, unabhängigen Splits (vision/KRITERIEN_0.4.md, vor der Erzeugung festgelegt).
+    # K1–K21 werden weiter berichtet, sind aber Regression auf bereits ausgewerteten Daten (nicht unabhängig).
+    ('K22', 'test4s: Pot richtig gelesen (unverdeckt) – Nachfolger von K8', '>=', 0.95),
+    ('K23', 'test4s: Fehlerrate akzeptierter Pot-Werte – Nachfolger von K9', '<=', 0.005),
+    ('K24', 'test4v (alle Bedingungen): Fehlerrate akzeptierter Pot-Werte – Nachfolger von K19', '<=', 0.005),
+    ('K25', 'test4v, Prüfschriften (sys_*, os_kombiniert): falsch akzeptierte Pot-Werte – Nachfolger von K16', '<=', 0),
+    ('K26', 'test4s: saubere Bilder, vollständig richtig erkannte unverdeckte offene Karten – Nachfolger von K1', '>=', 0.99),
+    ('K27', 'test4s: vollständig richtig erkannte unverdeckte offene Karten – Nachfolger von K2', '>=', 0.97),
+    ('K28', 'test4s: Fehlerrate akzeptierter Kartenmerkmale (Maximum aus Rang und Farbe) – Nachfolger von K3', '<=', 0.005),
+    ('K29', 'test4s + test4v: erfundene Karten und akzeptierte Angaben auf Rückseiten – Nachfolger von K4/K17', '<=', 0),
+    ('K30', 'test4s + test4v: akzeptierte Angaben zu vollständig verdeckten Karten – Nachfolger von K5', '<=', 0),
+    ('K31', 'test4s: ECE der Sicherheit (Maximum aus Rang und Farbe) – Nachfolger von K6', '<=', 0.03),
+    ('K32', 'test4v: Fehlerrate akzeptierter Kartenmerkmale (Maximum aus Rang und Farbe) – Nachfolger von K18', '<=', 0.005),
+    ('K33', 'test4s: CPU-Zeit je Bild (Analyse + Entscheidung), Median in ms – Nachfolger von K10', '<=', 300),
+    ('K34', 'test4s: CPU-Zeit je Bild, 95-%-Quantil in ms – Nachfolger von K11', '<=', 1000),
+    ('K35', 'Speicher eines Erkennungsaufrufs (größtes Bild aus test4s, tracemalloc) in MB – Nachfolger von K12', '<=', 250),
+    ('K36', 'test4s + test4v: Prüfsummen abweichend oder fehlend – Nachfolger von K14', '<=', 0),
+    ('K37', 'test4v, Bedingungen mit der Trainerschrift (standard_v, render_*, dpr_pruef, gamma_pruef): Pot richtig gelesen (unverdeckt) – '
+            'Mindestabdeckung, damit K24 nicht allein durch Enthaltung erfüllt wird', '>=', 0.75),
 ]
+NEW_CRITERIA = {'K%d' % i for i in range(22, 38)}
 
 
 def sha_file(p):
@@ -88,17 +125,21 @@ def log(*a):
 # --------------------------------------------------------------------------------------------
 # Daten
 # --------------------------------------------------------------------------------------------
-def analyze_split(entries, img_dir, sha_stats):
+def analyze_split(entries, img_dir, sha_stats, sha_split=None):
     out = []
     for e in entries:
         p = os.path.join(img_dir, e['file'])
+        st = [sha_stats] + ([sha_split] if sha_split is not None else [])
         if not os.path.exists(p):
-            sha_stats['missing'] += 1
+            for x in st:
+                x['missing'] += 1
             continue
         if sha_file(p) != e['sha256']:
-            sha_stats['mismatch'] += 1
+            for x in st:
+                x['mismatch'] += 1
             continue
-        sha_stats['ok'] += 1
+        for x in st:
+            x['ok'] += 1
         an = R.analyze(p)
         out.append((e, an, match(e, an)))
     return out
@@ -126,6 +167,7 @@ def training_sets(data):
     X = {'rank': [], 'suit': [], 'pot': []}
     y = {'rank': [], 'suit': [], 'pot': []}
     skipped_pot = 0
+    stats = []
     for e, an, g2r in data:
         regs = {r['rid']: r for r in an['regions']}
         for gi, g in enumerate(e['truth']['cards']):
@@ -149,7 +191,8 @@ def training_sets(data):
         for gl, ch in zip(ln['glyphs'], target):
             X['pot'].append(gl['x'])
             y['pot'].append(ch)
-    return {k: np.stack(v) if v else np.zeros((0, 1)) for k, v in X.items()}, y, skipped_pot
+        stats.append(R.pot_line_stats(ln['glyphs'], list(target)))
+    return {k: np.stack(v) if v else np.zeros((0, 1)) for k, v in X.items()}, y, skipped_pot, stats
 
 
 def pot_line_for(an, box):
@@ -198,6 +241,40 @@ def train_models(Xtr, ytr, Xva, yva):
     return models, info, plaus
 
 
+def pot_plausibility(tm, X, y, stats):
+    """0.4.0: klassenweise Formgrenzen der Pot-Glyphen (Vorlagenkorrelation, Topologie) und Bereich des Schriftbilds
+    (Ziffernbreite, Strichstärke, Ziffernabstand, x-Höhe) aus richtigen Trainingsglyphen bzw. -zeilen."""
+    y = np.asarray(y)
+    yi = np.array([tm.classes.index(v) for v in y])
+    ncc = tm.logits(X)[np.arange(len(yi)), yi]
+    pc = {}
+    for c in tm.classes:
+        sel = y == c
+        n = int(sel.sum())
+        if n < 5:
+            continue
+        t = X[sel][:, R.POT_TOPO]
+        nh = t[:, :3].argmax(1)
+        cnt = np.bincount(nh, minlength=3)
+        spec = dict(n=n, ncc=round(float(np.quantile(ncc[sel], PLAUS_Q)), 4),
+                    nh=[int(k) for k in range(3) if cnt[k] >= max(2, POT_NH_MIN * n)], nh_counts=[int(v) for v in cnt])
+        hole = t[nh >= 1]
+        if len(hole) >= 10:
+            for j, key in ((3, 'cy'), (4, 'hh')):
+                spec[key] = [round(float(np.quantile(hole[:, j], POT_TOPO_Q)) - POT_TOPO_PAD, 4),
+                             round(float(np.quantile(hole[:, j], 1 - POT_TOPO_Q)) + POT_TOPO_PAD, 4)]
+        pc[c] = spec
+    font = {}
+    for k in ('width', 'stroke', 'pitch', 'xheight'):
+        v = np.array([s[k] for s in stats if s and s.get(k) is not None], float)
+        if len(v) < 20:
+            continue
+        lo, hi = float(np.quantile(v, POT_FONT_Q)), float(np.quantile(v, 1 - POT_FONT_Q))
+        pad = POT_FONT_PAD * (hi - lo)
+        font[k] = [round(lo - pad, 4), round(hi + pad, 4)]
+    return dict(pot_cls=pc, pot_font=font)
+
+
 def choose_tau(conf, correct):
     conf = np.asarray(conf, float)
     correct = np.asarray(correct, bool)
@@ -221,11 +298,15 @@ def eval_split(data, bundle, method, collect_conf=False):
     back_misread = 0
     pots = []
     times = []
+    cpu = []
     for e, an, g2r in data:
         t0 = time.perf_counter()
+        c0 = time.process_time()
         res = R.decide(an, bundle, method)
         dt = time.perf_counter() - t0
+        cdt = time.process_time() - c0
         times.append((an.get('t_analyze', 0.0) + dt) * 1000.0)
+        cpu.append((an.get('cpu_analyze', 0.0) + cdt) * 1000.0)
         by_rid = {c['rid']: c for c in res['cards'] if c.get('rid') is not None}
         regs = {r['rid']: r for r in an['regions']}
         matched = set(g2r.values())
@@ -274,8 +355,8 @@ def eval_split(data, bundle, method, collect_conf=False):
         pt = e['truth']['pot']
         pr = res['pot']
         pots.append(dict(id=e['id'], occ=pt['occluded'], cents=pt['cents'], status=pr['status'],
-                         got=pr.get('cents'), conf=pr.get('conf'), cond=e['cond']))
-    return dict(rows=rows, feats=feats, fp_invented=fp_invented, back_misread=back_misread, pots=pots, times=times)
+                         got=pr.get('cents'), conf=pr.get('conf'), cond=e['cond'], reason=pr.get('reason')))
+    return dict(rows=rows, feats=feats, fp_invented=fp_invented, back_misread=back_misread, pots=pots, times=times, cpu=cpu)
 
 
 def card_metrics(rows):
@@ -349,6 +430,18 @@ def pot_metrics(pots):
                 correct_unocc=round(sum(1 for p in un if p['status'] == 'erkannt' and p['got'] == p['cents']) / len(un), 5) if un else None,
                 accepted=len(acc), wrong=len(wrong), err_rate=round(len(wrong) / len(acc), 5) if acc else 0.0,
                 abstain_unocc=round(sum(1 for p in un if p['status'] != 'erkannt') / len(un), 5) if un else None)
+
+
+def pot_reasons(pots):
+    """Gründe für nicht akzeptierte unverdeckte Pots (Enthaltung), grob zusammengefasst."""
+    out = {}
+    for p in pots:
+        if p['occ'] > UNOCC or p['status'] == 'erkannt':
+            continue
+        r = (p.get('reason') or '').split(' (')[0].split(':')[0]
+        k = '%s: %s' % (p['status'], r)
+        out[k] = out.get(k, 0) + 1
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]))
 
 
 def confusion(rows, task):
@@ -493,32 +586,47 @@ def main(argv=None):
     ap.add_argument('--manifest', default=MANIFEST)
     ap.add_argument('--images', default=IMG_DIR)
     ap.add_argument('--out', default=OUT_DIR)
-    ap.add_argument('--dev', action='store_true', help='nur train/val (Entwicklung); schreibt nach --out/dev')
-    ap.add_argument('--extra-manifest', default=None, help='0.3.0: zusätzliches Manifest (Split test2)')
+    ap.add_argument('--dev', action='store_true', help='nur train/val/dev4 (Entwicklung); schreibt nach --out/dev')
+    ap.add_argument('--extra-manifest', default=None,
+                    help='zusätzliche Manifeste (Komma-getrennt); Standard 0.4.0: alle vorhandenen aus EXTRA_MANIFESTS')
     a = ap.parse_args(argv)
     t_start = time.time()
     man = json.load(open(a.manifest, encoding='utf-8'))
     by_split = {}
     for e in man['images']:
         by_split.setdefault(e['split'], []).append(e)
-    if a.extra_manifest and not a.dev:
-        for mf in a.extra_manifest.split(','):
-            for e in json.load(open(mf, encoding='utf-8'))['images']:
-                by_split.setdefault(e['split'], []).append(e)
+    extra = a.extra_manifest.split(',') if a.extra_manifest else [m for m in EXTRA_MANIFESTS if os.path.exists(m)]
+    manifests = [dict(path=os.path.relpath(a.manifest, REPO), sha256=sha_file(a.manifest))]
+    for mf in extra:
+        ents = json.load(open(mf, encoding='utf-8'))['images']
+        if a.dev:   # Entwicklung: nur Entwicklungssplits aus weiteren Manifesten, nie Testdaten
+            ents = [e for e in ents if e['split'] in DEV_SPLITS]
+            if not ents:
+                continue
+        manifests.append(dict(path=os.path.relpath(mf, REPO), sha256=sha_file(mf)))
+        for e in ents:
+            by_split.setdefault(e['split'], []).append(e)
+    if a.dev:
+        by_split = {k: v for k, v in by_split.items() if k in ('train', 'val') + DEV_SPLITS}
     sha_stats = dict(ok=0, mismatch=0, missing=0)
+    sha_split = {}
     data = {}
     excluded = sorted(e['id'] for e in by_split.get('robust', []) if e['id'] in DEV_SEEN_ROBUST)
-    for sp in (['train', 'val'] if a.dev else ['train', 'val', 'test', 'robust'] + [x for x in ('test2', 'test2b') if x in by_split]):
+    order = ['train', 'val'] + list(DEV_SPLITS) + ([] if a.dev else list(OLD_TEST_SPLITS) + list(NEW_TEST_SPLITS))
+    for sp in [x for x in order if x in by_split]:
         t0 = time.time()
         ents = [e for e in by_split.get(sp, []) if e['id'] not in DEV_SEEN_ROBUST]
-        data[sp] = analyze_split(ents, a.images, sha_stats)
+        sha_split[sp] = dict(ok=0, mismatch=0, missing=0)
+        data[sp] = analyze_split(ents, a.images, sha_stats, sha_split[sp])
         log('Analyse %-6s %4d Bilder in %.1f s' % (sp, len(data[sp]), time.time() - t0))
-    Xtr, ytr, skip_tr = training_sets(data['train'])
-    Xva, yva, skip_va = training_sets(data['val'])
+    Xtr, ytr, skip_tr, stats_tr = training_sets(data['train'])
+    Xva, yva, skip_va, _ = training_sets(data['val'])
     log('Trainingsbeispiele: Rang %d, Farbe %d, Pot-Glyphen %d (Pot-Zeilen verworfen: %d)' % (len(ytr['rank']), len(ytr['suit']), len(ytr['pot']), skip_tr))
     models, train_info, plaus = train_models(Xtr, ytr, Xva, yva)
     PLAUS.update(plaus)
-    log('Training fertig; Formprüfung (Mindestkorrelation): %s' % plaus)
+    # 0.4.0: klassenweise Form-/Topologiegrenzen der Pot-Glyphen und Schriftbild der Pot-Zeile (nur aus train)
+    PLAUS.update(pot_plausibility(models['pot']['template'], Xtr['pot'], ytr['pot'], stats_tr))
+    log('Training fertig; Formprüfung (Mindestkorrelation): %s; Schriftbild Pot: %s' % (plaus, PLAUS['pot_font']))
 
     # Schwellen auf val: zuerst alles akzeptieren, dann je Aufgabe/Verfahren die kleinste Schwelle mit Zielrisiko
     zero = {t: {m: 0.0 for m in R.METHODS} for t in R.TASKS}
@@ -551,16 +659,21 @@ def main(argv=None):
     report = dict(format='pai.vision.report/1', module_version=L.MODULE_VERSION,
                   created=datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
                   mode='dev' if a.dev else 'abschluss',
-                  dataset=dict(manifest=os.path.relpath(a.manifest, REPO), manifest_sha256=sha_file(a.manifest),
-                               counts={k: len(v) for k, v in by_split.items()}, sha_check=sha_stats),
+                  dataset=dict(manifest=os.path.relpath(a.manifest, REPO), manifest_sha256=sha_file(a.manifest), manifests=manifests,
+                               counts={k: len(v) for k, v in by_split.items()}, sha_check=sha_stats, sha_check_by_split=sha_split),
                   settings=dict(TARGET_RISK=TARGET_RISK, TAU_FLOOR=TAU_FLOOR, UNOCC=UNOCC, FULLOCC=FULLOCC, PLAUS_Q=PLAUS_Q, plausibility=plaus,
-                                LOGREG_C=list(LOGREG_C), KNN_K=KNN_K, MAP=R.MAP, RANK_SPLIT=R.RANK_SPLIT),
+                                LOGREG_C=list(LOGREG_C), KNN_K=KNN_K, MAP=R.MAP, RANK_SPLIT=R.RANK_SPLIT, FEATURE_VERSION=R.FEATURE_VERSION,
+                                POT_NH_MIN=POT_NH_MIN, POT_TOPO_Q=POT_TOPO_Q, POT_TOPO_PAD=POT_TOPO_PAD, POT_FONT_Q=POT_FONT_Q,
+                                POT_FONT_PAD=POT_FONT_PAD, pot_font=PLAUS.get('pot_font'),
+                                pot_geometry=dict(POT_UP=R.POT_UP, POT_WORD_GAP=R.POT_WORD_GAP, POT_WORD_W=list(R.POT_WORD_W),
+                                                  POT_WORD_CUTS=R.POT_WORD_CUTS, POT_PITCH=R.POT_PITCH, POT_DIGIT_W=R.POT_DIGIT_W,
+                                                  POT_PUNCT_TAIL=R.POT_PUNCT_TAIL, POT_PUNCT_EXCESS=R.POT_PUNCT_EXCESS)),
                   training=dict(n=dict(rank=len(ytr['rank']), suit=len(ytr['suit']), pot=len(ytr['pot'])),
                                 pot_lines_skipped=dict(train=skip_tr, val=skip_va), models=train_info),
                   thresholds=thresholds, selection=dict(on='val', selected=selected, per_method=selection,
                                                         rule='höchste Summe aus Quote vollständig richtig erkannter unverdeckter Karten und Quote richtig gelesener unverdeckter Pots, unter Einhaltung des Zielrisikos; bei Gleichstand kleinere ECE',
                                                         excluded_dev_seen=excluded))
-    splits_eval = ['val'] if a.dev else ['test', 'robust'] + [x for x in ('test2', 'test2b') if x in data]
+    splits_eval = [x for x in ['val'] + list(DEV_SPLITS) + ([] if a.dev else list(OLD_TEST_SPLITS) + list(NEW_TEST_SPLITS)) if x in data]
     results = {}
     for sp in splits_eval:
         results[sp] = {}
@@ -571,8 +684,16 @@ def main(argv=None):
                          pot=pot_metrics(ev['pots']),
                          calibration={t: calibration(ev['feats'][t], len(R.TASKS[t])) for t in ('rank', 'suit') if ev['feats'][t]},
                          time_ms=dict(median=round(float(np.median(ev['times'])), 1), p95=round(float(np.percentile(ev['times'], 95)), 1),
-                                      mean=round(float(np.mean(ev['times'])), 1)))
-            if sp in ('test', 'val'):
+                                      mean=round(float(np.mean(ev['times'])), 1)),
+                         cpu_ms=dict(median=round(float(np.median(ev['cpu'])), 1), p95=round(float(np.percentile(ev['cpu'], 95)), 1),
+                                     mean=round(float(np.mean(ev['cpu'])), 1)),
+                         pot_unsicher=sum(1 for p in ev['pots'] if p['status'] == 'unsicher'),
+                         pot_reasons=pot_reasons(ev['pots']))
+            if method == selected:
+                entry['pot_errors'] = [dict(id=p['id'], cond=p['cond'].get('condition'), truth=L.fmt_cents(p['cents']),
+                                            got=L.fmt_cents(p['got']), conf=p['conf'])
+                                       for p in ev['pots'] if p['status'] == 'erkannt' and p['got'] != p['cents']][:50]
+            if sp in ('test', 'val', 'test4s'):
                 clean = [r for r in ev['rows'] if r['cond']['scale'] == 1.0 and r['cond']['blur'] == 0 and r['cond']['noise'] == 0
                          and not r['cond']['jpeg'] and not r['cond']['occlusion']]
                 entry['clean'] = card_metrics(clean)
@@ -581,9 +702,8 @@ def main(argv=None):
                     entry['confusion'] = dict(rank=confusion(ev['rows'], 'rank'), suit=confusion(ev['rows'], 'suit'))
                     entry['errors'] = [dict(id=r['id'], group=r['group'], truth=r['truth'], pred=(r.get('pred_rank'), r.get('pred_suit')), occ=r['occ'])
                                        for r in ev['rows'] if r.get('rank_wrong') or r.get('suit_wrong')][:50]
-            if sp in ('robust', 'test2', 'test2b'):
+            if sp in VAR_SPLITS:
                 entry['by_condition'] = robust_by_condition(ev)
-                entry['pot_unsicher'] = sum(1 for p in ev['pots'] if p['status'] == 'unsicher')
                 entry['pot_by_condition'] = {}
                 for c in sorted({p['cond'].get('condition') for p in ev['pots']}):
                     entry['pot_by_condition'][c] = pot_metrics([p for p in ev['pots'] if p['cond'].get('condition') == c])
@@ -597,30 +717,39 @@ def main(argv=None):
                 entry['pot']['correct_unocc']))
     report['results'] = results
 
-    model_path = os.path.join(a.out, 'tmp', 'model-v1.npz') if not a.dev else os.path.join(a.out, 'dev', 'model-dev.npz')
+    model_path = os.path.join(a.out, 'tmp', os.path.basename(R.DEFAULT_MODEL)) if not a.dev else os.path.join(a.out, 'dev', 'model-dev.npz')
     bundle['meta'] = dict(manifest_sha256=report['dataset']['manifest_sha256'], created=report['created'], feature_version=R.FEATURE_VERSION)
     R.save_models(model_path, bundle)
     report['model'] = dict(path=os.path.relpath(model_path, REPO), sha256=sha_file(model_path), size_bytes=os.path.getsize(model_path))
 
     if not a.dev:
         # Ressourcen: größtes Testbild, vollständiger Erkennungsaufruf unter tracemalloc
-        big = max(data['test'], key=lambda t: t[0]['size'][0] * t[0]['size'][1])[0]
-        p = os.path.join(a.images, big['file'])
-        tracemalloc.start()
-        t0 = time.perf_counter()
-        R.recognize(p, bundle, selected)
-        dt = (time.perf_counter() - t0) * 1000
-        cur, peak = tracemalloc.get_traced_memory()
-        tracemalloc.stop()
-        report['resources'] = dict(largest_test_image=dict(id=big['id'], size=big['size'], time_ms_traced=round(dt, 1),
-                                                           peak_mb=round(peak / 2 ** 20, 1)),
+        def traced(split):
+            big = max(data[split], key=lambda t: t[0]['size'][0] * t[0]['size'][1])[0]
+            p = os.path.join(a.images, big['file'])
+            tracemalloc.start()
+            t0 = time.perf_counter()
+            R.recognize(p, bundle, selected)
+            dt = (time.perf_counter() - t0) * 1000
+            cur, peak = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
+            return dict(id=big['id'], size=big['size'], time_ms_traced=round(dt, 1), peak_mb=round(peak / 2 ** 20, 1))
+        load = os.getloadavg()
+        report['resources'] = dict(largest_test_image=traced('test'),
+                                   largest_test4s_image=traced('test4s') if data.get('test4s') else None,
                                    process_max_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1),
                                    cpu_s=round(time.process_time(), 1), wall_s=round(time.time() - t_start, 1),
-                                   note='Zeiten je Bild = Analyse + Entscheidung, ohne Laden des Bildes von der Festplatte; Rechner mit 2 Kernen, nice 10, parallel laufende andere Arbeiten')
+                                   loadavg_end=[round(v, 2) for v in load], cpus=os.cpu_count(), nice=os.nice(0),
+                                   note='Zeiten je Bild = Analyse + Entscheidung, ohne Laden des Bildes von der Festplatte; Wandzeit (time_ms) '
+                                        'lastabhängig, CPU-Zeit (cpu_ms, time.process_time) weniger lastabhängig; Last am Ende des Laufs: loadavg_end')
         report['real'] = eval_real(bundle, selected)
         report['criteria'] = check_criteria(report, selected)
     else:
-        report['resources'] = dict(cpu_s=round(time.process_time(), 1), wall_s=round(time.time() - t_start, 1))
+        report['resources'] = dict(cpu_s=round(time.process_time(), 1), wall_s=round(time.time() - t_start, 1),
+                                   loadavg_end=[round(v, 2) for v in os.getloadavg()])
+        if 'dev4' in report['results']:
+            # Probe des Auswertungscodes der Kriterien K22–K37 mit val (statt test4s) und dev4 (statt test4v) – keine Abnahme
+            report['criteria_probe'] = judge(new_criteria_values(report, selected, 'val', 'dev4', None), only=NEW_CRITERIA)
     out_dir = a.out if not a.dev else os.path.join(a.out, 'dev')
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, 'report.json'), 'w', encoding='utf-8') as fh:
@@ -673,14 +802,67 @@ def check_criteria(rep, sel):
             'K20': pb['skalierung_neu']['wrong'] if 'skalierung_neu' in pb else None,
             'K21': pb['standard_neu']['correct_unocc'] if 'standard_neu' in pb else None,
         })
+    vals.update(new_criteria_values(rep, sel))
+    return judge(vals)
+
+
+def new_criteria_values(rep, sel, s_split='test4s', v_split='test4v', big_key='largest_test4s_image'):
+    """0.4.0: Werte der Kriterien K22–K37 (vision/KRITERIEN_0.4.md). Im Entwicklungslauf mit val/dev4 als Probe
+    des Auswertungscodes aufgerufen (keine Abnahme)."""
+    S = rep['results'].get(s_split, {}).get(sel)
+    V = rep['results'].get(v_split, {}).get(sel)
+    vals = {}
+    if S:
+        vals.update({
+            'K22': S['pot']['correct_unocc'],
+            'K23': S['pot']['wrong'] / float(max(1, S['pot']['accepted'])),
+            'K26': S['clean']['full_ok_unocc'] if S.get('clean') else None,
+            'K27': S['cards']['full_ok_unocc'],
+            'K28': max(S['cards']['rank_err_rate'], S['cards']['suit_err_rate']),
+            'K31': max(S['calibration']['rank']['ece'], S['calibration']['suit']['ece']),
+            'K33': S['cpu_ms']['median'],
+            'K34': S['cpu_ms']['p95'],
+        })
+        big = (rep.get('resources') or {}).get(big_key)
+        vals['K35'] = big['peak_mb'] if big else None
+    if V:
+        pb = V['pot_by_condition']
+        vals.update({
+            'K24': V['pot']['wrong'] / float(max(1, V['pot']['accepted'])),
+            'K25': sum(pb[c]['wrong'] for c in pb if is_font_cond(c)) if any(is_font_cond(c) for c in pb) else None,
+            'K32': max(V['cards']['rank_err_rate'], V['cards']['suit_err_rate']),
+            'K37': inter_variants_pot(V),
+        })
+    if S and V:
+        vals['K29'] = S['invented'] + S['back_misread'] + V['invented'] + V['back_misread']
+        vals['K30'] = S['cards']['accepted_full_occ'] + V['cards']['accepted_full_occ']
+    shs = rep['dataset'].get('sha_check_by_split', {})
+    if s_split in shs and v_split in shs:
+        vals['K36'] = sum(shs[x]['mismatch'] + shs[x]['missing'] for x in (s_split, v_split))
+    return vals
+
+
+def inter_variants_pot(V):
+    """K37: Pot richtig (unverdeckt) über die Bedingungen mit der Trainerschrift (alle außer Prüfschriften)."""
+    pb = V['pot_by_condition']
+    sel = [c for c in pb if not is_font_cond(c)]
+    n = sum(pb[c]['n_unocc'] for c in sel)
+    ok = sum(round((pb[c]['correct_unocc'] or 0) * pb[c]['n_unocc']) for c in sel)
+    return round(ok / float(n), 5) if n else None
+
+
+def judge(vals, only=None):
     out = []
     for cid, text, op, thr in CRITERIA:
+        if only is not None and cid not in only:
+            continue
         v = vals.get(cid)
         if v is None:
             passed = None
         else:
             passed = bool(v >= thr) if op == '>=' else bool(v <= thr)
-        out.append(dict(id=cid, text=text, op=op, threshold=thr, value=(round(v, 5) if isinstance(v, float) else v), passed=passed))
+        out.append(dict(id=cid, text=text, op=op, threshold=thr, value=(round(v, 5) if isinstance(v, float) else v), passed=passed,
+                        scope='Abschlussprüfung 0.4.0 (unabhängig)' if cid in NEW_CRITERIA else 'Regression (Daten bereits ausgewertet)'))
     return out
 
 
@@ -702,16 +884,32 @@ def render_md(rep):
         rep['dataset']['manifest'], rep['dataset']['manifest_sha256'][:16], ', '.join('%s %d' % kv for kv in rep['dataset']['counts'].items()),
         rep['dataset']['sha_check']['ok'], rep['dataset']['sha_check']['mismatch'], rep['dataset']['sha_check']['missing']))
     w('Nur synthetische Bilder der eigenen PokerTrainer-Oberfläche und reale Bildschirmfotos des eigenen Trainers; keine Live-Erfassung.\n')
-    if rep.get('criteria'):
-        w('## Abnahmekriterien (vor dem Abschlusslauf festgelegt)\n')
+    if rep['dataset'].get('manifests'):
+        w('Manifeste: ' + ', '.join('`%s` (`%s…`)' % (m['path'], m['sha256'][:12]) for m in rep['dataset']['manifests']) + '.\n')
+
+    def crit_table(lst, title, intro):
+        w(title + '\n')
+        if intro:
+            w(intro + '\n')
         w('| ID | Kriterium | Grenze | Ergebnis | Status |')
         w('|---|---|---|---|---|')
-        for c in rep['criteria']:
+        for c in lst:
             v = c['value']
             vs = '–' if v is None else (num(v, 4) if isinstance(v, float) else str(v))
             st = 'nicht geprüft' if c['passed'] is None else ('bestanden' if c['passed'] else '**nicht bestanden**')
             w('| %s | %s | %s %s | %s | %s |' % (c['id'], c['text'], c['op'].replace('>=', '≥').replace('<=', '≤'), str(c['threshold']).replace('.', ','), vs, st))
         w('')
+    if rep.get('criteria'):
+        new_ = [c for c in rep['criteria'] if c['id'] in NEW_CRITERIA]
+        old_ = [c for c in rep['criteria'] if c['id'] not in NEW_CRITERIA]
+        if new_:
+            crit_table(new_, '## Abnahmekriterien 0.4.0 (unabhängige Splits test4s/test4v, vorab festgelegt in `vision/KRITERIEN_0.4.md`)',
+                       'Die Splits test4s und test4v wurden nach der Festlegung erzeugt und in diesem Lauf zum ersten und einzigen Mal ausgewertet.')
+        crit_table(old_, '## Regression: Kriterien K1–K21 (Splits bis 0.3.0)',
+                   'Nicht mehr unabhängig: test, robust, test2 und test2b wurden in 0.2.0/0.3.0 ausgewertet und Fehler darauf analysiert; '
+                   'sie dienen in 0.4.0 weder der Entwicklung noch der Auswahl, sondern nur dem Vergleich. Zeitkriterien K10/K11 messen Wandzeit (lastabhängig).')
+    if rep.get('criteria_probe'):
+        crit_table(rep['criteria_probe'], '## Probe der Kriterien K22–K37 auf Entwicklungsdaten (val statt test4s, dev4 statt test4v) – keine Abnahme', '')
     w('## Verfahrensvergleich\n')
     w('Auswahl auf den Validierungsdaten: **%s** (%s).\n' % (sel, rep['selection']['rule']))
     w('| Verfahren | val: richtig (unverdeckt) | val: max. Fehlerrate | val: max. ECE | Schwellen Rang/Farbe/Pot |')
@@ -721,7 +919,12 @@ def render_md(rep):
         w('| %s | %s | %s | %s | %s / %s / %s |' % (m, pct(s['full_ok_unocc']), pct(s['max_err_rate'], 3), num(s['ece_max']),
                                                   num(th['rank'][m], 4), num(th['suit'][m], 4), num(th['pot'][m], 4)))
     w('')
-    for sp, title in (('test', 'Standard-Testsplit'), ('robust', 'Robustheitssplit (im Training nicht vorkommende Bedingungen)'), ('val', 'Validierung (Entwicklung)')):
+    for sp, title in (('test4s', 'test4s – Standardbedingungen, neuer Seed (Abschlussprüfung 0.4.0)'),
+                      ('test4v', 'test4v – Prüfschriften und Darstellungsvarianten (Abschlussprüfung 0.4.0)'),
+                      ('test', 'Standard-Testsplit `test` (Regression)'),
+                      ('robust', 'Robustheitssplit (Regression; im Training nicht vorkommende Bedingungen)'),
+                      ('test2', 'test2 (Regression, in 0.3.0 ausgewertet)'), ('test2b', 'test2b (Regression, in 0.3.0 ausgewertet)'),
+                      ('val', 'Validierung (Entwicklung)'), ('dev4', 'dev4 (Entwicklung 0.4.0)')):
         if sp not in rep['results']:
             continue
         w('## %s\n' % title)
@@ -751,6 +954,23 @@ def render_md(rep):
             for t, cal in e['calibration'].items():
                 w('Reliability-Bins %s: ' % ('Rang' if t == 'rank' else 'Farbe') + '; '.join(
                     '%s: n=%d, Sicherheit %s, Trefferquote %s' % (b['bin'], b['n'], num(b['mean_conf'], 3), num(b['accuracy'], 3)) for b in cal['bins'] if b['n']) + '\n')
+        pm = e['pot']
+        w('Pot (gewähltes Verfahren): %d Bilder, %d unverdeckt; richtig %s; Enthaltung (unsicher oder nicht erkannt) %s; akzeptiert %d, davon falsch %d (Fehlerrate %s).\n' % (
+            pm['n'], pm['n_unocc'], pct(pm['correct_unocc']), pct(pm['abstain_unocc']), pm['accepted'], pm['wrong'], pct(pm['err_rate'], 3)))
+        if e.get('pot_reasons'):
+            w('Gründe der Enthaltung (unverdeckte Pots): ' + '; '.join('%s %d' % kv for kv in e['pot_reasons'].items()) + '\n')
+        if e.get('pot_errors'):
+            w('Falsch akzeptierte Pots: ' + '; '.join('%s (%s) %s→%s, Sicherheit %s' % (x['id'], x['cond'], x['truth'], x['got'], num(x['conf'], 3))
+                                                     for x in e['pot_errors']) + '\n')
+        if e.get('cpu_ms'):
+            w('Zeit je Bild (Analyse + Entscheidung): Wandzeit Median %s / 95 %% %s ms; CPU-Zeit Median %s / 95 %% %s ms.\n' % (
+                num(e['time_ms']['median'], 0), num(e['time_ms']['p95'], 0), num(e['cpu_ms']['median'], 0), num(e['cpu_ms']['p95'], 0)))
+        if e.get('pot_by_condition'):
+            w('| Bedingung | Pots unverdeckt | Pot richtig | Enthaltung | akzeptiert | Pot falsch |')
+            w('|---|---|---|---|---|---|')
+            for k, v in e['pot_by_condition'].items():
+                w('| %s | %d | %s | %s | %d | %d |' % (k, v['n_unocc'], pct(v['correct_unocc']), pct(v['abstain_unocc']), v['accepted'], v['wrong']))
+            w('')
         if e.get('by_condition'):
             w('| Bedingung | offene Karten unverdeckt | vollständig richtig | nicht gefunden | Fehlerrate Rang | Fehlerrate Farbe | Rückseiten gefunden | Pot richtig | Pot falsch |')
             w('|---|---|---|---|---|---|---|---|---|')
@@ -760,7 +980,7 @@ def render_md(rep):
                                                                  pct(v['pot_correct_unocc']), v['pot_wrong']))
             w('')
         if e.get('conditions'):
-            w('### Robustheit je Bedingung im Standard-Testsplit (gewähltes Verfahren)\n')
+            w('### Robustheit je Bildbedingung in %s (gewähltes Verfahren)\n' % sp)
             w('| Merkmal | Ausprägung | offene Karten unverdeckt | vollständig richtig | nicht gefunden | Fehlerrate Rang | Fehlerrate Farbe |')
             w('|---|---|---|---|---|---|---|')
             for name, groups in e['conditions'].items():
@@ -771,7 +991,7 @@ def render_md(rep):
         if e.get('confusion'):
             for t in ('rank', 'suit'):
                 cf = e['confusion'][t]
-                w('### Konfusionsmatrix %s (Standard-Testsplit, gewähltes Verfahren)\n' % ('Rang' if t == 'rank' else 'Farbe'))
+                w('### Konfusionsmatrix %s (%s, gewähltes Verfahren)\n' % ('Rang' if t == 'rank' else 'Farbe', sp))
                 w('| Soll \\ Ausgabe | ' + ' | '.join(cf['columns']) + ' |')
                 w('|' + '---|' * (len(cf['columns']) + 1))
                 for lab, row in zip(cf['labels'], cf['matrix']):
@@ -800,10 +1020,14 @@ def render_md(rep):
         res = rep['resources']
         w('## Ressourcen\n')
         if res.get('largest_test_image'):
-            b = res['largest_test_image']
-            w('Größtes Testbild %s (%d×%d): %s ms, Spitzenspeicher (tracemalloc) %s MB. Gesamter Auswertungsprozess: max. RSS %s MB, CPU %s s, Wandzeit %s s. %s\n' % (
-                b['id'], b['size'][0], b['size'][1], num(b['time_ms_traced'], 0), num(b['peak_mb'], 1), num(res['process_max_rss_mb'], 0),
-                num(res['cpu_s'], 0), num(res['wall_s'], 0), res['note']))
+            for key, lab in (('largest_test_image', 'Größtes Bild aus test'), ('largest_test4s_image', 'Größtes Bild aus test4s')):
+                b = res.get(key)
+                if b:
+                    w('%s: %s (%d×%d), %s ms, Spitzenspeicher (tracemalloc) %s MB.\n' % (
+                        lab, b['id'], b['size'][0], b['size'][1], num(b['time_ms_traced'], 0), num(b['peak_mb'], 1)))
+            w('Gesamter Auswertungsprozess: max. RSS %s MB, CPU %s s, Wandzeit %s s; Last am Ende %s bei %s Kernen, nice %s. %s\n' % (
+                num(res['process_max_rss_mb'], 0), num(res['cpu_s'], 0), num(res['wall_s'], 0),
+                ' / '.join(num(v, 2) for v in res.get('loadavg_end', [])), res.get('cpus'), res.get('nice'), res['note']))
         else:
             w('CPU %s s, Wandzeit %s s.\n' % (num(res['cpu_s'], 0), num(res['wall_s'], 0)))
     if rep.get('model'):
