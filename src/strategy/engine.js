@@ -45,7 +45,9 @@ import { BASE } from './opponent-model.js';
 import { relevanceCounts } from '../memory/profile.js';
 import { Range } from '../math/ranges.js';
 
-export const ENGINE_VERSION = 'pai-g-0.3.0';
+// Engine-Kennung: ändert sich bei jeder Verhaltensänderung der Entscheidungen (docs/VERSIONEN.md).
+// pai-g-0.3.0: Stand 0.3.0/0.4.0 (eingefroren für test5). pai-g-0.5.0: H0a – SIR-Rückfall statt Abbruch (L-73); sonst bitgleich.
+export const ENGINE_VERSION = 'pai-g-0.5.0';
 /**
  * Modellmerkmale (0.4.0, Ursachenanalyse und Wiederaufbau): ties – Gleichstände an Quantilschwellen ('exact' 0.3.0 | 'v021'),
  * preRoles – Preflop-Fold-Anteile je Rolle gegen 3-/4-Bets (B-4), relevance – Relevanz-Sicht des Profils nach Pausen (S7)

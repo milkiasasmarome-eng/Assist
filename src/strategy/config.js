@@ -10,7 +10,7 @@
 //    Relevanz-Sicht (S7) und gezielten Mustern (S8) – Regel 1; Re-Raise-Modell, exakte Gleichstände, Rollen, ctx nicht übernommen – Regel 2.
 //  - ML: ensemble-v8 aus 0.2.0 (models/ref-0.2.0, unverändert) – Regel 3 (strategisch nicht unterscheidbar, Prognose besser).
 //  - Rückfall: dieselbe Strategie ohne ML – Regel 4. Kein Kalibrator (Prüfbefund B2, nicht übernommen).
-import { FEATURES_030, FEATURES_021 } from './engine.js';
+import { FEATURES_030, FEATURES_021, ENGINE_VERSION } from './engine.js';
 
 export const FEATURES_040 = Object.freeze({ ...FEATURES_021, relevance: true });
 const ENS8_020 = '34a429ddef5b872333d18cad0ae99ee92d303e5cbbfecbafe347f65d9a80224c';
@@ -25,13 +25,13 @@ export const STANDARD_030 = Object.freeze({
 export const STANDARD = Object.freeze({
   id: 'pai-040', label: 'Standard 0.4.0 (Strategie 0.2.0 mit Relevanz-Sicht und gezielten Mustern, Regel v2, ML ensemble-v8 aus 0.2.0)',
   validated: 'dev03/val04 nach Übernahmeregeln 1–3 (STRATEGIE_WIEDERAUFBAU_0.4.md); Abschlusstest test5 siehe STRATEGIE_BERICHT_0.4.md',
-  mode: 'robust', robustRule: 'v2', ml: true, mlModel: 'ensemble-v8', mlRegistry: 'ref-0.2.0', mlChecksum: ENS8_020, reraise: false, foldCalibration: false, targeted: true,
+  engine: ENGINE_VERSION, mode: 'robust', robustRule: 'v2', ml: true, mlModel: 'ensemble-v8', mlRegistry: 'ref-0.2.0', mlChecksum: ENS8_020, reraise: false, foldCalibration: false, targeted: true,
   features: FEATURES_040, calibrationFile: null,
 });
 export const FALLBACK = Object.freeze({
   id: 'pai-040-noml', label: 'Rückfall 0.4.0 ohne ML (Strategie 0.2.0 mit Relevanz-Sicht und gezielten Mustern, Regel v2)',
   validated: 'val04: +92,3 [45,0; 139,5] BB/100 gegen den Referenz-Bot (Regel 4; Auswahlwert, durch die Auswahl nach oben verzerrt); Abschlusstest test5 siehe STRATEGIE_BERICHT_0.4.md',
-  mode: 'robust', robustRule: 'v2', ml: false, mlModel: null, mlRegistry: null, mlChecksum: null, reraise: false, foldCalibration: false, targeted: true,
+  engine: ENGINE_VERSION, mode: 'robust', robustRule: 'v2', ml: false, mlModel: null, mlRegistry: null, mlChecksum: null, reraise: false, foldCalibration: false, targeted: true,
   features: FEATURES_040, calibrationFile: null,
 });
 /** Konfiguration für die aktuelle Lage: mit funktionsfähigem ML-Modell STANDARD, sonst FALLBACK. */
