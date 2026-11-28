@@ -23,7 +23,7 @@ export function toPaiHand(h, { trainer, recording, index }) {
   const reasons = [];
   if (h.status !== 'vollständig') reasons.push(`Kartenverlauf ${h.status}`);
   for (const [k, label] of REQUIRED) if (o[k] == null || (Array.isArray(o[k]) && !o[k].length)) reasons.push(`fehlt: ${label}`);
-  if (Array.isArray(o.actions) && o.actions.some((a) => a.source !== 'sichtbare Beschriftung' && a.source !== 'Blind')) reasons.push('Aktion ohne sichtbare Grundlage');
+  if (Array.isArray(o.actions) && o.actions.some((a) => !['sichtbare Beschriftung', 'sichtbare Blind-Marke', 'Blind'].includes(a.source))) reasons.push('Aktion ohne sichtbare Grundlage');
   if (Array.isArray(o.seats) && o.seats.some((s) => !s.name || !Number.isInteger(s.stack))) reasons.push('Sitz ohne sicheren Namen oder Stack');
   if (h.completeness && !h.completeness.actions) reasons.push('Aktionsfolge nicht vollständig belegt');
   if (reasons.length) return { ok: false, reasons };

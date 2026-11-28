@@ -351,6 +351,7 @@ export function recognizeFrame(img, L) {
     pot: num(L.regions.pot), stacks: L.regions.seats.map((s) => num(s.stack)),
     names: L.regions.seats.map((s) => (s.name ? recognizeName(img, s.name, L) : null)),
     actions: L.regions.seats.map((s) => (s.action ? recognizeAction(img, s.action, L) : null)),
+    tokens: L.tokenColors ? L.regions.seats.map((s) => (s.token ? recognizeToken(img, s.token, L) : null)) : null,
     button: recognizeButton(img, L),
   };
 }
@@ -364,7 +365,19 @@ export function recognizeAction(img, r, L) {
 }
 
 /** Dealer-Button: Sitz, dessen Button-Bereich der kalibrierten Farbe entspricht (genau einer, sonst null). */
+/** Marke eines Sitzes: nächste kalibrierte Farbe (dealer, sb, bb) innerhalb 45, sonst keine. */
+export function recognizeToken(img, r, L) {
+  const c = meanColor(img, r);
+  let best = null, d = 45;
+  for (const [k, col] of Object.entries(L.tokenColors || {})) { const x = colorDist(c, col); if (x <= d) { d = x; best = k; } }
+  return best;
+}
+
 export function recognizeButton(img, L) {
+  if (L.tokenColors && L.tokenColors.dealer) {
+    const hits = L.regions.seats.map((s, i) => (s.token && recognizeToken(img, s.token, L) === 'dealer' ? i : -1)).filter((i) => i >= 0);
+    return hits.length === 1 ? hits[0] : null;
+  }
   if (!L.buttonColor) return null;
   const hits = L.regions.seats.map((s, i) => (s.button && colorDist(meanColor(img, s.button), L.buttonColor) <= 40 ? i : -1)).filter((i) => i >= 0);
   return hits.length === 1 ? hits[0] : null;
@@ -379,6 +392,8 @@ export function learnAction(img, r, word, type, L) {
 }
 /** Button-Farbe lernen (Bereich, in dem der Dealer-Button gerade sichtbar ist). */
 export function learnButton(img, r, L) { L.buttonColor = meanColor(img, r); }
+/** Markenfarbe lernen: Bereich r zeigt gerade die Marke kind (dealer | sb | bb). */
+export function learnToken(img, r, kind, L) { if (!['dealer', 'sb', 'bb'].includes(kind)) throw new Error(`Unbekannte Marke ${kind}`); (L.tokenColors ||= {})[kind] = meanColor(img, r); }
 // ---- Kalibrierung (aus vom Nutzer beschrifteten Beispielen) -------------------------------------------------------------
 
 const pushT = (L, kind, label, v) => { if (!v) return false; const list = (L.templates[kind][label] ||= []); if (list.length < 40) list.push(v); return true; };

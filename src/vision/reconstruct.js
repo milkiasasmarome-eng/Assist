@@ -21,8 +21,9 @@ function observe(res) {
   const num = (n) => (n == null ? null : n.state === 'erkannt' ? n.value : n.state === 'leer' ? null : undefined);
   // Sichtbare Aktionsbeschriftungen je Sitz (falls das Profil sie liest): nur sicher erkannte Wörter
   const acts = (res.actions || []).map((a) => (a && a.state === 'erkannt' ? a.label : a && a.state === 'leer' ? null : undefined));
+  const tokens = res.tokens ? res.tokens.map((x) => x) : null;
   const names = (res.names || []).map((n) => (n && n.state === 'erkannt' ? n.name : n && n.state === 'leer' ? null : undefined));
-  return { hero: hero && hero.length === 2 ? hero.join('') : hero && hero.length === 0 ? '' : undefined, board, pot: num(res.pot), stacks: res.stacks.map(num), acts, names, button: res.button ?? undefined };
+  return { hero: hero && hero.length === 2 ? hero.join('') : hero && hero.length === 0 ? '' : undefined, board, pot: num(res.pot), stacks: res.stacks.map(num), acts, names, tokens, button: res.button ?? undefined };
 }
 
 /** Feldweise Stabilisierung über `stable` Bilder. */
@@ -122,6 +123,7 @@ export function reconstruct(frames, opts = {}) {
       if (!last || last.type !== a.value || last.street !== street) cur.actions.push({ t: a.since, seat, street, type: a.value, source: 'sichtbare Beschriftung' });
     });
     (ob.names || []).forEach((n, seat) => { const x = st(`name${seat}`, n, t); if (x && x.value) cur.names[seat] = x.value; });
+    if (ob.tokens) ob.tokens.forEach((k, seat) => { const x = st(`tok${seat}`, k, t); if (x && (x.value === 'sb' || x.value === 'bb')) (cur.blindTokens ||= {})[seat] = x.value; });
     if (ob.button !== undefined) { const b = st('button', ob.button, t); if (b && b.value !== null && b.value !== undefined) cur.button = b.value; }
     stacks.forEach((s, seat) => {
       if (!s || s.value === null) return;
@@ -147,17 +149,29 @@ function buildFacts(h, o, lastFinal) {
   const valAt = (seat, t, before) => { const ser = h.series[seat] || []; let v = null; for (const e of ser) { if (before ? e.t < t : e.t <= t + 1) v = e.v; } return v; };
   const actions = [], toBy = {};
   let street = -1;
-  for (const a of [...h.actions].sort((x, y) => x.t - y.t)) {
+  // Blinds aus sichtbaren Marken (PokerTH u. a.): Betrag = Endstack der Vorhand − erster Stack der Hand (nur wenn beides bekannt)
+  const src = [...h.actions];
+  const hasBlindLabels = src.some((a) => a.type === 'sb' || a.type === 'bb');
+  if (!hasBlindLabels && h.blindTokens) {
+    for (const [seat, kind] of Object.entries(h.blindTokens).sort((a, b) => (a[1] === 'sb' ? -1 : 1))) {
+      src.push({ t: h.start - (kind === 'sb' ? 2 : 1), seat: Number(seat), street: 0, type: kind, source: 'sichtbare Blind-Marke' });
+    }
+  }
+  const n = Math.max(2, seats.length ? Math.max(...seats) + 1 : 2);
+  const order = (a) => (a.type === 'sb' ? -2 : a.type === 'bb' ? -1 : ((a.seat - (h.button ?? 0) - (a.street === 0 ? 3 : 1) + 2 * n) % n));
+  for (const a of src.sort((x, y) => x.t - y.t || order(x) - order(y))) {
     if (a.street !== street) { street = a.street; for (const k of Object.keys(toBy)) toBy[k] = 0; }
-    const before = valAt(a.seat, a.t, true), after = valAt(a.seat, a.t, false);
+    const blindTok = a.source === 'sichtbare Blind-Marke';
+    const before = blindTok ? lastFinal[a.seat] ?? null : valAt(a.seat, a.t, true), after = blindTok ? (h.series[a.seat] || [])[0]?.v ?? null : valAt(a.seat, a.t, false);
     if (before == null || after == null) { issues.push(`Betrag unbekannt (Sitz ${a.seat + 1})`); continue; }
     const amount = before - after;
     if (['fold', 'check'].includes(a.type) ? amount !== 0 : amount <= 0) { issues.push(`Betrag passt nicht zur Beschriftung (Sitz ${a.seat + 1}, ${a.type})`); continue; }
     toBy[a.seat] = (toBy[a.seat] || 0) + amount;
-    actions.push({ st: a.street, seat: a.seat, type: a.type, amount, to: toBy[a.seat], allIn: after === 0 && amount > 0, source: 'sichtbare Beschriftung', amountSource: amount ? 'Stack-Differenz' : null });
+    actions.push({ st: a.street, seat: a.seat, type: a.type, amount, to: toBy[a.seat], allIn: after === 0 && amount > 0, source: blindTok ? 'sichtbare Blind-Marke' : 'sichtbare Beschriftung', amountSource: amount ? 'Stack-Differenz' : null });
   }
   const startOf = (seat) => {
     const ser = h.series[seat] || []; const first = h.actions.filter((a) => a.seat === seat).sort((x, y) => x.t - y.t)[0];
+    if (h.blindTokens && h.blindTokens[seat] && lastFinal[seat] != null) return lastFinal[seat]; // Blind schon vor dem ersten Bild gesetzt
     if (ser.length && (!first || ser[0].t < first.t)) return ser[0].v;
     return lastFinal[seat] ?? null;
   };
@@ -173,7 +187,7 @@ function buildFacts(h, o, lastFinal) {
   // Bilanz je Sitz: Start − Einsätze = Stack nach der letzten Aktion
   const balanced = obsSeats.every((s) => s.stack != null && collected[s.seat] != null);
   if (!balanced) issues.push('Start- oder Endstack unbekannt');
-  const complete = issues.length === 0 && actions.length === h.actions.length && !!sb && !!bb && h.button != null && obsSeats.every((s) => s.name);
+  const complete = issues.length === 0 && actions.length === src.length && !!sb && !!bb && h.button != null && obsSeats.every((s) => s.name);
   return {
     observed: {
       hero: h.hero, board: h.board, potPath: h.potPath, method: 'model',
