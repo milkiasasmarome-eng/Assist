@@ -27,3 +27,16 @@ Regeln: Ein Modell ersetzt das aktive nur, wenn es die vorab festgelegten Kriter
 ## Verwendung in Strategie und Coach
 
 Die Strategie-Engine nutzt das aktive Modell nur als Fold-Schätzung mit Unsicherheitsband innerhalb der Robustheitsregel; die Vorhersagen werden mit dem validierten Kalibrator `adaptiveMl` korrigiert (`docs/KALIBRIERUNG_BERICHT_0.3.md`). Ob die ML-Schätzung im Standard 0.3.0 bleibt, entscheidet das präregistrierte Kriterium K8 auf `test3` (`docs/STRATEGIE_VALIDIERUNG_0.3.md`, Ergebnis in `docs/STRATEGIE_BERICHT_0.3.md`).
+
+## Stand 0.4.0: Produktmodell und doppelte Kennungen (Prüfbericht C, M-4)
+
+- **Im Coach verwendet:** `ensemble-v8@0.2` – das Ensemble aus 0.2.0, unverändert im eigenen Register `models/ref-0.2.0/`
+  (Prüfsumme `34a429ddef5b8723…`), ausgewählt über die Konfiguration `STANDARD.mlRegistry`/`mlChecksum` in `src/strategy/config.js`
+  nach Übernahmeregel 3 (`docs/STRATEGIE_WIEDERAUFBAU_0.4.md`), nicht über `promote`.
+- **Aktiv im Hauptregister `models/`:** weiterhin `gbm-v6` (unverändert; Rückkehroption). Der Coach verwendet es nur, wenn die
+  Konfiguration darauf zeigt; sonst gilt es als „kompatibel, aber nicht konfiguriert“ und der Coach entscheidet mit dem Rückfall.
+- **Doppelte Kennungen:** `ensemble-v8` bezeichnet im Register 0.3.0 ein anderes, ohne Gewichte registriertes Modell (nicht bestanden)
+  als in 0.2.0; ebenso unterscheiden sich `gbm-v6` in 0.2.0 (`d9333603…`) und 0.3.0 (`b872908a…`). Eindeutig ist ein Modell nur über
+  Register und Prüfsumme; deshalb prüfen Coach und Messwerkzeug beides (`mlMatches`). In Texten: `ensemble-v8@0.2`, `gbm-v6@0.3`.
+- **Merkmalscode:** Beim Laden prüft das Register Spec-Format, Merkmalszahl, Eingangsgrößen und Baumindizes (`compatibilityIssues`);
+  die Merkmalsreihenfolge sichert der Fingerabdruck in Test V4-C3.

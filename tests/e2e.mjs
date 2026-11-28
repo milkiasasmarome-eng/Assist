@@ -40,11 +40,11 @@ ok('Beispielsituation berechnet', st.status === 'angezeigt', JSON.stringify(st))
 ok('Latenz ≤ 2 s', st.ms < 2000, `${Math.round(st.ms)} ms`);
 // ML-Fold-Schätzung ist seit Lauf R2c Standard (K6): Modell muss im Browser geladen sein
 const mlInfo = await page.evaluate(() => ({ on: window.__pai.settings.useMl, info: window.__pai.mlInfo }));
-// 0.3.0: aktives Modell aus dem Register (Auswahl 0.3.0), nicht fest benannt
-const reg = JSON.parse(readFileSync(join(ROOT, 'models/registry.json')));
-ok('ML-Fold-Schätzung standardmäßig aktiv und geladen', mlInfo.on && (mlInfo.info || '').startsWith(`${reg.active} (active)`), JSON.stringify(mlInfo));
+// 0.4.0: konfiguriertes Modell (STANDARD.mlModel aus STANDARD.mlRegistry), aus den gespeicherten Händen aufgebaut (Prüfbefund C H-1)
+const { STANDARD: STD } = await import(new URL('../src/strategy/config.js', import.meta.url));
+ok('ML-Fold-Schätzung standardmäßig aktiv und geladen (konfiguriertes Modell, aus gespeicherten Händen aufgebaut)', mlInfo.on && (mlInfo.info || '').startsWith(`${STD.mlModel} (active)`) && /gespeicherte Hände eingelesen/.test(mlInfo.info || ''), JSON.stringify(mlInfo));
 const cfg = await page.evaluate(() => { const h = window.__pai.session.history.at(-1); return h.result && h.result.config; });
-ok('Coach nutzt Standardkonfiguration 0.3.0 (Re-Raise-Modell, Kalibrierung)', cfg && cfg.reraise === true && typeof cfg.calibration === 'string', JSON.stringify(cfg));
+ok('Coach nutzt Standardkonfiguration 0.4.0 mit ML (kein Rückfall, kein Re-Raise-Modell, kein Kalibrator)', cfg && cfg.strategy === STD.id && cfg.fallback === false && cfg.mlModel === STD.mlModel && cfg.reraise === false && cfg.calibration === null, JSON.stringify(cfg));
 await page.screenshot({ path: join(SHOTS, '2-coach.png'), fullPage: true });
 // Schnittstelle: zweite Seite derselben Herkunft sendet Ereignisse wie der PokerTrainer
 const fx = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/pt-events.json')));

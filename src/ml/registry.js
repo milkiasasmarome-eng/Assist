@@ -11,7 +11,8 @@
 // createFileStore(dir) (Node, Verzeichnis models/).
 
 import { hashJSON } from './util.js';
-import { modelFromJSON, MODEL_LABELS } from './models/index.js';
+import { modelFromJSON, MODEL_LABELS, compatibilityIssues } from './models/index.js';
+import { D as FEATURES_D } from './features.js';
 
 export const ML_MODULE_VERSION = '0.2.0';
 export const REGISTRY_FORMAT = 'pai.mlregistry/1';
@@ -120,6 +121,9 @@ export class ModelRegistry {
     const sum = await hashJSON(json);
     if (sum !== e.checksum) throw new Error(`Prüfsumme von ${id} weicht ab (beschädigt oder verändert)`);
     if (json.kind !== e.kind) throw new Error(`Modellart von ${id} passt nicht zum Register`);
+    // Prüfbefund C M-1: nicht zum Merkmalscode passende Modelle werden nicht still verwendet (⇒ loadError, Rückfall)
+    const issues = compatibilityIssues(json, FEATURES_D);
+    if (issues.length) throw new Error(`Modell ${id} passt nicht zum Merkmalscode: ${issues.slice(0, 3).join('; ')}`);
     return modelFromJSON(json);
   }
 

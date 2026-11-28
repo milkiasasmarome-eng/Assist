@@ -36,3 +36,24 @@ export function roundTrip(model) {
   for (const k of ['selection', 'fit']) if (model[k] && !m[k]) m[k] = model[k];
   return m;
 }
+
+/**
+ * Prüfbefund C M-1 (0.4.0): Passt ein gespeichertes Modell zum heutigen Merkmalscode? Prüft Spec-Format, Merkmalszahl, die Eingangsgröße
+ * jedes (Teil-)Modells und dass kein Baumknoten auf ein Merkmal außerhalb des Vektors zeigt. Gibt eine Liste von Abweichungen zurück
+ * (leer = kompatibel). Die Reihenfolge der Merkmalsnamen ist nicht im Modell gespeichert; sie sichert Test V4-C1 (Fingerabdruck).
+ */
+export function compatibilityIssues(j, D, format = 'pai.mlspec/1') {
+  const issues = [];
+  const walk = (m, path) => {
+    if (!m || typeof m !== 'object') return;
+    if (m.spec && (m.spec.format !== format || m.spec.features !== D)) issues.push(`${path}: Spec ${m.spec.format}/${m.spec.features} statt ${format}/${D}`);
+    if (m.D !== undefined && m.D !== D) issues.push(`${path}: D=${m.D} statt ${D}`);
+    if (Array.isArray(m.sizes) && m.sizes[0] !== D) issues.push(`${path}: Eingang ${m.sizes[0]} statt ${D}`);
+    if (Array.isArray(m.theta) && m.T && m.theta.length % (D + 1) !== 0 && m.theta.length % D !== 0) issues.push(`${path}: theta passt nicht zu D=${D}`);
+    const trees = [...(m.trees || []), ...((m.rounds || []).flat())];
+    for (const t of trees) if (t && Array.isArray(t.f)) { const mx = Math.max(-1, ...t.f); if (mx >= D) { issues.push(`${path}: Baumknoten auf Merkmal ${mx} ≥ ${D}`); break; } }
+    if (Array.isArray(m.members)) m.members.forEach((x, i) => walk(x, `${path}.members[${i}]`));
+  };
+  walk(j, j && j.id ? j.id : 'Modell');
+  return issues;
+}

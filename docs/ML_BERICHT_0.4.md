@@ -707,10 +707,14 @@ Mutationsprobe) laufen in `npm test`; neu: V4-ML2 für eingefrorene Profile, V4-
 1. **gbm-v6 gegen ensemble-v8@0.2 (nur Prognose):** Im primären Maß, dem Log Loss der ganzen Aktionsverteilung, ist das Ensemble
    aus 0.2.0 auf `testKnown`, `testNew` und `fresh04` nachweisbar, aber klein besser (0,0024–0,0039 nats, etwa 0,4–0,6 % des Log
    Loss; Bootstrap-Bester in 96–99 % der Wiederholungen), auf `testUnseen` nicht unterscheidbar. Für **P(fold)** sind beide auf den
-   unabhängigsten Gruppen `testNew` und `fresh04` in der Trennschärfe nicht unterscheidbar; das Ensemble überschätzt dort die
-   Fold-Rate stärker (+2,1 Prozentpunkte, Intervall über 0) und ist schlechter kalibriert. Das Ensemble hat rund 25-mal so viele
-   Parameter (182.427 gegen 7.157; Datei 2,3 MB gegen 87 KB). Ein Wechsel lässt sich aus der Prognose allein nicht begründen; ob die
-   Unterschiede strategisch zählen, beantwortet Abschnitt 12 (L-57).
+   unabhängigsten Gruppen `testNew` und `fresh04` in der Trennschärfe nicht unterscheidbar. Das Ensemble überschätzt dort die
+   Fold-Rate (+2,1 Prozentpunkte, Intervall über 0), `gbm-v6` um +1,4/+1,7 (Intervall enthält 0); **im gepaarten Vergleich ist der
+   Unterschied der Kalibrierung aber nicht nachweisbar** (ensemble − gbm +0,73 [−0,08; 1,53] bzw. +0,40 [−0,32; 1,13] Prozentpunkte,
+   Prüfbericht C, M-3). Auf `testUnseen` überschätzt dagegen `gbm-v6` signifikant (+0,8 [0,0; 1,5], ECE 0,0179), das Ensemble ist dort
+   besser kalibriert (ECE 0,0054). Die ECE-Referenz „bei perfekter Kalibrierung“ zieht Zeilen unabhängig und ist daher zu eng
+   (Zeilen eines Spielers hängen zusammen); ECE-Aussagen sind nur beschreibend. Kontext- und Familienanalysen sind explorativ
+   (nicht für Mehrfachvergleiche korrigiert). Das Ensemble hat rund 25-mal so viele Parameter (182.427 gegen 7.157; Datei 2,3 MB
+   gegen 87 KB). Die Entscheidung nach Übernahmeregel 3 steht in `docs/STRATEGIE_WIEDERAUFBAU_0.4.md` und Abschnitt 12.
 2. **gbm-v6 gegen einfache Modelle:** Auf bekannten Typen klar besser als alle einfacheren Modelle. Auf neuen Familien verschwindet
    der Vorsprung gegenüber der logistischen Regression und dem Sequenzmodell (Intervalle enthalten 0); gegenüber Bayes-Modell und
    Rückfall bleiben 0,015–0,017 nats. Ausnahme ist die Familie `eq`, für die das Bayes-Modell besser ist.
@@ -779,4 +783,21 @@ Zusammengeführt 2026-11-28T00:54:48.488Z, Node v22.23.5, 2 Kerne (Rechner mit p
 
 ## 12. Strategischer Nutzen
 
-**Wird vom Hauptagenten ergänzt** (Strategie-Simulation; Prognosegüte und Entscheidungsnutzen werden getrennt gemessen, L-57).
+Prognosegüte und Entscheidungsnutzen werden getrennt gemessen (L-57). Strategische Messungen (BB/100, gepaarte Differenz über 12
+Tische × 2.000 Hände):
+
+| Vergleich | dev03 | val04 |
+|---|---|---|
+| 0.2.0 mit `ensemble-v8@0.2` gegen ohne ML (Regel `v2`) | +39,8 [21,0; 58,5] | +19,1 [0,8; 37,4] |
+| `gbm-v6` gegen `ensemble-v8@0.2` (sonst Strategie 0.2.0) | −4,0 [−17,9; 10,0] | −1,4 [−21,1; 18,2] |
+
+ML bringt strategisch nachweisbar Nutzen gegenüber dem Rückfall ohne ML; zwischen den beiden Modellen ist strategisch kein Unterschied
+messbar (kein Nachweis der Gleichwertigkeit). Nach Übernahmeregel 3 entscheidet dann die Prognosegüte: Im primären Maß ist
+`ensemble-v8@0.2` auf den unabhängigen Gruppen nachweisbar besser, bei P(fold) nicht unterscheidbar; gewählt ist `ensemble-v8@0.2`
+(Auslegung und Abweichungen siehe `STRATEGIE_WIEDERAUFBAU_0.4.md`).
+
+**Prognose und strategische Nutzung messen verschiedene Größen (Prüfbericht C):** In der Strategie-Simulation ist die vorhergesagte
+Wahrscheinlichkeit, dass alle Gegner folden, bei beiden Modellen rund 10 Prozentpunkte zu hoch (val04: `gbm-v6` 0,405 gegen beobachtet
+0,296, `ensemble-v8@0.2` 0,403 gegen 0,300), während die Fold-Schätzung je Gegner im ML-Bericht nur um 1–2 Prozentpunkte abweicht.
+Ursachen (offen): Abhängigkeit der Gegnerentscheidungen innerhalb einer Hand, Auswahl der Situationen, in denen die Engine setzt
+(Selektionseffekt), und die Skalierung auf andere Einsatzgrößen in der Engine.

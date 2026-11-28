@@ -126,6 +126,20 @@ function scheduleSave() {
   saveTimer = setTimeout(async () => { try { await S.mem.b.setMeta('coachSnapshot', S.session.snapshot()); } catch (e) { note(`Speichern der Coach-Daten: ${e.message}`); } }, 1500);
 }
 
+/** ML-Brücke im Worker aus allen gespeicherten Händen aufbauen (Prüfbefund C H-1); erst danach gilt ML als bereit. */
+async function primeMl() {
+  if (!S.settings.useMl) return;
+  try {
+    const hands = (await S.mem.exportBackup()).payload.hands.map((x) => x.hand);
+    const r = await call('ml', { on: true, hands, selfKey: SELF_KEY });
+    S.mlInfo = r.ml;
+  } catch (e) { note(`ML-Vorbereitung: ${e.message}`); }
+}
+/** Nach Löschen, Wiederherstellen oder Stapelimport: ML-Profile verwerfen und aus dem Gedächtnis neu aufbauen (abgeleitete Daten). */
+async function reprimeMl() { if (!S.settings.useMl) return; try { await call('ml', { on: false }); } catch { /* Worker neu */ } await primeMl(); }
+/** Nur tatsächlich übernommene Hände an die ML-Brücke (keine abgelehnten oder konfliktbehafteten; Dubletten zählt sie nicht doppelt). */
+const acceptedHands = (hands, r) => { const bad = new Set([...r.rejected, ...r.conflicts].map((x) => x && x.id)); return hands.filter((h) => !bad.has(h.id)); };
+
 async function onHand(record) {
   let h;
   try { h = bridgeHandToPai(record); } catch (e) { note(`Hand abgelehnt: ${e.message}`); return; }
@@ -133,7 +147,7 @@ async function onHand(record) {
   if (r.rejected.length) note(`Hand abgelehnt: ${r.rejected[0].error}`);
   if (r.conflicts.length) note(`Hand ${h.id}: Konflikt mit gespeicherter Fassung (nicht übernommen)`);
   S.playersCache = null;
-  if (S.settings.useMl) call('observe', { hands: [h], selfKey: SELF_KEY }).catch(() => {});
+  if (S.settings.useMl && r.added) call('observe', { hands: [h], selfKey: SELF_KEY }).catch(() => {});
 }
 // Hinweis: der Zwischenspeicher der gezielten Muster ist an die Handzahl des Profils gebunden (wird so automatisch erneuert).
 
@@ -401,7 +415,7 @@ async function onAction(el) {
     else if (act === 'mem-select') { S.memSel = el.dataset.key; render(); }
     else if (act === 'mem-delete') {
       if (!confirm(`Spieler ${el.dataset.key} löschen? Profil und Hypothesen werden entfernt, in den Rohdaten wird er pseudonymisiert. Das lässt sich nicht rückgängig machen.`)) return;
-      const r = await S.mem.deletePlayer(el.dataset.key); S.playersCache = null; S.targetCache.clear(); S.trendCache.clear(); note(`Spieler gelöscht (${r.hands} Hände pseudonymisiert)${r.warning ? ` – ${r.warning}` : ''}`); S.memSel = null; render();
+      const r = await S.mem.deletePlayer(el.dataset.key); S.playersCache = null; S.targetCache.clear(); S.trendCache.clear(); note(`Spieler gelöscht (${r.hands} Hände pseudonymisiert)${r.warning ? ` – ${r.warning}` : ''}`); S.memSel = null; await reprimeMl(); render();
     } else if (act === 'export-premig') { download(`pai-sicherung-vor-migration-${new Date().toISOString().slice(0, 10)}.json`, S.preMigrationBackup); note('Sicherung vor der Umstellung heruntergeladen'); }
     else if (act === 'export') { download(`pai-sicherung-${new Date().toISOString().slice(0, 10)}.json`, await S.mem.exportBackup()); note('Sicherung erstellt'); }
     else if (act === 'verify') { const r = await S.mem.verify(); $('verifyOut').textContent = r.ok ? `In Ordnung: ${r.hands} Hände, Profile und Index stimmen mit den Rohdaten überein.` : `Abweichungen: ${JSON.stringify({ hash: r.hashErrors.length, ungültig: r.invalid.length, profile: r.profileMismatches.length, fehlend: r.missingProfiles.length, index: r.indexErrors.length, population: r.populationMismatch })}`; }
@@ -433,8 +447,8 @@ async function onFile(el) {
       const r = await S.mem.ingest(hands);
       S.playersCache = null;
       note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), ${r.rejected.length + errors.length} abgelehnt${meta.trainingSkipped ? `, ${meta.trainingSkipped} Trainingshände nicht übernommen` : ''}`);
-      if (S.settings.useMl) call('observe', { hands, selfKey: SELF_KEY }).catch(() => {});
-    } else if (act === 'import-pai') { const r = await S.mem.importBackup(f.json); note(`PAI-Sicherung wiederhergestellt: ${r.hands} Hände`); }
+      if (S.settings.useMl && r.added) call('observe', { hands: acceptedHands(hands, r), selfKey: SELF_KEY }).catch(() => {});
+    } else if (act === 'import-pai') { const r = await S.mem.importBackup(f.json); note(`PAI-Sicherung wiederhergestellt: ${r.hands} Hände`); await reprimeMl(); }
     else if (act === 'replay-file') {
       const { hands } = fromPokerTrainerBackup(f.json, { file: f.name });
       S.replay = { running: true, progress: 0 }; render();
@@ -456,6 +470,7 @@ async function onImportJsonl(el) {
     const msg = `${dry ? 'Prüflauf' : 'Import'} ${pseud ? '(pseudonymisiert)' : file.name}: ${r.lines} Zeilen, ${r.valid} gültig, ${r.invalid} abgelehnt` +
       (dry ? `, davon bereits gespeichert ${r.alreadyStored}` : `, ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte`) + ` · Prüfsumme ${r.fileSha256.slice(0, 12)}`;
     note(msg);
+    if (!dry && r.added) await reprimeMl();
     if (out) out.innerHTML = `${esc(msg)}${r.warnings.length ? `<br>Hinweise: ${esc(r.warnings.join('; '))}` : ''}${r.errors.length ? `<br>Abgelehnt (erste ${Math.min(5, r.errors.length)}): ${esc(r.errors.slice(0, 5).map((e) => `${e.line ? `Zeile ${e.line}` : e.id}: ${e.error}`).join(' · '))}` : ''}`;
   } catch (e) { note(`Fehler: ${e.message}`); if (out) out.textContent = `Fehler: ${e.message}`; }
 }
@@ -464,7 +479,7 @@ function onSetting(el) {
   const k = el.dataset.setting;
   S.settings[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
   saveSettings();
-  if (k === 'useMl') call('ml', { on: S.settings.useMl }).then((r) => { S.mlInfo = r.ml; render(); }).catch((e) => note(e.message));
+  if (k === 'useMl') (S.settings.useMl ? primeMl() : call('ml', { on: false }).then((r) => { S.mlInfo = r.ml; })).then(() => render()).catch((e) => note(e.message));
   if (k === 'speech' && !S.settings.speech) cancelSpeech();
 }
 
@@ -472,6 +487,7 @@ async function main() {
   $('ver').textContent = `${VERSION}`;
   startWorker();
   await openMemory();
+  primeMl().then(() => render()).catch(() => {});
   initSession();
   try { S.session.restore(await S.mem.b.getMeta('coachSnapshot')); } catch { /* ohne frühere Daten */ }
   listen();

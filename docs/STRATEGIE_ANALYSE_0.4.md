@@ -40,7 +40,7 @@ Bonferroni (9 Vergleiche, je 99,4-%-Intervall) eindeutig; der Befund zu exakten 
 0.2.1. Zwei zusätzliche Läufe trennen beides: Entfernt man im vollständigen 0.3.0 (exakte Gleichstände) nur das Re-Raise-Modell, steigt
 das Ergebnis um **+31,8 [6,9; 56,6]** BB/100 (`p-v030-ohne-rr` gegen `j-v030-full`); 0.3.0 ohne Re-Raise-Modell ist von 0.2.0 nicht
 unterscheidbar (−15,0 [−42,0; 12,0]). Das Re-Raise-Modell schadet also auch zusammen mit exakten Gleichständen. Re-Raise-Modell und
-exakte Gleichstände zusammen zur 0.2.0-Basis (`q-rr-ties`): ERGEBNIS_Q_RR_TIES.
+exakte Gleichstände zusammen zur 0.2.0-Basis (`q-rr-ties`): **−63,9 [−85,4; −42,4]** – schlechter als jede Komponente allein (Re-Raise-Modell −53,2, exakte Gleichstände −25,9), aber weniger als die Summe; die beiden Schäden überlappen teilweise, verstärken sich aber nicht.
 
 Der Rückschritt wiederholt sich auf der neuen Validierungsgruppe `val04`: Standard 0.3.0 gegen 0.2.0 −36,8 [−73,4; −0,3].
 

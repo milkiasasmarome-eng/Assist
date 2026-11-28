@@ -5,9 +5,12 @@ import { decisionEventsFromHand } from '../src/coach/replay.js';
 import { gradeDecision } from '../src/coach/session.js';
 import { configFor } from '../src/strategy/config.js';
 
-let ml = null, mlState = 'aus';
+// Prüfbefund C H-1 (0.4.0): Die ML-Profile müssen aus ALLEN gespeicherten Händen aufgebaut sein (wie in der Messung, wo ML-Profil und
+// Gedächtnis gemeinsam wachsen). Bis die Oberfläche die gespeicherten Hände übergeben hat (cmd 'ml' mit hands), gilt ML als nicht bereit
+// und der Coach entscheidet mit dem validierten Rückfall ohne ML.
+let ml = null, mlState = 'aus', primed = false;
 async function ensureMl(on) {
-  if (!on) { ml = null; mlState = 'aus'; return; }
+  if (!on) { ml = null; mlState = 'aus'; primed = false; return; }
   if (ml) return;
   try {
     const { createMlFold } = await import('../src/strategy/ml-bridge.js');
@@ -24,8 +27,8 @@ self.onmessage = async (e) => {
     if (m.cmd === 'decide') {
       await ensureMl(!!m.useMl);
       const t0 = performance.now();
-      const out = computeDecision(m.event, { profiles: m.profiles, hypotheses: m.hypotheses || null, mode: m.mode, samples: m.samples, ml, extraTo: m.extraTo });
-      self.postMessage({ id: m.id, ok: true, out, workerMs: performance.now() - t0, ml: mlState });
+      const out = computeDecision(m.event, { profiles: m.profiles, hypotheses: m.hypotheses || null, mode: m.mode, samples: m.samples, ml: primed ? ml : null, extraTo: m.extraTo });
+      self.postMessage({ id: m.id, ok: true, out, workerMs: performance.now() - t0, ml: ml && !primed ? `${mlState} – wird vorbereitet (Rückfall ohne ML)` : mlState });
     } else if (m.cmd === 'replay') {
       // Nachanalyse gespeicherter Hände (Batch), Fortschritt je Hand
       const rows = [];
@@ -43,11 +46,13 @@ self.onmessage = async (e) => {
       }
       self.postMessage({ id: m.id, ok: true, rows });
     } else if (m.cmd === 'observe') {
-      if (ml) for (const h of m.hands) ml.observe(h, m.selfKey || null);
+      // Hand-IDs zählen nur einmal (Prüfbefund C M-2); vor dem Aufbau aus den gespeicherten Händen nichts übernehmen
+      if (ml && primed) ml.observeMany(m.hands, m.selfKey || null);
       self.postMessage({ id: m.id, ok: true });
     } else if (m.cmd === 'ml') {
       await ensureMl(!!m.on);
-      self.postMessage({ id: m.id, ok: true, ml: mlState });
+      if (ml && Array.isArray(m.hands) && !primed) { const n = ml.observeMany(m.hands, m.selfKey || null); primed = true; mlState = `${ml.version} (${ml.source}), ${n} gespeicherte Hände eingelesen`; }
+      self.postMessage({ id: m.id, ok: true, ml: primed || !ml ? mlState : `${mlState} – wird vorbereitet` });
     }
   } catch (err) {
     self.postMessage({ id: m.id, ok: false, error: String(err && err.message || err) });

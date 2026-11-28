@@ -30,7 +30,7 @@ export const STANDARD = Object.freeze({
 });
 export const FALLBACK = Object.freeze({
   id: 'pai-040-noml', label: 'Rückfall 0.4.0 ohne ML (Strategie 0.2.0 mit Relevanz-Sicht und gezielten Mustern, Regel v2)',
-  validated: 'val04: +92,3 [45,0; 139,5] BB/100 gegen den Referenz-Bot (Regel 4); Abschlusstest test5 siehe STRATEGIE_BERICHT_0.4.md',
+  validated: 'val04: +92,3 [45,0; 139,5] BB/100 gegen den Referenz-Bot (Regel 4; Auswahlwert, durch die Auswahl nach oben verzerrt); Abschlusstest test5 siehe STRATEGIE_BERICHT_0.4.md',
   mode: 'robust', robustRule: 'v2', ml: false, mlModel: null, mlRegistry: null, mlChecksum: null, reraise: false, foldCalibration: false, targeted: true,
   features: FEATURES_040, calibrationFile: null,
 });

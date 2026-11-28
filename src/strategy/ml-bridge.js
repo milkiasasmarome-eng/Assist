@@ -90,6 +90,7 @@ export async function createMlFold({ registryDir = null, store = null, predictor
   // Prüfsumme des tatsächlich geladenen Modells (0.4.0): die Konfiguration nennt Version UND Prüfsumme, damit eine gleichnamige
   // Version aus einem anderen Register nicht als konfiguriertes Modell gilt
   const checksum = reg && reg.activeModel && reg.activeEntry() ? reg.activeEntry().checksum || null : null;
+  const seen = new Set();
   return {
     version: pred.version, source: pred.source, method: 'model', loadError, reason: pred.reason, checksum,
     /** P(fold) des Gegners v gegen den Einsatz auf to (Standardgrößen-Rate, Skalierung übernimmt die Engine). */
@@ -102,15 +103,28 @@ export async function createMlFold({ registryDir = null, store = null, predictor
       if (pred.stats && pred.stats.errors > e0) { runtimeErrors++; return null; }
       return Number.isFinite(r.fold) ? r.fold : null;
     },
-    /** Abgeschlossene Hand (öffentliche Sicht) in die ML-Profile übernehmen. */
+    /**
+     * Abgeschlossene Hand (öffentliche Sicht) in die ML-Profile übernehmen. Prüfbefund C M-2 (0.4.0): jede Hand-ID zählt nur einmal
+     * (erneuter Import, Dubletten); Hände müssen chronologisch kommen – für Stapel observeMany (sortiert nach Zeit).
+     * @returns {boolean} übernommen?
+     */
     observe(hand, selfKey = null) {
+      if (hand && hand.id != null) { if (seen.has(hand.id)) return false; seen.add(hand.id); }
       for (const o of extractHand(publicView(hand)).values()) {
         if (o.key === selfKey) continue;
         let p = profiles.get(o.key);
         if (!p) profiles.set(o.key, (p = newMLProfile()));
         updateMLProfile(p, o);
       }
+      return true;
     },
+    /** Mehrere Hände in zeitlicher Reihenfolge übernehmen (stabile Sortierung nach ts; ohne ts in gegebener Reihenfolge). */
+    observeMany(hands, selfKey = null) {
+      const list = hands.map((h, i) => [h, i]).sort((a, b) => ((a[0].ts ?? 0) - (b[0].ts ?? 0)) || a[1] - b[1]);
+      let n = 0; for (const [h] of list) if (this.observe(h, selfKey)) n++;
+      return n;
+    },
+    get observedHands() { return seen.size; },
     profiles,
     get runtimeErrors() { return runtimeErrors; },
   };

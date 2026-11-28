@@ -54,7 +54,25 @@ das exakt erfüllt. Ihre strategische Wirkung bei Auslösung ist durch diese Lä
 Strategisch auf `val04`: `gbm-v6` − `ensemble-v8` −1,4 [−21,1; 18,2] (`g-gbm` gegen `v021-ens8`), auf `dev03` −4,0 [−17,9; 10,0]:
 nicht unterscheidbar. Damit entscheidet die Prognosegüte auf unabhängigen Daten (ML-Bericht 0.4.0):
 
-ML_ENTSCHEIDUNG
+| Maß (ML-Bericht 0.4.0, Bootstrap über Spieler) | `testNew` | `fresh04` | Ergebnis |
+|---|---|---|---|
+| **Log Loss der ganzen Aktionsverteilung** (primäres Maß der ML-Annahmekriterien `src/ml/criteria.js` seit 0.3.0, vor jedem Ergebnis festgelegt) | ensemble − gbm −0,0029 [−0,0049; −0,0009] | −0,0039 [−0,0072; −0,0008] | **ensemble-v8@0.2 nachweisbar besser** (Holm über 4 Gruppen: beide bestätigt; `testKnown` −0,0024 [−0,0047; −0,0002], `testUnseen` nicht unterscheidbar) |
+| Log Loss von P(fold) (die Größe, die die Engine verwendet) | −0,0023 [−0,0051; 0,0005] | −0,0029 [−0,0066; 0,0005] | nicht unterscheidbar |
+| Kalibrierung P(fold), gepaarte Abweichung ensemble − gbm (Prüfbericht C) | +0,73 [−0,08; 1,53] pp | +0,40 [−0,32; 1,13] pp | nicht unterscheidbar |
+
+**Entscheidung: ensemble-v8@0.2** (unverändert aus `models/ref-0.2.0`, Prüfsumme `34a429dd…`; `gbm-v6` bleibt aktiv im Register
+`models/` und ist die Rückkehroption).
+
+**Auslegung, ausdrücklich gekennzeichnet (Prüfbericht C, H-2):** Regel 3 nennt kein Prognosemaß. Verwendet wird das primäre Maß der
+bestehenden ML-Annahmekriterien (Log Loss gesamt), weil es vor allen Ergebnissen festgelegt war; als „unabhängig“ gelten nur
+`testNew` (für keine der beiden Auswahlen verwendet) und `fresh04` (neu), weil `testKnown`/`testUnseen` in 0.3.0 der Annahme von
+`gbm-v6` dienten. Mit P(fold) als Maß wären beide nicht unterscheidbar und nach der Einfachheitsregel `gbm-v6` gewählt worden – das wäre
+eine nachträgliche Wahl des Maßes gewesen. Die Entscheidung fiel nach Vorliegen des ML-Berichts; die Wahl des Maßes ist damit nicht
+vorab registriert. Abweichungen von den Kriterien des Moduls F: Die Praxisschwelle von 0.3.0 (−0,003 auf `testKnown`) erreicht das
+Ensemble nicht (−0,0024), `testShift` wurde in 0.4.0 nicht ausgewertet, und der Wechsel erfolgt über die Konfiguration
+(`STANDARD.mlRegistry`) statt über `promote` im Register; beides ist im Projektstand als offene Abweichung festgehalten. Folge für den
+Abschlusstest: `pai-040` und `pai-020` verwenden dasselbe Modell; `test5` bestätigt die ML-Wahl daher nicht, nur indirekt über H3
+(`pai-040` gegen `pai-030` mit `gbm-v6`).
 
 ### Regel 4 – Rückfall ohne ML
 
