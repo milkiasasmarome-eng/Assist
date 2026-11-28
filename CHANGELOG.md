@@ -18,8 +18,8 @@
 - **System C** (`docs/SYSTEM_C_SPEZIFIKATION.md`): versioniertes Austauschformat, exakt prüfbare Fälle, Prototyp in Modul J.
 - **Statistik:** neue Testgruppe `test5` (getrennt erzeugt), präregistrierter Abschlusstest mit Nichtunterlegenheit gegenüber 0.2.0
   (`docs/STRATEGIE_VALIDIERUNG_0.4.md`), Tischblöcke, Auswertungswerkzeug mit Grenzfallprüfungen.
-- **Prüfungen:** Prüfberichte A–E, Regressionstests V4-A*, V4-B*, V4-C*; Lernprotokoll L-58 bis L-67.
-- Ergebnis des Abschlusstests: siehe `docs/STRATEGIE_BERICHT_0.4.md`.
+- **Prüfungen:** Prüfberichte A–E, Regressionstests V4-A*, V4-B*, V4-C*; Lernprotokoll L-58 bis L-72.
+- **Abschlusstest `test5`:** H1 (Nichtunterlegenheit, entartet: Hand für Hand identisch mit 0.2.0), H1L und H2 (Rückfall +49,4 gegen Referenz-Bot) belegt; **H0a nicht bestanden** (2 ungültige Entscheidungen, auch in 0.2.0) ⇒ keine Freigabeempfehlung (`docs/STRATEGIE_BERICHT_0.4.md`). Qualität ≈ 8,3/10.
 
 ## 0.3.0 – 27.11.2026 (Entwicklungsfassung, nicht freigegeben; Zweig `entwicklung/0.3.0`)
 

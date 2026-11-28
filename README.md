@@ -4,20 +4,20 @@ Analyse- und Forschungssystem für No-Limit Hold'em in **eigenen Trainings- und 
 
 > Grundsatz: keine Hilfe für fremde Pokerplattformen, keine Live-Bildschirmauslesung fremder Clients, keine Echtzeit-Empfehlungen außerhalb der eigenen Trainingsumgebung. Details: [AGENTS.md](AGENTS.md).
 
-## Stand (Version 0.3.0, Entwicklungsfassung – nicht freigegeben)
+## Stand (Version 0.4.0, Entwicklungsfassung – nicht freigegeben)
 
 | Modul | Status |
 |---|---|
-| A Trainingsdaten, Import, Simulator | ✅ Import historischer Daten mit Berechtigung, Prüfung je Zeile, Pseudonymisierung, Dubletten, Herkunftsprotokoll; neue Gegnerfamilien |
-| B Computer Vision Research (offline) | 🟡 19/21 Kriterien (Pot-Lesequote und Pot-Lesen in fremden Schriften nicht bestanden), nicht an den Coach gekoppelt |
-| C Mathematical Intelligence | ✅ gegen eval7, phevaluator, treys, scipy geprüft; neue Statistik (t-Intervalle, E-Werte) gegen scipy |
-| D Gegnergedächtnis, I Datenbank | ✅ Langzeitgedächtnis und Relevanz nach Pausen; SQLite-Layout 2 (1 Mio. Hände: 682 MB statt 3,1 GB); Szenarien 13/13 |
-| E Mustererkennung | ✅ gezielte Muster (seltene Premium-Limps) mit E-Werten und unabhängiger Bestätigung |
-| F Machine Learning | ✅ gegen nie verwendete Gegnergruppen validiert; neuronales Netz ohne Vorteil; aktiv `gbm-v6`, im Coach Standard |
-| G Strategie | 🟡 Engine `pai-g-0.3.0` (Re-Raise-Modell, Fold-Kalibrierung, Regel `ctx`; vereinfachtes Modell, keine GTO-Lösung); Standard `pai-ctx-ml` besser als Referenz-Bot und 0.1.0, aber auf zwei unberührten Pools **schwächer als 0.2.0** (−21 bzw. −26 BB/100): [Bericht](docs/STRATEGIE_BERICHT_0.3.md) |
-| H Coach, Oberfläche, Sprache | ✅ erweiterte Oberfläche (Relevanz, Verlauf, Muster, Modellvergleich, Diagnose, Import); Hör- und Screenreader-Test offen |
-| J Benchmark-Format | ✅ reproduzierbarer Offline-Referenzdatensatz `pai-referenz-v1` für System C |
-| K Qualitätssicherung | ✅ Präregistrierungen, Prüfrunde mit drei unabhängigen Agenten, CI auf GitHub |
+| A Trainingsdaten, Import, Simulator | ✅ Import mit Berechtigung, Pseudonymisierung (nur bekannte Felder), Dubletten, Herkunft; neue Testgruppe `test5` |
+| B Computer Vision Research (offline) | ✅ 37/37 Kriterien auf neuen, vorab festgelegten Splits (Pot richtig 0,977, 0 falsch akzeptierte Pots); fremde Schriften überwiegend Enthaltung; nicht an den Coach gekoppelt |
+| C Mathematical Intelligence | ✅ gegen eval7, phevaluator, treys, scipy geprüft; Statistik der Abschlusstests (Nichtunterlegenheit, Holm, Trennschärfe) |
+| D Gegnergedächtnis, I Datenbank | ✅ Speicherformat 3, 9 Korrekturen, Abbruchversuche 33/33, Szenarien 13/13; 1 Mio. Hände mit Format 3 offen |
+| E Mustererkennung | ✅ Teststärkestudie 350 Läufe (P1–P7 bestanden); veraltete Schlussfolgerung nach Musterende offen |
+| F Machine Learning | ✅ Vergleich auf unberührter Gruppe; im Coach `ensemble-v8@0.2` (Register `models/ref-0.2.0`, Prüfsumme), ML-Profile aus gespeicherten Händen |
+| G Strategie | 🟡 `pai-040` = Strategie 0.2.0 + Relevanz-Sicht + gezielte Muster; auf `test5` **Hand für Hand identisch mit 0.2.0** (Nichtunterlegenheit belegt), +22,8 gegenüber 0.3.0; validierter Rückfall ohne ML +49,4 gegen Referenz-Bot; **H0a nicht bestanden** (2 ungültige Entscheidungen in 295.659, auch in 0.2.0): [Bericht](docs/STRATEGIE_BERICHT_0.4.md) |
+| H Coach, Oberfläche, Sprache | ✅ zeigt die tatsächlich verwendete Konfiguration; E2E 60/60, axe ohne Verstoß; Hör- und Screenreader-Test offen |
+| J Benchmark-Format, System C | ✅ Referenzdatensatz `pai-referenz-v1` reproduzierbar; [Spezifikation System C](docs/SYSTEM_C_SPEZIFIKATION.md) mit Prototyp |
+| K Qualitätssicherung | ✅ fünf unabhängige Prüfungen, Regressionstests, Präregistrierung, CI auf GitHub |
 
 Ehrliche Gesamtbewertung: [docs/QUALITAET.md](docs/QUALITAET.md). Alle Zahlen: [docs/TESTPROTOKOLL.md](docs/TESTPROTOKOLL.md). Bedienung: [docs/ANLEITUNG.md](docs/ANLEITUNG.md). Kurz erklärt: [docs/EINFACH_ERKLAERT.md](docs/EINFACH_ERKLAERT.md).
 
@@ -26,7 +26,7 @@ Ehrliche Gesamtbewertung: [docs/QUALITAET.md](docs/QUALITAET.md). Alle Zahlen: [
 Voraussetzung: Node.js 22. Keine Laufzeitabhängigkeiten.
 
 ```bash
-npm ci                    # nur Testwerkzeuge (fake-indexeddb, playwright-core)
+npm ci                    # nur Testwerkzeuge (fake-indexeddb, playwright-core, axe-core)
 npm test                  # Unit- und Integrationstests
 npm run test:e2e          # Oberflächentest in Chrome headless
 python3 -m http.server 8000   # App: http://localhost:8000/app/

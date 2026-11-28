@@ -1,6 +1,6 @@
 # Architektur
 
-Stand: Version 0.3.0 (Entwicklungsfassung, 27.11.2026). Beschrieben ist der **tatsächlich implementierte** Aufbau; geplante Teile sind als solche markiert.
+Stand: Version 0.4.0 (Entwicklungsfassung, 28.11.2026; 88 Quelldateien, Abhängigkeitsmatrix ohne Zyklen: `node tools/deps.js`). Beschrieben ist der **tatsächlich implementierte** Aufbau; geplante Teile sind als solche markiert.
 
 ## 1. Überblick
 
@@ -67,12 +67,12 @@ Grün = implementiert und getestet, gelb = implementiert, Kriterien nicht vollst
 | Modul | Aufgabe | Status | Dateien | Doku |
 |---|---|---|---|---|
 | A Trainingsdaten und Import | pai.hand/1, Regel-Engine, Prüfung, Adapter, JSON Lines, Pseudonymisierung, Simulator | implementiert | `src/data/*`, `src/sim/*` | [A](module/A_Trainingsdaten.md) |
-| B Computer Vision Research | Offline-Forschung auf synthetischen Renderings der eigenen Oberfläche | implementiert, 19/21 Kriterien (0.3.0), nicht freigegeben | `vision/*` | [B](module/B_Computer_Vision_Research.md) |
+| B Computer Vision Research | Offline-Forschung auf synthetischen Renderings der eigenen Oberfläche | implementiert, 37/37 Kriterien (0.4.0), nicht freigegeben | `vision/*` | [B](module/B_Computer_Vision_Research.md) |
 | C Mathematical Intelligence | Handbewertung, Kombinatorik, Ranges, Equity, Odds, Statistik | implementiert | `src/math/*` | [C](module/C_Mathematical_Intelligence.md) |
 | D Persistent Opponent Memory | Profile, Kennzahlen, zeitliche Sichten, Relevanz nach Pausen, Import historischer Daten | implementiert | `src/memory/*` | [D+I](module/D_I_Gegnergedaechtnis_Datenbank.md) |
 | E Pattern Recognition | Mustersuche, Hypothesen, Wechselerkennung, gezielte Muster (E-Werte) | implementiert | `src/patterns/*` | [E](module/E_Pattern_Recognition.md) |
 | F Machine Learning | Modellvergleich, Kalibrierung, Register mit Rücksetzung | implementiert | `src/ml/*`, `tools/ml/*`, `models/` | [F](module/F_Machine_Learning.md), [Register](MODELLREGISTER.md) |
-| G Strategic Intelligence | Strategie-Engine `pai-g-0.3.0` (Re-Raise-Modell, Kalibrierung, Regeln v2/ctx) | implementiert (vereinfachtes Modell) | `src/strategy/*` | [G](module/G_Strategic_Intelligence.md) |
+| G Strategic Intelligence | schaltbare Strategie-Engine `pai-g-0.3.0` (Merkmale `ties`/`preRoles`/`relevance`, Re-Raise-Modell, Kalibrierung, Regeln v2/ctx); Standard 0.4.0 `pai-040` und Rückfall `pai-040-noml` in `src/strategy/config.js` | implementiert (vereinfachtes Modell) | `src/strategy/*` | [G](module/G_Strategic_Intelligence.md) |
 | H Training Coach | Schnittstelle, Coach-Sitzung, App, Sprache | implementiert | `src/coach/*`, `app/` | [H](module/H_Coach.md) |
 | I Database Management | Speicher, Sperren, Sicherung, Migration, Integrität, Löschung | implementiert | `src/memory/backends/*`, `memory.js`, `migrate.js` | [D+I](module/D_I_Gegnergedaechtnis_Datenbank.md) |
 | J Benchmark Interface | pai.benchmark/1 und /2 | implementiert | `src/benchmark/*` | [J](module/J_Benchmark.md) |
