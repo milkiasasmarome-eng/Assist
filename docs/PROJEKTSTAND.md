@@ -166,3 +166,36 @@ Desktop-Anwendung; 1 Mio. Hände nach der Änderung ohne Heap-Grenze.
 
 **Nächster konkreter Schritt:** test6 auswerten (Plan KALIBRIERUNG_0.5.md); neue PokerTH-Bewertungsaufnahme mit Zuschauermodus nach vorab
 festgelegten Regeln; Aktionsbeschriftungen kalibrierbar machen (AW-12); Windows-FAT durch den Nutzer.
+
+---
+
+## Nachtrag 28.11.2026 (4) – Fortsetzungsauftrag „Vervollständigung der Kernfunktionen“
+
+**Erledigt (aus ausgeführten Tests):**
+- **test6 gesichert:** Container-Neustart beendete den Lauf (L-83). Eingefrorener Stand 36436c5, Plan, Pools, Seeds, Modell-Prüfsummen und
+  fertige Blöcke blind (ohne Ansicht) mit SHA-256 im Zweig (`tools/test6/MANIFEST.json`, `secure.sh`); fortsetzbarer Läufer
+  `tools/test6/run.sh` (Wiederaufnahme mit Abbruch mitten im Block: 12/12 inhaltsgleich). Es gibt keine val05; die Kalibrierung ist seit
+  Stufe 2 unverändert, Plan unverändert. Stand: 61/120 Blöcke. Standard bleibt `pai-040`.
+- **Musterende (Modul 03/04):** e-CUSUM-Überwachung, Kriterien vor der Messung (`MUSTERENDE_KRITERIEN_0.5.md`), alle bestanden: Fehlalarm
+  0,12 % (Schranke 2,5 %), T9-Wiederholung 15/16 statt 0/16 „verändert“, Verzögerung 33 statt 121–510 Fälle. Ende-Erkennung Standard;
+  Beginn-Option (15/16 statt 0/16) bleibt optional bis zu einer Strategieprüfung. Eine fehlerhafte erste Fassung (2α/K) fiel vor der
+  Messung im Unit-Test auf (L-84).
+- **Modul 06/07:** Aktionswörter, Marken (Dealer/SB/BB) und eigener Platz im Assistenten kalibrierbar (16/16); Tatsachen getrennt von
+  Ableitungen, Beträge nur als Stack-Differenz an sichtbarer Beschriftung; Wortvorlagen bei sich berührenden Buchstaben; Rekonstruktion
+  verschärft (unsicher ≠ leer, Straße unbekannt bei unsicherem Board, Handende vor dem River nur mit sichtbaren Folds und ≥ 2 Sitzen,
+  Handtrennung über den Pot auch mit eigenem Platz). Synthetische Kette Aufnahme → Erkennung → Rekonstruktion → Prüfung → SQLite →
+  Profil: 25/25 Hände, Neustart ohne Duplikate, VPIP/PFR gleich unabhängiger Referenz (V5-E2E).
+- **PokerTH R5 und R6** (neue Aufnahmen, Kriterien jeweils vorher committet): Karten 1,000 (beide), Stacks genau; Namen (0,08/0,13
+  Abdeckung), Aktionen (R6 0,82/0,13), Handrekonstruktion (0/27, 2/33) und Übernahmequote **nicht bestanden**; falsch-vollständige Hände
+  18 → 3 (Ziel 0). Keine falsche Gedächtnis-Übernahme, kein falscher Name. Zwei Produktfehler erst am echten Trainer gefunden und
+  behoben (L-85, L-87).
+- **Paket:** Windows-ZIP 0.5.0-dev, Commit 3a018f3 (sauber), SHA-256 19cea19d…08c4, 80 interne Prüfsummen ok, Paketprüfung 82 Module /
+  13 Modelle / 0 fehlend, Standard `pai-040`. Tests: `npm run check` 360/360, Desktop-Rauchtest 23/23 und Betriebsart B 5/5
+  (Linux-Build desselben Commits), Assistent 16/16, a11y 0 Verstöße (73 Prüfungen). Qualität ≈ 8,6 (Nachtrag QUALITAET.md).
+
+**Nicht geprüft / offen:** Windows-Start und 8-GB-Rechner (W1–W7, nur durch den Nutzer); test6-Auswertung (läuft weiter, nur solange die
+Sitzung bzw. der Container aktiv ist – keine dauerhafte Hintergrundausführung zugesichert); Namen/Aktionen/Rekonstruktion am unabhängigen
+Trainer; Mehrtisch gesperrt bis Einzeltisch-FAT und Freigabe.
+
+**Nächster konkreter Schritt:** test6 zu Ende rechnen (`tools/test6/run.sh 3 …`, setzt fort) und nach Plan auswerten; Windows-FAT
+W1–W7 und A2 durch den Nutzer; für Bilder am fremden Trainer neuer Ansatz (Handgrenzen über Marken, höhere Bildrate) vor einer R7.
