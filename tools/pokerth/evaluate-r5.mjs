@@ -56,6 +56,7 @@ const clears = changes.map((tc) => { const tClear = times.filter((t) => t >= tc)
 const handAt = (t) => { const c = countAt(t); const ch = clears.filter((x) => x.tc <= t).at(-1); return ch && t < ch.tClear ? c : c + 1; };
 const frames = files.map((f) => { const t = Number(f.slice(0, -4)); return { t, file: f, hand: handAt(t), boundary: clears.some((c) => Math.abs(c.tc - t) <= 2000 || Math.abs(c.tClear - t) <= 2000) }; })
   .filter((f) => truth.has(f.hand)); // nach der letzten protokollierten Hand: keine Referenz
+if (process.argv.includes('--frames-of')) { const h = Number(process.argv[process.argv.indexOf('--frames-of') + 1]); console.log(frames.filter((f) => f.hand === h && !f.boundary).map((f) => f.file).join(' ')); process.exit(0); }
 const img = (f) => decodePng(readFileSync(join(dir, 'frames', f.file)));
 
 // ---------- Kalibrierung (Hände 1–4, ggf. weitere bis vollständig)
@@ -67,7 +68,7 @@ const handIds = [...byHand.keys()].sort((a, b) => a - b);
 const cnt = (k, x) => (L.templates[k][x] || []).length;
 const cardsDone = () => !layoutStatus(L).missing.some((x) => /^(Rang|Farbe|Karten)/.test(x));
 for (const hid of handIds) {
-  if (calHands >= 4 && (INFO_ONLY ? cardsDone() : layoutStatus(L).calibrated)) break;
+  if (calHands >= 4 && (INFO_ONLY && !LABELS.calibration.length ? cardsDone() : layoutStatus(L).calibrated)) break;
   calHands++;
   const T = truth.get(hid);
   for (const f of byHand.get(hid)) {

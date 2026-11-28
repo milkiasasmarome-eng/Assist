@@ -10,7 +10,7 @@ const LEFT_LOW = { x: 0.1, y: 0.72, w: 0.12, h: 0.16 };       // sichtbarer Rest
 const STACKS = [[486, 378], [279, 378], [72, 343], [72, 87], [279, 52], [486, 52]];
 // 0.5.0 (an R4 eingemessen, Entwicklung): Namen (Textanfang x, Textmitte y), Aktionswörter (Mitte), Marken Dealer/SB/BB (Mitte)
 const NAMES = [[487, 391], [280, 391], [72, 355], [72, 72], [280, 37], [487, 37]];
-const ACTS = [[536, 355], [329, 355], [121, 317], [122, 155], [336, 122], [541, 122]];
+const ACTS = [[536, 355], [329, 355], [121, 321], [122, 155], [336, 122], [541, 122]];
 const TOKENS = [[453, 305], [246, 305], [39, 268], [40, 160], [246, 124], [454, 129]];
 
 export function pokerthLayout() {
