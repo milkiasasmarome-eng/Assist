@@ -1,5 +1,26 @@
 # Änderungen
 
+## 0.4.0 – 28.11.2026 (Entwicklungsfassung, nicht freigegeben; Zweig `entwicklung/0.4.0`)
+
+- **Ursachenanalyse des Rückschritts 0.3.0** (`docs/STRATEGIE_ANALYSE_0.4.md`): schaltbare Engine bildet 0.2.0 und 0.3.0 Hand für Hand
+  nach; kontrollierte Ablationen auf `dev03`: Re-Raise-Modell −53,2 BB/100, exakte Gleichstände −25,9 (über Besetzungen nicht gesichert),
+  zusammen −63,9; Ursache Passivität (Bets/Raises je Entscheidung 0,390 → 0,243).
+- **Strategischer Wiederaufbau** (`docs/STRATEGIE_WIEDERAUFBAU_0.4.md`): Strategie 0.2.0 + Relevanz-Sicht + gezielte Muster, Regel `v2`,
+  ML `ensemble-v8@0.2`; Re-Raise-Modell, exakte Gleichstände, Rollen-Fold-Anteile, `ctx` und Kalibrator nicht übernommen.
+- **Validierter Rückfall ohne ML** (`FALLBACK`), tatsächlich verwendet bei fehlendem, beschädigtem oder inkompatiblem Modell (V4-N1/N2);
+  Modelle werden über Register und Prüfsumme identifiziert, beim Laden auf Kompatibilität mit dem Merkmalscode geprüft.
+- **Coach:** ML-Profile werden aus allen gespeicherten Händen aufgebaut (vorher nach jedem Neuladen leer), Dubletten zählen einmal.
+- **ML-Vergleich** (`docs/ML_BERICHT_0.4.md`): neue unberührte Gruppe `fresh04`, Kalibrierung, Merkmalswichtigkeit, fehlende Daten;
+  neuronales Netz weiter ohne Vorteil.
+- **Gedächtnis:** 13/13 Szenarien; Teststärkestudie Premium-Limp (`docs/GEDAECHTNIS_BERICHT_0.4.md`).
+- **Datenbank** (`docs/DATENBANK_BERICHT_0.4.md`): Speicherformat 3 mit Migration, 9 Korrekturen (u. a. Mehrinstanz-Zwischenspeicher,
+  atomare Sicherung, Profile nach Neustart), 33/33 Abbruchversuche, Skalierung 30.000/100.000 (1.000.000 offen).
+- **System C** (`docs/SYSTEM_C_SPEZIFIKATION.md`): versioniertes Austauschformat, exakt prüfbare Fälle, Prototyp in Modul J.
+- **Statistik:** neue Testgruppe `test5` (getrennt erzeugt), präregistrierter Abschlusstest mit Nichtunterlegenheit gegenüber 0.2.0
+  (`docs/STRATEGIE_VALIDIERUNG_0.4.md`), Tischblöcke, Auswertungswerkzeug mit Grenzfallprüfungen.
+- **Prüfungen:** Prüfberichte A–E, Regressionstests V4-A*, V4-B*, V4-C*; Lernprotokoll L-58 bis L-67.
+- Ergebnis des Abschlusstests: siehe `docs/STRATEGIE_BERICHT_0.4.md`.
+
 ## 0.3.0 – 27.11.2026 (Entwicklungsfassung, nicht freigegeben; Zweig `entwicklung/0.3.0`)
 
 - **Prüfung von 0.2.0** (`docs/AUDIT_0.2.0.md`): R2c über Tische ausgewertet – „Robustheitsregel kostet“ ist nicht belegt; zwei

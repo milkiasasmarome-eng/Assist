@@ -390,7 +390,7 @@ const vpipViews = (hands) => { const v = viewProfile(profileOf(hands)).stats.vpi
 }
 const passedOf = (o) => Object.values(o).filter((x) => x.passed === true).length;
 const rated = (o) => Object.values(o).filter((x) => x.passed !== null).length;
-const out = { date: new Date().toISOString(), version: '0.3.0-dev',
+const out = { date: new Date().toISOString(), version: (await import('../src/core/version.js')).VERSION,
   definition020: { criteria: CRITERIA, results: R, passed: passedOf(R), total: Object.keys(R).length },
   definition030: { criteria: CRITERIA_03, results: R3, passed: passedOf(R3), total: rated(R3), descriptive: Object.keys(R3).filter((k) => R3[k].passed === null) } };
 writeFileSync(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'tests/results/memory-scenarios.json', JSON.stringify(out, null, 1));

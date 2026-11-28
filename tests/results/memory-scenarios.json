@@ -1,5 +1,5 @@
 {
- "date": "2026-11-27T13:05:11.146Z",
+ "date": "2026-11-28T10:48:21.207Z",
  "version": "0.3.0-dev",
  "definition020": {
   "criteria": {
@@ -444,7 +444,31 @@
       },
       "corrected": 0.6931
      },
-     "note": "Aufgedeckt werden nicht alle Hände (Auswahl am Showdown); die Prüfung berücksichtigt das über ρmax, die Schätzung über ρ̂. Statistische Aussage, kein Kausalnachweis."
+     "note": "Aufgedeckt werden nicht alle Hände (Auswahl am Showdown); die Prüfung berücksichtigt das über ρmax, die Schätzung über ρ̂. Statistische Aussage, kein Kausalnachweis.",
+     "evidence": {
+      "state": "vorhanden",
+      "label": "Muster belastbar vorhanden (Schlussfolgerung wird verwendet)",
+      "relevanceLimit": 0.15,
+      "rhoMin": 1,
+      "boundaryObserved": 0.15,
+      "cases": {
+       "known": 37,
+       "passive": 29
+      },
+      "exclusion": {
+       "e": 0.03491189020565051,
+       "lnE": -3.3549278142249843,
+       "threshold": 40,
+       "excluded": false,
+       "since": null,
+       "firstAt": null
+      },
+      "upper975": {
+       "observed": 0.9441,
+       "corrected": 0.9441
+      },
+      "basis": "alle bekannten Premium-Fälle seit der ersten Beobachtung (unabhängig von Pausen)"
+     }
     },
     "consistency": {
      "opportunities": 1933,
@@ -617,9 +641,9 @@
     "epochs": 4,
     "mergedWeights": [
      null,
-     0.3397,
-     0.3463,
-     0.3526
+     0.3392,
+     0.3497,
+     0.3539
     ],
     "seedsOk": 20,
     "of": 20,
@@ -634,7 +658,7 @@
     "passed": true
    },
    "S14": {
-    "storeVersion": 2,
+    "storeVersion": 3,
     "backupHands": 600,
     "rawHands": 600,
     "oldRawHands": 600,
