@@ -340,10 +340,35 @@ export function recognizeFrame(img, L) {
     board: L.regions.board.map(card), hero: L.regions.hero.map(card),
     pot: num(L.regions.pot), stacks: L.regions.seats.map((s) => num(s.stack)),
     names: L.regions.seats.map((s) => (s.name ? recognizeName(img, s.name, L) : null)),
+    actions: L.regions.seats.map((s) => (s.action ? recognizeAction(img, s.action, L) : null)),
+    button: recognizeButton(img, L),
   };
 }
 
+/** Sichtbare Aktionsbeschriftung: Wort über die Namensvorlagen lesen, über actionWords einem Typ zuordnen; sonst „unsicher“. */
+export function recognizeAction(img, r, L) {
+  const n = recognizeName(img, r, L);
+  if (n.state !== 'erkannt') return { state: n.state, label: null, text: n.text ?? null };
+  const type = (L.actionWords || {})[n.name ?? n.text];
+  return type ? { state: 'erkannt', label: type, text: n.name ?? n.text } : { state: 'unsicher', label: null, text: n.name ?? n.text, reason: 'unbekanntes Wort' };
+}
+
+/** Dealer-Button: Sitz, dessen Button-Bereich der kalibrierten Farbe entspricht (genau einer, sonst null). */
+export function recognizeButton(img, L) {
+  if (!L.buttonColor) return null;
+  const hits = L.regions.seats.map((s, i) => (s.button && colorDist(meanColor(img, s.button), L.buttonColor) <= 40 ? i : -1)).filter((i) => i >= 0);
+  return hits.length === 1 ? hits[0] : null;
+}
+
 // L.card.rank / L.card.suit sind relativ zur tatsächlichen Kartenfläche (cardBounds), nicht zum Bereich.
+/** Aktionswort lernen: Zeichenvorlagen wie bei Namen, Zuordnung Wort → Typ im Profil. */
+export function learnAction(img, r, word, type, L) {
+  if (!['fold', 'check', 'call', 'bet', 'raise', 'sb', 'bb'].includes(type)) throw new Error(`Unbekannter Aktionstyp ${type}`);
+  learnName(img, r, word, L);
+  (L.actionWords ||= {})[word] = type;
+}
+/** Button-Farbe lernen (Bereich, in dem der Dealer-Button gerade sichtbar ist). */
+export function learnButton(img, r, L) { L.buttonColor = meanColor(img, r); }
 // ---- Kalibrierung (aus vom Nutzer beschrifteten Beispielen) -------------------------------------------------------------
 
 const pushT = (L, kind, label, v) => { if (!v) return false; const list = (L.templates[kind][label] ||= []); if (list.length < 40) list.push(v); return true; };

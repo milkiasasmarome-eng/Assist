@@ -90,6 +90,8 @@ export const STYLES = {
     names: [[80, 40, 280, 36], [680, 40, 280, 36]], nameScale: 3, nameText: [230, 230, 255] },
 };
 
+STYLES.A.acts = [[40, 95, 170, 24], [590, 95, 170, 24]]; STYLES.A.btn = [[200, 62, 20, 20], [560, 62, 20, 20]];
+STYLES.B.acts = [[80, 125, 280, 36], [680, 125, 280, 36]]; STYLES.B.btn = [[260, 82, 26, 26], [720, 82, 26, 26]];
 const blank = (S) => { const d = new Uint8ClampedArray(S.W * S.H * 4); for (let i = 0; i < d.length; i += 4) { d[i] = S.felt[0]; d[i + 1] = S.felt[1]; d[i + 2] = S.felt[2]; d[i + 3] = 255; } return { width: S.W, height: S.H, data: d }; };
 const fill = (img, x, y, w, h, c) => { for (let yy = Math.max(0, y); yy < Math.min(img.height, y + h); yy++) for (let xx = Math.max(0, x); xx < Math.min(img.width, x + w); xx++) { const i = (yy * img.width + xx) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; } };
 const bitmap = (img, rows, x, y, s, c) => rows.forEach((r, ry) => [...r].forEach((ch, rx) => { if (ch === '#') fill(img, x + rx * s, y + ry * s, s, s, c); }));
@@ -129,7 +131,10 @@ export function render(styleName, st, rng) {
   if (st.pot != null) drawNumber(img, S, S.pot, st.pot);
   S.seats.forEach((r, i) => { if (st.stacks && st.stacks[i] != null) drawNumber(img, S, r, st.stacks[i]); });
   // Namen nur in Folgen mit names (Verschiebung vorab gezogen: verändert den Zufallsstrom der Bildstörung nicht)
-  if (st.names) S.names.forEach((r, i) => { if (st.names[i]) drawName(img, styleName, r, st.names[i], st.nameJit[i][0], st.nameJit[i][1]); });
+  if (st.names) S.names.forEach((r, i) => { if (st.names[i]) drawName(img, styleName, r, st.names[i], st.nameJit ? st.nameJit[i][0] : 0, st.nameJit ? st.nameJit[i][1] : 0); });
+  // 0.5.0: sichtbare Aktionsbeschriftungen und Dealer-Button (nur in Folgen aus simulierten Händen, tests/vision/synth-hand.js)
+  if (st.acts) S.acts.forEach((r, i) => { if (st.acts[i]) drawName(img, styleName, r, st.acts[i]); });
+  if (st.button != null) { const [x, y, w, h] = S.btn[st.button]; fill(img, x, y, w, h, [220, 40, 40]); }
   noise(img, rng, 6);
   return img;
 }

@@ -61,7 +61,18 @@ export function validateLayout(x) {
   L.regions.hero = R.hero.map((r, i) => cardRect(r, `hero[${i}]`));
   L.regions.pot = R.pot ? rect(R.pot, 'pot') : null;
   if (!Array.isArray(R.seats) || R.seats.length > MAX_SEATS) throw new Error(`regions.seats: höchstens ${MAX_SEATS}`);
-  L.regions.seats = R.seats.map((s, i) => ({ name: s && s.name ? rect(s.name, `seats[${i}].name`) : null, stack: s && s.stack ? rect(s.stack, `seats[${i}].stack`) : null }));
+  L.regions.seats = R.seats.map((s, i) => ({ name: s && s.name ? rect(s.name, `seats[${i}].name`) : null, stack: s && s.stack ? rect(s.stack, `seats[${i}].stack`) : null,
+    // 0.5.0: sichtbare Aktionsbeschriftung und Dealer-Button je Sitz (optional)
+    ...(s && s.action ? { action: rect(s.action, `seats[${i}].action`) } : {}), ...(s && s.button ? { button: rect(s.button, `seats[${i}].button`) } : {}) }));
+  // Aktionswörter (sichtbare Beschriftung → Aktionstyp), eigener Platz, Button-Farbe, feste Blinds (nur wenn der Trainer sie fest anzeigt)
+  const TYPES = ['fold', 'check', 'call', 'bet', 'raise', 'sb', 'bb'];
+  if (x.actionWords != null) {
+    if (typeof x.actionWords !== 'object' || Object.keys(x.actionWords).length > 24) throw new Error('actionWords ungültig');
+    L.actionWords = {};
+    for (const [w, t] of Object.entries(x.actionWords)) { if (!/^[A-Za-z0-9_.-]{1,16}$/.test(w) || !TYPES.includes(t)) throw new Error(`actionWords: ${w}`); L.actionWords[w] = t; }
+  }
+  if (x.heroSeat != null) { if (!Number.isInteger(x.heroSeat) || x.heroSeat < 0 || x.heroSeat >= L.regions.seats.length) throw new Error('heroSeat ungültig'); L.heroSeat = x.heroSeat; }
+  if (x.buttonColor != null) { if (!Array.isArray(x.buttonColor) || x.buttonColor.length !== 3 || !x.buttonColor.every((v) => typeof v === 'number' && v >= 0 && v <= 255)) throw new Error('buttonColor ungültig'); L.buttonColor = x.buttonColor.slice(); }
   const C = x.card || {};
   L.card.rank = rect(C.rank, 'card.rank'); L.card.suit = rect(C.suit, 'card.suit');
   L.card.face = Array.isArray(C.face) && C.face.length === 3 && C.face.every((v) => typeof v === 'number' && v >= 0 && v <= 255) ? C.face.slice() : null;

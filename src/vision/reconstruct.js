@@ -21,7 +21,8 @@ function observe(res) {
   const num = (n) => (n == null ? null : n.state === 'erkannt' ? n.value : n.state === 'leer' ? null : undefined);
   // Sichtbare Aktionsbeschriftungen je Sitz (falls das Profil sie liest): nur sicher erkannte Wörter
   const acts = (res.actions || []).map((a) => (a && a.state === 'erkannt' ? a.label : a && a.state === 'leer' ? null : undefined));
-  return { hero: hero && hero.length === 2 ? hero.join('') : hero && hero.length === 0 ? '' : undefined, board, pot: num(res.pot), stacks: res.stacks.map(num), acts };
+  const names = (res.names || []).map((n) => (n && n.state === 'erkannt' ? n.name : n && n.state === 'leer' ? null : undefined));
+  return { hero: hero && hero.length === 2 ? hero.join('') : hero && hero.length === 0 ? '' : undefined, board, pot: num(res.pot), stacks: res.stacks.map(num), acts, names, button: res.button ?? undefined };
 }
 
 /** Feldweise Stabilisierung über `stable` Bilder. */
@@ -45,6 +46,7 @@ export function reconstruct(frames, opts = {}) {
   const st = stabilizer(o.stable);
   const hands = [];
   let cur = null, lastT = null, uncertainFrames = 0, unmatched = 0;
+  const lastFinal = {}; // Endstacks der Vorhand je Sitz (Startstacks, wenn die Blinds schon im ersten Bild stehen)
   const close = (endT, observedEnd) => {
     if (!cur) return;
     cur.end = endT;
@@ -53,13 +55,14 @@ export function reconstruct(frames, opts = {}) {
     // Vollständigkeit je Aspekt: „vollständig“ bezieht sich auf Karten (eigene + Board). Stacks/Aktionen eigens bewertet:
     // Aktionen gelten nur als vollständig, wenn jede Stack-Abnahme einer sichtbaren Aktion derselben Straße und desselben Sitzes
     // gegenübersteht und keine Lücke vorlag – sonst bleiben sie für Statistiken unbrauchbar.
-    const unexplained = cur.contributions.filter((k) => !cur.actions.some((a) => a.seat === k.seat && a.street === k.street && ['call', 'bet', 'raise', 'allin'].includes(a.type)));
+    const unexplained = cur.contributions.filter((k) => !cur.actions.some((a) => a.seat === k.seat && a.street === k.street && ['call', 'bet', 'raise', 'allin', 'sb', 'bb'].includes(a.type)));
     cur.completeness = {
       cards: cur.status === 'vollständig',
       stacks: Object.keys(cur.stacks).length > 0 && !cur.issues.some((i) => i.startsWith('Lücke')),
       actions: cur.status === 'vollständig' && cur.actions.length > 0 && unexplained.length === 0,
     };
-    cur.observed = { hero: cur.hero, board: cur.board, potPath: cur.potPath, actions: cur.actions, method: 'model' };
+    Object.assign(cur, buildFacts(cur, o, lastFinal));
+    for (const [seat, ser] of Object.entries(cur.series)) if (ser.length) lastFinal[seat] = ser[ser.length - 1].v;
     cur.derived = { contributions: cur.contributions, note: 'Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp' };
     hands.push(cur); cur = null;
   };
@@ -75,13 +78,13 @@ export function reconstruct(frames, opts = {}) {
       if (hero.value === '' && cur && !cur.observer) close(hero.since, true);                      // Karten weg ⇒ Hand beendet
       else if (hero.value && (!cur || cur.hero !== hero.value)) {                  // neue Startkarten ⇒ neue Hand
         if (cur) close(hero.since, true);
-        cur = { start: hero.since, end: null, hero: hero.value, board: [], potPath: [], contributions: [], actions: [], stacks: {}, issues: [], frames: 0 };
+        cur = { start: hero.since, end: null, hero: hero.value, board: [], potPath: [], contributions: [], actions: [], stacks: {}, series: {}, names: {}, button: null, issues: [], frames: 0 };
       }
     }
     // Zuschauermodus (L-80): ohne eigene Karten beginnt eine Hand mit dem ersten stabilen Pot bzw. Board nach einem leeren Board
     // und endet, wenn das Board leer wird oder der Pot sinkt (neue Hand). Eigene Karten bleiben dann null.
     if (!cur && hero && hero.value === '' && ((pot && pot.value !== null) || (board && board.value && board.value.length))) {
-      cur = { start: Math.min(pot ? pot.since : t, board ? board.since : t), end: null, hero: null, observer: true, board: [], potPath: [], contributions: [], actions: [], stacks: {}, issues: [], frames: 0 };
+      cur = { start: Math.min(pot ? pot.since : t, board ? board.since : t), end: null, hero: null, observer: true, board: [], potPath: [], contributions: [], actions: [], stacks: {}, series: {}, names: {}, button: null, issues: [], frames: 0 };
     }
     if (cur && cur.observer) {
       const last = cur.potPath[cur.potPath.length - 1];
@@ -89,7 +92,7 @@ export function reconstruct(frames, opts = {}) {
       const potReset = pot && pot.value !== null && last && pot.value < last.pot;
       if (boardCleared || potReset) {
         close(boardCleared ? board.since : pot.since, true);
-        if (potReset) cur = { start: pot.since, end: null, hero: null, observer: true, board: [], potPath: [], contributions: [], actions: [], stacks: {}, issues: [], frames: 0 };
+        if (potReset) cur = { start: pot.since, end: null, hero: null, observer: true, board: [], potPath: [], contributions: [], actions: [], stacks: {}, series: {}, names: {}, button: null, issues: [], frames: 0 };
       }
     }
     if (!cur) continue;
@@ -118,8 +121,12 @@ export function reconstruct(frames, opts = {}) {
       const last = cur.actions.filter((x) => x.seat === seat).at(-1);
       if (!last || last.type !== a.value || last.street !== street) cur.actions.push({ t: a.since, seat, street, type: a.value, source: 'sichtbare Beschriftung' });
     });
+    (ob.names || []).forEach((n, seat) => { const x = st(`name${seat}`, n, t); if (x && x.value) cur.names[seat] = x.value; });
+    if (ob.button !== undefined) { const b = st('button', ob.button, t); if (b && b.value !== null && b.value !== undefined) cur.button = b.value; }
     stacks.forEach((s, seat) => {
       if (!s || s.value === null) return;
+      const ser = (cur.series[seat] ||= []);
+      if (!ser.length || ser[ser.length - 1].v !== s.value) ser.push({ t: s.since, v: s.value });
       const prev = cur.stacks[seat];
       if (prev !== undefined && s.value < prev) cur.contributions.push({ t: s.since, seat, street, amount: prev - s.value, method: 'model', note: 'Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)' });
       cur.stacks[seat] = s.value;
@@ -127,4 +134,53 @@ export function reconstruct(frames, opts = {}) {
   }
   close(lastT, false);
   return { hands, frames: frames.length, unmatchedFrames: unmatched, uncertainFrames, method: 'model' };
+}
+
+/**
+ * Beobachtete Fakten für pai.hand/1 (Modul 07 → 04). Aktionstyp nur aus sichtbarer Beschriftung; Betrag = exakte Differenz zweier sicher
+ * erkannter Stack-Werte zum Zeitpunkt der Beschriftung (Quelle „Stack-Differenz“). Passt eine Bilanz nicht, bleibt die Aktionsfolge
+ * unvollständig (completeness.actions = false) – nichts wird ergänzt.
+ */
+function buildFacts(h, o, lastFinal) {
+  const issues = [];
+  const seats = [...new Set([...Object.keys(h.series), ...Object.keys(h.names)].map(Number))].sort((a, b) => a - b);
+  const valAt = (seat, t, before) => { const ser = h.series[seat] || []; let v = null; for (const e of ser) { if (before ? e.t < t : e.t <= t + 1) v = e.v; } return v; };
+  const actions = [], toBy = {};
+  let street = -1;
+  for (const a of [...h.actions].sort((x, y) => x.t - y.t)) {
+    if (a.street !== street) { street = a.street; for (const k of Object.keys(toBy)) toBy[k] = 0; }
+    const before = valAt(a.seat, a.t, true), after = valAt(a.seat, a.t, false);
+    if (before == null || after == null) { issues.push(`Betrag unbekannt (Sitz ${a.seat + 1})`); continue; }
+    const amount = before - after;
+    if (['fold', 'check'].includes(a.type) ? amount !== 0 : amount <= 0) { issues.push(`Betrag passt nicht zur Beschriftung (Sitz ${a.seat + 1}, ${a.type})`); continue; }
+    toBy[a.seat] = (toBy[a.seat] || 0) + amount;
+    actions.push({ st: a.street, seat: a.seat, type: a.type, amount, to: toBy[a.seat], allIn: after === 0 && amount > 0, source: 'sichtbare Beschriftung', amountSource: amount ? 'Stack-Differenz' : null });
+  }
+  const startOf = (seat) => {
+    const ser = h.series[seat] || []; const first = h.actions.filter((a) => a.seat === seat).sort((x, y) => x.t - y.t)[0];
+    if (ser.length && (!first || ser[0].t < first.t)) return ser[0].v;
+    return lastFinal[seat] ?? null;
+  };
+  const obsSeats = seats.map((seat) => ({ seat, name: h.names[seat] || null, stack: startOf(seat) }));
+  const collected = {};
+  for (const seat of seats) {
+    const ser = h.series[seat] || []; const lastAct = actions.filter((a) => a.seat === seat).at(-1);
+    const afterLast = lastAct ? valAt(seat, h.actions.filter((x) => x.seat === seat).sort((x, y) => x.t - y.t).at(-1).t, false) : startOf(seat);
+    const final = ser.length ? ser[ser.length - 1].v : null;
+    collected[seat] = final != null && afterLast != null && final >= afterLast ? final - afterLast : null;
+  }
+  const sb = actions.find((a) => a.type === 'sb'), bb = actions.find((a) => a.type === 'bb');
+  // Bilanz je Sitz: Start − Einsätze = Stack nach der letzten Aktion
+  const balanced = obsSeats.every((s) => s.stack != null && collected[s.seat] != null);
+  if (!balanced) issues.push('Start- oder Endstack unbekannt');
+  const complete = issues.length === 0 && actions.length === h.actions.length && !!sb && !!bb && h.button != null && obsSeats.every((s) => s.name);
+  return {
+    observed: {
+      hero: h.hero, board: h.board, potPath: h.potPath, method: 'model',
+      seats: obsSeats, button: h.button, blinds: sb && bb ? { sb: sb.amount, bb: bb.amount } : null, heroSeat: o.heroSeat ?? null,
+      actions, result: balanced ? { collected: Object.fromEntries(Object.entries(collected).map(([k, v]) => [k, v])), rake: 0, showdown: !actions.some((a) => a.type === 'fold') } : null,
+    },
+    factIssues: issues,
+    completeness: { ...h.completeness, actions: h.completeness.actions && complete },
+  };
 }
