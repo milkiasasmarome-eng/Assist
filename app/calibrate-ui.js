@@ -6,10 +6,10 @@ import {
   nextFreeType, STEPS, stepStatus, progress, frameReport, summarizeReports, sampleFrames, labelOf, kindOf,
 } from '../src/vision/regions.js';
 import { layoutStatus } from '../src/vision/layout.js';
-import { recognizeFrame, learnCard, learnFace, learnNumber, learnName, cardBounds } from '../src/vision/recognize.js';
+import { recognizeFrame, learnCard, learnFace, learnNumber, learnName, learnAction, learnButton, cardBounds } from '../src/vision/recognize.js';
 import { meanColor } from '../src/vision/image.js';
 
-const COLORS = { check: '#ffffff', card: '#ffcc00', number: '#ff66cc', name: '#33dd77', glyph: '#ff8800' };
+const COLORS = { check: '#ffffff', card: '#ffcc00', number: '#ff66cc', name: '#33dd77', glyph: '#ff8800', action: '#66b3ff', button: '#ff4444' };
 const STATE_COLORS = { erkannt: '#2da44e', unsicher: '#e3a008', leer: '#8c959f', unpassend: '#cf222e' };
 const pct = (v) => `${(v * 100).toFixed(1).replace('.', ',')} %`;
 const describe = (r) => `links ${pct(r.x)}, oben ${pct(r.y)}, Breite ${pct(r.w)}, Höhe ${pct(r.h)}`;
@@ -327,6 +327,10 @@ export function createWizard(env) {
     return `Karte ${label} gelernt (${labelOf(L(), W.sel)}).`;
   });
   $('bLearnNum').onclick = () => withFrame((img) => { const t = $('calLabel').value.trim(); learnNumber(img, selOf('number', 'Pot oder einen Stack'), t, L()); return `Zahl ${t} gelernt.`; });
+  $('bLearnAction').onclick = () => withFrame((img) => { const w = $('calLabel').value.trim(); learnAction(img, selOf('action', 'ein Aktionsfeld'), w, $('calActType').value, L()); return `Aktionswort „${w}“ als ${$('calActType').value} gelernt.`; });
+  $('bLearnButton').onclick = () => withFrame((img) => { learnButton(img, selOf('button', 'einen Button-Bereich'), L()); return 'Button-Farbe gelernt.'; });
+  $('calHeroSeat').onfocus = () => { const sel = $('calHeroSeat'); const v = sel.value; sel.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '–'; sel.append(o0); (L() ? L().regions.seats : []).forEach((_, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = `Sitz ${i + 1}`; sel.append(o); }); sel.value = v; };
+  $('calHeroSeat').onchange = () => { if (L()) { const v = $('calHeroSeat').value; if (v === '') delete L().heroSeat; else L().heroSeat = Number(v); env.setLayout(L()); } };
   $('bLearnName').onclick = () => withFrame((img) => { const t = $('calLabel').value.trim(); const n = learnName(img, selOf('name', 'ein Namensfeld'), t, L()); return `Name ${t} gelernt (${n} Zeichenvorlagen).`; });
 
   // ---------------------------------------------------------------- Kontrolle an mehreren Bildern

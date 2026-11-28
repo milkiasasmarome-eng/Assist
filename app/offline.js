@@ -189,7 +189,7 @@ $('bAnalyze').onclick = async () => {
       frames.push({ t: S.rec.frames[i].t, res: recognizeFrame(await frameImage(i), S.layout) });
       if (i % 10 === 0) { $('anaInfo').textContent = `Bild ${i + 1} von ${S.rec.frames.length} …`; await new Promise((r) => setTimeout(r)); }
     }
-    const out = reconstruct(frames);
+    const out = reconstruct(frames, { heroSeat: S.layout.heroSeat });
     S.result = { format: 'pai.visuell-haende/1', method: 'model', created: new Date().toISOString(), trainer: S.rec.trainer, layout: S.layout.id, recording: S.rec.checksum, software: VERSION, ...out };
     const cnt = (s) => out.hands.filter((h) => h.status === s).length;
     $('anaInfo').textContent = `${out.frames} Bilder, Layout unpassend: ${out.unmatchedFrames}, unsicher: ${out.uncertainFrames}. Hände: ${out.hands.length} (vollständig ${cnt('vollständig')}, unvollständig ${cnt('unvollständig')}, unsicher ${cnt('unsicher')}).`;

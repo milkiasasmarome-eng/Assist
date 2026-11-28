@@ -196,8 +196,11 @@ const nm = await page.textContent('#wizMissing');
 check('Schritt 6: Namen beschriftet und gelernt', /Gelernte Zeichen/.test(nm), nm.slice(0, 120));
 
 await page.screenshot({ path: join(DIR, 'schritt6.png'), fullPage: true });
-// Schritt 7: Kontrolle
+// Schritt 7 (0.5.0): Aktionen/Button – optional, ohne Bereiche erledigt
 await step(7);
+check('Schritt 7: Aktionen und Button optional (ohne Bereiche erledigt)', await page.evaluate(() => /Aktionen, Button/.test(document.getElementById('wizTitle').textContent)), await page.textContent('#wizTitle'));
+// Schritt 8: Kontrolle
+await step(8);
 await page.click('#bCheckFrames');
 await page.waitForFunction(() => /Bilder geprüft/.test(document.getElementById('checkInfo').textContent));
 const info = await page.textContent('#checkInfo');
@@ -206,7 +209,7 @@ check('Schritt 7: Kontrolle an mehreren Bildern mit Zustand je Bereich (farbig u
 check('Profil vollständig kalibriert', /vollständig kalibriert/.test(await page.textContent('#layoutInfo')), (await page.textContent('#layoutInfo')).slice(0, 100));
 await page.screenshot({ path: join(DIR, 'schritt7.png'), fullPage: true });
 const prog = await page.evaluate(() => [document.getElementById('wizProgress').value, document.getElementById('wizProgressTxt').textContent]);
-check('Fortschritt 7 von 7', prog[0] === 7, prog[1]);
+check('Fortschritt 8 von 8', prog[0] === 8, prog[1]);
 // Auswertung mit dem grafisch erstellten Profil
 await page.click('#bAnalyze');
 await page.waitForFunction(() => /Hände:/.test(document.getElementById('anaInfo').textContent), null, { timeout: 60000 });

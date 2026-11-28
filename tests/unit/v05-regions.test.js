@@ -107,11 +107,11 @@ test('Regionen: Bereichstypen, Setzen und Löschen im Profil, Profil bleibt gül
 
 test('Regionen: Schrittstand des Assistenten und Kontrollbericht (synthetisch, Stil A)', () => {
   const E = newLayout({ id: 'p', trainer: 't', seats: 2 });
-  assert.equal(STEPS.length, 7);
-  assert.deepEqual(STEPS.map((s) => s.id), ['checks', 'cards', 'face', 'learn', 'numbers', 'names', 'control']);
+  assert.equal(STEPS.length, 8);
+  assert.deepEqual(STEPS.map((s) => s.id), ['checks', 'cards', 'face', 'learn', 'numbers', 'names', 'actions', 'control']);
   assert.equal(stepStatus(E, 'checks').done, false);
   assert.equal(stepStatus(E, 'names').done, true, 'ohne Namensfelder optional erledigt');
-  assert.equal(progress(E), 2); // Zahlen und Namen (optional, keine Bereiche)
+  assert.equal(progress(E), 3); // Zahlen, Namen, Aktionen (optional, keine Bereiche)
   const L = calibrateSynthetic('A', 'kal-A');
   for (const s of STEPS) assert.equal(stepStatus(L, s.id).done, true, s.id);
   L.regions.seats[0].name = { x: 0.05, y: 0.06, w: 0.2, h: 0.05 };

@@ -101,7 +101,8 @@ export function regionTypes(L) {
   t.push({ key: 'hero:0', label: 'Eigene Karte 1', kind: 'card' }, { key: 'hero:1', label: 'Eigene Karte 2', kind: 'card' });
   for (let i = 0; i < 5; i++) t.push({ key: `board:${i}`, label: `Board ${i + 1}`, kind: 'card' });
   t.push({ key: 'pot', label: 'Pot', kind: 'number' });
-  L.regions.seats.forEach((_, i) => t.push({ key: `seat:${i}:stack`, label: `Stack Sitz ${i + 1}`, kind: 'number' }, { key: `seat:${i}:name`, label: `Name Sitz ${i + 1}`, kind: 'name' }));
+  L.regions.seats.forEach((_, i) => t.push({ key: `seat:${i}:stack`, label: `Stack Sitz ${i + 1}`, kind: 'number' }, { key: `seat:${i}:name`, label: `Name Sitz ${i + 1}`, kind: 'name' },
+    { key: `seat:${i}:action`, label: `Aktion Sitz ${i + 1}`, kind: 'action' }, { key: `seat:${i}:button`, label: `Dealer-Button Sitz ${i + 1}`, kind: 'button' }));
   t.push({ key: 'card.rank', label: 'Rangfeld (in der Karte)', kind: 'glyph' }, { key: 'card.suit', label: 'Farbfeld (in der Karte)', kind: 'glyph' });
   return t;
 }
@@ -186,6 +187,7 @@ export const STEPS = [
   { id: 'learn', title: 'Karten beschriften und lernen', kinds: ['card'], hint: 'Karte in der Liste wählen, Beschriftung wie „Ah“ oder „Td“ eingeben, „Karte lernen“. Wiederholen, bis jeder Rang und jede Farbe gelernt ist.' },
   { id: 'numbers', title: 'Zahlen', kinds: ['number'], hint: 'Pot und Stacks einrahmen (optional), einen Bereich wählen, die angezeigte Zahl eintragen, „Zahl lernen“, bis alle Ziffern 0–9 gelernt sind.' },
   { id: 'names', title: 'Namen', kinds: ['name'], hint: 'Namensfelder der Sitze einrahmen (optional), einen Bereich wählen, den angezeigten Namen genau abschreiben, „Namen lernen“.' },
+  { id: 'actions', title: 'Aktionen, Button, eigener Platz', kinds: ['action', 'button'], hint: 'Optional für die Gedächtnis-Übernahme: je Sitz das Feld der sichtbaren Aktionsbeschriftung und die Stelle des Dealer-Buttons einrahmen. Ein Aktionsfeld wählen, das angezeigte Wort abschreiben, Typ wählen, „Aktion lernen“; einen Button-Bereich wählen, in dem der Button gerade liegt, „Button lernen“; eigenen Platz wählen.' },
   { id: 'control', title: 'Kontrolle', kinds: [], hint: 'Erkennung an mehreren Bildern prüfen: grün = erkannt, gelb = unsicher, grau = leer. Unsichere Bereiche nachkalibrieren.' },
 ];
 
@@ -207,6 +209,11 @@ export function stepStatus(L, id) {
       const any = L.regions.seats.some((s) => s.name);
       const learned = Object.keys(L.templates.name || {});
       return { done: !any || learned.length > 0, optional: true, missing: any && !learned.length ? ['Namenszeichen'] : [], learned: learned.sort().join(''), unknown: [...NAME_CHARS].filter((c) => !learned.includes(c)).join('') };
+    }
+    case 'actions': {
+      const anyA = L.regions.seats.some((s) => s.action), anyB = L.regions.seats.some((s) => s.button);
+      const missing = [...(anyA && !Object.keys(L.actionWords || {}).length ? ['Aktionswörter'] : []), ...(anyB && !L.buttonColor ? ['Button-Farbe'] : []), ...((anyA || anyB) && L.heroSeat == null ? ['eigener Platz'] : [])];
+      return { done: missing.length === 0, optional: true, missing };
     }
     case 'control': return { done: st.calibrated, optional: false, missing: st.missing };
     default: throw new Error(`Unbekannter Schritt ${id}`);
