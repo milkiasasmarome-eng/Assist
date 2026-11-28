@@ -324,3 +324,17 @@ Grenze > 0 im Standard) – Ergebnis im [Strategie-Bericht 0.3.0](../STRATEGIE_B
 **Grenzen:** 26 Spieler ergeben breite Intervalle; mit 27 Spielern (inkl. Füllspieler) wiederholen sich die Tischbesetzungen öfter als in den übrigen Gruppen (der Code-Kommentar in `tools/ml/config.js` nennt fälschlich „31 Spieler, teilerfremd zu 6“; er bleibt unverändert, weil die Prüfsumme der Datei im Ergebnis `compare.json` steht). Alle Gruppen sind Programme des eigenen Simulators; die „neuen Familien“ wurden vom selben Entwickler entworfen
 und sind daher nicht völlig unabhängig. Die Modellnummern behalten in `models/registry.json` das Feld `moduleVersion: 0.2.0` (Format der
 Einträge unverändert); maßgeblich ist das Erzeugungsdatum.
+
+## 17. 0.4.0 – Bewertung der Prognoseseite (Arbeitspaket 5, 28.11.2026)
+
+Vergleich des unveränderten aktiven Modells `gbm-v6` mit einfacheren Verfahren, dem Netz `mlp-v7` und dem aktiven Modell von 0.2.0
+(`ensemble-v8` aus `models/ref-0.2.0`) auf `testKnown`, `testUnseen` (bitgleich zu 0.3.0), `testNew` (mit korrigiertem TiltBot neu
+erzeugt, nicht mehr unberührt) und der neuen Gruppe `fresh04`: [ML-Bericht 0.4](../ML_BERICHT_0.4.md), Werkzeug
+`tools/ml/analysis-04.js` (Schritte mit Zwischenspeicher), Ergebnisse `tests/results/ml-v04/`, Tests `tests/unit/v04-ml.test.js`
+(V4-ML1 … V4-ML8). Kein Modell wurde trainiert, registriert oder aktiviert; das Register ist unverändert.
+
+Neu in `src/ml/models/gbm.js` und `forest.js`: optionaler Trainings-Seed `hyper.seed` für spätere Stabilitätsanalysen. Ohne Seed ist
+das Training bitgleich zum bisherigen Code (geprüft gegen den Stand vor der Änderung und in Test V4-ML5); `models/gbm-v6.json` ist
+unverändert.
+
+Wichtigste Befunde und offene Punkte: siehe Bericht, Abschnitte 9 und 10.

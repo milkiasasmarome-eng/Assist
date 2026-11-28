@@ -47,7 +47,9 @@ export function train(train, val, hyper = {}, { spec = DEFAULT_SPEC, log = () =>
   const F = new Float64Array(n * K), Fv = new Float64Array(val.n * K);
   for (let i = 0; i < n; i++) F.set(base, i * K);
   for (let i = 0; i < val.n; i++) Fv.set(base, i * K);
-  const rng = new Rng('gbm');
+  // Optionaler Trainings-Seed (0.4.0, Stabilitätsanalyse): ohne hyper.seed exakt wie bisher ('gbm'), daher bleiben
+  // gespeicherte Modelle (gbm-v6) reproduzierbar; mit Seed nur andere Zeilen-/Spaltenstichproben.
+  const rng = new Rng(H.seed === undefined || H.seed === null ? 'gbm' : `gbm:${H.seed}`);
   const g = new Float64Array(n), h = new Float64Array(n);
   const p = new Float64Array(n * K), z = new Float64Array(K);
   const all = Int32Array.from({ length: n }, (_, i) => i);
