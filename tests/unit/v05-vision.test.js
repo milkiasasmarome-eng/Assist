@@ -139,3 +139,15 @@ test('V5-CV R5 Board nie sicher erkannt ⇒ Hand nicht „vollständig“ (Zusch
   assert.ok(!q.hands[0].issues.includes('Karten unsicher: Board'));
   assert.deepEqual(q.hands[0].board, ['Tc', '5d', 'Jh']);
 });
+
+test('V5-CV R6 Handende vor dem River ohne zwei gesehene Sitze ist nicht belegt', () => {
+  const leer = { state: 'leer' };
+  const num = (v) => (v == null ? { state: 'unsicher' } : { state: 'erkannt', value: v });
+  const frame = (t, pot, stacks) => ({ t, res: { layout: 'passend', hero: [leer, leer], board: [leer, leer, leer, leer, leer], pot: num(pot), stacks: stacks.map(num) } });
+  const fr = []; let t = 0;
+  for (let i = 0; i < 4; i++) fr.push(frame((t += 1000), 300, [null, 5000, null]));   // nur ein Stack sicher
+  for (let i = 0; i < 3; i++) fr.push(frame((t += 1000), 60, [null, 4900, null]));    // Pot sinkt ⇒ Ende
+  const r = reconstruct(fr);
+  assert.equal(r.hands[0].status, 'unvollständig');
+  assert.ok(r.hands[0].issues.includes('Handende vor dem River nicht belegt'));
+});

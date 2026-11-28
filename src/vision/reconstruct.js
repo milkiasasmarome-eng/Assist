@@ -58,7 +58,8 @@ export function reconstruct(frames, opts = {}) {
     if (cur.closedBy === 'Pot/Board' && cur.board.length < 5) {
       const active = Object.keys(cur.series).filter((k) => cur.series[k].length).map(Number);
       const folded = new Set(cur.actions.filter((a) => a.type === 'fold').map((a) => a.seat));
-      if (active.filter((k) => !folded.has(k)).length > 1) cur.issues.push('Handende vor dem River nicht belegt');
+      // mindestens zwei beteiligte Sitze müssen gesehen sein (R6: nur ein Stack sicher gelesen ⇒ kein Beleg)
+      if (active.length < 2 || active.filter((k) => !folded.has(k)).length > 1) cur.issues.push('Handende vor dem River nicht belegt');
     }
     delete cur.closedBy;
     if ((cur.boardUnsure || 0) >= 3) cur.issues.push('Karten unsicher: Board');

@@ -1,6 +1,6 @@
 # Betriebsarten, Datenquellen und Nutzungsgrenzen (Modul 11)
 
-Stand 28.11.2026, Auftrag 5.0. Änderungen an diesem Dokument erfordern eine eigene Architektur-, Sicherheits- und Abnahmeprüfung.
+Stand 28.11.2026, Auftrag 5.0 (Statuszeile nachgeführt; Schutzbedingungen unverändert, `tools/deps.js` in `npm run check`). Änderungen an diesem Dokument erfordern eine eigene Architektur-, Sicherheits- und Abnahmeprüfung.
 
 ## Übersicht
 
@@ -11,7 +11,7 @@ Stand 28.11.2026, Auftrag 5.0. Änderungen an diesem Dokument erfordern eine eig
 | Trainerbindung | keine; Layoutprofil je Trainer | eigener PokerTrainer (technisch abgegrenzt) |
 | Empfehlungen | nur nach Abschluss der Aufzeichnung bzw. der Hand, nie während einer laufenden externen Aufnahme | ja, je Entscheidung, mit Veraltung |
 | Verantwortliche Module | 06, 07, 08, 04, 05, 01, 02, 03, 10 | 07 (Ereignisprüfung), 01, 02, 03, 04, 05, 10 |
-| Status (0.5.0-dev) | Import historischer Hände; Seite `app/offline.html`: sichtbare Aufnahme, Import von Aufzeichnung/Bildern/Video, Layoutprofile mit Kalibrierung, Erkennung und Rekonstruktion (synthetisch geprüft, V1–V9); unabhängiger Trainer **offen** | Browser-App: implementiert, nur bei eingeschalteter Betriebsart B; Desktop-Hülle: Trainer **noch nicht angebunden** (AW-4) |
+| Status (0.5.0-dev) | Import historischer Hände; Seite `app/offline.html`: sichtbare Aufnahme, Import von Aufzeichnung/Bildern/Video, Layoutprofile mit grafischer Kalibrierung (Karten, Zahlen, Namen, Aktionswörter, Marken), Rekonstruktion mit Zuschauermodus, geprüfte Gedächtnis-Übernahme; synthetisch Ende-zu-Ende 25/25. Unabhängiger Trainer PokerTH: Karten belastbar, Namen/Aktionen/Handrekonstruktion **nicht bestanden** (R5/R6) | Browser-App und Desktop-Hülle (eigener Trainer unter `app://pai/trainer/`, AW-4): implementiert, nur bei eingeschalteter Betriebsart B |
 
 ## Schutzbedingungen (gelten unabhängig von der Konfiguration)
 

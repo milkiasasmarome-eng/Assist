@@ -1,0 +1,759 @@
+{
+ "criteria": "docs/VISION_KRITERIEN_POKERTH_R5.md",
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR6",
+ "frames": 1333,
+ "calibration": {
+  "hands": 6,
+  "through": 6,
+  "complete": true,
+  "missing": [],
+  "errors": [
+   [
+    "014881.png",
+    2,
+    "Glyphen (6) passen nicht zu \"Player 1\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "014881.png",
+    3,
+    "Glyphen (6) passen nicht zu \"Player 2\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "014881.png",
+    4,
+    "Glyphen (6) passen nicht zu \"Player 3\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "014881.png",
+    5,
+    "Glyphen (6) passen nicht zu \"Player 4\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "014881.png",
+    6,
+    "Glyphen (6) passen nicht zu \"Player 5\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "016255.png",
+    2,
+    "Glyphen (6) passen nicht zu \"Player 1\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "016255.png",
+    3,
+    "Glyphen (6) passen nicht zu \"Player 2\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "016255.png",
+    4,
+    "Glyphen (6) passen nicht zu \"Player 3\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "016255.png",
+    6,
+    "Glyphen (6) passen nicht zu \"Player 5\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "017321.png",
+    2,
+    "Glyphen (6) passen nicht zu \"Player 1\" (7 Zeichen) – Bereich prüfen"
+   ]
+  ]
+ },
+ "evaluatedHands": 33,
+ "heroTruthHands": 1,
+ "P1": {
+  "value": 0.06060606060606061,
+  "right": 2,
+  "of": 33,
+  "limit": 0.8
+ },
+ "P2": {
+  "value": 3,
+  "limit": 0,
+  "hands": [
+   {
+    "hand": 27,
+    "h": {
+     "start": 1069033,
+     "end": 1090499,
+     "hero": null,
+     "observer": true,
+     "pendingHero": false,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1069033,
+       "street": null,
+       "pot": 1280
+      },
+      {
+       "t": 1075733,
+       "street": null,
+       "pot": 2080
+      }
+     ],
+     "contributions": [],
+     "actions": [],
+     "stacks": {},
+     "series": {},
+     "names": {},
+     "button": 3,
+     "issues": [],
+     "frames": 22,
+     "blindTokens": {
+      "1": "bb",
+      "3": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": false,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1069033,
+        "street": null,
+        "pot": 1280
+       },
+       {
+        "t": 1075733,
+        "street": null,
+        "pot": 2080
+       }
+      ],
+      "method": "model",
+      "seats": [],
+      "button": 3,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": {
+       "collected": {},
+       "rake": 0,
+       "showdown": true
+      }
+     },
+     "factIssues": [
+      "Betrag unbekannt (Sitz 2)",
+      "Betrag unbekannt (Sitz 4)"
+     ],
+     "derived": {
+      "contributions": [],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "4c 5h 4h Kh",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 28,
+    "h": {
+     "start": 1090499,
+     "end": 1109996,
+     "hero": null,
+     "observer": true,
+     "pendingHero": false,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1090499,
+       "street": 0,
+       "pot": 1760
+      },
+      {
+       "t": 1099270,
+       "street": null,
+       "pot": 3200
+      }
+     ],
+     "contributions": [],
+     "actions": [
+      {
+       "t": 1109097,
+       "seat": 3,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      }
+     ],
+     "stacks": {},
+     "series": {},
+     "names": {},
+     "button": 1,
+     "issues": [],
+     "frames": 20,
+     "blindTokens": {
+      "1": "bb",
+      "3": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": false,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1090499,
+        "street": 0,
+        "pot": 1760
+       },
+       {
+        "t": 1099270,
+        "street": null,
+        "pot": 3200
+       }
+      ],
+      "method": "model",
+      "seats": [],
+      "button": 1,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": {
+       "collected": {},
+       "rake": 0,
+       "showdown": true
+      }
+     },
+     "factIssues": [
+      "Betrag unbekannt (Sitz 2)",
+      "Betrag unbekannt (Sitz 4)",
+      "Betrag unbekannt (Sitz 4)"
+     ],
+     "derived": {
+      "contributions": [],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "Tc 8s 4s",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 38,
+    "h": {
+     "start": 1270424,
+     "end": 1326313,
+     "hero": null,
+     "observer": true,
+     "pendingHero": false,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1270424,
+       "street": null,
+       "pot": 1280
+      },
+      {
+       "t": 1308025,
+       "street": null,
+       "pot": 1920
+      },
+      {
+       "t": 1315713,
+       "street": null,
+       "pot": 3040
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1312897,
+       "seat": 3,
+       "street": null,
+       "amount": 480,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "3": 9240
+     },
+     "series": {
+      "3": [
+       {
+        "t": 1268501,
+        "v": 9720
+       },
+       {
+        "t": 1312897,
+        "v": 9240
+       }
+      ]
+     },
+     "names": {},
+     "button": 1,
+     "issues": [],
+     "frames": 58,
+     "blindTokens": {
+      "1": "bb",
+      "3": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1270424,
+        "street": null,
+        "pot": 1280
+       },
+       {
+        "t": 1308025,
+        "street": null,
+        "pot": 1920
+       },
+       {
+        "t": 1315713,
+        "street": null,
+        "pot": 3040
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 9720
+       }
+      ],
+      "button": 1,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag unbekannt (Sitz 2)",
+      "Betrag passt nicht zur Beschriftung (Sitz 4, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1312897,
+        "seat": 3,
+        "street": null,
+        "amount": 480,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "7c 6h 3c Jc",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   }
+  ]
+ },
+ "P3": {
+  "value": 1,
+  "recognized": 1264,
+  "wrong": [],
+  "limit": 0.995
+ },
+ "P4": {
+  "accuracy": 1,
+  "coverage": 0.6170212765957447,
+  "n": 47,
+  "wrong": [],
+  "limits": [
+   0.99,
+   0.9
+  ]
+ },
+ "P5": {
+  "unpassend": 103,
+  "of": 103
+ },
+ "R5-N": {
+  "accuracy": 1,
+  "coverage": 0.12606168976307555,
+  "n": 2237,
+  "wrong": [],
+  "limits": [
+   0.99,
+   0.9
+  ]
+ },
+ "R5-A": {
+  "wrong": [
+   [
+    28,
+    4,
+    0,
+    "fold",
+    "18:29",
+    "0:call 0:bet 1:bet"
+   ],
+   [
+    32,
+    4,
+    0,
+    "fold",
+    "18:29",
+    "0:bet 1:bet 1:call 2:bet 2:call 3:call"
+   ],
+   [
+    32,
+    2,
+    0,
+    "fold",
+    "18:55",
+    "0:call 1:check 1:bet 2:check 2:bet 3:bet"
+   ],
+   [
+    7,
+    6,
+    0,
+    "call",
+    "06:48",
+    "0:check 1:check 1:fold"
+   ],
+   [
+    9,
+    6,
+    0,
+    "raise",
+    "08:27",
+    "0:fold"
+   ],
+   [
+    14,
+    6,
+    0,
+    "fold",
+    "10:09",
+    "0:call 1:check 2:call 2:call 3:call"
+   ]
+  ],
+  "precision": 0.8181818181818182,
+  "coverage": 0.1277533039647577,
+  "observed": 33,
+  "logged": 227,
+  "limits": [
+   0.99,
+   0.5
+  ]
+ },
+ "R5-M": {
+  "accepted": 0,
+  "of": 33,
+  "rate": 0,
+  "wrong": 0,
+  "wrongIds": [],
+  "topReasons": [
+   [
+    "Aktionsfolge nicht vollständig belegt",
+    20
+   ],
+   [
+    "fehlt: Blinds",
+    18
+   ],
+   [
+    "Sitz ohne sicheren Namen oder Stack",
+    16
+   ],
+   [
+    "Kartenverlauf unvollständig",
+    15
+   ]
+  ],
+  "limits": [
+   0,
+   0.3
+  ]
+ },
+ "R5-Z": {
+  "wrongNames": 0,
+  "limit": 0
+ },
+ "reconstruction": {
+  "unmatchedFrames": 0,
+  "uncertainFrames": 659
+ },
+ "hands": [
+  {
+   "hand": 26,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "8s Ks 2s 5s 6s",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 27,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "4c 5h 4h Kh",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 28,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Tc 8s 4s",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 32,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Qc Kc 3d Qh 2d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 32,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Qc Kc 3d Qh 2d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 34,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "5c 5h 3h Jc Kh",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 36,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Ah Td Qh",
+   "boardTruth": "Ah Td Qh 4d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 38,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "7c 6h 3c Jc",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 7,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Ac Kc 6s Ad 4d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 8,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "3s Kd 6d",
+   "boardTruth": "3s Kd 6d 2d Ah",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt",
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 9,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": "AsAd",
+   "board": "",
+   "boardTruth": "9s 9d Jh 4c 4h",
+   "boardOk": false,
+   "heroOk": false,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 10,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "3d Ts Kh",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 11,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "6c 2s 9d 9h Jd",
+   "boardTruth": "6c 2s 9d 9h Jd",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 14,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "7h 5h 9d 8d 6c",
+   "boardTruth": "7h 5h 9d 8d 6c",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 18,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Kh Jh 9c",
+   "boardTruth": "Kh Jh 9c 3c 7s",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt",
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 20,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "9h Qs Kc 7h 7d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 21,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "2h Ah 4c 8h 3d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 22,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "6s Tc 9d Ac 5d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 24,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "6d 8d Th 8h Ac",
+   "boardTruth": "6d 8d Th 8h Ac",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  }
+ ]
+}
