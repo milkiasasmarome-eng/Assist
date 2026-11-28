@@ -19,7 +19,9 @@ function observe(res) {
   const hero = cards(res.hero);
   const board = cards(res.board);
   const num = (n) => (n == null ? null : n.state === 'erkannt' ? n.value : n.state === 'leer' ? null : undefined);
-  return { hero: hero && hero.length === 2 ? hero.join('') : hero && hero.length === 0 ? '' : undefined, board, pot: num(res.pot), stacks: res.stacks.map(num) };
+  // Sichtbare Aktionsbeschriftungen je Sitz (falls das Profil sie liest): nur sicher erkannte Wörter
+  const acts = (res.actions || []).map((a) => (a && a.state === 'erkannt' ? a.label : a && a.state === 'leer' ? null : undefined));
+  return { hero: hero && hero.length === 2 ? hero.join('') : hero && hero.length === 0 ? '' : undefined, board, pot: num(res.pot), stacks: res.stacks.map(num), acts };
 }
 
 /** Feldweise Stabilisierung über `stable` Bilder. */
@@ -48,6 +50,17 @@ export function reconstruct(frames, opts = {}) {
     cur.end = endT;
     if (!observedEnd) cur.issues.push('Ende nicht beobachtet');
     cur.status = cur.issues.some((i) => i.startsWith('Widerspruch')) ? 'unsicher' : cur.issues.length ? 'unvollständig' : 'vollständig';
+    // Vollständigkeit je Aspekt: „vollständig“ bezieht sich auf Karten (eigene + Board). Stacks/Aktionen eigens bewertet:
+    // Aktionen gelten nur als vollständig, wenn jede Stack-Abnahme einer sichtbaren Aktion derselben Straße und desselben Sitzes
+    // gegenübersteht und keine Lücke vorlag – sonst bleiben sie für Statistiken unbrauchbar.
+    const unexplained = cur.contributions.filter((k) => !cur.actions.some((a) => a.seat === k.seat && a.street === k.street && ['call', 'bet', 'raise', 'allin'].includes(a.type)));
+    cur.completeness = {
+      cards: cur.status === 'vollständig',
+      stacks: Object.keys(cur.stacks).length > 0 && !cur.issues.some((i) => i.startsWith('Lücke')),
+      actions: cur.status === 'vollständig' && cur.actions.length > 0 && unexplained.length === 0,
+    };
+    cur.observed = { hero: cur.hero, board: cur.board, potPath: cur.potPath, actions: cur.actions, method: 'model' };
+    cur.derived = { contributions: cur.contributions, note: 'Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp' };
     hands.push(cur); cur = null;
   };
   for (const { t, res } of frames) {
@@ -62,7 +75,7 @@ export function reconstruct(frames, opts = {}) {
       if (hero.value === '' && cur) close(hero.since, true);                      // Karten weg ⇒ Hand beendet
       else if (hero.value && (!cur || cur.hero !== hero.value)) {                  // neue Startkarten ⇒ neue Hand
         if (cur) close(hero.since, true);
-        cur = { start: hero.since, end: null, hero: hero.value, board: [], potPath: [], contributions: [], stacks: {}, issues: [], frames: 0 };
+        cur = { start: hero.since, end: null, hero: hero.value, board: [], potPath: [], contributions: [], actions: [], stacks: {}, issues: [], frames: 0 };
       }
     }
     if (!cur) continue;
@@ -84,6 +97,13 @@ export function reconstruct(frames, opts = {}) {
       if (prev && pot.value < prev.pot && !cur.issues.includes('Widerspruch: Pot sinkt')) cur.issues.push('Widerspruch: Pot sinkt');
       cur.potPath.push({ t: pot.since, street, pot: pot.value });
     }
+    // Sichtbare Aktionsbeschriftung (stabil): beobachtete Tatsache je Sitz und Straße; wechselt sie, ist es eine neue Aktion
+    (ob.acts || []).forEach((label, seat) => {
+      const a = st(`act${seat}`, label, t);
+      if (!a || !a.value) return;
+      const last = cur.actions.filter((x) => x.seat === seat).at(-1);
+      if (!last || last.type !== a.value || last.street !== street) cur.actions.push({ t: a.since, seat, street, type: a.value, source: 'sichtbare Beschriftung' });
+    });
     stacks.forEach((s, seat) => {
       if (!s || s.value === null) return;
       const prev = cur.stacks[seat];

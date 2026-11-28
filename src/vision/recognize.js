@@ -5,6 +5,7 @@ import { grayCrop, meanColor, resize, otsu, inkBox, normalize, ncc, toPixels } f
 import { GLYPH } from './layout.js';
 
 const sub = (outer, inner) => ({ x: outer.x + inner.x * outer.w, y: outer.y + inner.y * outer.h, w: inner.w * outer.w, h: inner.h * outer.h });
+const DEFAULT_STRIP = { x: 0.1, y: 0.82, w: 0.8, h: 0.12 };
 const colorDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /** Glyphvektor aus einem Teilrechteck: Otsu, Tintenrahmen (dunkel auf hell oder umgekehrt), auf feste Größe, normiert. */
@@ -87,8 +88,8 @@ export function classify(vec, templates, th) {
 /** Ist im Kartenbereich eine Kartenvorderseite zu sehen? (Farbe der Vorderseite aus der Kalibrierung) */
 export function cardPresent(img, r, L) {
   if (!L.card.face) return { present: null, reason: 'Kartenfarbe nicht kalibriert' };
-  // Rand der Karte (ohne Symbole): schmaler Streifen unten
-  const strip = { x: r.x + r.w * 0.1, y: r.y + r.h * 0.82, w: r.w * 0.8, h: r.h * 0.12 };
+  // Rand der Karte (ohne Symbole): Standard schmaler Streifen unten, im Profil einstellbar
+  const strip = sub(r, r.strip || L.card.faceStrip || DEFAULT_STRIP);
   const d = colorDist(meanColor(img, strip), L.card.face);
   return { present: d <= L.card.faceTol, distance: d };
 }
@@ -98,10 +99,11 @@ export function recognizeCard(img, r, L) {
   const pres = cardPresent(img, r, L);
   if (pres.present === null) return { card: null, state: 'unsicher', reason: pres.reason, confidence: 0 };
   if (!pres.present) return { card: null, state: 'leer', confidence: 1 };
-  const cb = cardBounds(img, r, L);
+  const fixed = r.rank && r.suit; // eigene Felder des Bereichs (überlappende Karten) statt Flächensuche
+  const cb = fixed ? r : cardBounds(img, r, L);
   if (!cb) return { card: null, state: 'unsicher', reason: 'Kartenfläche nicht gefunden', confidence: 0 };
-  const rk = classify(faceGlyphVector(img, sub(cb, L.card.rank), 'rank', L), L.templates.rank, L.thresholds);
-  const sr = sub(cb, L.card.suit);
+  const rk = classify(faceGlyphVector(img, sub(cb, fixed ? r.rank : L.card.rank), 'rank', L), L.templates.rank, L.thresholds);
+  const sr = sub(cb, fixed ? r.suit : L.card.suit);
   const sv = classify(faceGlyphVector(img, sr, 'suit', L), L.templates.suit, L.thresholds);
   // Plausibilität der Farbe: rot/schwarz muss zur Tintenfarbe passen, wenn das Deck zweifarbig ist (Kalibrierung legt red fest)
   let suit = sv.label;
@@ -199,10 +201,11 @@ const pushT = (L, kind, label, v) => { if (!v) return false; const list = (L.tem
 export function learnCard(img, r, label, L) {
   if (!/^[2-9TJQKA][cdhs]$/.test(label)) throw new Error(`Ungültige Karte "${label}"`);
   if (!L.card.face) throw new Error('Zuerst die Kartenvorderseite kalibrieren (learnFace)');
-  const cb = cardBounds(img, r, L);
+  const fixed = r.rank && r.suit;
+  const cb = fixed ? r : cardBounds(img, r, L);
   if (!cb) throw new Error('Keine Kartenfläche im Bereich gefunden');
-  const okR = pushT(L, 'rank', label[0], faceGlyphVector(img, sub(cb, L.card.rank), 'rank', L));
-  const sr = sub(cb, L.card.suit);
+  const okR = pushT(L, 'rank', label[0], faceGlyphVector(img, sub(cb, fixed ? r.rank : L.card.rank), 'rank', L));
+  const sr = sub(cb, fixed ? r.suit : L.card.suit);
   const okS = pushT(L, 'suit', label[1], faceGlyphVector(img, sr, 'suit', L));
   (L.suitRed ||= {})[label[1]] = redness(inkColor(img, sr)) > 0.15;
   return okR && okS;
@@ -210,7 +213,7 @@ export function learnCard(img, r, label, L) {
 
 /** Kartenvorderseite lernen (Streifen am unteren Rand einer sichtbaren Karte). */
 export function learnFace(img, r, L) {
-  L.card.face = meanColor(img, { x: r.x + r.w * 0.1, y: r.y + r.h * 0.82, w: r.w * 0.8, h: r.h * 0.12 });
+  L.card.face = meanColor(img, sub(r, r.strip || L.card.faceStrip || DEFAULT_STRIP));
 }
 
 /** Prüfpunkt lernen (Bereich ohne wechselnde Inhalte, z. B. Filz neben dem Board). */

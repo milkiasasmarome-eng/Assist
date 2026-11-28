@@ -50,8 +50,10 @@ export function validateLayout(x) {
   const R = x.regions || {};
   if (!Array.isArray(R.board) || R.board.length > 5) throw new Error('regions.board: höchstens 5 Karten');
   if (!Array.isArray(R.hero) || R.hero.length > 2) throw new Error('regions.hero: höchstens 2 Karten');
-  L.regions.board = R.board.map((r, i) => rect(r, `board[${i}]`));
-  L.regions.hero = R.hero.map((r, i) => rect(r, `hero[${i}]`));
+  // Kartenbereich optional mit eigenen Rang-/Farbfeldern relativ zum Bereich (z. B. überlappende eigene Karten)
+  const cardRect = (r, n) => ({ ...rect(r, n), ...(r.rank ? { rank: rect(r.rank, `${n}.rank`) } : {}), ...(r.suit ? { suit: rect(r.suit, `${n}.suit`) } : {}), ...(r.strip ? { strip: rect(r.strip, `${n}.strip`) } : {}) });
+  L.regions.board = R.board.map((r, i) => cardRect(r, `board[${i}]`));
+  L.regions.hero = R.hero.map((r, i) => cardRect(r, `hero[${i}]`));
   L.regions.pot = R.pot ? rect(R.pot, 'pot') : null;
   if (!Array.isArray(R.seats) || R.seats.length > MAX_SEATS) throw new Error(`regions.seats: höchstens ${MAX_SEATS}`);
   L.regions.seats = R.seats.map((s, i) => ({ name: s && s.name ? rect(s.name, `seats[${i}].name`) : null, stack: s && s.stack ? rect(s.stack, `seats[${i}].stack`) : null }));
@@ -59,6 +61,8 @@ export function validateLayout(x) {
   L.card.rank = rect(C.rank, 'card.rank'); L.card.suit = rect(C.suit, 'card.suit');
   L.card.face = Array.isArray(C.face) && C.face.length === 3 && C.face.every((v) => typeof v === 'number' && v >= 0 && v <= 255) ? C.face.slice() : null;
   L.card.faceTol = typeof C.faceTol === 'number' && C.faceTol > 0 && C.faceTol <= 255 ? C.faceTol : 45;
+  // Streifen (relativ zum Kartenbereich), an dem die Vorderseitenfarbe geprüft wird – je Trainer wählbar (z. B. ohne Bildfelder)
+  if (C.faceStrip) L.card.faceStrip = rect(C.faceStrip, 'card.faceStrip');
   if (!Array.isArray(x.checks) || x.checks.length > 8) throw new Error('checks: höchstens 8');
   L.checks = x.checks.map((c, i) => ({ rect: rect(c.rect, `checks[${i}]`), color: (Array.isArray(c.color) && c.color.length === 3 && c.color.every((v) => typeof v === 'number' && v >= 0 && v <= 255)) ? c.color.slice() : (() => { throw new Error(`checks[${i}].color`); })(), tol: typeof c.tol === 'number' && c.tol > 0 && c.tol <= 255 ? c.tol : 40 }));
   const T = x.templates || {};

@@ -35,3 +35,7 @@ Rückfall ohne ML (K1-noml) analog mit `ml=none`.
    Strategischer Mehrwert gegenüber 0.2.0 nur, wenn die untere 95-%-Grenze der gepaarten Differenz > 0.
 
 Ergebnisse append-only unten.
+
+### Ergebnis Stufe 1 (dev03, 12 Tische, 28.11.2026)
+K1: vorhergesagt 0,302, beobachtet 0,311, Differenz −0,009 (≤ 0,03: **erfüllt**; `pai-040`: +0,128). BB/100 gepaart K1 − `pai-040`
++13,3 [−18,5; 45,1] (beschreibend). Weiter mit Stufe 2.
