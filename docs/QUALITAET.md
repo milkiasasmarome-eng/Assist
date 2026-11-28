@@ -77,3 +77,16 @@ synthetische Gegner nur eingeschränkt aussagekräftig.
 
 Zwischenziel ≥ 9,0: **nicht erreicht**. Harte Kriterien: H0a jetzt erfüllt (Reproduktion); Mehrwert gegenüber 0.2.0 offen (test6);
 Windows-Test und Handrekonstruktion am unabhängigen Trainer offen.
+
+## 0.5.0-dev, Nachtrag (28.11.2026, Matrix unverändert)
+
+Nur Zeilen mit neuen Belegen; alle übrigen wie oben.
+
+| Kategorie | Gewicht | vorher | jetzt | Begründung (Belege) |
+|---|---|---|---|---|
+| Mustererkennung | 10 % | 8,5 | 9,0 | Musterende mit e-CUSUM, Kriterien vor der Messung: Fehlalarm 0,12 % (Schranke 2,5 %), erkannt 15/16 statt 0/16, Verzögerung 33 statt 121–510 Fälle; Musterbeginn 15/16 statt 0/16 (optional). Dagegen: kleine Änderungen (0,20) spät, Wiederkehr nach „verändert“ nicht erkannt. |
+| Visuelle Analyse | 10 % | 8,5 | 8,5 | Neu: Aktionswörter/Marken kalibrierbar, Wortvorlagen, synthetische Kette 25/25. Dagegen: am unabhängigen Trainer Namen 0,13, Aktionen 0,82/0,13, Rekonstruktion 2/33 und 3 falsch-vollständige Hände (R6); zwei Produktfehler erst dort gefunden (L-85, L-87). |
+| **Gewichtet** | 100 % | ≈ 8,6 | **≈ 8,6** | 0,15·9,5 + 0,20·7,5 + 0,10·9 + 0,10·9 + 0,10·8,5 + 0,10·8,5 + 0,10·8,5 + 0,05·9 + 0,05·8,5 + 0,05·9,5 = 8,63 |
+
+Zwischenziel ≥ 9,0: **nicht erreicht**. Offen: Mehrwert gegenüber 0.2.0 (test6 läuft, 58/120 Blöcke), Windows-Test, Handrekonstruktion
+und Gedächtnis-Übernahme am unabhängigen Trainer.
