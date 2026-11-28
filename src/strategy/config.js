@@ -34,6 +34,14 @@ export const FALLBACK = Object.freeze({
   engine: ENGINE_VERSION, mode: 'robust', robustRule: 'v2', ml: false, mlModel: null, mlRegistry: null, mlChecksum: null, reraise: false, foldCalibration: false, targeted: true,
   features: FEATURES_040, calibrationFile: null,
 });
+/** Kandidat 0.5.0 (docs/KALIBRIERUNG_0.5.md, Stufen 1–2 bestanden): Standard 0.4.0 + Fold-Kalibrator 0.4.0-noml für das
+ * Basismodell. Wird erst nach dem Abschlusstest test6 Standard. */
+export const CANDIDATE_050 = Object.freeze({
+  id: 'pai-050', label: 'Kandidat 0.5.0 (Standard 0.4.0 + Fold-Kalibrierung des Basismodells)',
+  validated: 'dev03/val04 nach KALIBRIERUNG_0.5.md (Stufen 1–2); Abschlusstest test6 ausstehend',
+  engine: ENGINE_VERSION, mode: 'robust', robustRule: 'v2', ml: true, mlModel: 'ensemble-v8', mlRegistry: 'ref-0.2.0', mlChecksum: ENS8_020, reraise: false, foldCalibration: true, targeted: true,
+  features: FEATURES_040, calibrationFile: 'fold-calibration-0.4.0-noml',
+});
 /** Konfiguration für die aktuelle Lage: mit funktionsfähigem ML-Modell STANDARD, sonst FALLBACK. */
 export const configFor = (mlAvailable) => (mlAvailable && STANDARD.ml ? STANDARD : FALLBACK);
 /** Ist die geladene ML-Brücke das Modell der Konfiguration C (aktive Quelle, Version und – falls angegeben – Prüfsumme)? */

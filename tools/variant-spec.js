@@ -64,7 +64,8 @@ export async function buildVariant(name, { seed, samples, calibrator }) {
  */
 export async function configVariant(name, { seed, samples }) {
   const C = await import('../src/strategy/config.js');
-  const base = name === 'pai-040' || name === 'pai-040-adaptive' ? C.STANDARD : name === 'pai-040-noml' || name === 'pai-040-base' ? C.FALLBACK : null;
+  // 0.5.0: pai-050 = Kandidat aus der Konfiguration (CANDIDATE_050), gleiche Auswahlfunktion wie im Produkt (L-59)
+  const base = name === 'pai-040' || name === 'pai-040-adaptive' ? C.STANDARD : name === 'pai-040-noml' || name === 'pai-040-base' ? C.FALLBACK : name === 'pai-050' ? C.CANDIDATE_050 : null;
   if (!base) throw new Error(`Unbekannte Variante ${name}`);
   const mode = name === 'pai-040-base' ? 'base' : name === 'pai-040-adaptive' ? 'adaptive' : base.mode;
   const spec = [`f=${base.features.ties === 'v021' && !base.features.preRoles && !base.features.relevance ? '021' : '030'}`,

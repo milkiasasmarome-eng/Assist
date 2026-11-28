@@ -39,3 +39,9 @@ Ergebnisse append-only unten.
 ### Ergebnis Stufe 1 (dev03, 12 Tische, 28.11.2026)
 K1: vorhergesagt 0,302, beobachtet 0,311, Differenz −0,009 (≤ 0,03: **erfüllt**; `pai-040`: +0,128). BB/100 gepaart K1 − `pai-040`
 +13,3 [−18,5; 45,1] (beschreibend). Weiter mit Stufe 2.
+
+### Ergebnis Stufe 2 (val04, 12 Tische, 28.11.2026)
+K1: vorhergesagt 0,280, beobachtet 0,282, Differenz −0,002 (`pai-040`: +0,103). BB/100 gepaart K1 − `pai-040` **+11,5 [−14,1; 37,1]**,
+SD je Tisch 40,3. Regel erfüllt (Punktschätzer ≥ 0 und |Differenz| ≤ 0,03) ⇒ K1 als Kandidat `pai-050` in den Abschlusstest. Standard im
+Produkt bleibt `pai-040`, bis test6 entschieden ist. Stichprobenumfang test6 aus der gemessenen Streuung (L-63): für Trennschärfe 0,8
+bei Δ = 11,5 und SD 40,3 rund 96 Tische ⇒ **100 Tische × 2.000 Hände** für das Paar `pai-050`/`pai-040`.

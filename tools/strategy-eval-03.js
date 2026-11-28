@@ -80,7 +80,7 @@ async function makeHero(seed) {
     info = { engine: ENGINE_VERSION, ml: ml.version, root: ROOT020 };
     return new PaiAgent({ mode: 'robust', selfId: 'hero', samples: SAMPLES, seed, log: true, ml });
   }
-  if (variant.startsWith('pai-040')) { // Standard 0.4.0 und Varianten vollständig aus src/strategy/config.js (eingefroren vor test5)
+  if (variant.startsWith('pai-040') || variant === 'pai-050') { // Standard 0.4.0 und Varianten vollständig aus src/strategy/config.js (eingefroren vor test5)
     const { configVariant } = await import('./variant-spec.js');
     const b = await configVariant(variant, { seed, samples: SAMPLES });
     info = b.info;
