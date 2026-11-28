@@ -2,7 +2,7 @@
 // Jede Angabe trägt eine Sicherheit; unter den Schwellen des Profils lautet das Ergebnis „unsicher“ (Wert null), nie ein Rateergebnis.
 // Methode der Ergebnisse: method: 'model' (Mustervergleich), kein exaktes Verfahren.
 import { grayCrop, meanColor, resize, otsu, inkBox, normalize, ncc, toPixels } from './image.js';
-import { GLYPH } from './layout.js';
+import { GLYPH, NAME_CHARS, NAME_MAX, MAX_NAME_TEMPLATES } from './layout.js';
 
 const sub = (outer, inner) => ({ x: outer.x + inner.x * outer.w, y: outer.y + inner.y * outer.h, w: inner.w * outer.w, h: inner.h * outer.h });
 const colorDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -170,6 +170,156 @@ export function recognizeNumber(img, r, L) {
   return { value: Number(text), state: 'erkannt', confidence: conf, text };
 }
 
+// ---- Spielernamen (Glyphenvorlagen, ohne Texterkennungsbibliothek) ---------------------------------------------------------
+
+const NAME_RE = new RegExp(`^[${NAME_CHARS.replace('-', '\\-')}]{1,${NAME_MAX}}$`);
+export const isValidName = (t) => typeof t === 'string' && NAME_RE.test(t);
+const MIN_CONTRAST = 0.2; // Mindestabstand Tinte/Hintergrund (Helligkeit 0..1), darunter gilt das Feld als leer
+
+/**
+ * Tintenkarte eines Namensfelds: Helligkeit → Tintenstärke 0..1 (Polarität: Tinte = Minderheit), Glyphen per Spaltenprojektion.
+ * Liefert { w, h, v, glyphs: [{x0,x1,y0,y1}], empty, contrast }.
+ */
+export function segmentName(img, r) {
+  const g = grayCrop(img, r);
+  if (g.w < 4 || g.h < 4) return { ...g, glyphs: [], empty: true, contrast: 0 };
+  const th = otsu(g.v);
+  let sLo = 0, nLo = 0, sHi = 0, nHi = 0;
+  for (const x of g.v) if (x < th) { sLo += x; nLo++; } else { sHi += x; nHi++; }
+  const contrast = nLo && nHi ? sHi / nHi - sLo / nLo : 0;
+  if (contrast < MIN_CONTRAST) return { ...g, glyphs: [], empty: true, contrast };
+  const darkInk = nLo <= nHi;
+  const bg = darkInk ? sHi / nHi : sLo / nLo, fg = darkInk ? sLo / nLo : sHi / nHi;
+  const v = new Float32Array(g.v.length);
+  for (let i = 0; i < v.length; i++) v[i] = Math.min(1, Math.max(0, (g.v[i] - bg) / (fg - bg)));
+  const cols = new Array(g.w).fill(0);
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (v[y * g.w + x] > 0.5) cols[x]++;
+  const glyphs = []; let s0 = -1, n = 0;
+  for (let x = 0; x <= g.w; x++) {
+    const on = x < g.w && cols[x] > 0;
+    if (on) { if (s0 < 0) { s0 = x; n = 0; } n += cols[x]; }
+    if (!on && s0 >= 0) {
+      if (n >= 2) {
+        let y0 = g.h, y1 = -1;
+        for (let y = 0; y < g.h; y++) for (let xx = s0; xx < x; xx++) if (v[y * g.w + xx] > 0.5) { if (y < y0) y0 = y; y1 = Math.max(y1, y); }
+        glyphs.push({ x0: s0, x1: x, y0, y1: y1 + 1 });
+      }
+      s0 = -1;
+    }
+  }
+  return { w: g.w, h: g.h, v, glyphs, empty: glyphs.length === 0, contrast };
+}
+
+/** Grundlinie einer Zeile: häufigste Glyphen-Unterkante (±1 Pixel), unabhängig von der Verschiebung des Textes im Feld. */
+export function baselineOf(seg) {
+  let best = null, bestN = -1;
+  for (const q of seg.glyphs) {
+    const n = seg.glyphs.filter((p) => Math.abs(p.y1 - q.y1) <= 1).length;
+    if (n > bestN || (n === bestN && q.y1 < best)) { best = q.y1; bestN = n; }
+  }
+  return best;
+}
+
+/** Rahmenhöhe in Pixeln (aus dem Profil, sonst Feldhöhe). */
+const frameHeight = (img, r, L) => (L.nameFrame ? L.nameFrame.h * img.height : r.h * img.height);
+
+/**
+ * Glyphvektor eines Namenszeichens: Rahmen fester Höhe (Profil) und Breite 0,75·Höhe, waagerecht auf die Glyphe zentriert,
+ * senkrecht um die Feldmitte + dy. Nur Tinte der eigenen Glyphenspalten zählt (Nachbarn = 0). Lage und Breite bleiben erhalten
+ * (unterscheidet z. B. „o“/„O“, „.“/„-“/„_“).
+ */
+export function nameGlyphVector(seg, q, Hf, dy) {
+  const [W, H] = GLYPH.name;
+  const Wf = 0.75 * Hf;
+  const cx = (q.x0 + q.x1) / 2, top = seg.h / 2 - Hf / 2 + dy;
+  const at = (x, y) => (x < q.x0 || x >= q.x1 || y < 0 || y >= seg.h ? 0 : seg.v[y * seg.w + x]);
+  const bil = (fx, fy) => {
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+    return (1 - ay) * ((1 - ax) * at(x0, y0) + ax * at(x0 + 1, y0)) + ay * ((1 - ax) * at(x0, y0 + 1) + ax * at(x0 + 1, y0 + 1));
+  };
+  const out = new Float32Array(W * H), SS = 3;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let s = 0;
+    for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
+      const fx = cx - Wf / 2 + ((x + (sx + 0.5) / SS) * Wf) / W - 0.5, fy = top + ((y + (sy + 0.5) / SS) * Hf) / H - 0.5;
+      s += bil(fx, fy);
+    }
+    out[y * W + x] = s / (SS * SS);
+  }
+  return normalize(out);
+}
+
+/** Senkrechte Verschiebungen für die Zeilensuche (±25 % der Rahmenhöhe, ganze Pixel). */
+const shifts = (Hf) => { const k = Math.max(1, Math.round(0.25 * Hf)); return Array.from({ length: 2 * k + 1 }, (_, i) => i - k); };
+
+/**
+ * Beste gemeinsame senkrechte Verschiebung einer Zeile (Summe der Ähnlichkeiten aller Glyphen). Ohne labels: Klassifikation;
+ * mit labels: Ähnlichkeit zur beschrifteten Klasse (nur für bereits gelernte Zeichen).
+ */
+function bestLine(seg, Hf, templates, th, labels = null) {
+  let best = null;
+  for (const dy of shifts(Hf)) {
+    const res = seg.glyphs.map((q, i) => {
+      const vec = nameGlyphVector(seg, q, Hf, dy);
+      if (!labels) return { vec, ...classify(vec, templates, th) };
+      const list = templates[labels[i]] || [];
+      let s = list.length ? -1 : 0; for (const t of list) if (vec) s = Math.max(s, ncc(vec, t));
+      return { vec, score: s, known: list.length > 0 };
+    });
+    const total = res.reduce((a, c) => a + (c.score || 0), 0);
+    if (!best || total > best.total) best = { dy, total, res };
+  }
+  return best;
+}
+
+const nameTh = (L) => ({ minScore: L.thresholds.nameMinScore ?? 0.96, minMargin: L.thresholds.nameMinMargin ?? 0.05 });
+
+/** Spielernamen erkennen: { name: 'Text' | null, state: 'erkannt' | 'unsicher' | 'leer', confidence, text } */
+export function recognizeName(img, r, L) {
+  const seg = segmentName(img, r);
+  if (seg.empty) return { name: null, state: 'leer', confidence: 1 };
+  if (!Object.keys(L.templates.name || {}).length) return { name: null, state: 'unsicher', confidence: 0, reason: 'keine Namensvorlagen' };
+  if (seg.glyphs.length > NAME_MAX) return { name: null, state: 'unsicher', confidence: 0, reason: 'zu viele Glyphen' };
+  const line = bestLine(seg, frameHeight(img, r, L), L.templates.name, nameTh(L));
+  let text = '', conf = 1, sure = true;
+  for (const c of line.res) { text += c.label || '?'; conf = Math.min(conf, c.score); if (!c.label) sure = false; }
+  if (!sure) return { name: null, state: 'unsicher', confidence: conf, text };
+  return { name: text, state: 'erkannt', confidence: conf, text };
+}
+
+/**
+ * Namen lernen: Feld r zeigt text (Zeichen [A-Za-z0-9_.-]). Lehnt ab, wenn die Glyphenzahl nicht passt. Senkrechte Ausrichtung
+ * der neuen Vorlagen: an mindestens zwei bereits sicher gelernten Zeichen der Zeile, sonst an der Grundlinie (Lage der Grundlinie im
+ * Rahmen aus der ersten Beschriftung). So passen Vorlagen aus verschiedenen Sitzen und leicht verschobenen Texten zusammen.
+ */
+export function learnName(img, r, text, L) {
+  if (!isValidName(text)) throw new Error(`Ungültiger Name "${text}" – erlaubt sind A–Z, a–z, 0–9, _ . - (höchstens ${NAME_MAX} Zeichen)`);
+  const seg = segmentName(img, r);
+  if (seg.glyphs.length !== text.length) throw new Error(`Glyphen (${seg.glyphs.length}) passen nicht zu "${text}" (${text.length} Zeichen) – Bereich prüfen`);
+  L.templates.name ||= {};
+  const first = !L.nameFrame;
+  if (first) L.nameFrame = { h: r.h };
+  const Hf = frameHeight(img, r, L);
+  const top0 = seg.h / 2 - Hf / 2; // Rahmenoberkante bei dy = 0
+  const base = baselineOf(seg);
+  if (first || typeof L.nameFrame.base !== 'number') L.nameFrame.base = Math.min(1, Math.max(0, (base - top0) / Hf));
+  const labels = [...text];
+  let dy = Math.round(base - L.nameFrame.base * Hf - top0);
+  const knownIdx = labels.map((c, i) => ((L.templates.name[c] || []).length ? i : -1)).filter((i) => i >= 0);
+  if (knownIdx.length >= 2) {
+    const line = bestLine(seg, Hf, L.templates.name, nameTh(L), labels);
+    const mean = knownIdx.reduce((a, i) => a + line.res[i].score, 0) / knownIdx.length;
+    if (mean >= 0.93) dy = line.dy;
+  }
+  let added = 0;
+  seg.glyphs.forEach((q, i) => {
+    const v = nameGlyphVector(seg, q, Hf, dy);
+    const list = (L.templates.name[labels[i]] ||= []);
+    if (v && list.length < MAX_NAME_TEMPLATES) { list.push(v); added++; }
+  });
+  return added;
+}
+
 /** Passt das Bild zum Profil? (Prüfpunkte mit kalibrierter Farbe, z. B. Filz) */
 export function layoutMatches(img, L) {
   if (!L.checks.length) return { ok: false, reason: 'keine Prüfpunkte' };
@@ -180,13 +330,14 @@ export function layoutMatches(img, L) {
 /** Ein ganzes Bild auswerten. Bei unpassendem Layout werden keine Spielinformationen ausgegeben. */
 export function recognizeFrame(img, L) {
   const lm = layoutMatches(img, L);
-  if (!lm.ok) return { layout: 'unpassend', board: [], hero: [], pot: null, stacks: [], method: 'model' };
+  if (!lm.ok) return { layout: 'unpassend', board: [], hero: [], pot: null, stacks: [], names: [], method: 'model' };
   const card = (r) => recognizeCard(img, r, L);
   const num = (r) => (r ? recognizeNumber(img, r, L) : null);
   return {
     layout: 'passend', method: 'model',
     board: L.regions.board.map(card), hero: L.regions.hero.map(card),
     pot: num(L.regions.pot), stacks: L.regions.seats.map((s) => num(s.stack)),
+    names: L.regions.seats.map((s) => (s.name ? recognizeName(img, s.name, L) : null)),
   };
 }
 
