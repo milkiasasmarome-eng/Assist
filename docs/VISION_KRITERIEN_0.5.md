@@ -20,3 +20,11 @@ Kalibrierung je Stil auf Seeds `kal-*`, Auswertung auf getrennten Seeds `test-*`
 | V9 | Hand mit widersprüchlichem Board (eingestreut) | Status „unsicher“ |
 
 Genauigkeit und Abdeckung werden immer gemeinsam berichtet; hohe Genauigkeit durch Verwerfen ist kein Nachweis (§26).
+
+## Verlauf (append-only)
+
+- 28.11.2026, 1. Lauf auf `test-*`: **V1 und V6 nicht erreicht** (beide Stile; V3, V4, V5, V8 erreicht). Ursachen, ausschließlich auf
+  getrennten Entwicklungs-Seeds `dev-*` untersucht: (1) Filzrand im Kartenbereich wurde von der Otsu-Schwelle als Tinte gewertet;
+  (2) Gleitkomma-Rundung in `toPixels` (0,5075 · 800 → Pixel 405 statt 406) verschob Glyphenrahmen um eine Filzspalte. Korrektur:
+  Kartenfläche über die kalibrierte Vorderseitenfarbe bestimmen (`cardBounds`), Tinte als Farbabstand zur Vorderseite, Rundung mit
+  Toleranz. `test-*` gilt als verbraucht; Auswertung neu auf unberührten Seeds `test2-*` mit unveränderten Grenzen.
