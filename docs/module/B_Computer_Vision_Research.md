@@ -2,9 +2,9 @@
 
 | Punkt | Inhalt |
 |---|---|
-| Bezeichnung, ID | Computer Vision Research (offline), `PAI-B`, Modulversion **0.2.0**, Datensatz `pai.vision.dataset/1` Version v1, Ergebnisformat `pai.vision.result/1` |
-| Stand | 27.11.2026, Abschlusslauf `tests/results/vision/report.json` (erstellt 2026-11-27T00:53:39+01:00) |
-| Status | Forschungsstand. 12 von 14 vorab festgelegten Kriterien bestanden, **K8 und K9 (Pot-Lesen) nicht bestanden**. Keine Freigabe. |
+| Bezeichnung, ID | Computer Vision Research (offline), `PAI-B`, Modulversion **0.4.0**, Datensatz `pai.vision.dataset/1` (v1, dev4, test4), Ergebnisformat `pai.vision.result/1`, Merkmalsversion 2 (`model-v2.npz`) |
+| Stand | 28.11.2026, Abschlusslauf 0.4.0 `tests/results/vision/report.json` (Kriterien vorab in `vision/KRITERIEN_0.4.md`) |
+| Status | Forschungsstand. **37 von 37 Kriterien bestanden** (K22–K37 auf den neuen, unabhängigen Splits `test4s`/`test4v`; K1–K21 als Regression). Keine Freigabe ohne ausdrückliche Entscheidung des Nutzers. Abschnitte 1–21 beschreiben den Stand 0.2.0, die Nachträge unten 0.3.0 und 0.4.0. |
 
 ## 1. Aufgabe
 
@@ -367,3 +367,61 @@ K10 Median 262 → 118 ms, **K11 95-%-Quantil 1.120 → 345 ms (jetzt bestanden)
 Ergebnis: **19 von 21 Kriterien bestanden**; weiterhin nicht bestanden: K8 (0,926 Pot richtig, Split nicht mehr unabhängig) und K19
 (1 falsch akzeptierter Pot in fremder Schrift). Der Hinweistext `resources.note` im Bericht („nice 10, parallel laufende andere
 Arbeiten“) ist im Werkzeug fest hinterlegt und trifft auf Lauf 3 nicht zu.
+
+## 0.4.0 – Pot-Leser neu segmentiert, Enthaltung bei fremder Darstellung, neue Abschlusssplits (28.11.2026)
+
+**Vorgehen.** Entwicklung und Auswahl nur auf `train`/`val` und dem neuen Entwicklungssplit `dev4` (Seed 77: Entwicklungsschriften
+DejaVu/Carlito/DM Sans für alle `system-ui`-Texte, vier Textglättungen, gebrochene DPR, Gamma). Danach Kriterien K22–K37 und die
+Abschlusssplits in `vision/KRITERIEN_0.4.md` festgelegt und mit eingefrorenem Code committet (d656801), erst dann `test4s`
+(300 Bilder, Seed 88, Standardbedingungen) und `test4v` (500 Bilder, Seed 99: sechs nur hier verwendete Prüfschriften, Textglättungen,
+nur hier verwendete DPR- und Gammawerte, Kombinationen) erzeugt und genau einmal ausgewertet. `test`, `robust`, `test2`, `test2b`
+wurden nur noch als Regression berichtet; `test2`/`test2b` waren in 0.3.0 bereits ausgewertet und sind nicht mehr unabhängig.
+
+**Ursachen K8/K19 (Analyse auf train/val/dev4).** (1) Verschmolzene Buchstaben („Po“, „ot“) und Ziffern bei kleiner, unscharfer Darstellung;
+die 0.3.0-Teilung nahm den Median der Zeilenbreiten, der durch dieselben Verschmelzungen verfälscht war ⇒ keine Zeile „Pot…“.
+(2) Mit einer Ziffer verschmolzenes Komma/Punkt ⇒ ungültiges Format. (3) Fehler der Zeilenbildung: Die gierige Zuordnung nach Höhe
+legte „P“ in eine eigene Zeile, wenn die Ziffern einen Pixel höher waren (der Pot begann dann bei „o“). (4) Ziffernverwechslungen in fremder
+Darstellung (Entwicklung: kräftige Glättung „136,70“ → „138,70“) bei Sicherheit 1,0 des linearen Modells.
+
+**Änderungen (Merkmalsversion 2, `vision/recognize.py`).** Hochskalierte Segmentierung der Pot-Zeile (Versalhöhe ≈ 32 px, Hysterese);
+nachträgliche Vereinigung von Teilzeilen; zwei Wörter „Pot“ | Zahl (Wortlücke ≥ 0,26 Versalhöhen), „Pot“ auf genau drei Glyphen an
+Profilminima; verschmolzene Ziffern nach dem Ziffernabstand der Trainerschrift (Tabellenziffern, 0,867 Versalhöhen); Abtrennen
+verschmolzener Satzzeichen über das obere Band; Topologiemerkmale (Löcher). Enthaltung („unsicher“) bei: Grammatikverstoß,
+Formprüfung je Glyphe (klassenweise Vorlagenkorrelation, Lochzahl/-lage), **Zweitmeinung** der Vorlagenkorrelation (muss jede
+Ziffer gleich lesen), Ziffernabstand/Lücken (0.3.0), **Schriftbild** außerhalb des Bereichs der Trainingsschrift. Zeitmessung zusätzlich
+als CPU-Zeit (L-45). Generator 1.1.0 (Systemschriften, Textglättungen, Gamma; ältere Splits bitgleich, `--verify`: 20 + 10 identisch).
+
+**Ergebnis Abschlusslauf 0.4.0** (gewählt auf `val`: `logreg`; Lauf unter Parallellast, nice 15, CPU 373 s, Wandzeit 670 s):
+
+| Kriterium | 0.3.0 | 0.4.0 | Status |
+|---|---|---|---|
+| K22 test4s Pot richtig (≙ K8, ≥ 0,95) | – | **0,9767** (252 von 258) | bestanden |
+| K23 test4s Fehlerrate akzeptierter Pots (≤ 0,005) | – | 0 (0 von 255) | bestanden |
+| K24 test4v Fehlerrate akzeptierter Pots (≙ K19, ≤ 0,005) | – | **0** (0 von 198) | bestanden |
+| K25 test4v Prüfschriften: falsch akzeptierte Pots (= 0) | – | 0 | bestanden |
+| K26/K27 test4s Karten sauber / gesamt | – | 1,000 / 0,991 | bestanden |
+| K28/K32 Fehlerrate akzeptierter Kartenmerkmale test4s / test4v | – | 0 / 0,0004 (1 Karte: 6h → 5h, `os_kombiniert`) | bestanden |
+| K29/K30 erfundene Karten, Angaben auf verdeckten Karten | – | 0 / 0 | bestanden |
+| K31 ECE | – | 0,0025 | bestanden |
+| K33/K34 CPU-Zeit Median / 95 % | – | 107 / 264 ms | bestanden |
+| K35 Speicher | – | 89,1 MB | bestanden |
+| K36 Prüfsummen | – | 0 | bestanden |
+| K37 test4v Trainerschrift-Varianten: Pot richtig (≥ 0,75) | – | 0,890 | bestanden |
+| K8 (Regression, `test`) | 0,926 | 0,968 | bestanden (nicht unabhängig) |
+| K19 (Regression, `test2b`) | 0,0066 | 0 | bestanden (nicht unabhängig) |
+| K1–K21 gesamt (Regression) | 19/21 | 21/21 | K10/K11 Wandzeit 185/545 ms unter Last |
+
+**Enthaltung.** Pot, unverdeckt: test4s 2,3 % (Formprüfung 4, Schriftbild 2), test4v 54,3 %. Je Bedingung in test4v (richtig/akzeptiert/falsch):
+Standard 100 %/49/0, DPR-Prüfwerte 100 %/26/0, Gamma-Prüfbereich 90 %/27/0, Glättung kräftig 91 %, ohne Hinting 91 %, Subpixel 100 %,
+monochrom 39 %; **Prüfschriften** Roboto 24 %, Liberation 17 %, FreeSans 17 %, Fira Sans 11 %, Source Sans 3 %, Open Sans 0 %,
+Kombination 6 % – jeweils 0 falsch. Unbekannte Schriften werden also ganz überwiegend als „unsicher“ gemeldet statt gelesen.
+Regression: test2/test2b lesen den Pot insgesamt zu 52 %/53 %; in den Schriftbedingungen seltener als 0.3.0 (dort test2b DejaVu 82 %,
+Carlito 48 % mit einem Fehler), weil fremde Schriften jetzt bewusst abgelehnt werden; `test2b`-Standard 100 % (0.3.0: 92,6 %).
+
+**Reale Bildschirmfotos (K13, Regression; PokerTrainer-Commit 62006bb, lokale Kopie):** 19 offene Karten: 6 richtig, 13 nicht erkannt,
+0 falsch; 30/30 Rückseiten; Pot 4 richtig, 1 nicht erkannt, 0 falsch.
+
+**Grenzen.** Abdeckung unter fremden Systemschriften gering (Absicht: Präzision vor Abdeckung); für echte Windows/macOS-Darstellungen des
+eigenen Trainers wären reale Aufnahmen als Validierung nötig. Monochrome Glättung wird meist abgelehnt. Die Grenzen der Formprüfung
+(0,1-%-Quantil ≈ Minimum der Trainingsglyphen) sind bei seltenen Klassen grob geschätzt. Weiterhin nur synthetische Renderings und
+fünf reale Bildschirmfotos; keine Kopplung an Coach, Engine oder Echtzeitausgabe.
