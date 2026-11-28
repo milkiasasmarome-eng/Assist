@@ -48,3 +48,13 @@ Ergebnisse werden unverändert berichtet; Fehlschläge append-only unten ergänz
   Ziffern: nur Stacks von Sitzen, deren Stack in der Hand unverändert bleibt (kein Blind, nur Check/Fold) – Sollwert = Protokollkasse.
 - **P4** wird entsprechend an genau diesen Sitzen gemessen (alle zugeordneten Bilder der Hand, ohne Grenzbilder), Sollwert =
   Protokollkasse; „erste stabile Bild“ entfällt, weil der Stack dort über die ganze Hand gilt.
+
+## Änderung vor der Auswertung von R2 (28.11.2026; Befund nur an der Entwicklungsaufnahme R3)
+
+Die PokerTH-Bots gehen preflop praktisch immer mit (R3: in keiner Hand ein Sitz mit unverändertem Stack). Die Regel „Ziffern und P4
+nur an Sitzen mit unverändertem Stack“ ist damit nicht anwendbar. Ersatz, wie ein Nutzer kalibrieren würde:
+- **Ziffern-Kalibrierung:** Stack-Werte werden an vergrößerten Ausschnitten aus Bildern der Kalibrierungshände von Hand abgelesen
+  (Entwickler in der Rolle des Nutzers) und als Beschriftung verwendet.
+- **P4:** Stichprobe von 20 Auswertungsbildern (fester Zufallsgenerator, Startwert `p4-R2`, ohne Grenzbilder), alle sichtbaren Stacks
+  von Hand abgelesen, **bevor** die Erkennung auf diesen Bildern läuft (`labels.json`, committet). Genauigkeit und Abdeckung wie
+  festgelegt (≥ 0,99 / ≥ 0,90).
