@@ -367,3 +367,20 @@ K10 Median 262 → 118 ms, **K11 95-%-Quantil 1.120 → 345 ms (jetzt bestanden)
 Ergebnis: **19 von 21 Kriterien bestanden**; weiterhin nicht bestanden: K8 (0,926 Pot richtig, Split nicht mehr unabhängig) und K19
 (1 falsch akzeptierter Pot in fremder Schrift). Der Hinweistext `resources.note` im Bericht („nice 10, parallel laufende andere
 Arbeiten“) ist im Werkzeug fest hinterlegt und trifft auf Lauf 3 nicht zu.
+
+## Pflichtangaben (Stand 0.4.0, Arbeitspaket 14, 28.11.2026)
+
+Zehn Pflichtpunkte nach Arbeitspaket 14 (geprüft mit `node tools/module-docs.js --check` und Test V4-U3). Testergebnisse nur aus tatsächlich ausgeführten Läufen: `npm test` vom 28.11.2026 (286 Tests, Zählung je Datei mit `tools/test-files-reporter.mjs`, `tests/results/unit-files.json`); ältere Läufe sind mit Datum und Ergebnisdatei genannt und in diesem Arbeitspaket nicht wiederholt. Prüftabelle aller Module: [README.md](README.md).
+
+| Nr. | Punkt | Inhalt |
+|---|---|---|
+| P1 | Zweck | Offline-Forschung: wie zuverlässig sich Karten (Rang, Farbe je Position), verdeckte Karten und der Pot aus Bildern der **eigenen** Trainingsoberfläche ablesen lassen, und ob das System „nicht erkannt“ meldet statt zu raten. Keine Kopplung an Coach oder Strategie (AGENTS.md, Grundsatz 2). |
+| P2 | Eingaben | Bilddateien (PNG/JPEG) aus `vision/generate.py` oder berechtigt aufgezeichnete Bilder des eigenen PokerTrainers; Modelldatei `tests/results/vision/tmp/model-v1.npz` (reproduzierbar erzeugt); für die Auswertung Manifest `vision/dataset/manifest-v1.json` und Sollwerte `real-v1.json` (Abschnitt 3). |
+| P3 | Ausgaben | Je Bild `pai.vision.result/1` mit Status je Karte (`erkannt`, `teilweise erkannt`, `nicht erkannt` mit Grund, `verdeckt`), Positionen, Pot, Warnungen, Schwellen, Laufzeit (Abschnitt 4); Auswertung `tests/results/vision/report.json`, `REPORT.md`. |
+| P4 | Schnittstellen | Kommandozeile `python3 vision/recognize.py`, `vision/generate.py`, `vision/evaluate.py` (Abschnitt 21); Ergebnis als JSON-Datei. Bewusst **keine** Schnittstelle zu JavaScript-Modulen, zum Coach (H) oder zur Strategie (G). |
+| P5 | Abhängigkeiten | Python 3.13, Pillow, numpy, scikit-learn, SciPy, pytest (Abschnitt 7); keine Abhängigkeit zu `src/` (nicht in `node tools/deps.js` enthalten, weil Python). |
+| P6 | Verfahren (method) | Jedes Ergebnis trägt `method: "model"` (Klassifikation per Template-Matching, logistischer Regression oder kNN mit Temperatur-Kalibrierung, Abschnitt 5); kein `exact`, keine Monte-Carlo-Schätzung. |
+| P7 | Grenzen | Nur synthetisch trainiert (Linux-Schriften); Kalibrierung degeneriert (Sicherheit praktisch immer ≈ 1); teilweise verdeckte und halbtransparente Karten werden selten gelesen; Pot nur eine Zeile, keine Side Pots, Stacks und Namen nicht; kein Live-Betrieb, keine Bildschirmerfassung, keine fremden Clients (Abschnitte 8 und 9). |
+| P8 | Tests mit Ergebnis | Zuletzt ausgeführt (nicht in diesem Arbeitspaket): `vision/test_vision.py` 14/14 bestanden (`tests/results/vision/pytest.txt`); Abschlusslauf 0.3.0 vom 27.11.2026: 19/21 vorab festgelegte Kriterien bestanden, K8 und K19 nicht bestanden (`tests/results/vision/report.json`). In `npm test` nicht enthalten. |
+| P9 | Konfiguration | Schwellen je Merkmal (Rang, Farbe, Pot ≥ 0,80, auf `val` gewählt), Verfahrensauswahl auf `val`, Seeds der Splits 11/22/33/44, Datensatzversion v1; Aufrufparameter in Abschnitt 21. |
+| P10 | Offene Punkte | K8 und K19 nicht bestanden; Prüfung unter Windows/macOS-Schriften und mit mehr realen Bildschirmfotos des eigenen Trainers; Kalibrierung mit schwierigeren Validierungsfällen (Abschnitt 19). Das Modul wird parallel bearbeitet; diese Angaben spiegeln den Stand des Hauptzweigs vom 28.11.2026. |

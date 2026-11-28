@@ -20,6 +20,12 @@ const tests = [...unit.matchAll(/^(✔|✖) (.+?) \(([\d.]+)ms\)$/gm)].map((m) =
 const sum = (re) => { const m = unit.match(re); return m ? m[1] : '?'; };
 p(`Ergebnis: **${sum(/ℹ pass (\d+)/)} bestanden, ${sum(/ℹ fail (\d+)/)} fehlgeschlagen** von ${sum(/ℹ tests (\d+)/)} (Dauer ${(+sum(/ℹ duration_ms ([\d.]+)/) / 1000).toFixed(1)} s).`);
 p();
+// 0.4.0: Ergebnis je Testdatei aus demselben Lauf (tools/test-files-reporter.mjs), falls vorhanden
+const uf = existsSync(R('unit-files.json')) ? JSON.parse(readFileSync(R('unit-files.json'), 'utf8')) : null;
+if (uf) {
+  p(`Je Testdatei (${uf.date}, ${uf.tool}): ${Object.entries(uf.files).map(([f, x]) => `\`${f.replace('tests/unit/', '')}\` ${x.pass}/${x.pass + x.fail}`).join(', ')}.`);
+  p();
+}
 p('| Test | Ergebnis | Dauer |');
 p('|---|---|---|');
 for (const t of tests) p(`| ${t.name.replace(/\|/g, '/')} | ${t.ok ? '✅' : '❌'} | ${t.ms < 1000 ? `${t.ms.toFixed(0)} ms` : `${(t.ms / 1000).toFixed(1)} s`} |`);
@@ -148,6 +154,26 @@ if (e2e) {
   p('| Prüfung | Ergebnis | Detail |');
   p('|---|---|---|');
   for (const c of e2e.checks) p(`| ${c.name} | ${c.ok ? '✅' : '❌'} | ${String(c.info || '').replace(/\|/g, '/').slice(0, 160)} |`);
+} else p('Nicht ausgeführt.');
+p();
+// 0.4.0 (Arbeitspaket 14): Barrierefreiheit (axe-core) und Logik der Sprachausgabe; offene manuelle Prüfungen nie als bestanden
+const ax = J('a11y.json');
+p('## 7a. Barrierefreiheit und Sprachausgabe (`npm run test:a11y`)');
+p();
+if (ax) {
+  const s = ax.summary;
+  p(`${ax.date}, ${ax.tool}, Regeln ${ax.tags.join(', ')}: ${s.scans} Prüfungen, ${s.scansWithViolations} mit Verstößen, ${s.violations} Verstöße (${s.nodes} Elemente).`);
+  p();
+  if (s.rules.length) { p('| Regel | Schwere | Prüfungen | Elemente |'); p('|---|---|---|---|'); for (const r of s.rules) p(`| ${r.id} | ${r.impact} | ${r.scans} | ${r.nodes} |`); p(); }
+  for (const e of s.needsReview || []) p(`- Manuell zu prüfen (nicht bestanden, nicht durchgefallen): ${e.id} in ${e.scans} Prüfungen, ${e.nodes} Elemente.`);
+  p();
+  p(`Sprachausgabe (Logik, Ersatzobjekt ohne Audio): ${ax.speech.passed}/${ax.speech.total} bestanden.`);
+  p();
+  p('| Prüfung | Ergebnis | Detail |');
+  p('|---|---|---|');
+  for (const c of ax.speech.checks) p(`| ${c.name} | ${c.ok ? '✅' : '❌'} | ${String(c.info || '').replace(/\|/g, '/').slice(0, 160)} |`);
+  p();
+  for (const o of ax.open || []) p(`- Offen: ${o}`);
 } else p('Nicht ausgeführt.');
 p();
 const ei = J('e2e-integration.json');

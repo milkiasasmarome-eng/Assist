@@ -17,15 +17,16 @@ Ohne Trainer zum Ausprobieren: „Coach“ → „Beispielsituation analysieren�
 
 | Bereich | Inhalt |
 |---|---|
-| Dashboard | Hände und Gegner im Gedächtnis, Entscheidungen, mittlerer EV-Verlust, Antwortzeit, größte Schwächen |
-| Coach | aktuelle Empfehlung mit EV-Tabelle (Basis/adaptiv), Equity, Pot Odds, Anpassungsgrund, Verlauf mit Nachbewertung; Sprachausgabe, Modellwahl |
-| Trainingsanalyse | Bewertungsverteilung, persönliches Fehlerprofil, Nachanalyse einer PokerTrainer-Sicherung |
-| Gegnergedächtnis | Gegner nach Händen, Kennzahlen mit Gelegenheiten, beobachteter Rate, 95-%-Intervall, geglättetem Wert, Belastbarkeit; Löschen eines Spielers |
-| Machine Learning | Modellregister, aktives Modell, Kennzahlen; Schalter für die ML-Fold-Schätzung im Coach (Standard: an, seit Validierungslauf R2c) |
-| Datenverwaltung | Import (PokerTrainer-Sicherung, PAI-Sicherung), Sicherung herunterladen, Integrität prüfen, alles löschen |
-| Systemübersicht | Versionen, Browserfähigkeiten, Datenfluss, Module |
+| Dashboard | Hände und Gegner im Gedächtnis, Entscheidungen, mittlerer EV-Verlust, Antwortzeit, aktive Strategie mit ML-Nutzung laut Engine („ML aktiv“ erst nach einer Entscheidung mit ML; sonst „Rückfall ohne ML (validiert: …)“ bzw. „ML wird vorbereitet (Rückfall ohne ML)“ mit Grund), Gedächtnisstatus, größte Schwächen |
+| Coach | aktuelle Empfehlung mit EV-Tabelle (Basis/adaptiv), Equity, Pot Odds, Anpassungsgrund, verwendete Strategie und ML-Modell, Unsicherheit in Worten („wahrscheinlich zwischen … und …“, Stichprobengröße, Datenbasis je Gegner), Verlauf mit Nachbewertung; Sprachausgabe, Modellwahl |
+| Trainingsanalyse | Bewertungsverteilung, persönliches Fehlerprofil, Analysehistorie (auch frühere Sitzungen, je Entscheidung Strategie, ML-Modell, Rückfall), Nachanalyse einer PokerTrainer-Sicherung |
+| Gegnergedächtnis | Gegner nach Händen, Kennzahlen mit Gelegenheiten, beobachteter Rate, 95-%-Intervall, geglättetem Wert, Belastbarkeit, Kennzahlen in Worten; Beleglage gezielter Muster (vorhanden · ausgeschlossen · verändert · unzureichende Daten · widersprüchlich, mit Fällen seit der Schlussfolgerung und letztem bestätigendem Fall); Hypothesenstatus (beobachtet, geschätzt, unbestätigt, belastbar gestützt, widersprüchlich, nachhaltige Veränderung) mit Legende; gezielte Muster; Löschen eines Spielers |
+| Modelle | aktive Strategie: Standard und Rückfall ohne ML nebeneinander mit Validierungsnachweis; ML-Modell der Strategie wie in der Konfiguration geprüft (Version, Register, Prüfsumme; Zustand, Verwendung durch die Engine, Vorhersagefehler); Hauptregister getrennt mit Prüfsummen und Rückkehr zur validierten Vorversion (nur in diesem Browser, rückgängig zu machen); Schalter für die ML-Fold-Schätzung |
+| Versionen | Überblick 0.1.0–0.4.0 (0.4.0 „ausstehend“ bis zum Abschlusstest test5) und Vergleich der Strategie- und Modellversionen aus den vorhandenen Messläufen (BB/100 mit Intervall in Worten, vorab festgelegte Kriterien und Entscheidungen) |
+| Datenverwaltung | Import (PokerTrainer-Sicherung, PAI-Sicherung, Handhistorie), Sicherung herunterladen, Integrität prüfen, Datenbankdiagnose, alles löschen |
+| Systemübersicht | Versionen, Browserfähigkeiten, technische Diagnose, verwendete Konfiguration (result.config vollständig), Datenfluss, Modulübersicht A–K |
 
-„Kompakt“/„Experte“ oben rechts schaltet zusätzliche Spalten und ausführliche Begründungen ein.
+„Expertenansicht“ oben rechts schaltet zusätzliche Spalten und ausführliche Begründungen ein. Bedienung per Tastatur: Tab, in der Registerleiste Pfeiltasten sowie Pos1/Ende; „Zum Inhalt springen“ als erster Link. Breite Tabellen lassen sich mit dem Tastaturfokus waagerecht scrollen.
 
 ## 2. Lokal starten
 

@@ -1,25 +1,66 @@
 // PAI – Web Worker für Coach-Berechnungen (hält die Oberfläche bedienbar).
 // Erhält nur Trainer-Ereignisse (Wissen des Spielers) und PAI-eigene Profile; rechnet mit der eigenen Engine.
-import { computeDecision } from '../src/coach/compute.js';
+import { computeDecision, engineConfig } from '../src/coach/compute.js';
 import { decisionEventsFromHand } from '../src/coach/replay.js';
 import { gradeDecision } from '../src/coach/session.js';
 import { configFor } from '../src/strategy/config.js';
+import { ModelRegistry } from '../src/ml/registry.js';
+
+// Dateizugriff auf models/. Das Hauptregister (models/registry.json) kann in der Oberfläche zu einer früheren validierten Version
+// zurückkehren (ModelRegistry.rollback); das geänderte registry.json liegt nur in `overlay` (vom Hauptthread in localStorage gehalten),
+// die Modelldateien werden nie verändert. Das Modell der Strategie 0.4.0 liegt in einem eigenen Register (STANDARD.mlRegistry,
+// z. B. models/ref-0.2.0) und wird von einer Rückkehr im Hauptregister nicht berührt.
+let overlay = null;
+const store = {
+  read: async (name) => {
+    if (overlay && typeof overlay[name] === 'string') return overlay[name];
+    const r = await fetch(new URL(`../models/${name}`, import.meta.url), { cache: 'no-cache' });
+    return r.ok ? r.text() : null;
+  },
+  write: async (name, text) => { overlay = { ...(overlay || {}), [name]: text }; },
+  list: async () => [],
+};
 
 // Prüfbefund C H-1 (0.4.0): Die ML-Profile müssen aus ALLEN gespeicherten Händen aufgebaut sein (wie in der Messung, wo ML-Profil und
 // Gedächtnis gemeinsam wachsen). Bis die Oberfläche die gespeicherten Hände übergeben hat (cmd 'ml' mit hands), gilt ML als nicht bereit
 // und der Coach entscheidet mit dem validierten Rückfall ohne ML.
-let ml = null, mlState = 'aus', primed = false;
-async function ensureMl(on) {
-  if (!on) { ml = null; mlState = 'aus'; primed = false; return; }
-  if (ml) return;
-  try {
-    const { createMlFold } = await import('../src/strategy/ml-bridge.js');
-    const store = { read: async (name) => { const r = await fetch(new URL(`../models/${name}`, import.meta.url)); return r.ok ? r.text() : null; }, write: async () => {}, list: async () => [] };
-    // 0.4.0: Register des konfigurierten Modells (STANDARD.mlRegistry, z. B. models/ref-0.2.0); der Coach prüft Version und Prüfsumme
-    ml = await createMlFold({ store, subdir: configFor(true).mlRegistry });
-    mlState = `${ml.version} (${ml.source})`;
-  } catch (e) { ml = null; mlState = `nicht verfügbar: ${e.message}`; }
+let ml = null, mlState = 'aus', primed = false, mlStatus = { state: 'aus' }, mlLoad = null;
+
+/**
+ * Zustand des ML-Modells für die Anzeige: geladen | wird vorbereitet | fehlt | beschädigt | nicht verfügbar | aus.
+ * Grundlage sind die Meldungen von Register und Vorhersage-API (src/ml/registry.js, src/ml/predictor.js); nichts wird geraten.
+ */
+function classify(fold, err) {
+  if (!fold) return { state: 'nicht verfügbar', reason: err || 'unbekannter Fehler', version: null, source: null, checksum: null };
+  const base = { version: fold.version, source: fold.source, checksum: fold.checksum || null, registry: configFor(true).mlRegistry || null };
+  if (fold.source === 'active') return { ...base, state: primed ? 'geladen' : 'wird vorbereitet', reason: primed ? null : 'ML-Profile werden aus den gespeicherten Händen aufgebaut' };
+  const why = fold.loadError || fold.reason || 'unbekannt';
+  const state = /Prüfsumme|JSON|Registerformat|passt nicht/.test(why) ? 'beschädigt'
+    : /fehlen|nicht gespeichert|kein aktives Modell/.test(why) ? 'fehlt' : 'nicht verfügbar';
+  return { ...base, state, reason: why };
 }
+
+async function ensureMl(on) {
+  if (!on) { ml = null; mlLoad = null; mlState = 'aus'; primed = false; mlStatus = { state: 'aus' }; return; }
+  if (!mlLoad) {
+    // einmal laden, auch wenn mehrere Anfragen gleichzeitig eintreffen
+    mlLoad = (async () => {
+      try {
+        const { createMlFold } = await import('../src/strategy/ml-bridge.js');
+        // 0.4.0: Register des konfigurierten Modells (STANDARD.mlRegistry); der Coach prüft Version und Prüfsumme (mlMatches)
+        ml = await createMlFold({ store, subdir: configFor(true).mlRegistry });
+        mlState = `${ml.version} (${ml.source})`;
+        mlStatus = classify(ml, null);
+      } catch (e) { ml = null; mlState = `nicht verfügbar: ${e.message}`; mlStatus = classify(null, e.message); }
+    })();
+  }
+  await mlLoad;
+}
+const mlText = () => (ml && !primed ? `${mlState} – wird vorbereitet (Rückfall ohne ML)` : mlState);
+// engine: Konfiguration, mit der die nächste Entscheidung tatsächlich rechnet (engineConfig aus compute.js mit dem ML-Objekt, das die
+// Engine erhält – vor dem Aufbau der Profile keines); die Oberfläche zeigt „ML aktiv“ nur danach bzw. nach result.config (Prüfbefund B4).
+// runtimeErrors: Vorhersagefehler der ML-Brücke (Prüfbefund B5/N-5).
+const reply = (id, extra = {}) => self.postMessage({ id, ok: true, ml: mlText(), mlStatus: { ...(ml ? classify(ml, null) : mlStatus), runtimeErrors: ml && Number.isFinite(ml.runtimeErrors) ? ml.runtimeErrors : 0 }, engine: engineConfig(primed ? ml : null).config, ...extra });
 
 self.onmessage = async (e) => {
   const m = e.data || {};
@@ -28,7 +69,7 @@ self.onmessage = async (e) => {
       await ensureMl(!!m.useMl);
       const t0 = performance.now();
       const out = computeDecision(m.event, { profiles: m.profiles, hypotheses: m.hypotheses || null, mode: m.mode, samples: m.samples, ml: primed ? ml : null, extraTo: m.extraTo });
-      self.postMessage({ id: m.id, ok: true, out, workerMs: performance.now() - t0, ml: ml && !primed ? `${mlState} – wird vorbereitet (Rückfall ohne ML)` : mlState });
+      reply(m.id, { out, workerMs: performance.now() - t0 });
     } else if (m.cmd === 'replay') {
       // Nachanalyse gespeicherter Hände (Batch), Fortschritt je Hand
       const rows = [];
@@ -50,9 +91,24 @@ self.onmessage = async (e) => {
       if (ml && primed) ml.observeMany(m.hands, m.selfKey || null);
       self.postMessage({ id: m.id, ok: true });
     } else if (m.cmd === 'ml') {
+      // optional: lokales Hauptregister (Rückkehr) setzen oder entfernen – betrifft nicht das Modell der Strategie
+      if ('overlay' in m) overlay = m.overlay && typeof m.overlay === 'object' ? m.overlay : null;
       await ensureMl(!!m.on);
       if (ml && Array.isArray(m.hands) && !primed) { const n = ml.observeMany(m.hands, m.selfKey || null); primed = true; mlState = `${ml.version} (${ml.source}), ${n} gespeicherte Hände eingelesen`; }
-      self.postMessage({ id: m.id, ok: true, ml: primed || !ml ? mlState : `${mlState} – wird vorbereitet` });
+      reply(m.id);
+    } else if (m.cmd === 'ml-verify') {
+      // Prüfsummen aller Versionen des Hauptregisters und des Registers der Strategie (falls eigenes Verzeichnis)
+      const reg = await ModelRegistry.open(store);
+      const sub = configFor(true).mlRegistry;
+      let cfgVerify = null;
+      if (sub) { const r2 = await ModelRegistry.open({ ...store, read: (name) => store.read(`${sub}/${name}`) }); cfgVerify = { registry: sub, active: r2.index.active, list: await r2.verify() }; }
+      reply(m.id, { verify: await reg.verify(), index: reg.index, local: !!overlay, cfgVerify });
+    } else if (m.cmd === 'ml-rollback') {
+      // Rückkehr im Hauptregister zur zuletzt aktiven, validierten, unbeschädigten früheren Version (Regeln in ModelRegistry.rollback);
+      // das Modell der Strategie (eigenes Register) bleibt unverändert geladen
+      const reg = await ModelRegistry.open(store);
+      const r = await reg.rollback({ note: 'Rückkehr über die Oberfläche (nur dieser Browser)' });
+      reply(m.id, { rollback: r, overlay, index: reg.index });
     }
   } catch (err) {
     self.postMessage({ id: m.id, ok: false, error: String(err && err.message || err) });

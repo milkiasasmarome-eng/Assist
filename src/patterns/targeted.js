@@ -136,10 +136,13 @@ function newState(pattern) {
     // 0.4.0, rein berichtend (Ausschluss): alle bekannten Premium-Fälle seit Beginn
     rhoMin: EXCLUSION[pattern.id].rhoMin, exclusionBoundary: shiftedNull(pattern.pi0, EXCLUSION[pattern.id].rhoMin),
     exclusion: { k: 0, n: 0, e: 1, lnE: 0, excluded: false, since: null, firstAt: null },
+    // 0.4.0 (Arbeitspaket 14), rein berichtend: bekannte Premium-Fälle nach der Schlussfolgerung (unabhängig vom späteren Status)
+    // und Zeitpunkt des letzten bestätigenden Falls (Premium-Hand passiv gespielt); liest und schreibt nur diese Felder
+    post: { k: 0, n: 0 }, lastConfirmingAt: null, lastKnownAt: null,
   };
 }
 
-const EVIDENCE_LABEL = Object.freeze({
+export const EVIDENCE_LABEL = Object.freeze({
   vorhanden: 'Muster belastbar vorhanden (Schlussfolgerung wird verwendet)',
   ausgeschlossen: 'Muster belastbar nicht vorhanden: obere Grenze der Rate unter der Relevanzgrenze',
   'verändert': 'früher belastbar, seither nicht mehr belegt (nicht verwendet)',
@@ -174,6 +177,10 @@ export class TargetedTracker {
     const c = S.byClass[o.cls] || (S.byClass[o.cls] = [0, 0]);
     c[0] += o.passive; c[1]++;
     this._exclusion(S, o.passive, ts); // 0.4.0: rein berichtend, liest und schreibt nur S.exclusion
+    // 0.4.0 (AP14), rein berichtend: Fälle seit der Schlussfolgerung (der schlussfolgernde Fall selbst zählt nicht mit)
+    if (S.concludedAt !== null) { S.post.n++; S.post.k += o.passive; }
+    S.lastKnownAt = ts;
+    if (o.passive) S.lastConfirmingAt = ts;
     const { alpha, screenAlpha } = this.cfg;
     if (S.status === 'beobachtet') {
       S.formation.k += o.passive; S.formation.n++;
@@ -226,6 +233,9 @@ export class TargetedTracker {
       exclusion: { e: X.e, lnE: X.lnE, threshold: this.K / this.cfg.alpha, excluded: X.excluded, since: X.since, firstAt: X.firstAt },
       upper975: u === null ? null : { observed: +u.toFixed(4), corrected: +correctShare(u, S.rhoMin).toFixed(4) },
       basis: 'alle bekannten Premium-Fälle seit der ersten Beobachtung (unabhängig von Pausen)',
+      // 0.4.0 (AP14): Fälle seit der Schlussfolgerung (null, solange keine Schlussfolgerung besteht) und letzter bestätigender Fall
+      sinceConclusion: S.concludedAt === null ? null : { at: S.concludedAt, known: S.post.n, passive: S.post.k, changedAt: S.changedAt },
+      lastConfirmingAt: S.lastConfirmingAt, lastKnownAt: S.lastKnownAt, unknownCards: S.unknown,
     };
   }
 

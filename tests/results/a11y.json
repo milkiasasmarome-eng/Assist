@@ -1,0 +1,780 @@
+{
+ "date": "2026-11-28T10:53:21.856Z",
+ "tool": "axe-core 4.14.1",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa",
+  "best-practice"
+ ],
+ "views": [
+  "dashboard",
+  "coach",
+  "analyse",
+  "memory",
+  "ml",
+  "versions",
+  "data",
+  "system"
+ ],
+ "summary": {
+  "scans": 54,
+  "scansWithViolations": 0,
+  "violations": 0,
+  "nodes": 0,
+  "rules": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "scans": 16,
+    "nodes": 827,
+    "reasons": [
+     "Element's background color could not be determined because it's partially obscured by another element",
+     "Element content is too short to determine if it is actual text content"
+    ]
+   }
+  ]
+ },
+ "speech": {
+  "passed": 8,
+  "total": 8,
+  "checks": [
+   {
+    "name": "Tastatur: Pfeiltaste wechselt den Reiter und behält den Fokus",
+    "ok": true,
+    "info": "{\"view\":\"coach\",\"focus\":\"coach\"}"
+   },
+   {
+    "name": "Sprachausgabe: Ansage auf Deutsch (de-DE, deutsche Stimme)",
+    "ok": true,
+    "info": "{\"t\":\"speak\",\"text\":\"Empfehlung: Raise auf 8,8 BB\",\"lang\":\"de-DE\",\"voice\":\"de-DE\",\"rate\":1.05}"
+   },
+   {
+    "name": "Sprachausgabe: deutscher Ansagetext mit Empfehlung (Fachbegriffe englisch, Dezimalkomma)",
+    "ok": true,
+    "info": "Empfehlung: Raise auf 8,8 BB"
+   },
+   {
+    "name": "Sprachausgabe: neue Entscheidung bricht die vorherige Ansage ab",
+    "ok": true,
+    "info": "cancel,cancel,speak"
+   },
+   {
+    "name": "Sprachausgabe: eigene Aktion bricht die Ansage ab",
+    "ok": true,
+    "info": "cancel"
+   },
+   {
+    "name": "Sprachausgabe: veraltete Empfehlung wird nicht gesprochen",
+    "ok": true,
+    "info": "veraltet; cancel,cancel"
+   },
+   {
+    "name": "Sprachausgabe: Abschalten bricht eine laufende Ansage ab",
+    "ok": true,
+    "info": "cancel"
+   },
+   {
+    "name": "Live-Region: Empfehlung als Text für Screenreader",
+    "ok": true,
+    "info": "Empfehlung: Fold"
+   }
+  ]
+ },
+ "consoleErrors": [],
+ "open": [
+  "Bedienung mit einem echten Screenreader (NVDA, JAWS, VoiceOver, TalkBack): nicht ausgeführt (in dieser Umgebung nicht verfügbar) – offen.",
+  "Hörtest der deutschen Sprachausgabe (Verständlichkeit, Aussprache der Fachbegriffe, Tempo): nicht ausgeführt (kein Audio) – offen.",
+  "axe-core prüft nur automatisch erkennbare Regeln; Verständlichkeit der Texte, sinnvolle Fokusreihenfolge über alle Abläufe und Bedienung per Sprachsteuerung sind damit nicht belegt."
+ ],
+ "scans": [
+  {
+   "name": "dashboard · Kompakt · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "coach · Kompakt · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "analyse · Kompakt · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "memory · Kompakt · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "ml · Kompakt · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "versions · Kompakt · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "data · Kompakt · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "system · Kompakt · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "dashboard · Experte · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "coach · Experte · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "analyse · Experte · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "memory · Experte · hell",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 7,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": "div[role=\"region\"] > table > thead > tr > th:nth-child(8)",
+       "html": "<th>letzter bestätigender Fall</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "th:nth-child(9)",
+       "html": "<th class=\"num\">obere Grenze der Rate</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "th:nth-child(10)",
+       "html": "<th class=\"num expert-only\">Hypothese seit</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ml · Experte · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "versions · Experte · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "data · Experte · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "system · Experte · hell",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "dashboard · Kompakt · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "coach · Kompakt · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "analyse · Kompakt · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "memory · Kompakt · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "ml · Kompakt · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "versions · Kompakt · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "data · Kompakt · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "system · Kompakt · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "dashboard · Experte · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "coach · Experte · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "analyse · Experte · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "memory · Experte · dunkel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 7,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": "div[role=\"region\"] > table > thead > tr > th:nth-child(8)",
+       "html": "<th>letzter bestätigender Fall</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "th:nth-child(9)",
+       "html": "<th class=\"num\">obere Grenze der Rate</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "th:nth-child(10)",
+       "html": "<th class=\"num expert-only\">Hypothese seit</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ml · Experte · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "versions · Experte · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "data · Experte · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "system · Experte · dunkel",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "dashboard · Kompakt · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 3,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": "th:nth-child(4)",
+       "html": "<th class=\"num\">Fehlerquote</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tr:nth-child(1) > td:nth-child(4)",
+       "html": "<td class=\"num\">75 %</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tr:nth-child(2) > td:nth-child(4)",
+       "html": "<td class=\"num\">0 %</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coach · Kompakt · Smartphone",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "analyse · Kompakt · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 68,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": ".card:nth-child(2) > .tablewrap[role=\"region\"] > table > thead > tr > th:nth-child(4)",
+       "html": "<th class=\"num\">Fehlerquote</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tbody > tr:nth-child(1) > .num:nth-child(4)",
+       "html": "<td class=\"num\">75 %</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tr:nth-child(2) > .num:nth-child(4)",
+       "html": "<td class=\"num\">0 %</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "memory · Kompakt · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 41,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element",
+      "Element content is too short to determine if it is actual text content"
+     ],
+     "examples": [
+      {
+       "target": "#tab-dashboard",
+       "html": "<button role=\"tab\" id=\"tab-dashboard\" aria-controls=\"main\" data-view=\"dashboard\" aria-selected=\"false\" tabindex=\"-1\">Dashboard</button>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".tablewrap[role=\"region\"]:nth-child(3) > table > thead > tr > th:nth-child(4)",
+       "html": "<th class=\"num\">95-%-Intervall</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".tablewrap[role=\"region\"]:nth-child(3) > table > thead > tr > th:nth-child(5)",
+       "html": "<th class=\"num\">geglättet (geschätzt)</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ml · Kompakt · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 59,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": ".kv > thead > tr > th:nth-child(3)",
+       "html": "<th>Rückfall ohne ML</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".kv > tbody > tr:nth-child(1) > td:nth-child(3)",
+       "html": "<td>pai-040-noml</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".tablewrap[role=\"region\"] > .kv > tbody > tr:nth-child(2) > td:nth-child(2)",
+       "html": "<td>Standard 0.4.0 (Strategie 0.2.0 mit Relevanz-Sicht und gezielten Mustern, Regel v2, ML ensemble-v8 aus 0.2.0)</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "versions · Kompakt · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 115,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": ".mt.card:nth-child(3) > .tablewrap[role=\"region\"] > table > thead > tr > th:nth-child(4)",
+       "html": "<th>Messungen (BB/100, 95-%-Intervall in Worten)</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tr:nth-child(1) > td:nth-child(4) > ul > li:nth-child(1)",
+       "html": "<li>Lauf <strong>test3</strong>, Variante pai-010: +36,1 BB/100, wahrscheinlich zwischen +23,0 und +49,1 (Referenz-Bot im selben Lauf +46,3)</li>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tr:nth-child(1) > td:nth-child(4) > ul > li:nth-child(1) > strong",
+       "html": "<strong>test3</strong>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "data · Kompakt · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 1,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": "#tab-memory",
+       "html": "<button role=\"tab\" id=\"tab-memory\" aria-controls=\"main\" data-view=\"memory\" aria-selected=\"false\" tabindex=\"-1\">Gegnergedächtnis</button>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "system · Kompakt · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 5,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": "#tab-versions",
+       "html": "<button role=\"tab\" id=\"tab-versions\" aria-controls=\"main\" data-view=\"versions\" aria-selected=\"false\" tabindex=\"-1\">Versionen</button>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".kv > thead > tr > th:nth-child(3)",
+       "html": "<th>nächste Entscheidung (Engine)</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".kv > tbody > tr:nth-child(2) > td:nth-child(3)",
+       "html": "<td>Standard 0.4.0 (Strategie 0.2.0 mit Relevanz-Sicht und gezielten Mustern, Regel v2, ML ensemble-v8 aus 0.2.0)</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dashboard · Experte · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 6,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element",
+      "Element content is too short to determine if it is actual text content"
+     ],
+     "examples": [
+      {
+       "target": "th:nth-child(4)",
+       "html": "<th class=\"num\">Fehlerquote</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "thead > tr > .expert-only",
+       "html": "<th class=\"num expert-only\">Große Fehler</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tr:nth-child(1) > td:nth-child(4)",
+       "html": "<td class=\"num\">75 %</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coach · Experte · Smartphone",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "analyse · Experte · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 84,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element",
+      "Element content is too short to determine if it is actual text content"
+     ],
+     "examples": [
+      {
+       "target": ".card:nth-child(2) > .tablewrap[role=\"region\"] > table > thead > tr > th:nth-child(4)",
+       "html": "<th class=\"num\">Fehlerquote</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".card:nth-child(2) > .tablewrap[role=\"region\"] > table > thead > tr > th:nth-child(5)",
+       "html": "<th class=\"num expert-only\">Große Fehler</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tbody > tr:nth-child(1) > .num:nth-child(4)",
+       "html": "<td class=\"num\">75 %</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "memory · Experte · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 121,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element",
+      "Element content is too short to determine if it is actual text content"
+     ],
+     "examples": [
+      {
+       "target": "#tab-dashboard",
+       "html": "<button role=\"tab\" id=\"tab-dashboard\" aria-controls=\"main\" data-view=\"dashboard\" aria-selected=\"false\" tabindex=\"-1\">Dashboard</button>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".tablewrap[role=\"region\"]:nth-child(3) > table > thead > tr > th:nth-child(4)",
+       "html": "<th class=\"num\">95-%-Intervall</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".tablewrap[role=\"region\"]:nth-child(3) > table > thead > tr > th:nth-child(5)",
+       "html": "<th class=\"num\">geglättet (geschätzt)</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ml · Experte · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 70,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": ".kv > thead > tr > th:nth-child(3)",
+       "html": "<th>Rückfall ohne ML</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".kv > tbody > tr:nth-child(1) > td:nth-child(3)",
+       "html": "<td>pai-040-noml</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".tablewrap[role=\"region\"] > .kv > tbody > tr:nth-child(2) > td:nth-child(2)",
+       "html": "<td>Standard 0.4.0 (Strategie 0.2.0 mit Relevanz-Sicht und gezielten Mustern, Regel v2, ML ensemble-v8 aus 0.2.0)</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "versions · Experte · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 222,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": ".mt.card:nth-child(3) > .tablewrap[role=\"region\"] > table > thead > tr > th:nth-child(4)",
+       "html": "<th>Messungen (BB/100, 95-%-Intervall in Worten)</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tr:nth-child(1) > td:nth-child(4) > ul > li:nth-child(1)",
+       "html": "<li>Lauf <strong>test3</strong>, Variante pai-010: +36,1 BB/100, wahrscheinlich zwischen +23,0 und +49,1 (Referenz-Bot im selben Lauf +46,3)</li>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": "tr:nth-child(1) > td:nth-child(4) > ul > li:nth-child(1) > strong",
+       "html": "<strong>test3</strong>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "data · Experte · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 1,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": "#tab-memory",
+       "html": "<button role=\"tab\" id=\"tab-memory\" aria-controls=\"main\" data-view=\"memory\" aria-selected=\"false\" tabindex=\"-1\">Gegnergedächtnis</button>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "system · Experte · Smartphone",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 17,
+     "reasons": [
+      "Element's background color could not be determined because it's partially obscured by another element"
+     ],
+     "examples": [
+      {
+       "target": "#tab-versions",
+       "html": "<button role=\"tab\" id=\"tab-versions\" aria-controls=\"main\" data-view=\"versions\" aria-selected=\"false\" tabindex=\"-1\">Versionen</button>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".kv > thead > tr > th:nth-child(3)",
+       "html": "<th>nächste Entscheidung (Engine)</th>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      },
+      {
+       "target": ".kv > tbody > tr:nth-child(2) > td:nth-child(3)",
+       "html": "<td>Standard 0.4.0 (Strategie 0.2.0 mit Relevanz-Sicht und gezielten Mustern, Regel v2, ML ensemble-v8 aus 0.2.0)</td>",
+       "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dashboard · Kompakt · ML-Modell fehlt",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "coach · Kompakt · ML-Modell fehlt",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "ml · Kompakt · ML-Modell fehlt",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "dashboard · Experte · ML-Modell fehlt",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "coach · Experte · ML-Modell fehlt",
+   "violations": [],
+   "incomplete": []
+  },
+  {
+   "name": "ml · Experte · ML-Modell fehlt",
+   "violations": [],
+   "incomplete": []
+  }
+ ]
+}
