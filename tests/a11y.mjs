@@ -88,7 +88,7 @@ async function populate(ctx, page) {
 }
 
 // ---------------------------------------------------------------- 1. Alle Ansichten (Desktop hell/dunkel, Kompakt/Experte)
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await ctx.addInitScript(() => { try { localStorage.setItem('pai-modes', JSON.stringify({ format: 'pai.modes/1', active: 'echtzeit-eigener-trainer' })); } catch {} }); // Betriebsart B (Modul 11)
 const page = await ctx.newPage();
 watch(page);
 await page.goto(`${BASE}/app/index.html`);
@@ -136,7 +136,7 @@ await ctx.close();
   const reg = JSON.parse(readFileSync(join(ROOT, 'models', dir, 'registry.json')));
   const f0 = reg.entries.find((e) => e.id === STANDARD.mlModel)?.file;
   const file = f0 ? `${dir}${f0}` : null;
-  const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await c2.addInitScript(() => { try { localStorage.setItem('pai-modes', JSON.stringify({ format: 'pai.modes/1', active: 'echtzeit-eigener-trainer' })); } catch {} }); // Betriebsart B (Modul 11)
   if (file) await c2.route(`**/models/${file}`, (r) => r.fulfill({ status: 404, body: '' }));
   const p2 = await c2.newPage();
   watch(p2);
@@ -154,7 +154,7 @@ await ctx.close();
 
 // ---------------------------------------------------------------- 4. Sprachausgabe ohne Audio (Ersatzobjekt)
 {
-  const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await c3.addInitScript(() => { try { localStorage.setItem('pai-modes', JSON.stringify({ format: 'pai.modes/1', active: 'echtzeit-eigener-trainer' })); } catch {} }); // Betriebsart B (Modul 11)
   await c3.addInitScript(() => {
     const log = [];
     class FakeUtterance { constructor(text) { this.text = text; this.lang = ''; this.rate = 1; this.voice = null; } }

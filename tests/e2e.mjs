@@ -23,7 +23,7 @@ mkdirSync(SHOTS, { recursive: true });
 const out = { errors: [], checks: [] };
 const ok = (name, cond, info = '') => { out.checks.push({ name, ok: !!cond, info }); };
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await ctx.addInitScript(() => { try { localStorage.setItem('pai-modes', JSON.stringify({ format: 'pai.modes/1', active: 'echtzeit-eigener-trainer' })); } catch {} }); // Betriebsart B (Modul 11)
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') out.errors.push(m.text()); });
 page.on('pageerror', (e) => out.errors.push(String(e)));
@@ -265,7 +265,7 @@ await page.waitForFunction(() => window.__pai.mlStatus && window.__pai.mlStatus.
     ['beschädigt', async (r) => { const j = JSON.parse(readFileSync(join(ROOT, 'models', file))); j.manipuliert = true; await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) }); }],
   ];
   for (const [kind, handler] of cases) {
-    const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const c = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await c.addInitScript(() => { try { localStorage.setItem('pai-modes', JSON.stringify({ format: 'pai.modes/1', active: 'echtzeit-eigener-trainer' })); } catch {} }); // Betriebsart B (Modul 11)
     await c.route(`**/models/${file}`, handler);
     const p = await c.newPage();
     p.on('console', (msg) => { if (msg.type() === 'error' && !/Failed to load resource.*404/.test(msg.text())) out.errors.push(`${kind}: ${msg.text()}`); });
@@ -284,7 +284,7 @@ await page.waitForFunction(() => window.__pai.mlStatus && window.__pai.mlStatus.
 // Prüfbefund B4 (Regression): Modell geladen (Quelle aktiv), aber nicht das konfigurierte ⇒ Engine ohne ML; Anzeige darf nicht „ML aktiv“ sagen
 {
   const other = cfgReg.entries.find((e) => e.id !== WITH_ML.mlModel && e.validated && e.file && e.status !== 'candidate') || cfgReg.entries.find((e) => e.id !== WITH_ML.mlModel && e.file);
-  const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await c.addInitScript(() => { try { localStorage.setItem('pai-modes', JSON.stringify({ format: 'pai.modes/1', active: 'echtzeit-eigener-trainer' })); } catch {} }); // Betriebsart B (Modul 11)
   await c.route(`**/models/${CFG_DIR}registry.json`, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...cfgReg, active: other.id }) }));
   const p = await c.newPage();
   p.on('pageerror', (e) => out.errors.push(`B4: ${e}`));
@@ -299,6 +299,31 @@ await page.waitForFunction(() => window.__pai.mlStatus && window.__pai.mlStatus.
   ok('Prüfbefund B4: anderes Modell geladen (Zustand „geladen“) ⇒ Engine ohne ML; Kopfzeile, Ansicht „Modelle“ und Coach-Karte zeigen „Rückfall ohne ML (validiert …)“ mit Grund, nie „ML aktiv“',
     r.config && r.config.fallback === true && r.config.mlModel === null && r.config.strategy === NO_ML.id && !/ML aktiv/.test(h0 + h1 + card + m0) && /Rückfall ohne ML/.test(h0) && /Von der Engine verwendet\s+nein/.test(m0) && card.includes(mlLabel(r.config)) && card.includes(`Geladen ist ${other.id}`),
     `geladen ${other.id}; result.config ${r.config && r.config.strategy}/${r.config && r.config.mlModel}; Kopfzeile: ${h1}`);
+  await c.close();
+}
+// 0.5.0 Modul 11: ohne ausdrücklich eingeschaltete Betriebsart B werden Trainer-Ereignisse nicht verarbeitet (Gegenprobe: mit B ja)
+{
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 } }); // bewusst ohne Betriebsart B
+  const p = await c.newPage();
+  p.on('pageerror', (e) => out.errors.push(`Modi: ${e}`));
+  await p.goto(`${BASE}/app/index.html`);
+  await p.waitForFunction(() => window.__pai && window.__pai.session);
+  const snd = await c.newPage(); await snd.goto(`${BASE}/app/app.css`);
+  const d0 = fx.decisions[0].event;
+  await snd.evaluate((e) => { const ch = new BroadcastChannel('pai-events-v1'); ch.postMessage(e); ch.close(); }, d0);
+  await p.waitForTimeout(800);
+  const off = await p.evaluate((id) => ({ seen: !!window.__pai.session.byId.get(id), status: document.getElementById('bridgeStatus').textContent, btn: document.getElementById('bModeB').textContent }), d0.decisionId);
+  await p.click('#bModeB');
+  const d1 = fx.decisions[1].event;
+  await snd.evaluate((e) => { const ch = new BroadcastChannel('pai-events-v1'); ch.postMessage(e); ch.close(); }, d1);
+  await p.waitForFunction((id) => { const h = window.__pai.session.byId.get(id); return h && h.status !== 'rechnet'; }, d1.decisionId, { timeout: 15000 });
+  // Herzschlag einer laufenden Bildschirmaufzeichnung ⇒ wieder keine Verarbeitung
+  await p.evaluate(() => localStorage.setItem('pai-aufnahme-aktiv', String(Date.now())));
+  const d2 = fx.decisions[2].event;
+  await snd.evaluate((e) => { const ch = new BroadcastChannel('pai-events-v1'); ch.postMessage(e); ch.close(); }, d2);
+  await p.waitForTimeout(800);
+  const rec = await p.evaluate((id) => ({ seen: !!window.__pai.session.byId.get(id), status: document.getElementById('bridgeStatus').textContent }), d2.decisionId);
+  ok('Betriebsart B aus ⇒ Ereignis nicht verarbeitet und gemeldet; an ⇒ verarbeitet; laufende Aufzeichnung ⇒ nicht verarbeitet', !off.seen && /nicht verarbeitet/.test(off.status) && /aus/.test(off.btn) && !rec.seen && /aufzeichnung/i.test(rec.status), JSON.stringify({ off, rec }));
   await c.close();
 }
 await browser.close();

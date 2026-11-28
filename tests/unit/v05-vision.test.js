@@ -2,37 +2,16 @@
 // Synthetische Stile ersetzen keinen unabhängigen Trainer (AW-3).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { render, regionsOf, handSequence } from '../vision/synth.js';
+import { render, regionsOf, handSequence, calibrateSynthetic } from '../vision/synth.js';
 import { Rng } from '../../src/core/rng.js';
 import { newLayout, validateLayout, exportLayout, layoutStatus } from '../../src/vision/layout.js';
-import { recognizeFrame, learnCard, learnFace, learnCheck, learnNumber, layoutMatches } from '../../src/vision/recognize.js';
+import { recognizeFrame, learnNumber } from '../../src/vision/recognize.js';
 import { reconstruct } from '../../src/vision/reconstruct.js';
 
 const KAL = (s) => `kal-${s}`, TEST = (s) => `test3-${s}`; // test-* und test2-* verbraucht (siehe Kriterien, Verlauf)
 
-/** Kalibrierung wie durch einen Nutzer: Bereiche festlegen, an beschrifteten Bildern lernen (je Klasse höchstens 3 Vorlagen). */
-function calibrate(style) {
-  const R = regionsOf(style);
-  const L = newLayout({ id: `synth-${style}`, trainer: `Synthetisch ${style}`, seats: 2 });
-  L.regions.board = R.board; L.regions.hero = R.hero; L.regions.pot = R.pot; L.regions.seats = R.seats;
-  L.card.rank = R.cardRank; L.card.suit = R.cardSuit;
-  const rng = new Rng(KAL(style));
-  const { states } = handSequence(KAL(style), 40, { hold: 1 });
-  let first = true;
-  const count = (kind, k) => (L.templates[kind][k] || []).length;
-  for (const st of states) {
-    if (st.animation != null || !st.hero.length) continue;
-    const img = render(style, st, rng);
-    if (first) { for (const c of R.checks) learnCheck(img, c, L); learnFace(img, R.hero[0], L); first = false; }
-    st.hero.forEach((c, i) => { if (count('rank', c[0]) < 3 || count('suit', c[1]) < 3) learnCard(img, R.hero[i], c, L); });
-    st.board.forEach((c, i) => { if (count('rank', c[0]) < 3 || count('suit', c[1]) < 3) learnCard(img, R.board[i], c, L); });
-    if (st.pot != null && [...String(st.pot)].some((d) => count('digit', d) < 3)) learnNumber(img, R.pot, st.pot.toLocaleString('en-US'), L);
-  }
-  return L;
-}
-
 const layouts = {};
-const getLayout = (s) => (layouts[s] ||= validateLayout(JSON.parse(JSON.stringify(exportLayout(calibrate(s)))))); // Rundreise Export/Import
+const getLayout = (s) => (layouts[s] ||= validateLayout(JSON.parse(JSON.stringify(exportLayout(calibrateSynthetic(s, KAL(s))))))); // Rundreise Export/Import
 
 for (const style of ['A', 'B']) {
   test(`V5-CV ${style}: Kalibrierung vollständig, Seeds getrennt, Profil übersteht Export/Import`, () => {

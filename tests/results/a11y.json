@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28T13:31:18.137Z",
+ "date": "2026-11-28T16:18:22.052Z",
  "tool": "axe-core 4.14.1",
  "tags": [
   "wcag2a",
@@ -29,7 +29,7 @@
    {
     "id": "color-contrast",
     "scans": 16,
-    "nodes": 915,
+    "nodes": 917,
     "reasons": [
      "Element's background color could not be determined because it's partially obscured by another element",
      "Element content is too short to determine if it is actual text content"
@@ -414,7 +414,7 @@
      "id": "color-contrast",
      "impact": "serious",
      "help": "Elements must meet minimum color contrast ratio thresholds",
-     "n": 59,
+     "n": 60,
      "reasons": [
       "Element's background color could not be determined because it's partially obscured by another element"
      ],
@@ -636,7 +636,7 @@
      "id": "color-contrast",
      "impact": "serious",
      "help": "Elements must meet minimum color contrast ratio thresholds",
-     "n": 70,
+     "n": 71,
      "reasons": [
       "Element's background color could not be determined because it's partially obscured by another element"
      ],

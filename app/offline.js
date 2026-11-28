@@ -1,0 +1,207 @@
+// Betriebsart A – Offline-Analyse (Modul 06 + 11). Lädt bewusst weder Coach noch Strategie-Engine (Trennung der Betriebsarten).
+import { VERSION } from '../src/core/version.js';
+import { loadModeConfig, assertOfflineAnalysis, MODE_A, MODES_FORMAT } from '../src/modes/modes.js';
+import { ScreenRecorder, HEARTBEAT_KEY } from '../src/capture/recorder.js';
+import { newRecording, addFrame, finishRecording, verifyRecording } from '../src/vision/recording.js';
+import { newLayout, validateLayout, exportLayout, layoutStatus } from '../src/vision/layout.js';
+import { recognizeFrame, learnCard, learnFace, learnNumber } from '../src/vision/recognize.js';
+import { meanColor } from '../src/vision/image.js';
+import { reconstruct } from '../src/vision/reconstruct.js';
+
+const $ = (id) => document.getElementById(id);
+const MODES_KEY = 'pai-modes', LAYOUT_KEY = 'pai-layout-aktuell';
+const S = { rec: null, verified: false, layout: null, recorder: null, pending: null, frameCache: new Map(), result: null };
+$('ver').textContent = VERSION;
+
+// ---------------------------------------------------------------- Betriebsart
+const modes = () => { try { return loadModeConfig(localStorage.getItem(MODES_KEY)); } catch { return loadModeConfig(null); } };
+function showMode() {
+  const m = modes();
+  $('modeStatus').textContent = m.active === MODE_A ? 'Betriebsart A aktiv (Offline-Analyse)' : m.active ? `Betriebsart ${m.active} aktiv – Auswertung gesperrt` : 'Keine Betriebsart aktiv – Auswertung gesperrt';
+  $('bModeA').setAttribute('aria-pressed', String(m.active === MODE_A));
+  $('bModeA').textContent = m.active === MODE_A ? 'Betriebsart A: an' : 'Betriebsart A einschalten';
+}
+$('bModeA').onclick = () => {
+  try { if (modes().active === MODE_A) localStorage.removeItem(MODES_KEY); else localStorage.setItem(MODES_KEY, JSON.stringify({ format: MODES_FORMAT, active: MODE_A })); } catch { /* ohne Speicher keine Betriebsart */ }
+  showMode();
+};
+showMode();
+
+// ---------------------------------------------------------------- Aufnahme
+const parseRegion = (txt) => {
+  if (!txt.trim()) return null;
+  const v = txt.split(/[,;\s]+/).map(Number);
+  if (v.length !== 4 || v.some((x) => !(x >= 0 && x <= 100)) || v[2] <= 0 || v[3] <= 0 || v[0] + v[2] > 100 || v[1] + v[3] > 100) throw new Error('Ausschnitt: vier Prozentwerte x,y,b,h');
+  return { x: v[0] / 100, y: v[1] / 100, w: v[2] / 100, h: v[3] / 100 };
+};
+function recUi(st) {
+  const on = st.state !== 'inaktiv';
+  const ind = $('recIndicator');
+  ind.hidden = !on;
+  ind.textContent = on ? `● Aufnahme ${st.state === 'pausiert' ? 'pausiert' : 'läuft'} – ${st.frames} Bilder, ${st.seconds} s. Keine Auswertung und keine Empfehlungen während der Aufnahme.` : '';
+  $('bRecStart').disabled = on; $('bRecStop').disabled = !on;
+  $('bRecPause').disabled = st.state !== 'läuft'; $('bRecResume').disabled = st.state !== 'pausiert';
+  $('bAnalyze').disabled = on;
+  for (const id of ['fRec', 'fImgs', 'fVideo']) $(id).disabled = on;
+  if (!on && st.reason) $('recInfo').textContent = `Aufnahme beendet (${st.reason}).`;
+}
+$('bRecStart').onclick = async () => {
+  try {
+    const trainer = $('recTrainer').value.trim();
+    if (!trainer) throw new Error('Bitte den Trainer bzw. die Quelle angeben');
+    S.recorder = new ScreenRecorder({ fps: Number($('recFps').value), region: parseRegion($('recRegion').value), onState: recUi });
+    await S.recorder.start(trainer);
+  } catch (e) { $('recInfo').textContent = `Aufnahme nicht gestartet: ${e.message}`; S.recorder = null; }
+};
+$('bRecPause').onclick = () => S.recorder && S.recorder.pause();
+$('bRecResume').onclick = () => S.recorder && S.recorder.resume();
+$('bRecStop').onclick = async () => {
+  const rec = S.recorder && await S.recorder.stop('vom Nutzer beendet');
+  if (rec) { S.pending = rec; $('bRecSave').disabled = false; $('bRecDiscard').disabled = false; await useRecording(rec); }
+};
+$('bRecSave').onclick = () => { if (S.pending) download(`aufzeichnung-${S.pending.started.slice(0, 19).replace(/[:T]/g, '-')}.json`, S.pending); };
+$('bRecDiscard').onclick = () => { S.pending = null; S.rec = null; S.verified = false; S.frameCache.clear(); $('bRecSave').disabled = true; $('bRecDiscard').disabled = true; $('recInfo').textContent = 'Aufzeichnung verworfen.'; frameUi(); };
+window.addEventListener('beforeunload', () => { try { localStorage.removeItem(HEARTBEAT_KEY); } catch { /* egal */ } });
+
+function download(name, obj) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// ---------------------------------------------------------------- Laden und Importieren
+async function useRecording(rec) {
+  const v = await verifyRecording(JSON.parse(JSON.stringify(rec)));
+  S.rec = v.ok ? v.recording : null; S.verified = v.ok; S.frameCache.clear(); S.result = null;
+  $('recInfo').textContent = v.ok ? `Aufzeichnung „${S.rec.trainer}“: ${S.rec.frames.length} Bilder, abgeschlossen, Prüfsumme bestätigt (${S.rec.checksum.slice(0, 12)}…).` : `Aufzeichnung abgelehnt: ${v.error}`;
+  frameUi();
+}
+$('fRec').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { await useRecording(JSON.parse(await f.text())); } catch (err) { $('recInfo').textContent = `Datei nicht lesbar: ${err.message}`; } };
+const toDataUrl = (src, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0); return c.toDataURL('image/png'); };
+$('fImgs').onchange = async (e) => {
+  const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name));
+  const rec = newRecording({ trainer: $('recTrainer').value.trim() || 'Bildimport', source: 'bilddateien' });
+  let t = 0;
+  for (const f of files) { const bmp = await createImageBitmap(f); addFrame(rec, t += 500, toDataUrl(bmp, bmp.width, bmp.height)); }
+  await useRecording(await finishRecording(rec));
+};
+$('fVideo').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(f);
+  await new Promise((r, j) => { v.onloadedmetadata = r; v.onerror = () => j(new Error('Video nicht lesbar')); });
+  const rec = newRecording({ trainer: $('recTrainer').value.trim() || 'Videoimport', source: 'video' });
+  for (let s = 0, n = 0; s < v.duration && n < 3600; s += 0.5, n++) {
+    v.currentTime = s; await new Promise((r) => { v.onseeked = r; });
+    addFrame(rec, Math.round(s * 1000) + 1, toDataUrl(v, v.videoWidth, v.videoHeight));
+    $('recInfo').textContent = `Video wird eingelesen: ${n + 1} Bilder`;
+  }
+  URL.revokeObjectURL(v.src);
+  await useRecording(await finishRecording(rec));
+};
+
+async function frameImage(i) {
+  if (S.frameCache.has(i)) return S.frameCache.get(i);
+  const img = new Image(); img.src = S.rec.frames[i].image; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, c.width, c.height);
+  if (S.frameCache.size > 40) S.frameCache.delete(S.frameCache.keys().next().value);
+  S.frameCache.set(i, data);
+  return data;
+}
+
+// ---------------------------------------------------------------- Layout und Kalibrierung
+const editable = (L) => ({ board: L.regions.board, hero: L.regions.hero, pot: L.regions.pot, seats: L.regions.seats, card: { rank: L.card.rank, suit: L.card.suit }, checks: L.checks.map((c) => c.rect) });
+function setLayout(L) {
+  S.layout = L;
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(exportLayout(L))); } catch { /* egal */ }
+  $('lRegions').value = JSON.stringify(editable(L), null, 1);
+  const st = layoutStatus(L);
+  $('layoutInfo').textContent = `Profil ${L.id} (${L.trainer}): ${st.calibrated ? 'vollständig kalibriert' : `nicht vollständig kalibriert – es fehlen: ${st.missing.join(', ')}`}. Nicht kalibrierte Layouts gelten als nicht unterstützt.`;
+  const sel = $('calRegion'); sel.innerHTML = '';
+  const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); };
+  L.regions.hero.forEach((_, i) => opt(`hero:${i}`, `Eigene Karte ${i + 1}`));
+  L.regions.board.forEach((_, i) => opt(`board:${i}`, `Board ${i + 1}`));
+  if (L.regions.pot) opt('pot', 'Pot');
+  L.regions.seats.forEach((s, i) => { if (s.stack) opt(`stack:${i}`, `Stack Sitz ${i + 1}`); });
+  frameUi();
+}
+try { const raw = localStorage.getItem(LAYOUT_KEY); if (raw) setLayout(validateLayout(JSON.parse(raw))); } catch { /* beschädigtes Profil wird ignoriert */ }
+$('bLNew').onclick = () => { try { setLayout(newLayout({ id: $('lId').value.trim(), trainer: $('lTrainer').value.trim(), seats: Number($('lSeats').value) || 0 })); } catch (e) { $('layoutInfo').textContent = e.message; } };
+$('fLayout').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { setLayout(validateLayout(JSON.parse(await f.text()))); } catch (err) { $('layoutInfo').textContent = `Profil abgelehnt: ${err.message}`; } };
+$('bLExport').onclick = () => S.layout && download(`layout-${S.layout.id}.json`, exportLayout(S.layout));
+$('bLApply').onclick = () => {
+  if (!S.layout) return;
+  try {
+    const e = JSON.parse($('lRegions').value);
+    const x = exportLayout(S.layout);
+    x.regions = { board: e.board || [], hero: e.hero || [], pot: e.pot || null, seats: e.seats || [] };
+    x.card = { ...x.card, rank: e.card && e.card.rank, suit: e.card && e.card.suit };
+    const oldChecks = new Map(S.layout.checks.map((c) => [JSON.stringify(c.rect), c]));
+    x.checks = (e.checks || []).filter((r) => oldChecks.has(JSON.stringify(r))).map((r) => oldChecks.get(JSON.stringify(r)));
+    S.layout.pendingChecks = e.checks || [];
+    const L = validateLayout(x); L.pendingChecks = e.checks || []; if (S.layout.suitRed) L.suitRed = S.layout.suitRed;
+    setLayout(L);
+  } catch (err) { $('layoutInfo').textContent = `Bereiche abgelehnt: ${err.message}`; }
+};
+const regionOf = (key) => { const [k, i] = key.split(':'); const R = S.layout.regions; return k === 'hero' ? R.hero[+i] : k === 'board' ? R.board[+i] : k === 'pot' ? R.pot : R.seats[+i].stack; };
+async function calibrate(fn) {
+  if (!S.layout || !S.rec) { $('layoutInfo').textContent = 'Zuerst Aufzeichnung laden und Profil anlegen.'; return; }
+  try { fn(await frameImage(+$('frameIdx').value)); setLayout(S.layout); } catch (e) { $('layoutInfo').textContent = `Kalibrierung: ${e.message}`; }
+}
+$('bLearnChecks').onclick = () => calibrate((img) => {
+  const rects = S.layout.pendingChecks || S.layout.checks.map((c) => c.rect);
+  if (!rects.length) throw new Error('Unter „checks“ mindestens einen Bereich ohne wechselnde Inhalte (z. B. Filz) eintragen');
+  S.layout.checks = rects.map((r) => ({ rect: r, color: meanColor(img, r), tol: 40 }));
+});
+$('bLearnFace').onclick = () => calibrate((img) => learnFace(img, regionOf($('calRegion').value), S.layout));
+$('bLearnCard').onclick = () => calibrate((img) => { if (!learnCard(img, regionOf($('calRegion').value), $('calLabel').value.trim(), S.layout)) throw new Error('Kein Symbol im Bereich gefunden'); });
+$('bLearnNum').onclick = () => calibrate((img) => learnNumber(img, regionOf($('calRegion').value), $('calLabel').value.trim(), S.layout));
+
+async function frameUi() {
+  const n = S.rec ? S.rec.frames.length : 0;
+  $('frameIdx').max = String(Math.max(0, n - 1));
+  if (!n) { $('frameLbl').textContent = ''; return; }
+  const i = +$('frameIdx').value;
+  $('frameLbl').textContent = `Bild ${i + 1} von ${n}`;
+  const img = await frameImage(i);
+  const cv = $('preview'); cv.width = img.width; cv.height = img.height;
+  const ctx = cv.getContext('2d'); ctx.putImageData(img, 0, 0);
+  if (!S.layout) return;
+  ctx.lineWidth = 2;
+  const box = (r, color) => { if (!r) return; ctx.strokeStyle = color; ctx.strokeRect(r.x * img.width, r.y * img.height, r.w * img.width, r.h * img.height); };
+  S.layout.regions.board.forEach((r) => box(r, '#ffcc00')); S.layout.regions.hero.forEach((r) => box(r, '#00ccff'));
+  box(S.layout.regions.pot, '#ff66cc'); S.layout.regions.seats.forEach((s) => box(s.stack, '#ff66cc'));
+  (S.layout.pendingChecks || S.layout.checks.map((c) => c.rect)).forEach((r) => box(r, '#ffffff'));
+  if (layoutStatus(S.layout).calibrated) {
+    const r = recognizeFrame(img, S.layout);
+    const c = (x) => (x.state === 'erkannt' ? x.card : x.state === 'leer' ? '–' : '?');
+    $('frameResult').textContent = r.layout !== 'passend' ? 'Layout passt nicht zu diesem Bild' : `Eigene Karten: ${r.hero.map(c).join(' ')} · Board: ${r.board.map(c).join(' ')} · Pot: ${r.pot ? (r.pot.value ?? r.pot.state) : '–'} · Stacks: ${r.stacks.map((x) => (x ? x.value ?? x.state : '–')).join(', ')}`;
+  } else $('frameResult').textContent = '';
+}
+$('frameIdx').oninput = () => frameUi();
+
+// ---------------------------------------------------------------- Auswertung
+$('bAnalyze').onclick = async () => {
+  try {
+    if (S.recorder && S.recorder.state !== 'inaktiv') throw new Error('Während einer Aufnahme ist keine Auswertung möglich');
+    assertOfflineAnalysis({ config: modes(), recording: S.rec, verified: S.verified });
+    if (!S.layout || !layoutStatus(S.layout).calibrated) throw new Error('Layoutprofil nicht vollständig kalibriert');
+    const frames = [];
+    for (let i = 0; i < S.rec.frames.length; i++) {
+      frames.push({ t: S.rec.frames[i].t, res: recognizeFrame(await frameImage(i), S.layout) });
+      if (i % 10 === 0) { $('anaInfo').textContent = `Bild ${i + 1} von ${S.rec.frames.length} …`; await new Promise((r) => setTimeout(r)); }
+    }
+    const out = reconstruct(frames);
+    S.result = { format: 'pai.visuell-haende/1', method: 'model', created: new Date().toISOString(), trainer: S.rec.trainer, layout: S.layout.id, recording: S.rec.checksum, software: VERSION, ...out };
+    const cnt = (s) => out.hands.filter((h) => h.status === s).length;
+    $('anaInfo').textContent = `${out.frames} Bilder, Layout unpassend: ${out.unmatchedFrames}, unsicher: ${out.uncertainFrames}. Hände: ${out.hands.length} (vollständig ${cnt('vollständig')}, unvollständig ${cnt('unvollständig')}, unsicher ${cnt('unsicher')}).`;
+    const t = $('anaTable'); t.innerHTML = '';
+    const tr = (cells, tag = 'td') => { const r = document.createElement('tr'); for (const c of cells) { const e = document.createElement(tag); e.textContent = c; r.append(e); } t.append(r); };
+    tr(['Nr.', 'Status', 'Eigene Karten', 'Board', 'Pot (letzter)', 'Sichtbare Einsätze', 'Hinweise'], 'th');
+    out.hands.forEach((h, i) => tr([i + 1, h.status, h.hero || '–', h.board.join(' ') || '–', h.potPath.at(-1)?.pot ?? '–', h.contributions.length, h.issues.join('; ') || '–']));
+    $('bExportHands').disabled = false;
+  } catch (e) { $('anaInfo').textContent = `Auswertung nicht möglich: ${e.message}`; }
+};
+$('bExportHands').onclick = () => S.result && download(`haende-${S.result.recording.slice(0, 12)}.json`, S.result);

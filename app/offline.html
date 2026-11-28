@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Offline-Analyse – Aufzeichnungen auswerten</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="top">
+  <h1 class="brand"><strong>Offline-Analyse</strong> <span class="muted">Betriebsart A – abgeschlossene Aufzeichnungen</span> <span id="ver" class="badge"></span></h1>
+  <div class="status" id="modeStatus" role="status" aria-live="polite">Betriebsart: –</div>
+  <div class="toggles"><button id="bModeA" class="ghost" aria-pressed="false">Betriebsart A einschalten</button> <a class="ghost" href="index.html">Zurück zum Coach</a></div>
+</header>
+<main class="content" id="main" tabindex="-1">
+  <p id="recIndicator" class="warnline" role="status" aria-live="assertive" hidden></p>
+
+  <section class="card" aria-labelledby="h-rec">
+    <h2 id="h-rec">1. Aufnahme (sichtbar, lokal)</h2>
+    <p class="muted">Nur für autorisierte Trainingssimulationen ohne Echtgeld. Die Quelle wählen Sie selbst. Bilder bleiben im Arbeitsspeicher, bis Sie die abgeschlossene Aufzeichnung speichern. Während der Aufnahme wird nichts ausgewertet und es gibt keine Empfehlungen.</p>
+    <div class="row">
+      <label>Trainer / Quelle <input id="recTrainer" value="" placeholder="z. B. eigener PokerTrainer 2.3" required></label>
+      <label>Bilder je Sekunde <select id="recFps"><option>1</option><option selected>2</option><option>4</option></select></label>
+      <label>Ausschnitt (x,y,b,h in %, leer = ganz) <input id="recRegion" placeholder="10,10,60,70"></label>
+    </div>
+    <div class="row">
+      <button id="bRecStart">Aufnahme starten</button> <button id="bRecPause" disabled>Pausieren</button> <button id="bRecResume" disabled>Fortsetzen</button> <button id="bRecStop" disabled>Beenden</button>
+      <button id="bRecSave" disabled>Aufzeichnung speichern</button> <button id="bRecDiscard" disabled>Verwerfen</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-load">
+    <h2 id="h-load">2. Aufzeichnung laden oder importieren</h2>
+    <div class="row">
+      <label>Aufzeichnung (.json) <input type="file" id="fRec" accept=".json,application/json"></label>
+      <label>Bilder (PNG/JPG) <input type="file" id="fImgs" accept="image/png,image/jpeg" multiple></label>
+      <label>Video <input type="file" id="fVideo" accept="video/*"></label>
+    </div>
+    <p id="recInfo" class="muted">Keine Aufzeichnung geladen.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-layout">
+    <h2 id="h-layout">3. Layoutprofil und Kalibrierung</h2>
+    <div class="row">
+      <label>Profil-ID <input id="lId" value="eigenes-layout"></label> <label>Trainer <input id="lTrainer" value=""></label> <label>Sitze mit Stack-Anzeige <input id="lSeats" type="number" min="0" max="8" value="0"></label>
+      <button id="bLNew">Neues Profil</button> <label>Profil laden <input type="file" id="fLayout" accept=".json"></label> <button id="bLExport">Profil exportieren</button>
+    </div>
+    <label for="lRegions">Bereiche (relativ 0..1 zum aufgezeichneten Bild): board[], hero[], pot, seats[{stack}], card.rank/suit (relativ zur Karte), checks[]</label>
+    <textarea id="lRegions" rows="8" spellcheck="false"></textarea>
+    <div class="row"><button id="bLApply">Bereiche übernehmen</button></div>
+    <div class="row">
+      <label>Bild <input type="range" id="frameIdx" min="0" max="0" value="0"></label> <span id="frameLbl" class="muted"></span>
+      <label>Bereich <select id="calRegion"></select></label> <label>Beschriftung <input id="calLabel" placeholder="Ah oder 12,450"></label>
+      <button id="bLearnChecks">Prüfpunkte lernen</button> <button id="bLearnFace">Kartenvorderseite lernen</button> <button id="bLearnCard">Karte lernen</button> <button id="bLearnNum">Zahl lernen</button>
+    </div>
+    <p id="layoutInfo" class="muted"></p>
+    <canvas id="preview" width="800" height="500" aria-label="Vorschau des gewählten Bildes mit Bereichen"></canvas>
+    <pre id="frameResult" class="muted"></pre>
+  </section>
+
+  <section class="card" aria-labelledby="h-ana">
+    <h2 id="h-ana">4. Auswertung (nur abgeschlossene, geprüfte Aufzeichnungen)</h2>
+    <div class="row"><button id="bAnalyze">Auswerten</button> <button id="bExportHands" disabled>Hände exportieren</button></div>
+    <p id="anaInfo" class="muted" role="status" aria-live="polite"></p>
+    <div class="tablewrap"><table id="anaTable"></table></div>
+  </section>
+</main>
+<footer class="foot muted">Alle Daten bleiben lokal. Ergebnisse der Bilderkennung sind Modellschätzungen (method „model“); unsichere Angaben bleiben leer. Kompatibilität nur für tatsächlich kalibrierte und geprüfte Layouts.</footer>
+<script type="module" src="offline.js"></script>
+</body>
+</html>

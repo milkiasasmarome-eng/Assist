@@ -35,7 +35,7 @@ const ok = (name, cond, info = '', live = false) => checks.push(live && !bridge 
 const LABEL = (process.env.PT_LABEL || '').replace(/[^A-Za-z0-9_.\-]/g, '');
 const gitOf = (...a) => { try { return execFileSync('git', ['-C', PT_DIR, ...a], { encoding: 'utf8' }).trim(); } catch { return null; } };
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }); await ctx.addInitScript(() => { try { localStorage.setItem('pai-modes', JSON.stringify({ format: 'pai.modes/1', active: 'echtzeit-eigener-trainer' })); } catch {} }); // Betriebsart B (Modul 11)
 const watch = (page, tag) => { page.on('console', (m) => { if (m.type() === 'error') errors.push(`${tag}: ${m.text()}`); }); page.on('pageerror', (e) => errors.push(`${tag} pageerror: ${e.message}`)); };
 
 // Mithörer auf dem Kanal (prüft Inhalt aller Ereignisse)

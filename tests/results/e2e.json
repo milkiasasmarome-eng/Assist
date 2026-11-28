@@ -1,7 +1,7 @@
 {
- "date": "2026-11-28T13:29:08.153Z",
- "passed": 60,
- "total": 60,
+ "date": "2026-11-28T16:17:26.419Z",
+ "passed": 61,
+ "total": 61,
  "checks": [
   {
    "name": "Dashboard gerendert",
@@ -11,12 +11,12 @@
   {
    "name": "Beispielsituation berechnet",
    "ok": true,
-   "info": "{\"status\":\"angezeigt\",\"ms\":93.80000000074506,\"best\":\"Bet 5,5 BB\"}"
+   "info": "{\"status\":\"angezeigt\",\"ms\":95.60000000009313,\"best\":\"Check\"}"
   },
   {
    "name": "Latenz ≤ 2 s",
    "ok": true,
-   "info": "94 ms"
+   "info": "96 ms"
   },
   {
    "name": "ML-Fold-Schätzung standardmäßig aktiv und geladen (konfiguriertes Modell, aus gespeicherten Händen aufgebaut)",
@@ -36,7 +36,7 @@
   {
    "name": "Schnittstellen-Latenz p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 35 ms, max 70 ms"
+   "info": "Median 42 ms, max 69 ms"
   },
   {
    "name": "Nach der Aktion keine „Empfehlung“ mehr für die alte Situation",
@@ -136,12 +136,12 @@
   {
    "name": "Ansicht system (Kompakt)",
    "ok": true,
-   "info": "Systemübersicht Versionen  PAI 0.4.0-dev (Entwicklungsfassun"
+   "info": "Systemübersicht Versionen  PAI 0.5.0-dev (Entwicklungsfassun"
   },
   {
    "name": "Ansicht system (Experte)",
    "ok": true,
-   "info": "Systemübersicht Versionen  PAI 0.4.0-dev (Entwicklungsfassun"
+   "info": "Systemübersicht Versionen  PAI 0.5.0-dev (Entwicklungsfassun"
   },
   {
    "name": "Gedächtnis: Relevanz, Verlauf und Beleglage sichtbar",
@@ -156,7 +156,7 @@
   {
    "name": "Import Trainer-Sicherung",
    "ok": true,
-   "info": "14:28:03 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
+   "info": "16:16:19 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
   },
   {
    "name": "Import Handhistorie ohne Bestätigung abgelehnt",
@@ -166,7 +166,7 @@
   {
    "name": "Import Handhistorie pseudonymisiert",
    "ok": true,
-   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 6a1ba29a2ca1"
+   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme dd2301b741a5"
   },
   {
    "name": "Integritätsprüfung",
@@ -176,7 +176,7 @@
   {
    "name": "Stichprobenprüfung",
    "ok": true,
-   "info": "Stichprobe in Ordnung: 3 von 17 Profilen (Versatz 4) aus 180 Händen neu berechnet und gleich."
+   "info": "Stichprobe in Ordnung: 3 von 17 Profilen (Versatz 2) aus 150 Händen neu berechnet und gleich."
   },
   {
    "name": "Nachanalyse",
@@ -211,7 +211,7 @@
   {
    "name": "Coach-Karte: Unsicherheit in Alltagssprache (Intervall in Worten, Stichprobengröße, Datenbasis)",
    "ok": true,
-   "info": "Equity: wahrscheinlich zwischen 30 % und 35 % (Simulation mit 1500 Stichproben gegen 5 Gegner, 95 %)."
+   "info": "Equity: wahrscheinlich zwischen 24 % und 29 % (Simulation mit 1500 Stichproben gegen 2 Gegner, 95 %)."
   },
   {
    "name": "Modelle: Standard und Rückfall nebeneinander, aktives ML-Modell mit Zustand, Version und Quelle",
@@ -297,6 +297,11 @@
    "name": "Prüfbefund B4: anderes Modell geladen (Zustand „geladen“) ⇒ Engine ohne ML; Kopfzeile, Ansicht „Modelle“ und Coach-Karte zeigen „Rückfall ohne ML (validiert …)“ mit Grund, nie „ML aktiv“",
    "ok": true,
    "info": "geladen bayes-v1; result.config pai-040-noml/null; Kopfzeile: Strategie: pai-040-noml · Rückfall ohne ML"
+  },
+  {
+   "name": "Betriebsart B aus ⇒ Ereignis nicht verarbeitet und gemeldet; an ⇒ verarbeitet; laufende Aufzeichnung ⇒ nicht verarbeitet",
+   "ok": true,
+   "info": "{\"off\":{\"seen\":false,\"status\":\"Schnittstelle: wartet auf den PokerTrainer · 1 Ereignisse nicht verarbeitet (Echtzeitempfehlungen nur in Betriebsart B)\",\"btn\":\"Betriebsart B: aus\"},\"rec\":{\"seen\":false,\"status\":\"Schnittstelle: aktiv (1 Ereignisse) · 2 Ereignisse nicht verarbeitet (Während einer Bildschirmaufzeichnung keine Echtzeitempfehlungen)\"}}"
   },
   {
    "name": "Keine Konsolenfehler",

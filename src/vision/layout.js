@@ -1,0 +1,95 @@
+// Modul 06 – Layoutprofile (pai.layout/1): trainerabhängige visuelle Merkmale, getrennt von der trainerunabhängigen Spiellogik.
+// Alle Bereiche relativ (0..1) zum aufgezeichneten Bildausschnitt. Import nur über validateLayout (Whitelist, Größen- und
+// Wertegrenzen), damit manipulierte Profildateien keine unerwarteten Felder oder riesigen Daten einschleusen.
+
+export const LAYOUT_FORMAT = 'pai.layout/1';
+const MAX_TEMPLATES = 40;     // je Klasse
+const MAX_SEATS = 8;
+const RANKS = '23456789TJQKA', SUITS = 'cdhs', DIGITS = '0123456789';
+
+const rect = (r, name) => {
+  if (!r || typeof r !== 'object') throw new Error(`${name}: Rechteck fehlt`);
+  const o = {};
+  for (const k of ['x', 'y', 'w', 'h']) {
+    const v = r[k];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 1) throw new Error(`${name}.${k}: Wert 0..1 erwartet`);
+    o[k] = v;
+  }
+  if (o.w <= 0 || o.h <= 0 || o.x + o.w > 1.0001 || o.y + o.h > 1.0001) throw new Error(`${name}: Rechteck außerhalb des Bildes`);
+  return o;
+};
+const vecList = (list, len, name) => {
+  if (!Array.isArray(list) || list.length > MAX_TEMPLATES) throw new Error(`${name}: höchstens ${MAX_TEMPLATES} Vorlagen`);
+  return list.map((v, i) => {
+    if (!Array.isArray(v) || v.length !== len || !v.every((x) => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= 1)) throw new Error(`${name}[${i}]: ungültige Vorlage`);
+    return Float32Array.from(v);
+  });
+};
+export const GLYPH = { rank: [12, 16], suit: [12, 12], digit: [10, 14] };
+const glyphLen = (k) => GLYPH[k][0] * GLYPH[k][1];
+
+/** Leeres Profil für einen Trainer (Quelle = Datenquellengruppe; trennt Spieleridentitäten verschiedener Trainer). */
+export function newLayout({ id, trainer, name = '', seats = 0 } = {}) {
+  if (!id || !trainer) throw new Error('id und trainer erforderlich');
+  return {
+    format: LAYOUT_FORMAT, id: String(id), trainer: String(trainer), name: String(name), created: new Date().toISOString(),
+    regions: { board: [], hero: [], pot: null, seats: Array.from({ length: seats }, () => ({ name: null, stack: null })) },
+    card: { rank: { x: 0, y: 0, w: 0.45, h: 0.36 }, suit: { x: 0, y: 0.36, w: 0.45, h: 0.26 }, face: null, faceTol: 45 }, // relativ zur Kartenfläche
+    checks: [],
+    templates: { rank: {}, suit: {}, digit: {} },
+    thresholds: { minScore: 0.72, minMargin: 0.06 },
+  };
+}
+
+/** Strenge Prüfung und Normalisierung eines (importierten) Profils. Wirft mit verständlicher Meldung. */
+export function validateLayout(x) {
+  if (!x || typeof x !== 'object' || x.format !== LAYOUT_FORMAT) throw new Error(`Kein Layoutprofil (${LAYOUT_FORMAT})`);
+  const L = newLayout({ id: x.id, trainer: x.trainer, name: x.name });
+  if (typeof x.id !== 'string' || x.id.length > 80 || typeof x.trainer !== 'string' || x.trainer.length > 80) throw new Error('id/trainer ungültig');
+  if (typeof x.created === 'string') L.created = x.created.slice(0, 40);
+  const R = x.regions || {};
+  if (!Array.isArray(R.board) || R.board.length > 5) throw new Error('regions.board: höchstens 5 Karten');
+  if (!Array.isArray(R.hero) || R.hero.length > 2) throw new Error('regions.hero: höchstens 2 Karten');
+  L.regions.board = R.board.map((r, i) => rect(r, `board[${i}]`));
+  L.regions.hero = R.hero.map((r, i) => rect(r, `hero[${i}]`));
+  L.regions.pot = R.pot ? rect(R.pot, 'pot') : null;
+  if (!Array.isArray(R.seats) || R.seats.length > MAX_SEATS) throw new Error(`regions.seats: höchstens ${MAX_SEATS}`);
+  L.regions.seats = R.seats.map((s, i) => ({ name: s && s.name ? rect(s.name, `seats[${i}].name`) : null, stack: s && s.stack ? rect(s.stack, `seats[${i}].stack`) : null }));
+  const C = x.card || {};
+  L.card.rank = rect(C.rank, 'card.rank'); L.card.suit = rect(C.suit, 'card.suit');
+  L.card.face = Array.isArray(C.face) && C.face.length === 3 && C.face.every((v) => typeof v === 'number' && v >= 0 && v <= 255) ? C.face.slice() : null;
+  L.card.faceTol = typeof C.faceTol === 'number' && C.faceTol > 0 && C.faceTol <= 255 ? C.faceTol : 45;
+  if (!Array.isArray(x.checks) || x.checks.length > 8) throw new Error('checks: höchstens 8');
+  L.checks = x.checks.map((c, i) => ({ rect: rect(c.rect, `checks[${i}]`), color: (Array.isArray(c.color) && c.color.length === 3 && c.color.every((v) => typeof v === 'number' && v >= 0 && v <= 255)) ? c.color.slice() : (() => { throw new Error(`checks[${i}].color`); })(), tol: typeof c.tol === 'number' && c.tol > 0 && c.tol <= 255 ? c.tol : 40 }));
+  const T = x.templates || {};
+  for (const [kind, labels] of [['rank', RANKS], ['suit', SUITS], ['digit', DIGITS]]) {
+    const src = T[kind] || {};
+    for (const k of Object.keys(src)) {
+      if (k.length !== 1 || !labels.includes(k)) throw new Error(`templates.${kind}: unbekannte Klasse "${k}"`);
+      L.templates[kind][k] = vecList(src[k], glyphLen(kind), `templates.${kind}.${k}`);
+    }
+  }
+  const th = x.thresholds || {};
+  if (typeof th.minScore === 'number' && th.minScore > 0 && th.minScore < 1) L.thresholds.minScore = th.minScore;
+  if (typeof th.minMargin === 'number' && th.minMargin >= 0 && th.minMargin < 1) L.thresholds.minMargin = th.minMargin;
+  return L;
+}
+
+/** Export als JSON-taugliches Objekt (Float32Array → Zahlenlisten, 4 Nachkommastellen). */
+export function exportLayout(L) {
+  const T = {};
+  for (const kind of Object.keys(L.templates)) { T[kind] = {}; for (const [k, list] of Object.entries(L.templates[kind])) T[kind][k] = list.map((v) => Array.from(v, (x) => Math.round(x * 1e4) / 1e4)); }
+  return { ...L, templates: T };
+}
+
+/** Vollständigkeit eines Profils (für die Anzeige „unterstütztes Layout“). Nie „unterstützt“ ohne Kalibrierung. */
+export function layoutStatus(L) {
+  const missing = [];
+  if (!L.regions.board.length && !L.regions.hero.length) missing.push('Kartenbereiche');
+  for (const r of RANKS) if (!(L.templates.rank[r] || []).length) missing.push(`Rang ${r}`);
+  for (const s of SUITS) if (!(L.templates.suit[s] || []).length) missing.push(`Farbe ${s}`);
+  if (L.regions.pot || L.regions.seats.some((s) => s.stack)) for (const d of DIGITS) if (!(L.templates.digit[d] || []).length) missing.push(`Ziffer ${d}`);
+  if (!L.card.face) missing.push('Kartenfarbe (Vorderseite)');
+  if (!L.checks.length) missing.push('Layout-Prüfpunkte');
+  return { calibrated: missing.length === 0, missing };
+}

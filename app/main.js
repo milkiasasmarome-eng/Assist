@@ -17,6 +17,14 @@ import { targetedIncremental, TARGETED_CFG, EVIDENCE_LABEL } from '../src/patter
 import { outcomeSequences, detectChanges, CHANGE_DEFAULTS, DEFAULT_CHANGE_STATS } from '../src/patterns/change.js';
 import { importHistory } from '../src/memory/import-history.js';
 import { strategyStatus, usedMl, mlLabel, fallbackReason as engineFallbackReason } from '../src/coach/status.js';
+import { loadModeConfig, assertLiveRecommendation, MODE_B, MODES_FORMAT, LIVE_SOURCE } from '../src/modes/modes.js';
+
+// Modul 11: Betriebsart B (Echtzeit mit eigenem Trainer) muss ausdrücklich eingeschaltet sein; fehlt oder ist die Einstellung
+// beschädigt, werden Ereignisse nicht verarbeitet. Läuft auf der Offline-Seite eine Bildschirmaufzeichnung (Herzschlag in
+// localStorage), gibt es keine Echtzeitempfehlungen.
+const MODES_KEY = 'pai-modes', REC_KEY = 'pai-aufnahme-aktiv';
+const readModes = () => { try { return loadModeConfig(localStorage.getItem(MODES_KEY)); } catch { return loadModeConfig(null); } };
+const recordingActive = () => { try { const t = Number(localStorage.getItem(REC_KEY)); return Number.isFinite(t) && Date.now() - t < 10000; } catch { return false; } };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -241,13 +249,20 @@ function initSession() {
 function listen() {
   if (typeof BroadcastChannel !== 'function') { $('bridgeStatus').textContent = 'Schnittstelle: vom Browser nicht unterstützt'; return; }
   const ch = new BroadcastChannel(CHANNEL);
-  ch.onmessage = (e) => { S.lastEventAt = Date.now(); S.events++; updateStatus(); S.session.onEvent(e.data).catch((err) => note(`Ereignis: ${err.message}`)); };
+  ch.onmessage = (e) => {
+    try { assertLiveRecommendation({ config: readModes(), source: LIVE_SOURCE, recordingActive: recordingActive() }); }
+    catch (err) { S.rejected = (S.rejected || 0) + 1; S.rejectReason = err.message; updateStatus(); return; }
+    S.lastEventAt = Date.now(); S.events++; updateStatus(); S.session.onEvent(e.data).catch((err) => note(`Ereignis: ${err.message}`));
+  };
   setInterval(updateStatus, 5000);
 }
 function updateStatus() {
   const el = $('bridgeStatus');
   const age = S.lastEventAt ? (Date.now() - S.lastEventAt) / 1000 : null;
   el.textContent = age == null ? 'Schnittstelle: wartet auf den PokerTrainer' : age < 120 ? `Schnittstelle: aktiv (${S.events} Ereignisse)` : `Schnittstelle: zuletzt vor ${Math.round(age / 60)} min`;
+  if (S.rejected) el.textContent += ` · ${S.rejected} Ereignisse nicht verarbeitet (${S.rejectReason})`;
+  const b = document.getElementById('bModeB');
+  if (b) { const on = readModes().active === MODE_B; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Betriebsart B: an' : 'Betriebsart B: aus'; }
   el.classList.toggle('on', age != null && age < 120);
 }
 
@@ -912,3 +927,11 @@ async function main() {
   window.__pai = S; // für automatisierte Oberflächentests
 }
 main();
+
+// Umschalter Betriebsart B (Modul 11)
+document.getElementById('bModeB')?.addEventListener('click', () => {
+  const on = readModes().active === MODE_B;
+  try { if (on) localStorage.removeItem(MODES_KEY); else localStorage.setItem(MODES_KEY, JSON.stringify({ format: MODES_FORMAT, active: MODE_B })); } catch { /* ohne Speicher bleibt B aus */ }
+  updateStatus();
+});
+updateStatus();
