@@ -94,6 +94,8 @@ export function validateLayout(x) {
     const h = x.nameFrame && x.nameFrame.h;
     if (typeof h !== 'number' || !Number.isFinite(h) || h <= 0 || h > 1) throw new Error('nameFrame.h: Wert 0..1 erwartet');
     L.nameFrame = { h };
+    // 0.5.0: Lückenschwelle für Leerzeichen (relativ zur Rahmenhöhe), gelernt an einer Beschriftung mit Leerzeichen
+    if (typeof x.nameFrame.spaceGap === 'number' && x.nameFrame.spaceGap > 0 && x.nameFrame.spaceGap < 5) L.nameFrame.spaceGap = x.nameFrame.spaceGap;
     const base = x.nameFrame.base;
     if (base != null) {
       if (typeof base !== 'number' || !Number.isFinite(base) || base < 0 || base > 1) throw new Error('nameFrame.base: Wert 0..1 erwartet');

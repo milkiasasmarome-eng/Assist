@@ -115,7 +115,7 @@ function drawName(img, styleName, rect, name, dx = 0, dy = 0) {
   const S = STYLES[styleName], F = NAME_FONTS[styleName], s = S.nameScale;
   let cx = rect[0] + 4 + dx;
   const y = rect[1] + Math.floor((rect[3] - 9 * s) / 2) + dy;
-  for (const ch of name) { bitmap(img, F[ch], cx, y, s, S.nameText); cx += (F[ch][0].length + 1) * s; }
+  for (const ch of name) { if (ch === ' ') { cx += 4 * s; continue; } bitmap(img, F[ch], cx, y, s, S.nameText); cx += (F[ch][0].length + 1) * s; }
 }
 function noise(img, rng, amp) {
   for (let i = 0; i < img.data.length; i += 4) for (let k = 0; k < 3; k++) img.data[i + k] = img.data[i + k] + Math.round((rng.float() - 0.5) * 2 * amp);

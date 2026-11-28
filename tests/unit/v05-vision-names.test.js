@@ -116,7 +116,7 @@ test('Namen: Profilprüfung (Whitelist, Längen, Grenzen)', () => {
 });
 
 test('Namen: Beschriftung wird geprüft, ohne Vorlagen „unsicher“, leeres Feld „leer“', () => {
-  assert.ok(isValidName('Spieler_7.b-x') && !isValidName('a b') && !isValidName('') && !isValidName('ä') && !isValidName('x'.repeat(25)));
+  assert.ok(isValidName('Spieler_7.b-x') && isValidName('Player 1') && !isValidName('a  b') && !isValidName(' a') && !isValidName('a ') && !isValidName('') && !isValidName('ä') && !isValidName('x'.repeat(25))); // 0.5.0: einzelne Leerzeichen erlaubt
   const R = regionsOf('A');
   const st = { hero: [], board: [], pot: null, stacks: [], names: ['Abc', null], nameJit: [[0, 0], [0, 0]] };
   const img = render('A', st, new Rng(3));
@@ -124,11 +124,27 @@ test('Namen: Beschriftung wird geprüft, ohne Vorlagen „unsicher“, leeres Fe
   assert.equal(recognizeName(img, R.names[0], L).state, 'unsicher');
   assert.equal(recognizeName(img, R.names[1], L).state, 'leer');
   assert.throws(() => learnName(img, R.names[0], 'Abcd', L), /passen nicht/);
-  assert.throws(() => learnName(img, R.names[0], 'A c', L), /Ungültiger Name/);
+  assert.throws(() => learnName(img, R.names[0], 'A  c', L), /Ungültiger Name/);
   learnName(img, R.names[0], 'Abc', L);
   const r = recognizeName(img, R.names[0], L);
   assert.equal(r.state, 'erkannt'); assert.equal(r.name, 'Abc');
   // nicht gelerntes Zeichen in einem sonst bekannten Namen
   const img2 = render('A', { ...st, names: ['Abd', null] }, new Rng(4));
   assert.equal(recognizeName(img2, R.names[0], L).state, 'unsicher');
+});
+
+test('V5-N7 Namen mit Leerzeichen (z. B. „Player 1“): Lücke gelernt, erkannt; ohne Leerzeichen-Beschriftung keine Leerzeichen', async () => {
+  const { render, regionsOf, calibrateSynthetic } = await import('../vision/synth.js');
+  const { Rng } = await import('../../src/core/rng.js');
+  const { learnName: ln, recognizeName: rn } = await import('../../src/vision/recognize.js');
+  for (const style of ['A', 'B']) {
+    const L = calibrateSynthetic(style, `kal-${style}`), R = regionsOf(style), rng = new Rng(`sp-${style}`);
+    const img = (names) => render(style, { hero: [], board: [], pot: null, stacks: [], names, nameJit: [[0, 0], [0, 0]] }, rng);
+    ln(img(['Player 1', 'Human Player']), R.names[0], 'Player 1', L);
+    ln(img(['Player 1', 'Human Player']), R.names[1], 'Human Player', L);
+    for (const n of ['Player 1', 'Human Player', 'Play 1']) {
+      const r = rn(img([n, null]), R.names[0], L);
+      if ([...n.replace(/ /g, '')].every((c) => 'PlayerHumn1 '.includes(c))) assert.equal(r.name, n, `${style}: ${n} → ${r.name ?? r.state}`);
+    }
+  }
 });

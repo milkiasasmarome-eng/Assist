@@ -175,7 +175,8 @@ export function recognizeNumber(img, r, L) {
 // ---- Spielernamen (Glyphenvorlagen, ohne Texterkennungsbibliothek) ---------------------------------------------------------
 
 const NAME_RE = new RegExp(`^[${NAME_CHARS.replace('-', '\\-')}]{1,${NAME_MAX}}$`);
-export const isValidName = (t) => typeof t === 'string' && NAME_RE.test(t);
+// 0.5.0: einzelne Leerzeichen zwischen Wortteilen erlaubt (z. B. „Player 1“); Gesamtlänge wie bisher begrenzt
+export const isValidName = (t) => typeof t === 'string' && t.length <= NAME_MAX && !/^ | $|  /.test(t) && t.split(' ').every((p) => NAME_RE.test(p));
 const MIN_CONTRAST = 0.2; // Mindestabstand Tinte/Hintergrund (Helligkeit 0..1), darunter gilt das Feld als leer
 
 /**
@@ -284,7 +285,8 @@ export function recognizeName(img, r, L) {
   if (seg.glyphs.length > NAME_MAX) return { name: null, state: 'unsicher', confidence: 0, reason: 'zu viele Glyphen' };
   const line = bestLine(seg, frameHeight(img, r, L), L.templates.name, nameTh(L));
   let text = '', conf = 1, sure = true;
-  for (const c of line.res) { text += c.label || '?'; conf = Math.min(conf, c.score); if (!c.label) sure = false; }
+  const gapTh = L.nameFrame && typeof L.nameFrame.spaceGap === 'number' ? L.nameFrame.spaceGap * frameHeight(img, r, L) : Infinity;
+  line.res.forEach((c, i) => { if (i > 0 && seg.glyphs[i].x0 - seg.glyphs[i - 1].x1 > gapTh) text += ' '; text += c.label || '?'; conf = Math.min(conf, c.score); if (!c.label) sure = false; });
   if (!sure) return { name: null, state: 'unsicher', confidence: conf, text };
   return { name: text, state: 'erkannt', confidence: conf, text };
 }
@@ -297,7 +299,8 @@ export function recognizeName(img, r, L) {
 export function learnName(img, r, text, L) {
   if (!isValidName(text)) throw new Error(`Ungültiger Name "${text}" – erlaubt sind A–Z, a–z, 0–9, _ . - (höchstens ${NAME_MAX} Zeichen)`);
   const seg = segmentName(img, r);
-  if (seg.glyphs.length !== text.length) throw new Error(`Glyphen (${seg.glyphs.length}) passen nicht zu "${text}" (${text.length} Zeichen) – Bereich prüfen`);
+  const chars = text.replace(/ /g, '');
+  if (seg.glyphs.length !== chars.length) throw new Error(`Glyphen (${seg.glyphs.length}) passen nicht zu "${text}" (${chars.length} Zeichen) – Bereich prüfen`);
   L.templates.name ||= {};
   const first = !L.nameFrame;
   if (first) L.nameFrame = { h: r.h };
@@ -305,7 +308,14 @@ export function learnName(img, r, text, L) {
   const top0 = seg.h / 2 - Hf / 2; // Rahmenoberkante bei dy = 0
   const base = baselineOf(seg);
   if (first || typeof L.nameFrame.base !== 'number') L.nameFrame.base = Math.min(1, Math.max(0, (base - top0) / Hf));
-  const labels = [...text];
+  const labels = [...chars];
+  // Leerzeichen-Schwelle: Mitte zwischen größter Lücke im Wort und kleinster Lücke an einem Leerzeichen
+  if (text.includes(' ')) {
+    const spaceAfter = new Set(); let k = -1; for (const ch of text) { if (ch === ' ') spaceAfter.add(k); else k++; }
+    const gaps = seg.glyphs.slice(1).map((q, i) => ({ g: q.x0 - seg.glyphs[i].x1, space: spaceAfter.has(i) }));
+    const inWord = Math.max(0, ...gaps.filter((x) => !x.space).map((x) => x.g)), atSpace = Math.min(...gaps.filter((x) => x.space).map((x) => x.g));
+    if (atSpace > inWord) L.nameFrame.spaceGap = Math.min(4.9, ((inWord + atSpace) / 2) / Hf);
+  }
   let dy = Math.round(base - L.nameFrame.base * Hf - top0);
   const knownIdx = labels.map((c, i) => ((L.templates.name[c] || []).length ? i : -1)).filter((i) => i >= 0);
   if (knownIdx.length >= 2) {
