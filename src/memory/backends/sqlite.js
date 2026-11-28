@@ -195,6 +195,9 @@ export class SqliteBackend {
       hypsOf: q('SELECT json FROM hypotheses WHERE player = ? ORDER BY id'), allHyps: q('SELECT json FROM hypotheses ORDER BY id'),
       delHyp: q('DELETE FROM hypotheses WHERE id = ?'),
       log: q('INSERT INTO log(json) VALUES(?)'), getLog: q('SELECT json FROM log ORDER BY id DESC LIMIT ?'),
+      pageFirst: q('SELECT id, ts, hash, body FROM hands ORDER BY ts, id LIMIT ?'),
+      pageAfter: q('SELECT id, ts, hash, body FROM hands WHERE (ts, id) > (?, ?) ORDER BY ts, id LIMIT ?'),
+      profPage: q('SELECT key, body FROM profiles WHERE key > ? ORDER BY key LIMIT ?'),
     };
   }
   /**
@@ -268,6 +271,23 @@ export class SqliteBackend {
   async allHandIds() { return this.s.allIds.all().map((r) => r.id); }
   /** Alle Hände in Reihenfolge (ts, id) als Strom – ohne alle IDs gleichzeitig im Speicher (Arbeitspaket 9). */
   async *iterHands() { for (const r of this.db.prepare('SELECT id, ts, hash, body FROM hands ORDER BY ts, id').iterate()) yield { id: r.id, ts: r.ts, hash: Buffer.from(r.hash).toString('hex'), json: safeDecode(r.body) }; }
+  /**
+   * Eine Seite Hände in Reihenfolge (ts, id) nach dem Cursor [ts, id] (null = Anfang); für den Strom über die Prozessgrenze der
+   * Desktop-Anwendung (0.5.0, ipc-proxy.js), gleiche Reihenfolge und gleicher Inhalt wie iterHands.
+   */
+  async handsPage(after, limit) {
+    const rows = after ? this.s.pageAfter.all(after[0], after[1], limit) : this.s.pageFirst.all(limit);
+    return rows.map((r) => ({ id: r.id, ts: r.ts, hash: Buffer.from(r.hash).toString('hex'), json: safeDecode(r.body) }));
+  }
+  /**
+   * Eine Seite Profile nach Schlüssel (nach afterKey; null = Anfang), gleiche Reihenfolge und wie allProfiles ohne beschädigte
+   * Profile; last = letzter gelesener Schlüssel (Cursor, auch wenn das letzte Profil beschädigt war), null am Ende.
+   */
+  async profilesPage(afterKey, limit) {
+    const rows = this.s.profPage.all(afterKey ?? '', limit), items = [];
+    for (const r of rows) { try { items.push(JSON.parse(decodeBody(r.body))); } catch { /* beschädigt: wie allProfiles */ } }
+    return { items, last: rows.length === limit ? rows[rows.length - 1].key : null };
+  }
   async countHands() { return Number(this.s.count.get().n); }
   async deleteHand(id) { this._tx(() => { const r = this.s.ridOf.get(id); if (r) this.s.delHP.run(r.rid); this.s.delHand.run(id); }); }
   async putProfiles(list) { this._tx(() => { for (const p of list) this.s.putProfile.run(p.key, encodeBody(JSON.stringify(p))); }); }

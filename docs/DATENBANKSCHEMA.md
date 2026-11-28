@@ -60,6 +60,23 @@ CREATE TABLE hand_players (player TEXT NOT NULL, hand_id TEXT NOT NULL, ts REAL 
 CREATE TABLE profiles (key TEXT PRIMARY KEY, json TEXT NOT NULL);
 ```
 
+## Desktop-Anwendung (0.5.0): SQLite im Hauptprozess
+
+- Datei fest `app.getPath('userData')/pai-gedaechtnis.sqlite` (Layout 2 wie oben, dieselbe Klasse `SqliteBackend`); der Renderer nennt nie
+  einen Pfad. Daneben `pai-gedaechtnis.uebernahme.json` (Zustand der Übernahme aus IndexedDB: `done` | `none` | `wiped`, mit Zählwerten
+  und Prüfergebnissen; atomar geschrieben, liegt bewusst außerhalb der Datenbank, damit `clear()` es nicht löscht) und
+  `pai-sicherung-indexeddb-vor-sqlite.json` (PAI-Backup Version 1 der IndexedDB vor der Übernahme, vom Hauptprozess auf Format, Prüfsumme
+  und Handzahl geprüft).
+- Oberfläche → `IpcProxyBackend` (`src/memory/backends/ipc-proxy.js`, Schnittstelle wie `IndexedDbBackend`) → `paiDesktop.db.call(name, args)`
+  (`desktop/preload.cjs`) → Kanal `pai:db` → `createDbService` (`src/memory/backends/ipc-server.js`) → `SqliteBackend`. Zugelassene Methoden
+  und Argumentprüfung: `src/memory/backends/ipc-api.js` (nur Hauptseite `app://pai/app/index.html`, Hauptrahmen).
+- Neu am Backend: `handsPage(cursor, n)` und `profilesPage(afterKey, n)` (seitenweise, gleiche Reihenfolge wie `iterHands`/`allProfiles`).
+- Schreibabschnitt über die Prozessgrenze: `lockBegin` = `withWriteLock` (BEGIN IMMEDIATE), `lockEnd(token, ok)` = COMMIT/ROLLBACK; Neuladen,
+  Absturz oder Schließen des Fensters rollt offene Abschnitte zurück. Große Listen gehen in Teilen (1.000 Hände, 500 Profile) innerhalb
+  eines Abschnitts.
+- Übernahme IndexedDB → SQLite: `src/memory/idb-migration.js` (Ablauf und Abbruchverhalten dort und in DATENBANK_BERICHT_0.5.md).
+- Browser (ohne Electron): unverändert IndexedDB; die Auswahl trifft `openMemory()` in `app/main.js`.
+
 ## IndexedDB (`src/memory/backends/indexeddb.js`)
 
 Datenbank `poker-adaptive-intelligence`, Version 1. Object Stores: `meta` (keyPath `k`), `hands` (keyPath `id`, Index `ts`), `handPlayers` (keyPath `[player, handId]`, Indizes `player_ts`, `handId`), `profiles` (keyPath `key`), `hypotheses` (keyPath `id`, Index `player`), `log` (autoIncrement).

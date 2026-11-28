@@ -9,17 +9,39 @@ import { SCHEMA, VERSION } from '../core/version.js';
 import { MIGRATIONS } from './migrate.js';
 
 export const TOMBSTONE = 'deleted-';
+/**
+ * Größe des Profil-Zwischenspeichers (Anzahl Profile). Bis 0.4.0 unbegrenzt: Bei 1 Mio. Händen und 4.800 Spielern hielt er alle
+ * Profile (≈ 1 GB Heap) zusätzlich zu den Arbeitskopien einer Lieferung (Ursache des Spitzen-RSS, DATENBANK_BERICHT_0.5.md).
+ * Der Zwischenspeicher beschleunigt nur; fehlende Profile werden aus dem Speicher gelesen (gleiches Ergebnis, Test V5-R1).
+ */
+export const CACHE_LIMIT = 1000;
+
+/** Map mit Obergrenze: Lesen und Schreiben machen einen Eintrag zum jüngsten; über der Grenze fällt der älteste heraus. */
+export class ProfileCache extends Map {
+  constructor(limit = CACHE_LIMIT, entries) { super(); this.limit = limit; if (entries) for (const [k, v] of entries) this.set(k, v); }
+  get(k) {
+    if (!super.has(k)) return undefined;
+    const v = super.get(k);
+    super.delete(k); super.set(k, v);
+    return v;
+  }
+  set(k, v) {
+    super.delete(k); super.set(k, v);
+    while (this.size > this.limit) super.delete(this.keys().next().value);
+    return this;
+  }
+}
 
 export class OpponentMemory {
   /**
    * @param {object} backend  MemoryBackend | SqliteBackend | IndexedDbBackend
-   * @param {{cfg?:object, onBeforeMigration?:(backup:object)=>Promise<void>|void, migrations?:object[]}} [o]
+   * @param {{cfg?:object, onBeforeMigration?:(backup:object)=>Promise<void>|void, migrations?:object[], cacheLimit?:number}} [o]
    */
   static async open(backend, o = {}) {
     const m = new OpponentMemory(backend, o);
     await backend.init();
     m.migrations = o.migrations || MIGRATIONS;
-    m.cache = new Map();
+    m.cache = m._newCache();
     m.population = {};
     m.generation = -1;
     // Migration unter der Schreibsperre: zwei gleichzeitig öffnende Instanzen migrieren nicht doppelt (Prüfrunde 3)
@@ -51,7 +73,7 @@ export class OpponentMemory {
       } catch (e) {
         // Nach einem Fehler (SQLite: ROLLBACK; andere Speicher: evtl. Teilschreibungen) den eigenen Cache verwerfen und
         // den Zähler erhöhen, damit auch andere Instanzen neu laden (Prüfrunde 3, Gedächtnis-Befunde).
-        this.cache = new Map();
+        this.cache = this._newCache();
         this.generation = -1;
         try { await lock(async () => { const g = (await this.b.getMeta('generation')) ?? 0; await this.b.setMeta('generation', g + 1); }); } catch { /* Speicher nicht erreichbar */ }
         throw e;
@@ -76,7 +98,7 @@ export class OpponentMemory {
     return this._write(async () => {
       await this.b.clear();
       await this.b.setMeta('storeVersion', SCHEMA.store);
-      this.cache = new Map();
+      this.cache = this._newCache();
       this.population = {};
     });
   }
@@ -85,7 +107,7 @@ export class OpponentMemory {
   async _sync() {
     const g = (await this.b.getMeta('generation')) ?? 0;
     if (g !== this.generation) {
-      this.cache = new Map();
+      this.cache = this._newCache();
       this.population = (await this.b.getMeta('population')) || {};
       this.generation = g;
     }
@@ -94,8 +116,13 @@ export class OpponentMemory {
   constructor(backend, o) {
     this.b = backend;
     this.cfg = { ...DEFAULTS, ...(o.cfg || {}) };
+    // Profil-Zwischenspeicher begrenzt (0.5.0, Ressourcen bei 8 GB): Standard CACHE_LIMIT Profile, zuletzt benutzte bleiben
+    this.cacheLimit = o.cacheLimit ?? CACHE_LIMIT;
+    if (!(this.cacheLimit === Infinity || (Number.isInteger(this.cacheLimit) && this.cacheLimit >= 1))) throw new RangeError('cacheLimit: ganze Zahl ≥ 1 oder Infinity');
     this.corrupt = new Set(); // IDs beschädigter Rohdatensätze, die beim Lesen übersprungen wurden
   }
+
+  _newCache(entries) { return new ProfileCache(this.cacheLimit, entries); }
 
   async _migrate(onBefore, migrations) {
     let v = await this.b.getMeta('storeVersion');
@@ -293,7 +320,7 @@ export class OpponentMemory {
     await this.b.putProfiles([...profiles.values()]);
     this.population = pop;
     await this.b.setMeta('population', pop);
-    this.cache = new Map(profiles);
+    this.cache = this._newCache(profiles);
     await this.b.appendLog({ ts: Date.now(), kind: 'rebuild', hands: ids.length, profiles: profiles.size });
     return { hands: ids.length, profiles: profiles.size };
   }
@@ -397,7 +424,7 @@ export class OpponentMemory {
     if (!this.b.compact) { r.compacted = null; warn.push('Dieser Speicher (Browser/Arbeitsspeicher) verdichtet selbst; gelöschte Datensätze können bis dahin in den Dateien des Browsers liegen.'); }
     else if (!c || !c.ok) { r.compacted = false; warn.push(`Physische Verdichtung nicht vollständig (${c ? c.error || (c.busy ? 'andere Verbindung liest noch' : 'VACUUM nicht möglich') : 'kein Ergebnis'}); Reste können bis zur nächsten Verdichtung in der WAL-Datei liegen – alle Verbindungen schließen und erneut löschen bzw. verdichten.`); }
     else r.compacted = true;
-    const baks = this.b.backupFiles ? this.b.backupFiles() : [];
+    const baks = this.b.backupFiles ? await this.b.backupFiles() : []; // await: im Desktop-Proxy asynchron (0.5.0)
     if (baks.length) warn.push(`Sicherungsdateien enthalten den Spieler weiterhin: ${baks.join(', ')}`);
     r.warning = warn.length ? warn.join(' ') : null;
     return r;
@@ -525,7 +552,7 @@ export class OpponentMemory {
       const sv = await this.b.getMeta('storeVersion');
       await this.b.clear();
       if (sv !== undefined) await this.b.setMeta('storeVersion', sv); // keine Scheinmigration danach (Prüfbefund P2-N6)
-      this.cache = new Map();
+      this.cache = this._newCache();
       this.population = {};
       throw e;
     }

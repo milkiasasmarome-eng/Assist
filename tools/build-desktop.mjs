@@ -22,12 +22,14 @@ const stage = join(out, 'stage');
 rmSync(stage, { recursive: true, force: true });
 mkdirSync(join(stage, 'web', 'tests', 'fixtures'), { recursive: true });
 cpSync(join(root, 'desktop', 'main.cjs'), join(stage, 'main.cjs'));
+cpSync(join(root, 'desktop', 'preload.cjs'), join(stage, 'preload.cjs')); // Brücke zum SQLite-Gedächtnis (0.5.0)
 { // Paketversion = Programmversion (eine Quelle)
   const pkg = JSON.parse(readFileSync(join(root, 'desktop', 'package.json'), 'utf8'));
   if (pkg.version !== VERSION) throw new Error(`desktop/package.json ${pkg.version} ≠ VERSION ${VERSION}`);
   writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2));
 }
 for (const d of ['app', 'src', 'models']) cpSync(join(root, d), join(stage, 'web', d), { recursive: true });
+writeFileSync(join(stage, 'web', 'package.json'), '{ "type": "module", "private": true }\n'); // ES-Module für den Hauptprozess (SQLite-Dienst)
 cpSync(join(root, 'tests', 'fixtures', 'pt-events.json'), join(stage, 'web', 'tests', 'fixtures', 'pt-events.json'));
 const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD']).toString().trim();
 const dirty = execFileSync('git', ['-C', root, 'status', '--porcelain', '--', 'app', 'src', 'models', 'desktop']).toString().trim() !== '';

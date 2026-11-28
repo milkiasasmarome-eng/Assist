@@ -6,7 +6,8 @@ import { join, dirname, normalize, relative } from 'node:path';
 
 export function checkPackage(web) {
   const missing = [], seen = new Set();
-  const queue = ['app/main.js', 'app/coach-worker.js', 'app/index.html', 'app/app.css', 'app/offline.html', 'app/offline.js'];
+  // ipc-server.js: vom Hauptprozess (desktop/main.cjs) dynamisch geladen (SQLite-Gedächtnis, 0.5.0)
+  const queue = ['app/main.js', 'app/coach-worker.js', 'app/index.html', 'app/app.css', 'app/offline.html', 'app/offline.js', 'src/memory/backends/ipc-server.js'];
   const isNodeOnly = (spec) => spec.startsWith('node:');
   while (queue.length) {
     const rel = normalize(queue.shift());
