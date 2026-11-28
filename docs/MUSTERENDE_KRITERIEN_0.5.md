@@ -64,3 +64,36 @@ M0 wird in allen Zeilen zum Vergleich mitgemessen (gleiche Hände).
 - Die Beginn-Option (`onset: 'ecusum'`) erhöht die Verwendung von Schlussfolgerungen. Sie bleibt auch bei bestandenen
   Kriterien O-1/H-T8/H-F2 **optional**, bis eine Strategieprüfung vorliegt (nicht Teil von test6).
 - test6 ist davon unberührt (eingefrorener Stand 36436c5).
+
+## Ergebnisse (angehängt nach der Messung, 28.11.2026)
+
+Code: `targeted.js` mit Option, Werkzeug `tools/change-05.mjs`; Rohdaten `tests/results/v05/musterende/` (fall.json, hand-*.json,
+ergebnis.json). CPU je Handteil 15–31 s (nice, neben test6).
+
+**Abweichung im Ablauf (offen gelegt):** Ein erster Handlauf startete mit einer Fassung, die im Horizont e-CUSUM **oder** die kumulative
+Regel auslöste – das hätte die Schranke auf 2α/K verdoppelt (beim Unit-Test V5-C2 bemerkt, Abweichung 14 statt 33 Fälle). Diese
+Teilergebnisse wurden ungesehen verworfen; gemessen wurde die vorab beschriebene Fassung (im Horizont nur e-CUSUM, danach kumulativ).
+Die Fallebene war davon nicht betroffen (sie rechnet e-CUSUM allein).
+
+| Nr. | M1 (e-CUSUM) | M0 (kumulativ) | Kriterium | Ergebnis |
+|---|---|---|---|---|
+| E-F1 | 0,0012 (flatPremium 0,0040) | 0,021 | ≤ 0,025 | bestanden |
+| E-F2 | 0 | 0 | ≤ 0,001 | bestanden |
+| E-D1 | Median 33, 95 % 33 Fälle | Median 121 | ≤ 40 / ≤ 60 | bestanden |
+| E-D2 (300 Fälle Vorgeschichte) | Median 33 | Median 510 | ≤ 40 | bestanden |
+| E-D3 (danach 0,10) | Median 81, 95 % 142, alle in 300 | Median 195 | ≤ 100, ≥ 0,95 | bestanden |
+| E-D4 (danach 0,20) | Median 301, in 300 Fällen 0,50 | Median 461 | berichtet | – |
+| O-1 | Median 11 Fälle bis „Hypothese“ | Median 196 | ≤ 30 | bestanden |
+| H-T9 | **15/16** „verändert“ | 0/16 | ≥ 14/16 | bestanden |
+| H-F1 | 0/16 | 0/16 | ≤ 1/16 | bestanden |
+| H-T8 p = 0,85 | 16/16 belastbar | 16/16 | ≥ 12/16 | bestanden |
+| H-T8 p = 0,5 | **15/16** belastbar | 0/16 | ≥ 6/16 | bestanden |
+| H-F2 | 0/30 | 0/30 | ≤ 1/30 | bestanden |
+
+Übernahme nach Regel: `endDetector: 'ecusum'` ist Standard (`TARGETED_CFG`); die kumulative Fassung bleibt als `LEGACY_CFG`
+(Vergleich mit 0.3.0 in V4-M1b, Reproduktion des Berichts 0.4.0). `onset: 'ecusum'` bleibt optional bis zu einer Strategieprüfung.
+
+Grenzen: Die Schranke α/K gilt für die ersten 1.000 Überwachungsfälle (≈ 190.000 Hände je Spieler); danach greift die kumulative
+Regel, über die gesamte Lebensdauer also ≤ 2α/K. Kleine Änderungen (Rate 0,20 knapp unter der Grenze 0,31) werden spät erkannt
+(Median 301 Fälle). Alle Gegner sind Simulator-Typen. Nach „verändert“ beginnt keine neue Formation (Wiederkehr eines Musters
+bleibt unerkannt; SPAETER). Auf die Strategie wirkt die Änderung nur, indem eine veraltete Schlussfolgerung früher endet.

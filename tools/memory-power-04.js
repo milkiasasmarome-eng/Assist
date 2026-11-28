@@ -22,7 +22,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { generate } from '../src/sim/generate.js';
 import { publicView } from '../src/data/hand.js';
-import { TargetedTracker, opportunities, PREMIUM, FAMILY, TARGETED_CFG, shiftedNull, correctShare, selectionBound } from '../src/patterns/targeted.js';
+import { TargetedTracker, opportunities, PREMIUM, FAMILY, TARGETED_CFG, LEGACY_CFG, shiftedNull, correctShare, selectionBound } from '../src/patterns/targeted.js';
 import { TargetedTracker as Tracker030 } from '../tests/fixtures/targeted-0.3.0.js';
 import { classOf, parseCards } from '../src/core/cards.js';
 import { canonical } from '../src/core/hash.js';
@@ -127,9 +127,9 @@ export function runOne(s, opt = {}) {
   // zusätzliche Prüfpunkte am Wechselzeitpunkt und 2.000 Hände danach (Teile „beginn“ und „ende“)
   const cps = [...new Set([...(opt.checkpoints ?? CHECKPOINTS), ...(s.shiftAt ? [s.shiftAt, s.shiftAt + 2000] : [])])].filter((c) => c <= hands).sort((a, b) => a - b);
   const players = playersOf(s);
-  const streams = POLICIES.map((policy) => ({ policy, map: POLICY_FN[policy], t: new TargetedTracker(KEY), old: new Tracker030(KEY), cps: [], st: [], ev: [], lastSt: 'beobachtet', lastEv: null, mismatch: 0, firstMismatch: null, cpMismatch: 0, shown: { p: [0, 0], a: [0, 0] } }));
+  const streams = POLICIES.map((policy) => ({ policy, map: POLICY_FN[policy], t: new TargetedTracker(KEY, LEGACY_CFG), old: new Tracker030(KEY), cps: [], st: [], ev: [], lastSt: 'beobachtet', lastEv: null, mismatch: 0, firstMismatch: null, cpMismatch: 0, shown: { p: [0, 0], a: [0, 0] } }));
   // Pause (nur Teil „ende“): dieselben Hände, ab pauseAt um 365 Tage verschoben – gezielte Muster sind zeitunabhängig (B8)
-  if (s.pauseAt) streams.push({ policy: 'gewinner+pause', map: POLICY_FN.gewinner, shift: true, t: new TargetedTracker(KEY), old: null, cps: [], st: [], ev: [], lastSt: 'beobachtet', lastEv: null, mismatch: 0, firstMismatch: null, cpMismatch: 0 });
+  if (s.pauseAt) streams.push({ policy: 'gewinner+pause', map: POLICY_FN.gewinner, shift: true, t: new TargetedTracker(KEY, LEGACY_CFG), old: null, cps: [], st: [], ev: [], lastSt: 'beobachtet', lastEv: null, mismatch: 0, firstMismatch: null, cpMismatch: 0 });
   const phases = s.shiftAt ? [{ upTo: s.shiftAt, prem: 0, passive: 0 }, { upTo: Infinity, prem: 0, passive: 0 }] : [{ upTo: Infinity, prem: 0, passive: 0 }];
   const prof = s.pauseAt ? { plain: newProfile(KEY, 'sim', 'x'), paused: newProfile(KEY, 'sim', 'x'), at: [s.pauseAt + 200, s.pauseAt + 2000], out: {}, newOpenLimp: [0, 0] } : null;
   let n = 0;
@@ -268,7 +268,7 @@ export const selectionNull = (id = 'limpPremium') => shiftedNull(FAMILY.find((p)
 const firstAtLeast = (F, q) => { for (let m = 0; m < F.length; m++) if (F[m] >= q) return m; return null; };
 
 function exact() {
-  const t = new TargetedTracker(KEY);
+  const t = new TargetedTracker(KEY, LEGACY_CFG);
   const L = t.states.limpPremium;
   const p0 = L.nullShifted, q0 = L.exclusionBoundary, rho = { eins: 1, rhoHat: L.rhoHat, rhoMax: L.rhoMax };
   const MV = 4000;

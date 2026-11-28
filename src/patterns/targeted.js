@@ -45,9 +45,12 @@ import SELECTION from './data/selection.js';
 /** Premium-Hände nach üblicher Definition (AA–QQ, AK); unabhängig von den Testszenarien festgelegt. */
 export const PREMIUM = Object.freeze(['AA', 'KK', 'QQ', 'AKs', 'AKo']);
 
-export const TARGETED_CFG = Object.freeze({ alpha: 0.05, screenAlpha: 0.1, shrink: 4, endDetector: 'kumulativ', onset: 'kumulativ' });
+export const TARGETED_CFG = Object.freeze({ alpha: 0.05, screenAlpha: 0.1, shrink: 4, endDetector: 'ecusum', onset: 'kumulativ' });
+/** Verhalten bis 0.4.0 (kumulative Überwachung) – für Vergleiche mit 0.3.0/0.4.0 und die Reproduktion älterer Berichte. */
+export const LEGACY_CFG = Object.freeze({ ...TARGETED_CFG, endDetector: 'kumulativ' });
 
-// Musterende und Musterbeginn (0.5.0, docs/MUSTERENDE_KRITERIEN_0.5.md, vor der Messung festgelegt): e-CUSUM nach Shin, Ramdas und
+// Musterende und Musterbeginn (0.5.0, docs/MUSTERENDE_KRITERIEN_0.5.md, vor der Messung festgelegt; Ende seit der Messung Standard,
+// alle Kriterien bestanden, tests/results/v05/musterende/ergebnis.json): e-CUSUM nach Shin, Ramdas und
 // Rinaldo (E-Detektoren, arXiv:2203.03532) über ein festes Raster von Alternativen q. Je q: W_n = max(W_{n−1}, 0) + ln LR_q(x_n),
 // also ln max_j Π_{i=j..n} LR_q(x_i). Unter jeder Rate p auf der Nullseite ist jedes Produkt ab einem Startpunkt j ein nicht-negatives
 // Supermartingal (E[LR_q] ≤ 1) ⇒ Ville je Startpunkt ⇒ P(Fehlalarm in den ersten N Fällen) ≤ G·N / c für G Rasterpunkte.
@@ -225,7 +228,8 @@ export class TargetedTracker {
       const W = S.endWatch, endSig = cusumStep(W, o.passive) >= Math.log((G * CHANGE_CFG.horizon * this.K) / alpha) && W.n <= CHANGE_CFG.horizon;
       if (endSig && W.signalAt === null) { W.signalAt = ts; W.signalCase = W.n; }
       const cumulative = S.monitor.lnE >= Math.log(this.K / alpha);
-      if (this.cfg.endDetector === 'ecusum' ? endSig || cumulative : cumulative) { S.status = 'verändert'; S.changedAt = ts; }
+      // e-CUSUM: innerhalb des Horizonts allein (≤ α/K), danach kumulative Regel (keine ODER-Verknüpfung im Horizont, sonst 2α/K)
+      if (this.cfg.endDetector === 'ecusum' ? endSig || (cumulative && W.n > CHANGE_CFG.horizon) : cumulative) { S.status = 'verändert'; S.changedAt = ts; }
     }
   }
 

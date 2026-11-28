@@ -1,0 +1,762 @@
+{
+ "tool": "tools/change-05.mjs --hand",
+ "part": "dauer",
+ "hands": 20000,
+ "policy": "gewinner",
+ "date": "2026-11-28T21:17:26.577Z",
+ "cpuSeconds": 16.5,
+ "runs": [
+  {
+   "seed": "v5pw-0",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 479,
+      "limpPremium:belastbar": 1112
+     },
+     "monitorCases": 129,
+     "endWatch": {
+      "n": 129,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 479,
+      "limpPremium:belastbar": 1112
+     },
+     "monitorCases": 129,
+     "endWatch": {
+      "n": 129,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 659,
+      "limpPremium:belastbar": 1182
+     },
+     "monitorCases": 128,
+     "endWatch": {
+      "n": 128,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-1",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 167,
+      "limpPremium:belastbar": 422
+     },
+     "monitorCases": 130,
+     "endWatch": {
+      "n": 130,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 167,
+      "limpPremium:belastbar": 422
+     },
+     "monitorCases": 130,
+     "endWatch": {
+      "n": 130,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 171,
+      "limpPremium:belastbar": 433
+     },
+     "monitorCases": 129,
+     "endWatch": {
+      "n": 129,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-2",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 417,
+      "limpPremium:belastbar": 1245
+     },
+     "monitorCases": 125,
+     "endWatch": {
+      "n": 125,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 417,
+      "limpPremium:belastbar": 1245
+     },
+     "monitorCases": 125,
+     "endWatch": {
+      "n": 125,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 627,
+      "limpPremium:belastbar": 1256
+     },
+     "monitorCases": 124,
+     "endWatch": {
+      "n": 124,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-3",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 151,
+      "limpPremium:belastbar": 1687
+     },
+     "monitorCases": 115,
+     "endWatch": {
+      "n": 115,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 151,
+      "limpPremium:belastbar": 1687
+     },
+     "monitorCases": 115,
+     "endWatch": {
+      "n": 115,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 308,
+      "limpPremium:belastbar": 2958
+     },
+     "monitorCases": 109,
+     "endWatch": {
+      "n": 109,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-4",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 311,
+      "limpPremium:belastbar": 788
+     },
+     "monitorCases": 156,
+     "endWatch": {
+      "n": 156,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 311,
+      "limpPremium:belastbar": 788
+     },
+     "monitorCases": 156,
+     "endWatch": {
+      "n": 156,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 532,
+      "limpPremium:belastbar": 999
+     },
+     "monitorCases": 155,
+     "endWatch": {
+      "n": 155,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-5",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 1110,
+      "limpPremium:belastbar": 2524
+     },
+     "monitorCases": 111,
+     "endWatch": {
+      "n": 111,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 1110,
+      "limpPremium:belastbar": 2524
+     },
+     "monitorCases": 111,
+     "endWatch": {
+      "n": 111,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 1775,
+      "limpPremium:belastbar": 2796
+     },
+     "monitorCases": 110,
+     "endWatch": {
+      "n": 110,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-6",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 515,
+      "limpPremium:belastbar": 882
+     },
+     "monitorCases": 146,
+     "endWatch": {
+      "n": 146,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 515,
+      "limpPremium:belastbar": 882
+     },
+     "monitorCases": 146,
+     "endWatch": {
+      "n": 146,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 577,
+      "limpPremium:belastbar": 950
+     },
+     "monitorCases": 145,
+     "endWatch": {
+      "n": 145,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-7",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 196,
+      "limpPremium:belastbar": 923
+     },
+     "monitorCases": 133,
+     "endWatch": {
+      "n": 133,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 196,
+      "limpPremium:belastbar": 923
+     },
+     "monitorCases": 133,
+     "endWatch": {
+      "n": 133,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 217,
+      "limpPremium:belastbar": 1075
+     },
+     "monitorCases": 132,
+     "endWatch": {
+      "n": 132,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-8",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 200,
+      "limpPremium:belastbar": 1421
+     },
+     "monitorCases": 129,
+     "endWatch": {
+      "n": 129,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 200,
+      "limpPremium:belastbar": 1421
+     },
+     "monitorCases": 129,
+     "endWatch": {
+      "n": 129,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 216,
+      "limpPremium:belastbar": 1477
+     },
+     "monitorCases": 128,
+     "endWatch": {
+      "n": 128,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-9",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 242,
+      "limpPremium:belastbar": 1295
+     },
+     "monitorCases": 125,
+     "endWatch": {
+      "n": 125,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 242,
+      "limpPremium:belastbar": 1295
+     },
+     "monitorCases": 125,
+     "endWatch": {
+      "n": 125,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 281,
+      "limpPremium:belastbar": 1485
+     },
+     "monitorCases": 124,
+     "endWatch": {
+      "n": 124,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-10",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 328,
+      "limpPremium:belastbar": 2123
+     },
+     "monitorCases": 126,
+     "endWatch": {
+      "n": 126,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 328,
+      "limpPremium:belastbar": 2123
+     },
+     "monitorCases": 126,
+     "endWatch": {
+      "n": 126,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 413,
+      "limpPremium:belastbar": 2365
+     },
+     "monitorCases": 125,
+     "endWatch": {
+      "n": 125,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-11",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 737,
+      "limpPremium:belastbar": 1006
+     },
+     "monitorCases": 123,
+     "endWatch": {
+      "n": 123,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 737,
+      "limpPremium:belastbar": 1006
+     },
+     "monitorCases": 123,
+     "endWatch": {
+      "n": 123,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 772,
+      "limpPremium:belastbar": 1216
+     },
+     "monitorCases": 122,
+     "endWatch": {
+      "n": 122,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-12",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 370,
+      "limpPremium:belastbar": 795
+     },
+     "monitorCases": 114,
+     "endWatch": {
+      "n": 114,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 370,
+      "limpPremium:belastbar": 795
+     },
+     "monitorCases": 114,
+     "endWatch": {
+      "n": 114,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 559,
+      "limpPremium:belastbar": 2025
+     },
+     "monitorCases": 110,
+     "endWatch": {
+      "n": 110,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-13",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 134,
+      "limpPremium:belastbar": 761
+     },
+     "monitorCases": 125,
+     "endWatch": {
+      "n": 125,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 134,
+      "limpPremium:belastbar": 761
+     },
+     "monitorCases": 125,
+     "endWatch": {
+      "n": 125,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 280,
+      "limpPremium:belastbar": 1037
+     },
+     "monitorCases": 124,
+     "endWatch": {
+      "n": 124,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-14",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 549,
+      "limpPremium:belastbar": 2213
+     },
+     "monitorCases": 113,
+     "endWatch": {
+      "n": 113,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 549,
+      "limpPremium:belastbar": 2213
+     },
+     "monitorCases": 113,
+     "endWatch": {
+      "n": 113,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 725,
+      "limpPremium:belastbar": 2320
+     },
+     "monitorCases": 112,
+     "endWatch": {
+      "n": 112,
+      "signalAt": null
+     }
+    }
+   }
+  },
+  {
+   "seed": "v5pw-15",
+   "shiftAt": null,
+   "type": "tag",
+   "hands": 20000,
+   "variants": {
+    "M0": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 224,
+      "limpPremium:belastbar": 788
+     },
+     "monitorCases": 135,
+     "endWatch": {
+      "n": 135,
+      "signalAt": null
+     }
+    },
+    "M1": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 224,
+      "limpPremium:belastbar": 788
+     },
+     "monitorCases": 135,
+     "endWatch": {
+      "n": 135,
+      "signalAt": null
+     }
+    },
+    "M1B": {
+     "events": {
+      "limpPremium:beobachtet": 1,
+      "flatPremium:beobachtet": 1,
+      "limpPremium:Hypothese": 254,
+      "limpPremium:belastbar": 1008
+     },
+     "monitorCases": 134,
+     "endWatch": {
+      "n": 134,
+      "signalAt": null
+     }
+    }
+   }
+  }
+ ]
+}

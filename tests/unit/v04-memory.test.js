@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { TargetedTracker, EXCLUSION, FAMILY, PREMIUM, TARGETED_CFG, exclusionUpper, shiftedNull, correctShare } from '../../src/patterns/targeted.js';
+import { TargetedTracker, EXCLUSION, FAMILY, PREMIUM, TARGETED_CFG, LEGACY_CFG, exclusionUpper, shiftedNull, correctShare } from '../../src/patterns/targeted.js';
 import { TargetedTracker as Tracker030 } from '../fixtures/targeted-0.3.0.js';
 import { lnEValueBernoulliGreater } from '../../src/math/statistics.js';
 import { generate } from '../../src/sim/generate.js';
@@ -32,10 +32,10 @@ test('V4-M1b Verhalten unverändert: Fingerabdrücke 0.3.0 (vor der Änderung er
   for (const [i, c] of GOLDEN_CONFIGS.entries()) {
     const hands = goldenHands(c);
     // (1) Fingerabdruck der Sicht 0.3.0 mit dem Code 0.4.0 = Fingerabdruck, den der Code 0.3.0 erzeugt hat
-    const fp = fingerprint(hands, TargetedTracker);
+    const fp = fingerprint(hands, class extends TargetedTracker { constructor(k) { super(k, LEGACY_CFG); } }); // 0.5.0: Vergleich mit 0.3.0 im kumulativen Modus
     assert.equal(fp.sha256, golden.configs[i].sha256, c.name);
     // (2) Tracker 0.4.0 und eingefrorene Kopie 0.3.0 Hand für Hand: Status, ln E, Zeitpunkte, Zähler, conclusions()
-    const a = new TargetedTracker(KEY), b = new Tracker030(KEY);
+    const a = new TargetedTracker(KEY, LEGACY_CFG), b = new Tracker030(KEY);
     for (const h of hands) { a.observe(h); b.observe(h); assert.ok(sameStep(a, b), `${c.name}: Abweichung bei ${h.id}`); }
     assert.equal(canonical(legacyView(a)), canonical(legacyView(b)));
     statuses.add(a.states.limpPremium.status);
@@ -55,9 +55,9 @@ test('V4-M2 ρmin = min(1, kleinste untere 97,5-%-Grenze der Auswahlkalibrierung
     const expected = Math.min(1, Math.floor(Math.min(...lows) * 1e4) / 1e4);
     assert.equal(EXCLUSION[P.id].rhoMin, expected, P.id);
   }
-  const S = new TargetedTracker(KEY).states.limpPremium;
+  const S = new TargetedTracker(KEY, LEGACY_CFG).states.limpPremium;
   assert.ok(Math.abs(S.exclusionBoundary - 0.15) < 1e-15); // ρmin = 1 ⇒ π0″ = π0
-  assert.ok(Math.abs(new TargetedTracker(KEY).states.flatPremium.exclusionBoundary - shiftedNull(0.35, 0.85)) < 1e-15);
+  assert.ok(Math.abs(new TargetedTracker(KEY, LEGACY_CFG).states.flatPremium.exclusionBoundary - shiftedNull(0.35, 0.85)) < 1e-15);
 });
 
 test('V4-M3 Obere Grenze: E steigt in q, Entscheidung ⇔ korrigierte Grenze < π0, geschlossene Form bei k = 0', () => {
@@ -65,7 +65,7 @@ test('V4-M3 Obere Grenze: E steigt in q, Entscheidung ⇔ korrigierte Grenze < �
     let prev = -Infinity;
     for (let i = 1; i < 200; i++) { const v = lnEValueBernoulliGreater(n - k, n, 1 - i / 200); assert.ok(v >= prev - 1e-9, `${k}/${n}`); prev = v; }
     for (const id of ['limpPremium', 'flatPremium']) {
-      const S = new TargetedTracker(KEY).states[id];
+      const S = new TargetedTracker(KEY, LEGACY_CFG).states[id];
       const excluded = lnEValueBernoulliGreater(n - k, n, 1 - S.exclusionBoundary) >= LN40;
       const u = correctShare(exclusionUpper(k, n, LN40), S.rhoMin);
       if (Math.abs(u - S.pi0) > 1e-9) assert.equal(u < S.pi0, excluded, `${id} ${k}/${n}`);
@@ -80,7 +80,7 @@ test('V4-M3 Obere Grenze: E steigt in q, Entscheidung ⇔ korrigierte Grenze < �
 });
 
 test('V4-M4 Ausschluss-Status: 33 Fälle ohne Limp ⇒ ausgeschlossen, nicht haftend, bestehender Status unberührt', () => {
-  const t = new TargetedTracker(KEY), S = t.states.limpPremium;
+  const t = new TargetedTracker(KEY, LEGACY_CFG), S = t.states.limpPremium;
   assert.equal(t.evidenceState('limpPremium'), 'unzureichende Daten');
   assert.equal(t.evidence('limpPremium').upper975, null);
   for (let i = 1; i <= 32; i++) t._case(S, premiumCase(0), i);
@@ -97,7 +97,7 @@ test('V4-M4 Ausschluss-Status: 33 Fälle ohne Limp ⇒ ausgeschlossen, nicht haf
   assert.ok(i - 34 <= 5, `aufgehoben nach ${i - 34} passiven Fällen`);
   assert.equal(t.evidence('limpPremium').exclusion.since, null); assert.equal(t.evidence('limpPremium').exclusion.firstAt, 33);
   // belastbar ⇒ „vorhanden“; danach Überwachung „verändert“ ⇒ „verändert“ (solange nicht ausgeschlossen)
-  const u = new TargetedTracker(KEY), U = u.states.limpPremium;
+  const u = new TargetedTracker(KEY, LEGACY_CFG), U = u.states.limpPremium;
   let ts = 1;
   while (U.status !== 'belastbar') u._case(U, premiumCase(1), ts++);
   assert.equal(u.evidenceState('limpPremium'), 'vorhanden');
@@ -107,11 +107,11 @@ test('V4-M4 Ausschluss-Status: 33 Fälle ohne Limp ⇒ ausgeschlossen, nicht haf
 
 test('V4-M5 Exakte Rechnung: dynamische Programmierung = vollständige Aufzählung mit dem Tracker; Ville-Grenzen', () => {
   // Erkennung: alle 2^12 Folgen durch den echten Tracker (Formation E ≥ 10, Bestätigung E ≥ 40), Wahrscheinlichkeit je Folge
-  const M = 12, S0 = new TargetedTracker(KEY).states.limpPremium, p0 = S0.nullShifted;
+  const M = 12, S0 = new TargetedTracker(KEY, LEGACY_CFG).states.limpPremium, p0 = S0.nullShifted;
   for (const s of [0.5, 0.8, 0.95]) {
     const byM = new Float64Array(M + 1);
     for (let mask = 0; mask < 1 << M; mask++) {
-      const t = new TargetedTracker(KEY), S = t.states.limpPremium;
+      const t = new TargetedTracker(KEY, LEGACY_CFG), S = t.states.limpPremium;
       let pr = 1, hit = null;
       for (let j = 0; j < M; j++) { const x = (mask >> j) & 1; pr *= x ? s : 1 - s; t._case(S, premiumCase(x), j + 1); if (hit === null && S.status === 'belastbar') hit = j + 1; }
       if (hit !== null) for (let m = hit; m <= M; m++) byM[m] += pr;
@@ -156,7 +156,7 @@ test('V4-M7 Pausen: gezielte Muster sind zeitunabhängig (365 Tage Pause ändern
   const c = GOLDEN_CONFIGS[3];
   const hands = goldenHands(c);
   const shifted = hands.map((h, i) => (i >= 2500 ? { ...h, ts: h.ts + 365 * 86400000 } : h));
-  const a = new TargetedTracker(KEY), b = new TargetedTracker(KEY);
+  const a = new TargetedTracker(KEY, LEGACY_CFG), b = new TargetedTracker(KEY, LEGACY_CFG);
   for (let i = 0; i < hands.length; i++) {
     a.observe(hands[i]); b.observe(shifted[i]);
     for (const id of ['limpPremium', 'flatPremium']) {
@@ -170,7 +170,7 @@ test('V4-M7 Pausen: gezielte Muster sind zeitunabhängig (365 Tage Pause ändern
 test('V4-M8 Bericht: evidence je Muster, Fallzahlen konsistent mit der Beleglage, keine Karten ⇒ „unzureichende Daten“', () => {
   const p = playersOf({ target: { id: 'x', type: 'tag' }, lineup: LINEUP_T, prefix: 'o' });
   const hs = generate({ seed: 'v4m8', players: p, hands: 2000, fixedTable: p.map((x) => x.id), muckLoser: true }).hands.map(publicView);
-  const t = new TargetedTracker(KEY), none = new TargetedTracker(KEY);
+  const t = new TargetedTracker(KEY, LEGACY_CFG), none = new TargetedTracker(KEY, LEGACY_CFG);
   for (const h of hs) { t.observe(h); none.observe({ ...h, shown: [] }); }
   for (const r of t.report()) {
     assert.ok(r.evidence && ['vorhanden', 'ausgeschlossen', 'verändert', 'unzureichende Daten', 'widersprüchlich'].includes(r.evidence.state));
