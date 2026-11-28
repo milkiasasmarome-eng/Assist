@@ -19,3 +19,6 @@ pokertrainer-sicherung-*.json
 *.bak
 *.bak.*.tmp
 pai-backup*.json
+
+# Desktop-Builds (nicht versionieren)
+dist/

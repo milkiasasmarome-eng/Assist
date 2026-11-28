@@ -50,3 +50,34 @@ Format 3, Hör- und Screenreader-Test, Release und Pages.
    auf einer neuen, unberührten Gruppe.
 2. Nach einer Freigabe: PokerTrainer-Pull-Request #1 (Zweig `pai-schnittstelle-2.1`; Portierung auf 2.3.0 siehe Integrationsbericht)
    übernehmen; Tag setzen; Settings → Pages → Source „GitHub Actions“.
+
+---
+
+## Nachtrag 28.11.2026 – Auftrag 5.0 (Arbeit an 0.5.0, nicht freigegeben)
+
+**Rahmen:** Auftrag 5.0 übernommen mit zwei Betriebsarten ([BETRIEBSARTEN.md](BETRIEBSARTEN.md)): A Offline-Analyse abgeschlossener
+Aufzeichnungen und Handverläufe (trainerunabhängig), B Echtzeit nur über die Schnittstelle des eigenen Trainers. Live-Auslesung fremder
+Clients mit Empfehlungen (Aufträge 2.0/4.0) bleibt abgelehnt ([ANFORDERUNGSABWEICHUNGEN.md](ANFORDERUNGSABWEICHUNGEN.md), AW-1).
+Modulzuordnung 01–12 ↔ A–K: [MODULARCHITEKTUR.md](MODULARCHITEKTUR.md). Pages-Workflow entfernt (keine Veröffentlichung).
+
+**Erledigt (aus ausgeführten Tests):**
+- H0a reproduziert (test5 nur gelesen/nachgerechnet, Tisch 79, Hand 26): in der Grenzvariante `lo` drei Gegner nur mit Ass-Händen bei
+  zwei verbleibenden Assen – gemeinsam unmöglich. Korrektur: SIR-Rückfall, minimale gemeldete Lockerung, `SamplingError` (L-73).
+  V5-S1–S7 bestanden; Tisch 70 Hand für Hand identisch, Tisch 79 erste Abweichung genau Hand 26 (0 statt 2 ungültige Entscheidungen);
+  Referenzdaten bitgleich (948); `npm run check` 297 bestanden, 1 übersprungen (scikit-learn fehlt), 0 fehlgeschlagen.
+- Windows-Desktop-Hülle (Electron 45.2.3, `desktop/main.cjs`, `npm run build:windows`): portabler Ordner mit
+  `Poker-Trainingsanalyse.exe` und ZIP gebaut (lokal `dist/desktop/`, nicht im Repository). Offline-Sperre, Sandbox, Daten im
+  Nutzerprofil. Rauchtest am Linux-Build desselben Codes 11/11 (`npm run test:desktop`). **Auf Windows nicht gestartet.**
+- Erste externe Recherche (Electron, PokerKit, PHH-Datensatz, Bildschirmaufnahme, Tesseract.js) – Tabelle in MODULARCHITEKTUR.md.
+
+**Sicherung:** Referenzzweige `referenz/v0.1.0` … `referenz/v0.3.1-kandidat` und `entwicklung/0.4.0` @ 37ef67a unverändert auf GitHub;
+zusätzlich Git-Bündel aller Zweige `Sicherung_Assist_2026-11-28_alle-Zweige.bundle` (nur im Sitzungs-Container, flüchtig).
+Wiederherstellung: `git checkout 37ef67a` bzw. `git clone <bündel>`.
+
+**Nächster konkreter Schritt:** Fold-Überschätzung (ML-Bericht 0.4.0 §12) auf `dev03`/`val04` diagnostizieren; danach Modul 06
+(sichtbare Aufnahme in Datei, Analyse erst nach Abschluss) und Anbindung von Betriebsart B in der Desktop-Hülle.
+
+**Zwingend vom Nutzer:**
+1. Windows-Test der ZIP (FAT W1–W6 in [FAT_0.5.md](FAT_0.5.md)).
+2. Zweiter, unabhängiger autorisierter Trainer oder eigene Aufzeichnungen davon für Modul 06 (sonst bleibt Kompatibilität offen).
+3. Angabe, ob PokerTrainer 2.3.0 die Schnittstelle `pai-bridge` enthält (sonst Portierung von PR #1 nötig).

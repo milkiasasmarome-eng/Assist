@@ -1,12 +1,17 @@
 # Später (offene Aufgaben, priorisiert)
 
-Stand 27.11.2026 (0.3.0, Entwicklungsfassung). Erledigte Punkte aus 0.2.0 sind entfernt (Kalibrierung untersucht, Robustheitsregel
+Stand 28.11.2026 (Arbeit an 0.5.0). Frühere Fassung: 27.11.2026 (0.3.0). Erledigte Punkte aus 0.2.0 sind entfernt (Kalibrierung untersucht, Robustheitsregel
 neu, Re-Raise-Modell, S7/S8, Handverlauf bei 1 Mio. Händen, Profil-Stichprobe bei 1 Mio.).
 
 | Prio | Aufgabe | Modul | Hinweis |
 |---|---|---|---|
-| 1 | Freigabe: Abnahmetest durch den Nutzer (inkl. Hör- und Screenreader-Test), Release-Tag, Pages, PokerTrainer-PR #1 übernehmen | K, H | Nutzerhandlung |
-| 1 | **Ungültige Entscheidungen (H0a, test5):** `sample` bricht ab, wenn sich Ranges und bekannte Karten ausschließen („Keine gültigen Stichproben“, 2 von 295.659 Entscheidungen, auch in 0.2.0) – Range des betroffenen Gegners lockern und neu ziehen statt abbrechen; Regressionstest mit der Lage aus `STRATEGIE_BERICHT_0.4.md` §4; Ende-zu-Ende auf dev03/val04 gegen 0.4.0, dann neue unberührte Gruppe (`test5` verbraucht) | G | blockiert die Freigabeempfehlung |
+| 1 | Freigabe: Abnahmetest (inkl. Windows-FAT W1–W6, Hör-/Screenreader-Test), PokerTrainer-PR #1 übernehmen; **keine Pages** (Auftrag 5.0) | K, H | Nutzerhandlung |
+| 1 | H0a-Korrektur (L-73) auf `dev03`/`val04` Ende-zu-Ende gegen 0.4.0 bestätigen, dann neue unberührte Testgruppe; Häufigkeit des SIR-Rückfalls und der Lockerung berichten | G | Korrektur erledigt |
+| 1 | `ENGINE_VERSION` für 0.5.0 erhöhen, Referenzdaten neu erzeugen (AW-10) | G, J | |
+| 1 | Modul 06: sichtbare Aufnahme (Electron `setDisplayMediaRequestHandler`), Datei nur nach Aktivierung, Analyse erst nach Abschluss; Konfigurationsmodul der Betriebsarten im Code mit sicherem Standard | B, 11 | BETRIEBSARTEN Regel 3/4 |
+| 1 | Betriebsart B in der Desktop-Hülle (eigener Trainer unter `app://pai/`) | H | AW-4 |
+| 2 | PHH-Adapter und ≤ 5.000 Hände aus dem PHH-Datensatz (Datenlizenz vorher prüfen), getrennt von Gegnerprofilen | A, D | |
+| 2 | Sitzungen mit wenigen akzeptierten Stichproben (< 10 % des Ziels) zählen und bewerten | G | nur Diagnose ergänzt |
 | 1 | Fold-Überschätzung in der Engine (vorhergesagt „alle folden“ 0,43 gegen beobachtet 0,35 auch mit ML) – Ursache zwischen Gegnerprognose und Nutzung in der Engine klären (Abhängigkeit innerhalb der Hand, Selektion, Skalierung auf Einsatzgrößen) | G, F | ML-Bericht 0.4.0 §12 |
 | 2 | Veraltete Schlussfolgerungen gezielter Muster nach Musterende (T9: 0/16 „verändert“ in 12.000 Händen): Bruchpunkt-Neustart oder E-Prozess mit Vergessen, präregistriertes Kriterium „Zeit bis verändert“ | E | Gedächtnisbericht 0.4.0 |
 | 2 | Variante ohne Robustheitsprüfung (`pai-040-adaptive`, test5 beschreibend +21,1 [−13,4; 55,7] gegen 0.2.0) unter falschen Modellannahmen prüfen, ggf. als Hypothese präregistrieren | G | nur beschreibend |
