@@ -76,3 +76,15 @@ Varianten (eingefroren auf einem Commit, Arbeitsbaum ohne Änderungen): `pai-040
 Holm-Stufe α = 0,025, Trennschärfe 0,8, nichtzentrale t-Verteilung ⇒ **376 Tische × 2.000 Hände** für `pai-050` und `pai-040`;
 `pai-040-noml` und `tag` je 100 Tische. Rechenzeit auf 4 Kernen ≈ 6–7 h; Blöcke zu 10 Tischen, fortsetzbar (L-65).
 Freigabe von `pai-050` als Standard nur bei H0a ∧ N1 ∧ H1 ∧ H1L; sonst bleibt `pai-040` Standard.
+
+### Sicherung und Wiederaufnahme test6 (28.11.2026)
+
+- Der erste Lauf endete durch einen Neustart der Umgebung um 19:38 nach 12 vollständigen Blöcken (`pai-050` und `pai-040`, Tische 0–47).
+  Diese Blöcke sind unverändert und **ungesehen** nach `tests/results/v05/test6/blocks` übernommen (SHA-256 in `tools/test6/MANIFEST.json`);
+  keine Zwischenauswertung.
+- Wiederaufnahme: `tools/test6/run.sh` (eingefrorener Commit 36436c5, Seeds `test6-<tisch>`, überspringt fertige Blöcke, rechnet
+  abgebrochene neu). Geprüft mit getrenntem Test auf dev03 (harter Abbruch mitten im Block, Fortsetzung): 12/12 Ergebnisdateien gleich
+  dem ununterbrochenen Lauf (ohne Zeitfelder).
+- **Einschränkung (W4):** Die Kalibrierung wurde vor test6 **nicht** auf einer neuen Validierungsgruppe (val05) bestätigt; es gibt
+  keine val05. K1 ist seit Stufe 2 technisch unverändert (Berichtigung betraf nur die Beschreibung). Der Plan bleibt unverändert;
+  die Aussagekraft von Stufe 2 ist entsprechend begrenzt, die Entscheidung trifft allein test6.
