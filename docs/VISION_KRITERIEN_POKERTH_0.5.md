@@ -34,3 +34,6 @@ Ergebnisse werden unverändert berichtet; Fehlschläge append-only unten ergänz
   bei All-in-Showdown alle fünf.
 - Kartenkodierung des Protokolls: Rang = n mod 13 (0 = 2 … 12 = A; an zwei Händen gegen den Klartext geprüft), Farbe = ⌊n/13⌋ in einer
   Reihenfolge, die an einem Kalibrierungsbild bestimmt wird.
+- Aufzeichnung R1 (17:48–17:56, 414 Bilder, 9 Hände, Skriptfehler: altes Fenster lief weiter) dient **nur der Entwicklung**
+  (Bereiche, Farbreihenfolge der Kodierung, Fehlersuche). Bewertet wird ausschließlich eine neue, längere Aufzeichnung R2 mit
+  unverändertem Ablauf; Kalibrierung nur an den ersten 4 Händen von R2, Auswertung an allen übrigen Händen von R2.
