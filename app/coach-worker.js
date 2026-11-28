@@ -3,6 +3,7 @@
 import { computeDecision } from '../src/coach/compute.js';
 import { decisionEventsFromHand } from '../src/coach/replay.js';
 import { gradeDecision } from '../src/coach/session.js';
+import { configFor } from '../src/strategy/config.js';
 
 let ml = null, mlState = 'aus';
 async function ensureMl(on) {
@@ -11,7 +12,8 @@ async function ensureMl(on) {
   try {
     const { createMlFold } = await import('../src/strategy/ml-bridge.js');
     const store = { read: async (name) => { const r = await fetch(new URL(`../models/${name}`, import.meta.url)); return r.ok ? r.text() : null; }, write: async () => {}, list: async () => [] };
-    ml = await createMlFold({ store });
+    // 0.4.0: Register des konfigurierten Modells (STANDARD.mlRegistry, z. B. models/ref-0.2.0); der Coach prüft Version und Prüfsumme
+    ml = await createMlFold({ store, subdir: configFor(true).mlRegistry });
     mlState = `${ml.version} (${ml.source})`;
   } catch (e) { ml = null; mlState = `nicht verfügbar: ${e.message}`; }
 }

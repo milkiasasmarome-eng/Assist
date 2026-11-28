@@ -64,15 +64,21 @@ function isLastToAct(view, seat) {
 
 /**
  * Erzeugt die Brücke. registryDir: Verzeichnis mit registry.json (Node); im Browser: store mit read(name).
- * @returns {Promise<{predictFold:Function, observe:Function, version:string, source:string}>}
+ * subdir (0.4.0): Register in einem Unterverzeichnis von models/ (z. B. 'ref-0.2.0' für das ML-Modell von 0.2.0, Konfiguration
+ * `mlRegistry` in src/strategy/config.js); gilt für den Standardpfad in Node und für einen übergebenen store.
+ * @returns {Promise<{predictFold:Function, observe:Function, version:string, source:string, checksum:string|null}>}
  */
-export async function createMlFold({ registryDir = null, store = null, predictor = null } = {}) {
+export async function createMlFold({ registryDir = null, store = null, predictor = null, subdir = null } = {}) {
   let reg = null, loadError = null;
+  if (subdir && !/^[\w.-]+$/.test(subdir)) throw new Error(`Ungültiges Registerverzeichnis ${subdir}`);
   if (!predictor) try {
     if (!store) {
       // Dateipfad korrekt aus der URL (Leerzeichen, Windows; Prüfrunde 3, F-5) – nur in Node
       const { fileURLToPath } = await import('node:url');
-      registryDir = registryDir || fileURLToPath(new URL('../../models/', import.meta.url));
+      registryDir = registryDir || fileURLToPath(new URL(`../../models/${subdir ? `${subdir}/` : ''}`, import.meta.url));
+    } else if (subdir) {
+      const base = store;
+      store = { ...base, read: (name) => base.read(`${subdir}/${name}`), list: async () => [] };
     }
     reg = await ModelRegistry.open(store || createFileStore(registryDir));
     await reg.loadActive();
@@ -81,8 +87,11 @@ export async function createMlFold({ registryDir = null, store = null, predictor
   const pred = predictor || createPredictor(reg); // predictor: nur für Tests (Fehlerinjektion, Prüfbefund B5)
   const profiles = new Map();
   let runtimeErrors = 0;
+  // Prüfsumme des tatsächlich geladenen Modells (0.4.0): die Konfiguration nennt Version UND Prüfsumme, damit eine gleichnamige
+  // Version aus einem anderen Register nicht als konfiguriertes Modell gilt
+  const checksum = reg && reg.activeModel && reg.activeEntry() ? reg.activeEntry().checksum || null : null;
   return {
-    version: pred.version, source: pred.source, method: 'model', loadError, reason: pred.reason,
+    version: pred.version, source: pred.source, method: 'model', loadError, reason: pred.reason, checksum,
     /** P(fold) des Gegners v gegen den Einsatz auf to (Standardgrößen-Rate, Skalierung übernimmt die Engine). */
     predictFold(v, { view, to }) {
       const p = profiles.get(v.key) || newMLProfile();

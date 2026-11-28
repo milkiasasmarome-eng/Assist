@@ -178,7 +178,7 @@ if (!events) {
 }
 
 // ---------- (5) PAI-Empfehlungen (eigene Engine, Standardkonfiguration wie im Browser-Coach) ----------
-const ml = await createMlFold();
+const ml = await createMlFold({ subdir: (await import('../src/strategy/config.js')).configFor(true).mlRegistry });
 const source = evDec ? 'Ereignisstrom' : 'Sicherung (Nachspielen)';
 const list = evDec
   ? evDec.decisions.map((d) => { const [hid, ai] = d.event.decisionId.split('-A'); return { key: `${T.idMap[hid]}|${ai}`, event: d.event }; })

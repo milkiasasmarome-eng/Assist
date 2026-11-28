@@ -53,7 +53,7 @@ export async function buildVariant(name, { seed, samples, calibrator }) {
     else foldCalibration = cal.makeCalibrator((await import(new URL(`../src/strategy/data/${o.cal}.js`, import.meta.url))).default);
   }
   const agent = new PaiAgent({ mode: o.mode, robustRule: o.rule, selfId: 'hero', samples, seed, log: true, ml, reraise: o.rr === '1', foldCalibration, features, targeted: o.tgt === '1' });
-  const info = { engine: E.ENGINE_VERSION, spec: o, features, mode: o.mode, robustRule: o.rule, ml: ml ? ml.version : null, reraise: o.rr === '1', targeted: o.tgt === '1', calibration: foldCalibration ? foldCalibration.version : null };
+  const info = { engine: E.ENGINE_VERSION, spec: o, features, mode: o.mode, robustRule: o.rule, ml: ml ? ml.version : null, mlChecksum: ml ? ml.checksum : null, reraise: o.rr === '1', targeted: o.tgt === '1', calibration: foldCalibration ? foldCalibration.version : null };
   return { agent, info };
 }
 
@@ -75,6 +75,9 @@ export async function configVariant(name, { seed, samples }) {
   // Kalibrator über dieselbe Funktion wie im Coach (src/strategy/calibrators.js), nicht über die Textbeschreibung (Prüfbefund B1)
   const { calibratorFor } = await import('../src/strategy/calibrators.js');
   const b = await buildVariant(`x:${spec}`, { seed, samples, calibrator: calibratorFor(base) });
+  // gleiches Modell wie im Coach: Version und Prüfsumme der Konfiguration (src/strategy/config.js mlMatches)
+  if (base.ml && base.mlChecksum && b.info.mlChecksum !== base.mlChecksum) throw new Error(`ML-Prüfsumme ${b.info.mlChecksum} statt ${base.mlChecksum}`);
+  if (base.ml && base.mlRegistry !== (b.info.ml === 'ensemble-v8' ? 'ref-0.2.0' : null)) throw new Error(`ML-Register der Konfiguration (${base.mlRegistry}) passt nicht zum geladenen Modell`);
   b.info = { ...b.info, config: base.id, variant: name, spec };
   return b;
 }

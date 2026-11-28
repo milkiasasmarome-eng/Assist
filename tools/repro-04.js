@@ -15,11 +15,14 @@ const CASES = [
   // Nachbildung alter Varianten durch die schaltbare Engine 0.4.0
   ['test3', 'pai-020', 'x:v021-ens8'], ['test3', 'pai-ctx-ml', 'x:v030-full'], ['test3', 'pai-ctx', 'x:f=030,rr=1,rule=ctx,tgt=1,ml=none,cal=act'],
   ['test3', 'pai-robust', 'x:f=030,rr=1,rule=v2,tgt=1,ml=none,cal=act'], ['test3', 'pai-base', 'x:f=030,rr=1,rule=v2,tgt=1,ml=none,cal=act,mode=base'],
+  // Eingefrorene Konfigurationen 0.4.0 (src/strategy/config.js) gegen die gespeicherten Läufe auf dev03, in denen Relevanz-Sicht und
+  // gezielte Muster nie auslösen (Hand für Hand identisch erwartet)
+  ['dev03', 'a-v021-ens8', 'pai-040', 'v04/abl-dev'], ['dev03', 'c-v021-noml', 'pai-040-noml', 'v04/abl-dev'], ['dev03', 'l-noml-base', 'pai-040-base', 'v04/abl-dev'],
 ];
 mkdirSync('tests/results/v04', { recursive: true });
 const out = { tool: 'tools/repro-04.js', date: new Date().toISOString(), hands: N, table: 0, cases: [] };
-for (const [pool, stored, variant] of CASES) {
-  const ref = JSON.parse(readFileSync(`tests/results/v03/${pool}/${stored}.raw.json`, 'utf8')).slice(0, N);
+for (const [pool, stored, variant, dir = `v03/${pool}`] of CASES) {
+  const ref = JSON.parse(readFileSync(`tests/results/${dir}/${stored}.raw.json`, 'utf8')).slice(0, N);
   const f = `/tmp/repro-${pool}-${variant.replace(/[^a-z0-9-]/gi, '_')}.json`;
   const t0 = Date.now();
   execFileSync('node', ['tools/strategy-eval-03.js', pool, String(N), '1', variant, f], { stdio: 'pipe', maxBuffer: 1 << 26 });

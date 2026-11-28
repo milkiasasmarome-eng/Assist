@@ -2,13 +2,14 @@
 // Eingabe: nur das Ereignis (Wissen des Spielers) und PAIs eigene Gegnerprofile. Keine Daten des Trainer-Coaches.
 import { fromTrainerDecision } from '../strategy/view.js';
 import { decide } from '../strategy/engine.js';
-import { configFor } from '../strategy/config.js';
+import { configFor, mlMatches } from '../strategy/config.js';
 import { calibratorFor } from '../strategy/calibrators.js';
 
 // Konfiguration aus src/strategy/config.js: STANDARD mit funktionsfähigem ML-Modell, sonst der validierte Rückfall FALLBACK
 /** Ist das übergebene ML-Objekt nutzbar (geladen, kompatibel)? Ein beschädigtes Modell liefert source !== 'active'. */
 // Prüfbefund B3 (0.4.0): zusätzlich muss die geladene Version die der Konfiguration sein (z. B. nicht bayes-v1 nach einem rollback)
-const mlUsable = (ml) => !!(ml && typeof ml.predictFold === 'function' && ml.source === 'active' && ml.version === configFor(true).mlModel);
+// Prüfbefund B3 (0.4.0): ML nur, wenn die geladene Brücke genau das Modell der Konfiguration ist (Quelle, Version, Prüfsumme)
+const mlUsable = (ml) => mlMatches(ml, configFor(true));
 
 /**
  * @param {object} ev  Entscheidungsereignis "pai-events-v1"

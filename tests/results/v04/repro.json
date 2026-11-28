@@ -1,6 +1,6 @@
 {
  "tool": "tools/repro-04.js",
- "date": "2026-11-27T20:38:10.257Z",
+ "date": "2026-11-28T01:01:11.672Z",
  "hands": 300,
  "table": 0,
  "cases": [
@@ -11,7 +11,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 0.166
+   "seconds": 0.248
   },
   {
    "pool": "test3",
@@ -20,7 +20,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 0.378
+   "seconds": 0.505
   },
   {
    "pool": "test3",
@@ -29,7 +29,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 9.601
+   "seconds": 12.367
   },
   {
    "pool": "test3",
@@ -38,7 +38,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 3.344
+   "seconds": 6.48
   },
   {
    "pool": "test3",
@@ -47,7 +47,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 10.149
+   "seconds": 19.868
   },
   {
    "pool": "test3",
@@ -56,7 +56,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 11.219
+   "seconds": 16.355
   },
   {
    "pool": "test3",
@@ -65,7 +65,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 11.368
+   "seconds": 14.655
   },
   {
    "pool": "test3",
@@ -74,7 +74,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 10.669
+   "seconds": 17.665
   },
   {
    "pool": "test3",
@@ -83,7 +83,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 10.484
+   "seconds": 11.907
   },
   {
    "pool": "test4",
@@ -92,7 +92,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 12.202
+   "seconds": 10.926
   },
   {
    "pool": "test4",
@@ -101,7 +101,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 12.493
+   "seconds": 13.071
   },
   {
    "pool": "test4",
@@ -110,7 +110,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 12.245
+   "seconds": 13.321
   },
   {
    "pool": "test3",
@@ -119,7 +119,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 12.048
+   "seconds": 13.063
   },
   {
    "pool": "test3",
@@ -128,7 +128,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 14.066
+   "seconds": 12.141
   },
   {
    "pool": "test3",
@@ -137,7 +137,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 12.686
+   "seconds": 11.156
   },
   {
    "pool": "test3",
@@ -146,7 +146,7 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 15.445
+   "seconds": 9.865
   },
   {
    "pool": "test3",
@@ -155,7 +155,34 @@
    "identical": true,
    "differingHands": 0,
    "firstDifference": -1,
-   "seconds": 4.316
+   "seconds": 3.532
+  },
+  {
+   "pool": "dev03",
+   "stored": "a-v021-ens8",
+   "variant": "pai-040",
+   "identical": true,
+   "differingHands": 0,
+   "firstDifference": -1,
+   "seconds": 12.616
+  },
+  {
+   "pool": "dev03",
+   "stored": "c-v021-noml",
+   "variant": "pai-040-noml",
+   "identical": true,
+   "differingHands": 0,
+   "firstDifference": -1,
+   "seconds": 10.724
+  },
+  {
+   "pool": "dev03",
+   "stored": "l-noml-base",
+   "variant": "pai-040-base",
+   "identical": true,
+   "differingHands": 0,
+   "firstDifference": -1,
+   "seconds": 3.164
   }
  ],
  "allIdentical": true

@@ -107,6 +107,7 @@ async function makeHero(seed) {
     const mod = await import('../src/strategy/ml-bridge.js');
     ml = await mod.createMlFold();
     if (ml.source !== 'active') throw new Error(`ML-Modell nicht geladen (${ml.version}, ${ml.loadError || ml.reason})`);
+    if (variant === 'pai-030') { const S = (await import('../src/strategy/config.js')).STANDARD_030; if (ml.version !== S.mlModel || ml.checksum !== S.mlChecksum) throw new Error(`pai-030: ML ${ml.version} statt ${S.mlModel}`); }
   }
   let foldCalibration = null;
   let reraise = process.env.PAI_RERAISE !== '0';

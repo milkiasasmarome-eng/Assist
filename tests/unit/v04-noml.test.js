@@ -10,7 +10,8 @@ import * as CFG from '../../src/strategy/config.js';
 import { createMlFold } from '../../src/strategy/ml-bridge.js';
 import { computeDecision } from '../../src/coach/compute.js';
 
-const MODELS = fileURLToPath(new URL('../../models/', import.meta.url));
+// Register des konfigurierten Modells (0.4.0: models/ref-0.2.0 für ensemble-v8 aus 0.2.0)
+const MODELS = fileURLToPath(new URL(`../../models/${CFG.STANDARD.mlRegistry ? `${CFG.STANDARD.mlRegistry}/` : ''}`, import.meta.url));
 const ev = JSON.parse(readFileSync(new URL('../fixtures/pt-events.json', import.meta.url), 'utf8')).decisions[0].event;
 const active = JSON.parse(readFileSync(join(MODELS, 'registry.json'), 'utf8')).active;
 const activeFile = JSON.parse(readFileSync(join(MODELS, 'registry.json'), 'utf8')).entries.find((e) => e.id === active).file;
@@ -44,6 +45,9 @@ test('V4-N2 Modell fehlt, beschädigt, ungültig, inkompatibel oder Register feh
     'inkompatibel: andere aktive Version': (d) => { const r = JSON.parse(readFileSync(join(d, 'registry.json'), 'utf8')); const other = r.entries.find((e) => e.id !== active && e.file && e.kind === 'bayes'); r.active = other ? other.id : 'unbekannt-v0'; writeFileSync(join(d, 'registry.json'), JSON.stringify(r)); },
     'Register fehlt': (d) => unlinkSync(join(d, 'registry.json')),
   };
+  // Hauptregister models/ (aktiv gbm-v6): kompatibles, aber nicht konfiguriertes Modell ⇒ ebenfalls Rückfall
+  { const ml = await createMlFold({}); const r = decide(ml); assert.equal(ml.source, 'active'); assert.equal(r.config.strategy, CFG.STANDARD.mlModel === ml.version ? CFG.STANDARD.id : CFG.FALLBACK.id); }
+  { const ml = await createMlFold({ subdir: CFG.STANDARD.mlRegistry }); assert.equal(decide(ml).config.strategy, CFG.STANDARD.id); }
   for (const [name, damage] of Object.entries(cases)) {
     const d = copyRegistry();
     try {
@@ -51,7 +55,7 @@ test('V4-N2 Modell fehlt, beschädigt, ungültig, inkompatibel oder Register feh
       const ml = await createMlFold({ registryDir: d });
       const r = decide(ml);
       if (name === 'intakt') {
-        assert.equal(ml.source, 'active'); assert.equal(ml.version, CFG.STANDARD.mlModel);
+        assert.equal(ml.source, 'active'); assert.equal(ml.version, CFG.STANDARD.mlModel); assert.equal(ml.checksum, CFG.STANDARD.mlChecksum);
         assert.equal(r.config.fallback, false, name); assert.equal(r.config.mlModel, CFG.STANDARD.mlModel);
         continue;
       }
