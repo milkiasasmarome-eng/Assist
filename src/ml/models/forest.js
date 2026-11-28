@@ -35,7 +35,9 @@ export function train(train, val, hyper = {}, { spec = DEFAULT_SPEC, log = () =>
   let best = null;
   const sel = [];
   for (const g of grid) {
-    const rng = new Rng(`forest:${g.maxDepth}:${g.minLeaf}`);
+    // Optionaler Trainings-Seed (0.4.0): ohne hyper.seed exakt wie bisher
+    const seeded = hyper.seed !== undefined && hyper.seed !== null;
+    const rng = new Rng(`forest:${g.maxDepth}:${g.minLeaf}${seeded ? `:${hyper.seed}` : ''}`);
     const trees = [];
     const all = Int32Array.from({ length: train.n }, (_, i) => i);
     const m = Math.round(frac * train.n);
@@ -44,7 +46,7 @@ export function train(train, val, hyper = {}, { spec = DEFAULT_SPEC, log = () =>
       const idx = perm.slice(0, m);
       trees.push(treeFromJSON(treeToJSON(growClassTree(B, train.D, train.y, idx, thr, { ...g, mtry, smooth: hyper.smooth ?? 2, rng }))));
     }
-    const model = new ForestModel({ trees, spec, D: train.D, hyper: { ...g, trees: nTrees, sample: frac, mtry, smooth: hyper.smooth ?? 2, maxBins: hyper.maxBins ?? 32, grid } });
+    const model = new ForestModel({ trees, spec, D: train.D, hyper: { ...g, trees: nTrees, sample: frac, mtry, smooth: hyper.smooth ?? 2, maxBins: hyper.maxBins ?? 32, grid, ...(seeded ? { seed: hyper.seed } : {}) } });
     const ll = meanLogLoss(predictAll(model, val), val);
     const nodes = trees.reduce((a, t) => a + nodeCount(t), 0);
     sel.push({ ...g, valLogLoss: ll, nodes });
