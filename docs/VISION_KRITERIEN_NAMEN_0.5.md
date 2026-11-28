@@ -45,3 +45,12 @@ mit Namen; N4 auf einer eigenen Folge mit 60 Händen.
 ## Verlauf (append-only)
 
 - 28.11.2026: Kriterien und Seeds festgelegt, noch kein Auswertungslauf.
+- 28.11.2026, 1. Lauf auf `testn1-*` (Stand 571beb1): **Stil B: N2 und N5 nicht erreicht** (Genauigkeit 1,0000, Abdeckung 0,8598
+  bei n = 328; N5 0,8372 bei 43 Hand-Sitz-Paaren; N3 0 von 286 leeren Feldern; N4 0 von 239). Stil A: alle Kriterien erreicht
+  (Genauigkeit und Abdeckung 1,0000 bei n = 440, N3 0 von 120, N4 0 von 161, N5 1,0000 bei 62 Paaren); N6 erreicht.
+  Ursache, untersucht ausschließlich auf Bildern der Seeds `dev-*` (mit dem Profil aus `kal-B`/`kaln-B`): In der fetten Schrift von
+  Stil B ähneln sich „B“ und „8“ (normierte Kreuzkorrelation 0,949–0,955); der Abstand zur zweitbesten Klasse lag damit knapp unter
+  der Mindestdifferenz 0,05, beide Zeichen wurden „unsicher“ (auf `dev-*` mit diesem Profil: Abdeckung 0,736, Fehler nur bei „B“
+  und „8“). Korrektur: `nameMinMargin` 0,05 → 0,03 (die Mindestähnlichkeit 0,96 schützt weiter vor geratenen, nicht gelernten
+  Zeichen). Auf `dev-*` danach Abdeckung 1,000 (n = 885). `testn1-*` gilt als verbraucht; Auswertung neu auf unberührten Seeds
+  `testn2-*` mit unveränderten Grenzen.

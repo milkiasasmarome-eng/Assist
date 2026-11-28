@@ -7,7 +7,7 @@ import { Rng } from '../../src/core/rng.js';
 import { newLayout, validateLayout, exportLayout, layoutStatus, NAME_CHARS, GLYPH } from '../../src/vision/layout.js';
 import { recognizeFrame, recognizeName, learnName, isValidName } from '../../src/vision/recognize.js';
 
-const KAL = (s) => `kaln-${s}`, TEST = (s) => `testn1-${s}`; // Auswertung; Diagnose nur auf dev-*
+const KAL = (s) => `kaln-${s}`, TEST = (s) => `testn2-${s}`; // testn1-* verbraucht (Kriterien, Verlauf); Diagnose nur auf dev-*
 const EXCLUDE_TEST = 'RFq7_O'; // N4, vorab festgelegt (Diagnose: 'Eb3-')
 
 const layouts = {};

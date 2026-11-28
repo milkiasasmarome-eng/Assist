@@ -42,7 +42,7 @@ export function newLayout({ id, trainer, name = '', seats = 0 } = {}) {
     checks: [],
     templates: { rank: {}, suit: {}, digit: {}, name: {} },
     nameFrame: null, // { h, base }: Rahmenhöhe für Namensglyphen relativ zur Bildhöhe, Lage der Grundlinie im Rahmen (erste Beschriftung)
-    thresholds: { minScore: 0.72, minMargin: 0.06, nameMinScore: 0.96, nameMinMargin: 0.05 },
+    thresholds: { minScore: 0.72, minMargin: 0.06, nameMinScore: 0.96, nameMinMargin: 0.03 },
   };
 }
 

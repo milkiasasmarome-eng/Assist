@@ -272,7 +272,7 @@ function bestLine(seg, Hf, templates, th, labels = null) {
   return best;
 }
 
-const nameTh = (L) => ({ minScore: L.thresholds.nameMinScore ?? 0.96, minMargin: L.thresholds.nameMinMargin ?? 0.05 });
+const nameTh = (L) => ({ minScore: L.thresholds.nameMinScore ?? 0.96, minMargin: L.thresholds.nameMinMargin ?? 0.03 });
 
 /** Spielernamen erkennen: { name: 'Text' | null, state: 'erkannt' | 'unsicher' | 'leer', confidence, text } */
 export function recognizeName(img, r, L) {
