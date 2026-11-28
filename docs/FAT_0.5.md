@@ -23,7 +23,9 @@ bzw. mit Nutzerhandlung durchführbar, **O** offen (Funktion fehlt oder Nachweis
 | D1 | Profilabruf 100.000 Hände | `node tools/scale-test.js 100000` | Median ≤ 5 ms | B (1,66 ms, ohne Last) |
 | D2 | 1 Mio. Hände | `node tools/scale-test.js 1000000` | Prüfung ok, Abfragen gemessen | B (Median 2,07 ms, Stichprobe 0 Abweichungen) |
 | M1 | Betriebsart B in der Desktop-Anwendung | Datei → „Eigenen PokerTrainer öffnen“ (Build mit Schnittstelle, z. B. 2.1), Betriebsart B einschalten, spielen | Coach zeigt Empfehlungen; ohne B keine | B (Linux-Build, `tests/desktop/mode-b.mjs` 5/5); Windows N |
-| K1 | Grafische Kalibrierung | Offline-Analyse → Assistent: Bereiche mit der Maus ziehen, Karten/Zahlen/Namen beschriften, Kontrolle | Profil „vollständig kalibriert“ ohne JSON-Eingabe | B (`tests/offline-wizard.mjs` 15/15) |
+| K1 | Grafische Kalibrierung | Offline-Analyse → Assistent: Bereiche mit der Maus ziehen, Karten/Zahlen/Namen beschriften, Kontrolle | Profil „vollständig kalibriert“ ohne JSON-Eingabe | B (`tests/offline-wizard.mjs` 16/16, mit Schritt „Aktionen, Button, eigener Platz“) |
 | G1 | Gedächtnis-Übernahme | nach Auswertung „Geprüfte Hände … exportieren“, Datenverwaltung → Import | nur vollständige, regelgeprüfte Hände; sonst Gründe | B (Unit V5-VM1–3); derzeit 0 Hände aus Bildern übernehmbar (AW-12) |
 | T1 | Mehrtisch | – | erst nach bestandener Einzeltisch-Abnahme und Freigabe | O (Kern mit Grenze 4 vorhanden) |
+| P1 | Musterende | `node tools/change-05.mjs --zusammenfassen` (nach `--fall` und `--hand …`) | alle Kriterien `MUSTERENDE_KRITERIEN_0.5.md` | B (alle bestanden, `tests/results/v05/musterende/ergebnis.json`) |
+| W7 | 8-GB-Rechner | Windows-Rechner mit 8 GB RAM: Start, Import 100.000 Hände, Profilabruf, Neustart | flüssig, keine Speicherwarnung | N (nicht durchgeführt; Linux mit Heap-Grenze: Spitzen-RSS 1,45 GB bei 1 Mio.) |
 | R1 | Rückweg | ältere ZIP starten bzw. `git checkout 37ef67a` | Stand 0.4.0 | B |
