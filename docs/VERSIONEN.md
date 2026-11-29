@@ -19,7 +19,7 @@ Eine strategisch relevante Verhaltensänderung ist eindeutig als Paar **Konfigur
 |---|---|---|---|
 | `pai-g-0.3.0` | 0.3.0–0.4.0 | schaltbare Merkmale; Standard 0.4.0 = Strategie 0.2.0 | test5 (STRATEGIE_BERICHT_0.4.md) |
 | `pai-g-0.5.0` | 0.5.0-dev | H0a: Stichprobe bei unverträglichen Ranges (SIR-Rückfall, minimale gemeldete Lockerung); sonst bitgleich | L-73, V5-S1–S8, Referenzdatensatz bitgleich; **test6** (eingefroren 36436c5) |
-| `pai-g-0.5.1` | 0.5.0-dev (ab Paket nach 3a018f3) | Musterende der gezielten Muster e-CUSUM statt kumulativ (`targetedEnd`); Engine-Code unverändert. Das Paket 3a018f3 enthielt das Verhalten bereits, aber noch unter der Kennung `pai-g-0.5.0` (Kennungsfehler, L-89) | MUSTERENDE_KRITERIEN_0.5.md; kontrollierter Vergleich gegen `pai-040-k` (STRATEGIE_VERGLEICH_0.5.1.md) |
+| `pai-g-0.5.1` | 0.5.0-dev (ab Paket nach 3a018f3) | Musterende der gezielten Muster e-CUSUM statt kumulativ (`targetedEnd`); Engine-Code unverändert. Das Paket 3a018f3 enthielt das Verhalten bereits, aber noch unter der Kennung `pai-g-0.5.0` (Kennungsfehler, L-90) | MUSTERENDE_KRITERIEN_0.5.md; kontrollierter Vergleich gegen `pai-040-k` (STRATEGIE_VERGLEICH_0.5.1.md) |
 
 ### Welcher Nachweis gilt für welche Konfiguration?
 

@@ -1,6 +1,6 @@
 # Anforderungsabweichungen (aktueller Stand)
 
-Stand 28.11.2026, 0.5.0-dev. Eine Zeile je Abweichung, **aktueller** Stand (frühere Fassungen: Git-Verlauf und `PROJEKTSTAND.md`).
+Stand 29.11.2026, 0.5.0-dev → 0.5.1-dev. Eine Zeile je Abweichung, **aktueller** Stand (frühere Fassungen: Git-Verlauf und `PROJEKTSTAND.md`).
 Eingeschränkte Funktionen gelten nicht als umgesetzt.
 
 | Nr. | Anforderung | Stand | Grund / Nachweis | Modul | Nächster Schritt / Voraussetzung |
@@ -20,3 +20,4 @@ Eingeschränkte Funktionen gelten nicht als umgesetzt.
 | AW-13 | Gegnerprofile aus Bildauswertung | **teilweise** | synthetisch Ende-zu-Ende nachgewiesen (Aufnahme → Erkennung → Rekonstruktion → Prüfung → SQLite → Profil, Neustart ohne Duplikate, VPIP/PFR gleich Referenz); am echten Trainer Namen-Abdeckung 0,13, keine übernommene Hand | 04, 07 | wie AW-12 |
 | AW-14 | Desktop-Datenbank SQLite | **umgesetzt, auf Windows ungeprüft** | SQLite im Hauptprozess, schmale IPC-Brücke mit Methodenliste; Übernahme aus IndexedDB mit Sicherung, IndexedDB bleibt Rückweg; Rauchtest 23/23, SIGKILL 10/10; Spitzen-RSS 1 Mio. 1,45 GB (vorher 5,1 GB) – `DATENBANK_BERICHT_0.5.md` | 05, 10 | 8-GB-Rechner und Windows real prüfen |
 | AW-15 | Erkennung des Musterendes (veraltete Schlussfolgerungen) | **umgesetzt** | e-CUSUM-Überwachung Standard; vorab festgelegte Kriterien alle bestanden: Musterende in 15/16 statt 0/16 Läufen erkannt, Fehlalarm 0,12 % (Schranke 2,5 %), Verzögerung 33 statt 121–510 Fälle (`MUSTERENDE_KRITERIEN_0.5.md`). Musterbeginn-Option bestanden, aber optional | 03, 04 | Beginn-Option erst nach Strategieprüfung; Wiederkehr eines Musters nach „verändert“ nicht erkannt |
+| AW-16 | Alternative Offline-Datenquelle: regulär exportierte Handhistorien unabhängiger Trainer | **umgesetzt (PokerTH)** | Import des PokerTH-Protokolls (*.pdb) in der Desktop-Anwendung: nur sichtbare Inhalte, jede Hand regelgeprüft, Herkunft `pokerth-log` je Hand; 134/141 Hände aus R2–R6, Endstacks = Folgehand 129/129 (V5-PT1–4) | 08, 04 | weitere Trainer-Formate (PHH) |
