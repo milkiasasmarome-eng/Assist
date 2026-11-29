@@ -191,12 +191,13 @@ $('bAnalyze').onclick = async () => {
       frames.push({ t: S.rec.frames[i].t, res: recognizeFrame(await frameImage(i), S.layout) });
       if (i % 10 === 0) { $('anaInfo').textContent = `Bild ${i + 1} von ${S.rec.frames.length} …`; await new Promise((r) => setTimeout(r)); }
     }
-    // 0.5.1: sichtbares Textprotokoll (falls im Profil eingerahmt): OCR offline (tesseract.js im Paket), jedes 2. Bild genügt
+    // 0.5.1: sichtbares Textprotokoll (falls im Profil eingerahmt): OCR offline (tesseract.js im Paket) in jedem Bild – mehr Lesarten je
+    // Zeile (R7: jedes 2. Bild verlor Straßenzeilen)
     let textlog = null;
     if (S.layout.regions.log && S.layout.logGrammar) {
       const reader = await logReader();
       try {
-        for (let i = 0; i < frames.length; i += 2) {
+        for (let i = 0; i < frames.length; i++) {
           if (frames[i].res.layout !== 'passend') continue;
           frames[i].lines = await reader.read(await frameImage(i), S.layout.regions.log);
           if (i % 20 === 0) { $('anaInfo').textContent = `Textprotokoll: Bild ${i + 1} von ${frames.length} …`; await new Promise((r) => setTimeout(r)); }

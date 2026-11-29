@@ -74,3 +74,20 @@ test('V5-TL3 Lücke zwischen zwei Bildern und unlesbare Aktionszeile ⇒ Hand un
   const bad = segmentHands(mergeWindows(windows(LOG.map((l) => l.replace('Player 2 calls $40.', 'Player 2 calls $4O.')))));
   assert.equal(bad[0].unparsed, 1);
 });
+
+test('V5-TL4 nach R7: verlesene Straßenzeile (Kartenklammer ohne Aktionswort) ⇒ nächste Straße; River nicht mit Turn verwechselt', () => {
+  const L2 = LOG.map((l) => l.replace('--- Turn --- [J♦,Q♦,8♣,2s]', 'co Turm [J4,Q4 8& 2s]').replace('--- River --- [J♦,Q♦,8♣,2s,3h]', 'Rivero [J4 Q4 84 2s 3h)'));
+  const [seg] = segmentHands(mergeWindows(windows(L2)));
+  assert.deepEqual(seg.rows.filter((r) => r.name === 'Human Player').map((r) => r.street), [0, 1, 2, 3, 4, 4]); // shows und wins
+  assert.equal(parseLine('Player 1 has [Ke, 74] - "Two Pair"').kind, 'info');
+  assert.equal(parseLine('[Ke, 74] - "Two Pair'), null, 'Fortsetzungszeile mit Anführungszeichen ist keine Straße');
+  const r = handFromTextlog(seg, { stacks: [5000, 4000, 3000, 2000, 6000, 7000], button: 2, board: ['Jd', 'Qd', '8c', '2s', '3h'] }, { trainer: 'x', recording: 'abc' });
+  assert.ok(r.ok, JSON.stringify(r.reasons));
+});
+
+test('V5-TL5 nach R7: keine Fortschreibung aus einer Hand mit Regelverstoß', () => {
+  const bad = LOG.filter((l) => l !== 'Player 2 calls $40.'); // fehlende Aktion ⇒ Regelverstoß
+  const [seg] = segmentHands(mergeWindows(windows(bad)));
+  const r = handFromTextlog(seg, { stacks: [5000, 4000, 3000, 2000, 6000, 7000], button: 2, board: ['Jd', 'Qd', '8c', '2s', '3h'] }, { trainer: 'x', recording: 'abc', carry: new Map([['Human Player', 5000], ['Player 1', 4000], ['Player 2', 3000], ['Player 3', 2000], ['Player 4', 6000], ['Player 5', 7000]]) });
+  assert.ok(!r.ok); assert.equal(r.end, undefined);
+});

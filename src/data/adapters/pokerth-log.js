@@ -63,8 +63,10 @@ function convert(h, A, names, { fileSha256, ts, ns = POKERTH_NS, handId: hid = n
     if (!name) return { ok: false, reasons: [`Name für Platz ${s} fehlt`] };
     seats.push({ seat: s - 1, player: name.replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 40), name: name.slice(0, 40), stack: cash });
   }
+  // Dealer: Spalte Dealer_Seat; zeigt sie auf einen ausgeschiedenen Platz (totes Button), gilt die Aktion „starts as dealer“ (nach R7)
   const dealer = A.find((a) => a.Action === 'starts as dealer');
-  const button = (h.Dealer_Seat ?? dealer?.Player) - 1;
+  const occupied = (s) => s != null && seats.some((x) => x.seat === s - 1);
+  const button = (occupied(h.Dealer_Seat) ? h.Dealer_Seat : dealer && occupied(dealer.Player) ? dealer.Player : h.Dealer_Seat) - 1;
   const st = new HandState({ seats: seats.map((s) => ({ seat: s.seat, stack: s.stack })), button, sb: h.Sb_Amount, bb: h.Bb_Amount, ante: 0 });
   const actions = [];
   for (const f of st.postForced()) actions.push({ st: 0, seat: f.seat, type: f.type, amount: f.amount, to: f.to, allIn: f.allIn });

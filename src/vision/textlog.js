@@ -22,6 +22,7 @@ const lev = (a, b) => {
 export const GRAMMARS = Object.freeze({
   'pokerth-1.1': Object.freeze({
     street: /^(?:[^A-Za-z#]|\b\w{1,2}\b)*\s*(Flop|Turn|Tur|Tun|Tum|River|Rive)\b[^$]*\[/,
+    streetFallback: /^[^\[]{0,14}\[[^\]$]{2,}\]?\s*$/,
     rules: [
       [/^## Game: (\d+) \| Hand: (\d+) ##$/, (m) => ({ kind: 'hand', game: +m[1], hand: +m[2] })],
       // „small“/„big“ tolerant (OCR liest „big“ oft als „hig“); entschieden über den Anfangsbuchstaben, Betrag streng
@@ -44,11 +45,14 @@ export function parseLine(line, grammar = 'pokerth-1.1') {
   const s = G.street.exec(line);
   if (s) return { kind: 'street', street: { F: 1, T: 2, R: 3 }[s[1][0]] };
   for (const [rx, f] of G.rules) { const m = line.match(rx); if (m) return f(m); }
+  // nach R7: Straßenzeile mit verlesenem Namen („Turm“, „Rivero“): Zeile mit Kartenklammer, ohne Betrag und ohne Aktionswort ⇒ nächste Straße
+  if (G.streetFallback && G.streetFallback.test(line) && !/\$|\b(shows|has|wins|posts|calls|bets|checks|folds)\b/i.test(line)) return { kind: 'street', street: null };
   return null;
 }
 
 /** Vergleichsform einer Zeile: Straßenzeilen nur über den Straßennamen, sonst Buchstaben, Ziffern und $. */
-function canon(l, grammar) { const p = parseLine(l, grammar); return p && p.kind === 'street' ? `STRASSE:${p.street}` : l.replace(/[^A-Za-z0-9$]/g, ''); }
+// Vergleichsform: bekannte Straßen über ihre Nummer, tolerant erkannte Straßenzeilen (Nummer unbekannt) wie normaler Text
+function canon(l, grammar) { const p = parseLine(l, grammar); return p && p.kind === 'street' && p.street != null ? `STRASSE:${p.street}` : l.replace(/[^A-Za-z0-9$]/g, ''); }
 const same = (a, b, g) => { const x = canon(a, g), y = canon(b, g); if (x === y) return true; if (x.startsWith('STRASSE') || y.startsWith('STRASSE')) return false; return lev(x, y) <= Math.max(1, Math.floor(0.15 * Math.max(x.length, y.length))); };
 
 /**
@@ -98,7 +102,7 @@ export function segmentHands(merged, { grammar = 'pokerth-1.1' } = {}) {
     if (p.kind === 'hand') { cur = { game: p.game, hand: p.hand, startFrame: l.frame, endFrame: l.frame, rows: [], unparsed: 0, gap: false }; hands.push(cur); street = 0; return; }
     if (!cur) return;
     cur.endFrame = l.frame;
-    if (p.kind === 'street') { street = p.street; return; }
+    if (p.kind === 'street') { street = p.street ?? Math.min(3, street + 1); return; }
     if (p.kind === 'info') return;
     cur.rows.push({ name: p.name, action: p.action, amount: p.amount ?? null, street: ['wins', 'wins (side pot)', 'shows'].includes(p.action) ? 4 : street });
   });
@@ -121,7 +125,9 @@ export function handFromTextlog(seg, img, { trainer, recording, carry = null, se
   const out = handFromTextlogInner(seg, img, { trainer, recording, carry, seatMap });
   // Fortschreibung auch für abgelehnte Hände: Endstack je Name = Start (Bild oder Vorhand) − Einsätze + Auszahlung, sofern das
   // Protokoll der Hand vollständig ist (keine Lücke, keine unlesbare Aktionszeile) und alle Startwerte bekannt sind
-  if (!out.end && !seg.gap && !seg.unparsed && carry && seg.rows.some((r) => /^wins/.test(r.action))) {
+  // nur wenn allein Bildangaben fehlten (Dealer-Marke, Button-Platz) – nicht bei Regelverstoß oder Widerspruch (Lesefehler, R7)
+  const imageSide = !out.ok && out.reasons.every((x) => /Dealer-Marke|Button-Platz|Board/.test(x));
+  if (!out.end && imageSide && !seg.gap && !seg.unparsed && carry && seg.rows.some((r) => /^wins/.test(r.action))) {
     const names = [...new Set(seg.rows.filter((r) => r.street === 0 && !['shows', 'wins', 'wins (side pot)', 'sits out'].includes(r.action)).map((r) => r.name))];
     if (names.length && names.every((n) => carry.has(n))) {
       const end = new Map();
@@ -182,7 +188,9 @@ function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seat
     const won = seg.rows.filter((x) => x.name === nm && /^wins/.test(x.action)).reduce((q, x) => q + (x.amount || 0), 0);
     end.set(nm, handRow[`Seat_${st + 1}_Cash`] - put + won);
   }
-  return r.ok ? { ...r, seatMap: seatsUsed, end } : { ...r, seatMap: seatsUsed, end };
+  // nach R7: abgelehnte Hände geben Endstacks nur weiter, wenn allein Bildangaben fehlten (Board), nicht bei Regelverstoß (Lesefehler)
+  const imageOnly = !r.ok && r.reasons.every((x) => /Board/.test(x));
+  return r.ok ? { ...r, seatMap: seatsUsed, end } : { ...r, seatMap: seatsUsed, ...(imageOnly ? { end } : {}) };
 }
 
 /** Endstacks einer gebildeten Hand je Name (Start − Einsätze + Auszahlung) – Startwerte der Folgehand (Fortschreibung). */

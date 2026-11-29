@@ -17,7 +17,7 @@ const rows = readPokerThLog(new Uint8Array(BYTES));
 test('V5-PT1 Protokoll lesen und umwandeln: regelgeprüft, Endstacks = Startstacks der Folgehand, Herkunft je Hand', () => {
   assert.equal(rows.hands.length, 39);
   const r = fromPokerThLog(rows, { fileSha256: rows.fileSha256 });
-  assert.equal(r.accepted.length, 36);
+  assert.equal(r.accepted.length, 37); // 0.5.1 nach R7: totes Button über „starts as dealer“ (vorher 36)
   assert.deepEqual([...new Set(r.rejected.flatMap((x) => x.reasons))].sort(), ['Button-Platz ist nicht besetzt', 'Raise nicht erlaubt'].sort());
   let checked = 0;
   for (const h of r.accepted) {
