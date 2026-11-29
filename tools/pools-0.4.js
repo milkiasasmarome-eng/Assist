@@ -17,5 +17,13 @@ const val04 = (t) => {
   return sets[t % sets.length];
 };
 
-export const POOLS04 = { val04 };
-export const LINEUPS04 = { val04: 6 };
+// muend05 (0.5.1, festgelegt am 29.11.2026 vor jeder Verwendung, docs/STRATEGIE_VERGLEICH_0.5.1.md): ein Gegner limpt Premium-Hände
+// (gezieltes Muster, p = 0,85) bis zu seiner 3.000. Hand, danach nicht mehr; übrige Gegner wie Tisch S8a. Nur für den beschreibenden
+// Vergleich Musterende e-CUSUM gegen kumulativ, nie zur Entwicklung.
+const muend05 = (t) => [
+  { id: `me${t}x`, type: 'tag', params: { limpStrong: { prob: 0.85, classes: ['AA', 'KK', 'QQ', 'AKs', 'AKo'] } }, shiftAt: 3000, shiftTo: { type: 'tag', params: {} } },
+  { id: `me${t}a`, type: 'tag' }, { id: `me${t}b`, type: 'lag' }, { id: `me${t}c`, type: 'fish' }, { id: `me${t}d`, type: 'nit' },
+];
+
+export const POOLS04 = { val04, muend05 };
+export const LINEUPS04 = { val04: 6, muend05: 1 };
