@@ -16,7 +16,7 @@ bzw. mit Nutzerhandlung durchführbar, **O** offen (Funktion fehlt oder Nachweis
 | A3 | Aufnahme und Coach | während A2 im Coach ein Trainer-Ereignis senden | „nicht verarbeitet (Bildschirmaufzeichnung)“ | B (E2E-Gegenprobe) |
 | A4 | Offline-Auswertung | Aufzeichnung + Profil laden, Auswerten | Hände mit Status, unsichere Angaben leer | B (Rauchtest T13 synthetisch, 6/6) |
 | A5 | Manipulation | veränderte Aufzeichnung / manipuliertes Profil laden | Ablehnung mit Grund | B (T14, V5-CV) |
-| A6 | Zweiter unabhängiger Trainer | PokerTH-Aufzeichnung (lokale Bot-Partie) im Assistenten kalibrieren und auswerten | Kriterien VISION_KRITERIEN_POKERTH_R5/R6 | teilweise B: Karten 1,000, Stacks genau; Namen/Aktionen/Rekonstruktion **O** (R5, R6 nicht bestanden) |
+| A6 | Zweiter unabhängiger Trainer | PokerTH-Aufzeichnung mit Profil `tests/fixtures/pokerth/profil-pokerth-1.1.2.json` (inkl. Textprotokoll) auswerten | Kriterien VISION_KRITERIEN_POKERTH_R7.md | siehe R7 (Ergebnis dort); R5/R6 mit altem Verfahren nicht bestanden |
 | A7 | Eigener PokerTrainer ohne Installation | Offline-Auswertung ohne PokerTrainer | funktioniert | B (keine Abhängigkeit; T13) |
 | S1 | Strategie H0a | `node --test tests/unit/v05-sampling.test.js`; `python3 tests/reference/sir_check.py` | Entscheidung statt Abbruch; Verteilung = exakte Enumeration | B |
 | S2 | Regressionen | `npm run check`, `npm run test:reference` | 0 Fehler | B |
@@ -24,8 +24,10 @@ bzw. mit Nutzerhandlung durchführbar, **O** offen (Funktion fehlt oder Nachweis
 | D2 | 1 Mio. Hände | `node tools/scale-test.js 1000000` | Prüfung ok, Abfragen gemessen | B (Median 2,07 ms, Stichprobe 0 Abweichungen) |
 | M1 | Betriebsart B in der Desktop-Anwendung | Datei → „Eigenen PokerTrainer öffnen“ (Build mit Schnittstelle, z. B. 2.1), Betriebsart B einschalten, spielen | Coach zeigt Empfehlungen; ohne B keine | B (Linux-Build, `tests/desktop/mode-b.mjs` 5/5); Windows N |
 | K1 | Grafische Kalibrierung | Offline-Analyse → Assistent: Bereiche mit der Maus ziehen, Karten/Zahlen/Namen beschriften, Kontrolle | Profil „vollständig kalibriert“ ohne JSON-Eingabe | B (`tests/offline-wizard.mjs` 16/16, mit Schritt „Aktionen, Button, eigener Platz“) |
-| G1 | Gedächtnis-Übernahme | nach Auswertung „Geprüfte Hände … exportieren“, Datenverwaltung → Import | nur vollständige, regelgeprüfte Hände; sonst Gründe | B synthetisch (V5-VM1–3, V5-E2E 25/25, Neustart ohne Duplikate); am echten Trainer 0 übernommen, 0 falsch (R6) |
+| G1 | Gedächtnis-Übernahme | nach Auswertung „Geprüfte Hände … exportieren“, Datenverwaltung → Handhistorie importieren | nur vollständige, regelgeprüfte Hände; sonst Gründe | B: Desktop-Test Textprotokoll X1–X6 (R6-Ausschnitt 4/4 richtig, SQLite ohne Dubletten); synthetisch V5-E2E 25/25 |
 | T1 | Mehrtisch | – | erst nach bestandener Einzeltisch-Abnahme und Freigabe | O (Kern mit Grenze 4 vorhanden) |
 | P1 | Musterende | `node tools/change-05.mjs --zusammenfassen` (nach `--fall` und `--hand …`) | alle Kriterien `MUSTERENDE_KRITERIEN_0.5.md` | B (alle bestanden, `tests/results/v05/musterende/ergebnis.json`) |
 | W7 | 8-GB-Rechner | Windows-Rechner mit 8 GB RAM: Start, Import 100.000 Hände, Profilabruf, Neustart | flüssig, keine Speicherwarnung | N (nicht durchgeführt; Linux mit Heap-Grenze: Spitzen-RSS 1,45 GB bei 1 Mio.) |
+| H1 | PokerTH-Handprotokoll importieren (Desktop) | PokerTH: Einstellungen → Log einschalten, Partie spielen; PAI: Datenverwaltung → Import → „PokerTH-Handprotokoll (*.pdb)“ | Hände regelgeprüft übernommen, Herkunft `pokerth-log`, Gründe für Ablehnungen | B (V5-PT1–4, Rauchtest T22); N unter Windows |
+| X1 | Textprotokoll in der Offline-Auswertung | Profil mit eingerahmtem Log-Fenster und Grammatik „PokerTH 1.1“ laden, Aufzeichnung auswerten | „Textprotokoll: … Hände“, übernehmbare Hände, keine Netzanfrage | B (Linux-Build, `tests/desktop/textlog.mjs` 6/6); N unter Windows |
 | R1 | Rückweg | ältere ZIP starten bzw. `git checkout 37ef67a` | Stand 0.4.0 | B |
