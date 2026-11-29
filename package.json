@@ -1,6 +1,6 @@
 {
   "name": "poker-adaptive-intelligence",
-  "version": "0.5.0-dev",
+  "version": "0.5.1-dev",
   "description": "Adaptive Poker Intelligence: unabhängige Mathe-Engine, permanentes Gegnergedächtnis und statistische Mustererkennung für Trainings- und Forschungsumgebungen",
   "type": "module",
   "private": true,
