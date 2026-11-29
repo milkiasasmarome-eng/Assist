@@ -1,6 +1,6 @@
 # Final Acceptance Test 0.5.0 (Vorbereitung, Einzel-Tisch)
 
-Stand 28.11.2026, Paket 0.5.0-dev (Build-Commit siehe `BUILD.json`). Status: **B** bestanden (hier ausgeführt), **N** nur auf Windows
+Stand 29.11.2026, Paket 0.5.1-dev (Build-Commit siehe `BUILD.json`). Status: **B** bestanden (hier ausgeführt), **N** nur auf Windows
 bzw. mit Nutzerhandlung durchführbar, **O** offen (Funktion fehlt oder Nachweis fehlt).
 
 | Nr. | Bereich | Handlung | Erwartet | Status |
@@ -16,7 +16,7 @@ bzw. mit Nutzerhandlung durchführbar, **O** offen (Funktion fehlt oder Nachweis
 | A3 | Aufnahme und Coach | während A2 im Coach ein Trainer-Ereignis senden | „nicht verarbeitet (Bildschirmaufzeichnung)“ | B (E2E-Gegenprobe) |
 | A4 | Offline-Auswertung | Aufzeichnung + Profil laden, Auswerten | Hände mit Status, unsichere Angaben leer | B (Rauchtest T13 synthetisch, 6/6) |
 | A5 | Manipulation | veränderte Aufzeichnung / manipuliertes Profil laden | Ablehnung mit Grund | B (T14, V5-CV) |
-| A6 | Zweiter unabhängiger Trainer | PokerTH-Aufzeichnung mit Profil `tests/fixtures/pokerth/profil-pokerth-1.1.2.json` (inkl. Textprotokoll) auswerten | Kriterien VISION_KRITERIEN_POKERTH_R7.md | siehe R7 (Ergebnis dort); R5/R6 mit altem Verfahren nicht bestanden |
+| A6 | Zweiter unabhängiger Trainer | PokerTH-Aufzeichnung mit Profil `tests/fixtures/pokerth/profil-pokerth-1.1.2.json` (inkl. Textprotokoll) auswerten | Kriterien VISION_KRITERIEN_POKERTH_R7.md | teilweise B: R7 Karten/Stacks 1,000, 28/40 Hände übernommen, 0 Abweichungen; Textprotokoll-Präzision 0,970 verfehlt (VISION_KRITERIEN_POKERTH_R7.md) |
 | A7 | Eigener PokerTrainer ohne Installation | Offline-Auswertung ohne PokerTrainer | funktioniert | B (keine Abhängigkeit; T13) |
 | S1 | Strategie H0a | `node --test tests/unit/v05-sampling.test.js`; `python3 tests/reference/sir_check.py` | Entscheidung statt Abbruch; Verteilung = exakte Enumeration | B |
 | S2 | Regressionen | `npm run check`, `npm run test:reference` | 0 Fehler | B |
@@ -29,5 +29,5 @@ bzw. mit Nutzerhandlung durchführbar, **O** offen (Funktion fehlt oder Nachweis
 | P1 | Musterende | `node tools/change-05.mjs --zusammenfassen` (nach `--fall` und `--hand …`) | alle Kriterien `MUSTERENDE_KRITERIEN_0.5.md` | B (alle bestanden, `tests/results/v05/musterende/ergebnis.json`) |
 | W7 | 8-GB-Rechner | Windows-Rechner mit 8 GB RAM: Start, Import 100.000 Hände, Profilabruf, Neustart | flüssig, keine Speicherwarnung | N (nicht durchgeführt; Linux mit Heap-Grenze: Spitzen-RSS 1,45 GB bei 1 Mio.) |
 | H1 | PokerTH-Handprotokoll importieren (Desktop) | PokerTH: Einstellungen → Log einschalten, Partie spielen; PAI: Datenverwaltung → Import → „PokerTH-Handprotokoll (*.pdb)“ | Hände regelgeprüft übernommen, Herkunft `pokerth-log`, Gründe für Ablehnungen | B (V5-PT1–4, Rauchtest T22); N unter Windows |
-| X1 | Textprotokoll in der Offline-Auswertung | Profil mit eingerahmtem Log-Fenster und Grammatik „PokerTH 1.1“ laden, Aufzeichnung auswerten | „Textprotokoll: … Hände“, übernehmbare Hände, keine Netzanfrage | B (Linux-Build, `tests/desktop/textlog.mjs` 6/6); N unter Windows |
+| X1 | Textprotokoll in der Offline-Auswertung | Profil mit eingerahmtem Log-Fenster und Grammatik „PokerTH 1.1“ laden, Aufzeichnung auswerten | „Textprotokoll: … Hände“, übernehmbare Hände, keine Netzanfrage | B (Linux-Build 0.5.1-dev, `tests/desktop/textlog.mjs` 6/6, R7-Ausschnitt 11/11 richtig); N unter Windows |
 | R1 | Rückweg | ältere ZIP starten bzw. `git checkout 37ef67a` | Stand 0.4.0 | B |

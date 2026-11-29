@@ -90,3 +90,14 @@ Nur Zeilen mit neuen Belegen; alle übrigen wie oben.
 
 Zwischenziel ≥ 9,0: **nicht erreicht**. Offen: Mehrwert gegenüber 0.2.0 (test6 läuft, 58/120 Blöcke), Windows-Test, Handrekonstruktion
 und Gedächtnis-Übernahme am unabhängigen Trainer.
+
+## 0.5.1-dev (29.11.2026, Matrix unverändert)
+
+| Kategorie | Gewicht | vorher | jetzt | Begründung (Belege) |
+|---|---|---|---|---|
+| Strategie | 20 % | 7,5 | 7,5 | test6 nach Plan: Kandidat +12,6 BB/100 über Tische, aber nicht über Besetzungen gesichert ⇒ nicht übernommen; Mehrwert gegenüber 0.2.0 weiter nicht gezeigt. Kennung pai-g-0.5.1 mit kontrolliertem Vergleich (V1/V2 je Hand identisch). |
+| Visuelle Analyse | 10 % | 8,5 | 9,0 | Unabhängiger Trainer R7 (vorab festgelegt): Karten und Stacks 1,000, 70 % der Hände vollständig übernommen, 0 Abweichungen, Profile gleich der Referenz; Textprotokoll-OCR offline im Paket. Dagegen: Präzision 0,970 < 0,98, Anwendungslauf 2/14 (korrigiert, nicht neu bewertet). |
+| Gegnergedächtnis | 10 % | 9,0 | 9,0 | Import regulärer PokerTH-Protokolle (175/181 Hände, Folgehand-Abgleich ohne Abweichung), Herkunft je Hand. |
+| **Gewichtet** | 100 % | ≈ 8,6 | **≈ 8,7** | 0,15·9,5 + 0,20·7,5 + 0,10·9 + 0,10·9 + 0,10·8,5 + 0,10·9 + 0,10·8,5 + 0,05·9 + 0,05·8,5 + 0,05·9,5 = 8,68 |
+
+Zwischenziel ≥ 9,0: **nicht erreicht** (Strategie 7,5 begrenzt). Windows-Ausführung weiterhin ungeprüft.
