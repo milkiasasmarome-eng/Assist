@@ -118,6 +118,22 @@ const code = (c) => (typeof c === 'string' && c.length === 2 && R.includes(c[0])
  * @returns {{ok:true, hand}|{ok:false, reasons:string[]}}
  */
 export function handFromTextlog(seg, img, { trainer, recording, carry = null, seatMap = null }) {
+  const out = handFromTextlogInner(seg, img, { trainer, recording, carry, seatMap });
+  // Fortschreibung auch für abgelehnte Hände: Endstack je Name = Start (Bild oder Vorhand) − Einsätze + Auszahlung, sofern das
+  // Protokoll der Hand vollständig ist (keine Lücke, keine unlesbare Aktionszeile) und alle Startwerte bekannt sind
+  if (!out.end && !seg.gap && !seg.unparsed && carry && seg.rows.some((r) => /^wins/.test(r.action))) {
+    const names = [...new Set(seg.rows.filter((r) => r.street === 0 && !['shows', 'wins', 'wins (side pot)', 'sits out'].includes(r.action)).map((r) => r.name))];
+    if (names.length && names.every((n) => carry.has(n))) {
+      const end = new Map();
+      for (const n of names) end.set(n, carry.get(n) - seg.rows.filter((x) => x.name === n && /^(posts|calls|bets|is all in)/.test(x.action)).reduce((q, x) => q + (x.amount || 0), 0) + seg.rows.filter((x) => x.name === n && /^wins/.test(x.action)).reduce((q, x) => q + (x.amount || 0), 0));
+      for (const [n, v] of carry) if (!end.has(n)) end.set(n, v); // nicht beteiligte Spieler unverändert
+      out.end = end;
+    }
+  }
+  return out;
+}
+
+function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seatMap = null }) {
   const reasons = [];
   if (seg.gap) reasons.push('Lücke im Textprotokoll');
   if (seg.unparsed) reasons.push(`${seg.unparsed} Protokollzeile(n) nicht lesbar`);

@@ -1,0 +1,55 @@
+{
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR5",
+ "lines": 871,
+ "gaps": 0,
+ "handsInLog": 38,
+ "evaluatedHands": 38,
+ "accepted": 28,
+ "correct": 28,
+ "wrong": 0,
+ "acceptRate": 0.7368421052631579,
+ "ingest": {
+  "added": 28,
+  "reingestAdded": 0,
+  "duplicates": 28
+ },
+ "perHand": [
+  "1: Button-Platz nicht beteiligt (totes Button oder Marke falsch)",
+  "7: Regelprüfung: Board zu kurz für erreichte Straße 3",
+  "10: Regelprüfung: Board zu kurz für erreichte Straße 3",
+  "16: Dealer-Marke nicht sicher erkannt",
+  "20: Platz 6 nicht am Zug (Aktion 13)",
+  "21: Dealer-Marke nicht sicher erkannt",
+  "29: Regelprüfung: ungültiges Board",
+  "36: Regelprüfung: Board zu kurz für erreichte Straße 1",
+  "37: Platz 3 nicht am Zug (Aktion 8)",
+  "38: Handende (Auszahlung) fehlt"
+ ],
+ "topReasons": [
+  [
+   "Regelprüfung: Board zu kurz für erreichte Straße #",
+   3
+  ],
+  [
+   "Dealer-Marke nicht sicher erkannt",
+   2
+  ],
+  [
+   "Platz # nicht am Zug (Aktion #)",
+   2
+  ],
+  [
+   "Button-Platz nicht beteiligt (totes Button oder Marke falsch)",
+   1
+  ],
+  [
+   "Regelprüfung: ungültiges Board",
+   1
+  ],
+  [
+   "Handende (Auszahlung) fehlt",
+   1
+  ]
+ ],
+ "wrongEx": []
+}

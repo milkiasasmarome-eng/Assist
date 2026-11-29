@@ -102,8 +102,13 @@ for (const hid of handIds) {
     }
   }
 }
+// CAL_P4=1 (nur Profilbau aus Entwicklungsaufnahmen): zusätzlich alle abgelesenen P4-Stacks als Ziffernbeispiele (u. a. fünfstellig)
+if (process.env.CAL_P4) for (const lb of LABELS.p4.filter((x) => x.value != null)) { const f = frames.find((x) => x.file === lb.file); if (!f) continue; try { learnNumber(img(f), L.regions.seats[lb.seat - 1].stack, Number(lb.value).toLocaleString('en-US'), L); } catch (e) { calErrors.push([lb.file, lb.seat, e.message]); } }
 const status = layoutStatus(L);
-const calibratedThrough = handIds[calHands - 1];
+// PROFILE=<datei>: vorhandenes Profil (z. B. aus anderen Aufnahmen kalibriert) verwenden; dann wird keine Hand dieser Aufnahme zur
+// Kalibrierung verbraucht (Ablauf für R7: Profil auf Entwicklungsaufnahmen, Auswertung der ganzen neuen Aufnahme)
+const EXT = process.env.PROFILE ? JSON.parse(readFileSync(process.env.PROFILE, 'utf8')) : null;
+const calibratedThrough = EXT ? 0 : handIds[calHands - 1];
 if (INFO_ONLY) {
   // Für die Auswahl der Ablesebilder: Kalibrierungsbilder (Mitte jeder Kalibrierungshand) und P4-Stichprobe (Startwert p4-R2)
   const { Rng } = await import('../../src/core/rng.js');
@@ -114,7 +119,7 @@ if (INFO_ONLY) {
   process.exit(0);
 }
 delete L.learnedNames;
-const Lc = validateLayout(JSON.parse(JSON.stringify({ ...exportLayout(L), actionWords: L.actionWords, tokenColors: L.tokenColors, heroSeat: 0 })));
+const Lc = EXT ? validateLayout(EXT) : validateLayout(JSON.parse(JSON.stringify({ ...exportLayout(L), actionWords: L.actionWords, tokenColors: L.tokenColors, heroSeat: 0 })));
 
 if (process.argv.includes('--selftest')) {
   // Diagnose nur auf Kalibrierungsbildern (Trainingsdaten): erkennt das Profil seine eigenen Lernhände?

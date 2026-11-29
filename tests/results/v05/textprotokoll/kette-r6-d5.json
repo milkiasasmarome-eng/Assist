@@ -1,0 +1,36 @@
+{
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR6",
+ "lines": 787,
+ "gaps": 1,
+ "handsInLog": 39,
+ "evaluatedHands": 13,
+ "accepted": 10,
+ "correct": 10,
+ "wrong": 0,
+ "acceptRate": 0.7692307692307693,
+ "ingest": {
+  "added": 10,
+  "reingestAdded": 0,
+  "duplicates": 10
+ },
+ "perHand": [
+  "27: Platz 4 nicht am Zug (Aktion 8)",
+  "33: Regelprüfung: ungültiges Board",
+  "39: Handende (Auszahlung) fehlt"
+ ],
+ "topReasons": [
+  [
+   "Platz # nicht am Zug (Aktion #)",
+   1
+  ],
+  [
+   "Regelprüfung: ungültiges Board",
+   1
+  ],
+  [
+   "Handende (Auszahlung) fehlt",
+   1
+  ]
+ ],
+ "wrongEx": []
+}
