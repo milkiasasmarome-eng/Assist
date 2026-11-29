@@ -167,7 +167,7 @@ if (process.argv.includes('--card-debug')) { // unsichere Boardkarten: Kandidat,
   process.exit(0);
 }
 if (process.argv.includes('--dump-frames')) {
-  const out = []; for (const f of frames) { const r = results.find((x) => x.t === f.t)?.res || recognizeFrame(img(f), Lc); out.push({ file: f.file, t: f.t, layout: r.layout, button: r.button ?? null, stacks: r.stacks.map((x) => (x && x.state === 'erkannt' ? x.value : x && x.state === 'leer' ? null : -1)), board: r.board.map((b) => (b.state === 'erkannt' ? b.card : b.state === 'leer' ? null : '?')) }); }
+  const out = []; for (const f of frames) { const r = results.find((x) => x.t === f.t)?.res || recognizeFrame(img(f), Lc); out.push({ file: f.file, t: f.t, res: { layout: r.layout, button: r.button ?? null, stacks: r.stacks.map((x) => (x ? { state: x.state, value: x.value ?? null } : null)), board: r.board.map((b) => ({ state: b.state, card: b.card ?? null })) } }); }
   writeFileSync(process.argv[process.argv.indexOf('--dump-frames') + 1], JSON.stringify({ calibratedThrough, frames: out })); process.exit(0);
 }
 if (process.argv.includes('--debug-hand')) { const hd = Number(process.argv[process.argv.indexOf('--debug-hand') + 1]); for (const f of evalFrames.filter((x) => x.hand === hd)) { const r = results.find((x) => x.t === f.t).res; console.log(f.file, f.boundary ? 'G' : ' ', r.layout, 'board', r.board.map((b) => (b.state === 'erkannt' ? b.card : b.state[0])).join(','), 'pot', r.pot?.value ?? r.pot?.state, 'st', r.stacks.map((x) => (x?.state === 'erkannt' ? x.value : '-')).join(','), 'nm', r.names.map((x) => (x?.state === 'erkannt' ? 'N' : x?.state?.[0] ?? '-')).join(''), 'act', (r.actions || []).map((x) => (x?.state === 'erkannt' ? x.type : x?.state?.[0] ?? '-')).join(',')); } process.exit(0); }

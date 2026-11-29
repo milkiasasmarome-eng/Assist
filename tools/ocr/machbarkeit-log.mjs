@@ -7,33 +7,13 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { decodePng } from '../../tests/vision/png.js';
+import { prepLog, toBmp, OCR_PARAMS, readLogLines } from '../../src/vision/ocr-log.js';
 
 const dir = process.argv[2], step = Number(process.argv[3] || 1), maxN = Number(process.argv[4] || Infinity);
 const require = createRequire(join(process.env.TESS_DIR, 'x.js'));
 const Tesseract = require('tesseract.js'), eng = require('@tesseract.js-data/eng');
-const RECT = { x: 768, y: 434, w: 236, h: 134 }, SCALE = 3;
-
-// Vorverarbeitung: Helligkeit, invertiert (dunkle Schrift auf hell), 3-fach vergrößert (bilinear), als PNG-freies RGBA für tesseract
-function prep(img) {
-  const W = RECT.w * SCALE, H = RECT.h * SCALE, d = new Uint8ClampedArray(W * H * 4);
-  // hellster Kanal: weiße und orange Schrift gleich hell, grüner Grund dunkel (max(R,G,B) ≈ 80)
-  const lum = (x, y) => { const k = ((RECT.y + y) * img.width + RECT.x + x) * 4; return Math.max(img.data[k], img.data[k + 1], img.data[k + 2]); };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const fx = x / SCALE, fy = y / SCALE, x0 = Math.min(RECT.w - 2, Math.floor(fx)), y0 = Math.min(RECT.h - 2, Math.floor(fy)), ax = fx - x0, ay = fy - y0;
-    const v = (1 - ay) * ((1 - ax) * lum(x0, y0) + ax * lum(x0 + 1, y0)) + ay * ((1 - ax) * lum(x0, y0 + 1) + ax * lum(x0 + 1, y0 + 1));
-    const g = 255 - Math.max(0, Math.min(255, (v - 100) * 2.2)); const k = (y * W + x) * 4;
-    d[k] = d[k + 1] = d[k + 2] = g; d[k + 3] = 255;
-  }
-  return { width: W, height: H, data: d };
-}
-// Minimaler BMP-Schreiber (tesseract.js liest BMP), vermeidet zusätzliche Abhängigkeiten
-function bmp(im) {
-  const rowLen = im.width * 3, pad = (4 - (rowLen % 4)) % 4, size = 54 + (rowLen + pad) * im.height, b = Buffer.alloc(size);
-  b.write('BM'); b.writeUInt32LE(size, 2); b.writeUInt32LE(54, 10); b.writeUInt32LE(40, 14); b.writeInt32LE(im.width, 18); b.writeInt32LE(-im.height, 22);
-  b.writeUInt16LE(1, 26); b.writeUInt16LE(24, 28); b.writeUInt32LE((rowLen + pad) * im.height, 34);
-  let o = 54; for (let y = 0; y < im.height; y++) { for (let x = 0; x < im.width; x++) { const k = (y * im.width + x) * 4; b[o++] = im.data[k + 2]; b[o++] = im.data[k + 1]; b[o++] = im.data[k]; } o += pad; }
-  return b;
-}
+// Protokollbereich PokerTH 1.1.2 (relativ, wie im Layoutprofil, tools/pokerth/profile.mjs)
+const RECT = { x: 768 / 1024, y: 434 / 600, w: 236 / 1024, h: 134 / 600 };
 
 // Grammatik der Protokollzeilen (PokerTH 1.1.2); Namen: beliebiger Text vor dem Verb
 const RX = [
@@ -55,11 +35,10 @@ let perFrame = [], t0 = Date.now();
 if (CACHE && existsSync(CACHE)) perFrame = JSON.parse(readFileSync(CACHE, 'utf8')).filter((x) => files.includes(x.f));
 else {
   const worker = await Tesseract.createWorker('eng', 1, { langPath: eng.langPath, gzip: true, cacheMethod: 'none' });
-  await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+  await worker.setParameters(OCR_PARAMS);
   for (const f of files) {
     const img = decodePng(readFileSync(join(dir, 'frames', f)));
-    const { data } = await worker.recognize(bmp(prep(img)));
-    perFrame.push({ f, lines: data.text.split('\n').map((l) => l.trim()).filter(Boolean) });
+    perFrame.push({ f, lines: await readLogLines(worker, Buffer.from(toBmp(prepLog(img, RECT)))) });
   }
   await worker.terminate();
   if (CACHE) writeFileSync(CACHE, JSON.stringify(perFrame));
