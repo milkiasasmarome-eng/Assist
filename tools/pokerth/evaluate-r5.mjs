@@ -68,7 +68,7 @@ const byHand = new Map(); for (const f of frames) { if (!byHand.has(f.hand)) byH
 const handIds = [...byHand.keys()].sort((a, b) => a - b);
 const cnt = (k, x) => (L.templates[k][x] || []).length;
 const cardsDone = () => !layoutStatus(L).missing.some((x) => /^(Rang|Farbe|Karten)/.test(x));
-for (const hid of handIds) {
+for (const hid of process.env.PROFILE ? [] : handIds) { // mit vorgegebenem Profil (PROFILE) keine Kalibrierung in dieser Aufnahme
   // CAL_MIN (0.5.1, nach R6): Kalibrierung bis jeder Rang und jede Farbe mindestens CAL_MIN Beispiele hat (Standard 1 = wie R5/R6)
   const calMin = Number(process.env.CAL_MIN || 1);
   // verschiedene Karten (Hand, Platz) je Rang zählen, nicht Bilder derselben Karte
