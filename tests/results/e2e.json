@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28T19:33:24.155Z",
+ "date": "2026-11-29T03:45:55.926Z",
  "passed": 61,
  "total": 61,
  "checks": [
@@ -11,12 +11,12 @@
   {
    "name": "Beispielsituation berechnet",
    "ok": true,
-   "info": "{\"status\":\"angezeigt\",\"ms\":214.09999999962747,\"best\":\"Raise auf 2,5 BB\"}"
+   "info": "{\"status\":\"angezeigt\",\"ms\":118.60000000149012,\"best\":\"Fold\"}"
   },
   {
    "name": "Latenz ≤ 2 s",
    "ok": true,
-   "info": "214 ms"
+   "info": "119 ms"
   },
   {
    "name": "ML-Fold-Schätzung standardmäßig aktiv und geladen (konfiguriertes Modell, aus gespeicherten Händen aufgebaut)",
@@ -36,7 +36,7 @@
   {
    "name": "Schnittstellen-Latenz p95 ≤ 2 s",
    "ok": true,
-   "info": "Median 61 ms, max 101 ms"
+   "info": "Median 30 ms, max 90 ms"
   },
   {
    "name": "Nach der Aktion keine „Empfehlung“ mehr für die alte Situation",
@@ -136,12 +136,12 @@
   {
    "name": "Ansicht system (Kompakt)",
    "ok": true,
-   "info": "Systemübersicht Versionen  PAI 0.5.0-dev (Entwicklungsfassun"
+   "info": "Systemübersicht Versionen  PAI 0.5.1-dev (Entwicklungsfassun"
   },
   {
    "name": "Ansicht system (Experte)",
    "ok": true,
-   "info": "Systemübersicht Versionen  PAI 0.5.0-dev (Entwicklungsfassun"
+   "info": "Systemübersicht Versionen  PAI 0.5.1-dev (Entwicklungsfassun"
   },
   {
    "name": "Gedächtnis: Relevanz, Verlauf und Beleglage sichtbar",
@@ -156,7 +156,7 @@
   {
    "name": "Import Trainer-Sicherung",
    "ok": true,
-   "info": "19:32:15 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
+   "info": "03:44:49 Import pokertrainer-sicherung.json: 15 neu, 0 Dubletten, 0 Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), 0 abgelehnt"
   },
   {
    "name": "Import Handhistorie ohne Bestätigung abgelehnt",
@@ -166,7 +166,7 @@
   {
    "name": "Import Handhistorie pseudonymisiert",
    "ok": true,
-   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 429aced90c92"
+   "info": "Import (pseudonymisiert): 120 Zeilen, 120 gültig, 0 abgelehnt, 120 neu, 0 Dubletten, 0 Konflikte · Prüfsumme fbe327b9cd60"
   },
   {
    "name": "Integritätsprüfung",
@@ -176,7 +176,7 @@
   {
    "name": "Stichprobenprüfung",
    "ok": true,
-   "info": "Stichprobe in Ordnung: 3 von 17 Profilen (Versatz 3) aus 180 Händen neu berechnet und gleich."
+   "info": "Stichprobe in Ordnung: 4 von 17 Profilen (Versatz 1) aus 285 Händen neu berechnet und gleich."
   },
   {
    "name": "Nachanalyse",
@@ -211,7 +211,7 @@
   {
    "name": "Coach-Karte: Unsicherheit in Alltagssprache (Intervall in Worten, Stichprobengröße, Datenbasis)",
    "ok": true,
-   "info": "Equity: wahrscheinlich zwischen 42 % und 47 % (Simulation mit 1500 Stichproben gegen 1 Gegner, 95 %)."
+   "info": "Equity: wahrscheinlich zwischen 26 % und 29 % (Simulation mit 1500 Stichproben gegen 2 Gegner, 95 %)."
   },
   {
    "name": "Modelle: Standard und Rückfall nebeneinander, aktives ML-Modell mit Zustand, Version und Quelle",
