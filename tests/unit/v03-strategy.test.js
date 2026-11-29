@@ -12,7 +12,7 @@ import { makeCalibrator } from '../../src/strategy/calibration.js';
 
 test('V3-G0 Engine-Version 0.3.0, Kennzeichnung bleibt "model" (keine GTO-Behauptung)', () => {
   const r = run({ hero: 3, cards: 'AhKd', actions: [] });
-  assert.equal(ENGINE_VERSION, 'pai-g-0.5.0'); // 0.5.0: H0a-Korrektur (L-73), sonst unverändert
+  assert.equal(ENGINE_VERSION, 'pai-g-0.5.1'); // 0.5.0: H0a-Korrektur (L-73); 0.5.1: Musterende e-CUSUM (targetedEnd)
   assert.equal(r.method, 'model');
   assert.match(r.note, /keine gelöste GTO-Strategie/);
 });

@@ -16,11 +16,12 @@ export function parseVariant(name) {
   if (!name.startsWith('x:')) return null;
   let body = name.slice(2);
   if (PRESETS[body]) body = PRESETS[body];
-  const o = { f: '030', rr: '1', rule: 'v2', mode: 'robust', tgt: '1', ml: 'none', cal: '0' };
+  // end: Musterende der gezielten Muster; ohne Angabe 'kum' (= Verhalten aller Varianten bis pai-g-0.5.0, reproduzierbar)
+  const o = { f: '030', rr: '1', rule: 'v2', mode: 'robust', tgt: '1', ml: 'none', cal: '0', end: 'kum' };
   for (const kv of body.split(',').filter(Boolean)) {
     const [k, v] = kv.split('=');
     if (PRESETS[k] && v === undefined) { Object.assign(o, parseVariant(`x:${PRESETS[k]}`).raw); continue; }
-    if (!['f', 'ties', 'roles', 'rel', 'rr', 'rule', 'mode', 'tgt', 'ml', 'cal'].includes(k)) throw new Error(`Unbekannter Schlüssel ${k} in ${name}`);
+    if (!['f', 'ties', 'roles', 'rel', 'rr', 'rule', 'mode', 'tgt', 'ml', 'cal', 'end'].includes(k)) throw new Error(`Unbekannter Schlüssel ${k} in ${name}`);
     o[k] = v;
   }
   return { raw: o };
@@ -52,8 +53,8 @@ export async function buildVariant(name, { seed, samples, calibrator }) {
     else if (o.cal === 'cand') foldCalibration = cal.makeCalibrator((await import('../src/strategy/data/fold-calibration-0.3.1-kandidat.js')).default);
     else foldCalibration = cal.makeCalibrator((await import(new URL(`../src/strategy/data/${o.cal}.js`, import.meta.url))).default);
   }
-  const agent = new PaiAgent({ mode: o.mode, robustRule: o.rule, selfId: 'hero', samples, seed, log: true, ml, reraise: o.rr === '1', foldCalibration, features, targeted: o.tgt === '1' });
-  const info = { engine: E.ENGINE_VERSION, spec: o, features, mode: o.mode, robustRule: o.rule, ml: ml ? ml.version : null, mlChecksum: ml ? ml.checksum : null, reraise: o.rr === '1', targeted: o.tgt === '1', calibration: foldCalibration ? foldCalibration.version : null };
+  const agent = new PaiAgent({ mode: o.mode, robustRule: o.rule, selfId: 'hero', samples, seed, log: true, ml, reraise: o.rr === '1', foldCalibration, features, targeted: o.tgt === '1', targetedEnd: o.end === 'ecusum' ? 'ecusum' : 'kumulativ' });
+  const info = { engine: E.ENGINE_VERSION, spec: o, features, mode: o.mode, robustRule: o.rule, ml: ml ? ml.version : null, mlChecksum: ml ? ml.checksum : null, reraise: o.rr === '1', targeted: o.tgt === '1', targetedEnd: o.end === 'ecusum' ? 'ecusum' : 'kumulativ', calibration: foldCalibration ? foldCalibration.version : null };
   return { agent, info };
 }
 
@@ -65,6 +66,9 @@ export async function buildVariant(name, { seed, samples, calibrator }) {
 export async function configVariant(name, { seed, samples }) {
   const C = await import('../src/strategy/config.js');
   // 0.5.0: pai-050 = Kandidat aus der Konfiguration (CANDIDATE_050), gleiche Auswahlfunktion wie im Produkt (L-59)
+  // 0.5.1: pai-040-k = Standard mit Musterende wie bis pai-g-0.5.0 (kumulativ) – nur für kontrollierte Vergleiche
+  const legacyEnd = name === 'pai-040-k';
+  if (legacyEnd) name = 'pai-040';
   const base = name === 'pai-040' || name === 'pai-040-adaptive' ? C.STANDARD : name === 'pai-040-noml' || name === 'pai-040-base' ? C.FALLBACK : name === 'pai-050' ? C.CANDIDATE_050 : null;
   if (!base) throw new Error(`Unbekannte Variante ${name}`);
   const mode = name === 'pai-040-base' ? 'base' : name === 'pai-040-adaptive' ? 'adaptive' : base.mode;
@@ -72,13 +76,13 @@ export async function configVariant(name, { seed, samples }) {
     `ties=${base.features.ties}`, `roles=${base.features.preRoles ? 1 : 0}`, `rel=${base.features.relevance ? 1 : 0}`, `rr=${base.reraise ? 1 : 0}`,
     `rule=${base.robustRule}`, `mode=${mode}`, `tgt=${base.targeted ? 1 : 0}`,
     `ml=${base.ml ? (base.mlModel === 'gbm-v6' ? 'gbm' : base.mlModel === 'ensemble-v8' ? 'ens8' : base.mlModel) : 'none'}`,
-    `cal=${base.foldCalibration ? base.calibrationFile || 'act' : '0'}`].join(',');
+    `cal=${base.foldCalibration ? base.calibrationFile || 'act' : '0'}`, `end=${!legacyEnd && base.targetedEnd === 'ecusum' ? 'ecusum' : 'kum'}`].join(',');
   // Kalibrator über dieselbe Funktion wie im Coach (src/strategy/calibrators.js), nicht über die Textbeschreibung (Prüfbefund B1)
   const { calibratorFor } = await import('../src/strategy/calibrators.js');
   const b = await buildVariant(`x:${spec}`, { seed, samples, calibrator: calibratorFor(base) });
   // gleiches Modell wie im Coach: Version und Prüfsumme der Konfiguration (src/strategy/config.js mlMatches)
   if (base.ml && base.mlChecksum && b.info.mlChecksum !== base.mlChecksum) throw new Error(`ML-Prüfsumme ${b.info.mlChecksum} statt ${base.mlChecksum}`);
   if (base.ml && base.mlRegistry !== (b.info.ml === 'ensemble-v8' ? 'ref-0.2.0' : null)) throw new Error(`ML-Register der Konfiguration (${base.mlRegistry}) passt nicht zum geladenen Modell`);
-  b.info = { ...b.info, config: base.id, variant: name, spec };
+  b.info = { ...b.info, config: base.id, variant: legacyEnd ? 'pai-040-k' : name, spec };
   return b;
 }

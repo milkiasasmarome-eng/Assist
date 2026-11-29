@@ -47,7 +47,10 @@ import { Range } from '../math/ranges.js';
 
 // Engine-Kennung: ändert sich bei jeder Verhaltensänderung der Entscheidungen (docs/VERSIONEN.md).
 // pai-g-0.3.0: Stand 0.3.0/0.4.0 (eingefroren für test5). pai-g-0.5.0: H0a – SIR-Rückfall statt Abbruch (L-73); sonst bitgleich.
-export const ENGINE_VERSION = 'pai-g-0.5.0';
+// pai-g-0.5.1: Entscheidungsverhalten durch das Musterende-Verfahren der gezielten Muster verändert (e-CUSUM, Konfigurationsfeld
+// targetedEnd, docs/MUSTERENDE_KRITERIEN_0.5.md); der Code dieser Datei ist gegenüber pai-g-0.5.0 unverändert. Der Abschlusstest test6
+// prüft pai-g-0.5.0 (eingefroren 36436c5, Musterende kumulativ) – siehe docs/VERSIONEN.md.
+export const ENGINE_VERSION = 'pai-g-0.5.1';
 /**
  * Modellmerkmale (0.4.0, Ursachenanalyse und Wiederaufbau): ties – Gleichstände an Quantilschwellen ('exact' 0.3.0 | 'v021'),
  * preRoles – Preflop-Fold-Anteile je Rolle gegen 3-/4-Bets (B-4), relevance – Relevanz-Sicht des Profils nach Pausen (S7)

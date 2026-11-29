@@ -59,3 +59,16 @@ test('V5-C3 Beginn-Option: Hypothese ohne Verdünnung durch frühere unpassende 
   assert.equal(C.lnMax < 0, true); // nach passenden Fällen kein Signalvorrat
   cusumStep(C, 0); assert.ok(Math.abs(C.lnMax - Math.log((1 - 0.009) / 0.7)) < 1e-12); // Rücksetzung auf 0, dann ein Schritt
 });
+
+test('V5-C4 Kennung: Musterende ist Teil der Konfiguration (targetedEnd) und erreicht den Agenten; Engine pai-g-0.5.1', async () => {
+  const { STANDARD, FALLBACK, CANDIDATE_050 } = await import('../../src/strategy/config.js');
+  const { PaiAgent } = await import('../../src/strategy/agent.js');
+  const { ENGINE_VERSION } = await import('../../src/strategy/engine.js');
+  assert.equal(ENGINE_VERSION, 'pai-g-0.5.1');
+  for (const C of [STANDARD, FALLBACK, CANDIDATE_050]) { assert.equal(C.targetedEnd, 'ecusum'); assert.equal(C.engine, ENGINE_VERSION); }
+  const a = new PaiAgent({ targetedEnd: STANDARD.targetedEnd }), b = new PaiAgent({ targetedEnd: 'kumulativ' }), d = new PaiAgent({});
+  assert.equal(a.targetedCfg.endDetector, 'ecusum'); assert.equal(b.targetedCfg.endDetector, 'kumulativ'); assert.equal(d.targetedCfg.endDetector, 'ecusum');
+  assert.throws(() => new PaiAgent({ targetedEnd: 'xyz' }), /targetedEnd/);
+  const { parseVariant } = await import('../../tools/variant-spec.js');
+  assert.equal(parseVariant('x:f=021,tgt=1').raw.end, 'kum', 'alte Variantenbeschreibungen bleiben reproduzierbar (kumulativ)');
+});

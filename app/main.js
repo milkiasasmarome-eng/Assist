@@ -611,7 +611,7 @@ async function statTrendCompute(key) {
 }
 
 // ---------------------------------------------------------------- Modelle: Strategie, ML-Modell, Register
-const CFG_LABELS = { id: 'Kennung', label: 'Bezeichnung', validated: 'Validierungsnachweis', mode: 'Entscheidungsmodus', robustRule: 'Robustheitsregel', ml: 'ML-Fold-Schätzung', mlModel: 'ML-Modell (validiert mit)', reraise: 'Re-Raise-Modell', foldCalibration: 'Fold-Kalibrierung', targeted: 'gezielte Muster', features: 'Engine-Merkmale' };
+const CFG_LABELS = { id: 'Kennung', label: 'Bezeichnung', validated: 'Validierungsnachweis', mode: 'Entscheidungsmodus', robustRule: 'Robustheitsregel', ml: 'ML-Fold-Schätzung', mlModel: 'ML-Modell (validiert mit)', reraise: 'Re-Raise-Modell', foldCalibration: 'Fold-Kalibrierung', targeted: 'gezielte Muster', targetedEnd: 'Musterende (gezielte Muster)', engine: 'Engine', features: 'Engine-Merkmale' };
 const REG_STATUS = { active: 'aktiv', archived: 'archiviert', candidate: 'Kandidat' };
 const cfgValue = (v) => (v == null ? '–' : typeof v === 'boolean' ? onoff(v) : typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k} = ${typeof x === 'boolean' ? onoff(x) : x}`).join(', ') : String(v));
 

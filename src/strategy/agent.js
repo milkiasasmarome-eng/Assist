@@ -7,7 +7,7 @@ import { fromSimView } from './view.js';
 import { extractHand } from '../memory/extract.js';
 import { newProfile, applyObservation } from '../memory/profile.js';
 import { publicView } from '../data/hand.js';
-import { TargetedTracker } from '../patterns/targeted.js';
+import { TargetedTracker, TARGETED_CFG, LEGACY_CFG } from '../patterns/targeted.js';
 
 export class PaiAgent {
   /**
@@ -27,6 +27,10 @@ export class PaiAgent {
     this.profiles = new Map();
     // Gezielte Muster (0.3.0): nur belastbare Schlussfolgerungen gehen an die Engine (abschaltbar mit targeted: false)
     this.targetedOn = o.targeted !== false;
+    // 0.5.1: Musterende-Verfahren ausdrücklich je Konfiguration ('ecusum' Standard, 'kumulativ' = Verhalten bis pai-g-0.5.0)
+    if (o.targetedEnd != null && !['ecusum', 'kumulativ'].includes(o.targetedEnd)) throw new Error(`targetedEnd: ${o.targetedEnd}`);
+    this.targetedEnd = o.targetedEnd || TARGETED_CFG.endDetector;
+    this.targetedCfg = this.targetedEnd === 'kumulativ' ? LEGACY_CFG : TARGETED_CFG;
     this.trackers = new Map();
     this.hypotheses = new Map();
     this.decisions = 0;
@@ -71,7 +75,7 @@ export class PaiAgent {
       applyObservation(p, o, h);
       if (this.targetedOn) {
         let t = this.trackers.get(o.key);
-        if (!t) this.trackers.set(o.key, (t = new TargetedTracker(o.key)));
+        if (!t) this.trackers.set(o.key, (t = new TargetedTracker(o.key, this.targetedCfg)));
         t.observe(h);
         const c = t.conclusions();
         if (Object.keys(c).length) this.hypotheses.set(o.key, c); else this.hypotheses.delete(o.key);
