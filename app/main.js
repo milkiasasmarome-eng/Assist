@@ -6,6 +6,7 @@ import { IpcProxyBackend } from '../src/memory/backends/ipc-proxy.js';
 import { migrateFromIndexedDb } from '../src/memory/idb-migration.js';
 import { MemoryBackend } from '../src/memory/backends/memory.js';
 import { fromPokerTrainerBackup } from '../src/data/adapters/pokertrainer.js';
+import { fromPokerThLog, POKERTH_NS } from '../src/data/adapters/pokerth-log.js';
 import { CoachSession, CHANNEL, TARGET_MS, situationKey } from '../src/coach/session.js';
 import { opponentKeys, bridgeHandToPai } from '../src/coach/compute.js';
 import { ENGINE_VERSION, MODEL_NOTE } from '../src/strategy/engine.js';
@@ -716,7 +717,7 @@ VIEWS.data = async () => {
   } catch { est = 'unbekannt'; }
   return `<div class="grid">
     <div class="card"><h3>Speicher</h3>${S.storageError ? `<p class="g2" role="alert">Fehler beim Öffnen: ${esc(S.storageError)}</p>` : ''}<p>${esc(S.backend)}</p><p>${hands} Hände · belegt ${esc(est)}</p><p class="note">Speicherversion ${SCHEMA.store}, Handformat ${esc(SCHEMA.hand)}. Rohdaten sind unveränderlich; Profile werden daraus berechnet.</p></div>
-    <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung <input type="file" accept=".json" data-action="import-pt"></label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p>
+    <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung <input type="file" accept=".json" data-action="import-pt"></label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><div class="row"><label>PokerTH-Handprotokoll (*.pdb, nur Desktop) <input type="file" accept=".pdb" data-action="import-pokerth"></label></div><p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p>
       <h4>Handhistorie (JSON Lines <code>pai.hands.jsonl/1</code>, auch gzip)</h4>
       <div class="row"><label><input type="checkbox" id="impAuth"> Ich bestätige, dass ich diese Handdaten analysieren darf (eigene oder zur Analyse berechtigte Daten, keine fremden Plattformen)</label></div>
       <div class="row"><label><input type="checkbox" id="impPseud" checked> pseudonymisieren (Spieler-IDs, Namen, Dateiname)</label><label><input type="checkbox" id="impDry"> nur prüfen (nichts speichern)</label></div>
@@ -913,6 +914,7 @@ function importSalt() {
 async function onFile(el) {
   const act = el.dataset.action;
   if (act === 'import-jsonl') return onImportJsonl(el);
+  if (act === 'import-pokerth') return onImportPokerTh(el);
   try {
     const f = await readFile(el); if (!f) return;
     if (act === 'import-pt') {
@@ -929,6 +931,25 @@ async function onFile(el) {
       S.replay = { rows: r.rows }; note(`Nachanalyse: ${r.rows.length} Entscheidungen`);
     }
   } catch (e) { note(`Fehler: ${e.message}`); alert(`Fehler: ${e.message}`); if (S.replay && S.replay.running) S.replay = null; }
+  render();
+}
+
+/** PokerTH-Handprotokoll (Betriebsart A, 0.5.1): Datei vom Nutzer gewählt; der Hauptprozess liest die Tabellen, hier Umwandlung und
+ * Regelprüfung je Hand (src/data/adapters/pokerth-log.js). Herkunft je Hand: Namensraum pokerth-log, Datei-Prüfsumme, Spiel, Hand. */
+async function onImportPokerTh(el) {
+  const file = el.files && el.files[0]; if (!file) return;
+  try {
+    if (!(globalThis.paiDesktop && globalThis.paiDesktop.pokerth)) throw new Error('PokerTH-Protokolle können nur in der Desktop-Anwendung gelesen werden');
+    const r = await globalThis.paiDesktop.pokerth.read(new Uint8Array(await file.arrayBuffer()));
+    if (!r || !r.ok) throw new Error(r && r.error || 'Lesefehler');
+    const t0 = Date.parse(`${r.rows.session[0]?.Date}T${r.rows.session[0]?.Time || '00:00:00'}`);
+    const { accepted, rejected } = fromPokerThLog(r.rows, { fileSha256: r.rows.fileSha256, baseTs: Number.isFinite(t0) ? t0 : 0 });
+    const m = await S.mem.ingest(accepted);
+    S.playersCache = null;
+    note(`PokerTH-Protokoll ${file.name}: ${accepted.length} Hände regelgeprüft, ${m.added} neu, ${m.duplicates} Dubletten, ${rejected.length} abgelehnt${rejected.length ? ` (z. B. ${rejected[0].reasons[0]})` : ''}. Herkunft: ${POKERTH_NS}.`);
+    if (S.settings.useMl && m.added) call('observe', { hands: acceptedHands(accepted, m), selfKey: SELF_KEY }).catch(() => {});
+  } catch (e) { note(`Fehler: ${e.message}`); alert(`Fehler: ${e.message}`); }
+  el.value = '';
   render();
 }
 

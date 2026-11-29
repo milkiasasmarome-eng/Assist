@@ -32,4 +32,9 @@ function call(name, args) {
 
 // nur die Hauptseite der Oberfläche (das Gegnergedächtnis); die Offline-Seite und andere Seiten erhalten keine Brücke
 const page = String(globalThis.location && globalThis.location.href || '').split('#')[0].split('?')[0];
-if (page === 'app://pai/app/index.html') contextBridge.exposeInMainWorld('paiDesktop', Object.freeze({ db: Object.freeze({ call }) }));
+// 0.5.1: PokerTH-Handprotokoll lesen (nur Bytes einer vom Nutzer gewählten Datei, höchstens 64 MB; der Hauptprozess prüft erneut)
+function readPokerTh(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength > 64 * 1024 * 1024) return Promise.reject(new Error('Datei fehlt oder zu groß'));
+  return ipcRenderer.invoke('pai:pokerth', bytes);
+}
+if (page === 'app://pai/app/index.html') contextBridge.exposeInMainWorld('paiDesktop', Object.freeze({ db: Object.freeze({ call }), pokerth: Object.freeze({ read: readPokerTh }) }));

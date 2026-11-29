@@ -90,7 +90,10 @@ const st1 = await win.evaluate(() => ({ backend: window.__pai.backend, kind: win
 check('T15 Gegnergedächtnis in SQLite (Hauptprozess), Datei in userData', st1.kind === 'sqlite-desktop' && /^SQLite/.test(st1.backend) && existsSync(join(userData, 'pai-gedaechtnis.sqlite')), `${st1.backend} · Übernahme ${st1.mig}`);
 const put = await win.evaluate(async (hs) => { const m = window.__pai.mem; const r = await m.ingest(hs); const p = await m.rawProfile('sim/d1'); return { added: r.added, n: await m.b.countHands(), p: JSON.stringify(p) }; }, smokeHands('smoke-sql', 300));
 const bridge = await win.evaluate(async () => { const out = []; for (const [n, a] of [['exec', ['DROP TABLE hands']], ['_backupFile', ['x']], ['getMeta', ['../../x']], ['getMeta', 'kein Array']]) { try { const r = await window.paiDesktop.db.call(n, a); out.push(`${n}: ${r && r.ok === false ? 'abgelehnt' : 'angenommen'}`); } catch (e) { out.push(`${n}: abgelehnt`); } } return { out, keys: Object.keys(window.paiDesktop), dbKeys: Object.keys(window.paiDesktop.db), node: typeof require !== 'undefined' }; });
-check('T16 Brücke: nur db.call, unzulässige Methoden und Argumente abgewiesen', bridge.keys.join() === 'db' && bridge.dbKeys.join() === 'call' && bridge.out.every((x) => x.endsWith('abgelehnt')) && !bridge.node, bridge.out.join('; '));
+// 0.5.1: PokerTH-Protokoll über die Brücke lesen (Fixture) und Ablehnung einer Nicht-SQLite-Datei
+const pth = await win.evaluate(async (b64) => { const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const ok = await window.paiDesktop.pokerth.read(bytes); const bad = await window.paiDesktop.pokerth.read(new Uint8Array(200)); return { ok: ok.ok, hands: ok.rows && ok.rows.hands.length, bad: bad.ok === false && /SQLite/.test(bad.error) }; }, readFileSync(new URL('../fixtures/pokerth/r6-lokale-botpartie.pdb', import.meta.url)).toString('base64'));
+check('T22 PokerTH-Handprotokoll über die Brücke gelesen (39 Hände), Nicht-SQLite abgelehnt', pth.ok && pth.hands === 39 && pth.bad, JSON.stringify(pth));
+check('T16 Brücke: nur db.call und pokerth.read, unzulässige Methoden und Argumente abgewiesen', bridge.keys.join() === 'db,pokerth' && bridge.dbKeys.join() === 'call' && bridge.out.every((x) => x.endsWith('abgelehnt')) && !bridge.node, bridge.out.join('; '));
 await app.close();
 ({ app, win } = await launch());
 await waitMem(win);

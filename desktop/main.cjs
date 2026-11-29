@@ -45,6 +45,16 @@ ipcMain.handle(DB_CHANNEL, async (e, name, args) => {
   try { return await (await db()).handle(e.sender.id, name, args); }
   catch (err) { return { ok: false, error: { name: 'Error', message: `SQLite nicht verfügbar: ${String(err && err.message || err).slice(0, 500)}` } }; }
 });
+// PokerTH-Handprotokoll (0.5.1, Betriebsart A): nur die Hauptseite, nur Bytes einer vom Nutzer gewählten Datei; Rückgabe = Tabellenzeilen
+const POKERTH_CHANNEL = 'pai:pokerth';
+ipcMain.handle(POKERTH_CHANNEL, async (e, bytes) => {
+  if (!trustedDbSender(e)) return { ok: false, error: 'Absender nicht zugelassen' };
+  if (!(bytes instanceof Uint8Array)) return { ok: false, error: 'Dateiinhalt erwartet' };
+  try {
+    const m = await import(pathToFileURL(path.join(ROOT, 'src', 'data', 'adapters', 'pokerth-reader.js')).href);
+    return { ok: true, rows: m.readPokerThLog(bytes) };
+  } catch (err) { return { ok: false, error: String(err && err.message || err).slice(0, 300) }; }
+});
 function abortDbOwner(id) { if (dbService) dbService.then((s) => s.abortOwner(id)).catch(() => {}); }
 
 protocol.registerSchemesAsPrivileged([

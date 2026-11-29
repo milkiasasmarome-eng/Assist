@@ -61,7 +61,10 @@ test('V5-D2 Preload: gleiche Liste wie ipc-api, nur db.call, nur auf der Hauptse
   };
   const main = run('app://pai/app/index.html');
   assert.deepEqual(Object.keys(main.exposed), ['paiDesktop']);
-  assert.deepEqual(Object.keys(main.exposed.paiDesktop), ['db']);
+  assert.deepEqual(Object.keys(main.exposed.paiDesktop), ['db', 'pokerth']); // 0.5.1: PokerTH-Handprotokoll lesen
+  assert.deepEqual(Object.keys(main.exposed.paiDesktop.pokerth), ['read']);
+  await assert.rejects(main.exposed.paiDesktop.pokerth.read('kein Uint8Array'), /Datei fehlt/);
+  await assert.rejects(main.exposed.paiDesktop.pokerth.read(new Uint8Array(64 * 1024 * 1024 + 1)), /zu groß/);
   assert.deepEqual(Object.keys(main.exposed.paiDesktop.db), ['call']);
   await assert.rejects(main.exposed.paiDesktop.db.call('exec', ['DROP TABLE hands']), /nicht zugelassen/);
   await assert.rejects(main.exposed.paiDesktop.db.call('getMeta', 'kein Array'), /Liste/);
