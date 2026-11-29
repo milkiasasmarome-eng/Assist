@@ -88,3 +88,12 @@ Freigabe von `pai-050` als Standard nur bei H0a ∧ N1 ∧ H1 ∧ H1L; sonst ble
 - **Einschränkung (W4):** Die Kalibrierung wurde vor test6 **nicht** auf einer neuen Validierungsgruppe (val05) bestätigt; es gibt
   keine val05. K1 ist seit Stufe 2 technisch unverändert (Berichtigung betraf nur die Beschreibung). Der Plan bleibt unverändert;
   die Aussagekraft von Stufe 2 ist entsprechend begrenzt, die Entscheidung trifft allein test6.
+
+### Methodische Einschränkung (festgehalten am 29.11.2026, vor der Auswertung von test6)
+
+Die korrigierte Kalibrierung (Kandidat `pai-050`) wurde vor test6 nur auf dev03 und val04 geprüft; eine weitere, unberührte
+Validierungsgruppe (val05) gab es nicht. val04 wurde mehrfach genutzt (Prüfbefund W4). test6 ist damit zugleich die erste
+unabhängige Prüfung des Kandidaten. Ein bestandenes test6 belegt den Kandidaten für die getestete Konfiguration
+(`pai-050@pai-g-0.5.0`, Musterende kumulativ); für `pai-g-0.5.1` gilt die Übertragung nur nach STRATEGIE_VERGLEICH_0.5.1.md
+(Gegner ohne beendetes Muster). Hypothesen, Fallzahl, Modelle und Übernahmekriterien bleiben unverändert; die Blöcke werden blind
+gesichert (`tools/test6/secure.sh`) und erst nach dem letzten Block nach Plan ausgewertet.
