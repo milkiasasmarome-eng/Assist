@@ -10,6 +10,9 @@ import { readPokerThLog } from '../../src/data/adapters/pokerth-reader.js';
 import { fromPokerThLog } from '../../src/data/adapters/pokerth-log.js';
 import { OpponentMemory } from '../../src/memory/memory.js';
 import { SqliteBackend } from '../../src/memory/backends/sqlite.js';
+import { MemoryBackend } from '../../src/memory/backends/memory.js';
+import { sourceNs } from '../../src/vision/to-memory.js';
+import { POKERTH_NS } from '../../src/data/adapters/pokerth-log.js';
 
 const [dir, cacheFile, dumpFile, outFile] = process.argv.slice(2);
 const ocr = JSON.parse(readFileSync(cacheFile, 'utf8'));
@@ -34,10 +37,21 @@ const evalHands = ref.rows.hands.filter((h) => h.HandID > dump.calibratedThrough
 const file = join(mkdtempSync(join(tmpdir(), 'pai-kette-')), 'g.sqlite');
 let m = await OpponentMemory.open(new SqliteBackend(file)); const a1 = await m.ingest(accepted); await m.close();
 m = await OpponentMemory.open(new SqliteBackend(file)); const a2 = await m.ingest(accepted);
+// Gegnerprofil (SQLite, aus den übernommenen Händen) gegen Referenzprofil aus denselben Händen des PokerTH-Protokolls
+const refMem = await OpponentMemory.open(new MemoryBackend());
+await refMem.ingest(accepted.map((h) => ref.byHand.get(h.source.hand)).filter(Boolean));
+const STATS = ['vpip', 'pfr', 'threeBet', 'cbetFlop', 'foldToCbetFlop', 'wtsd', 'af'];
+const profileCmp = [];
+for (const name of [...new Set(accepted.flatMap((h) => h.seats.map((x) => x.name)))]) {
+  const k = name.replace(/[^A-Za-z0-9_.-]+/g, '_');
+  const p = await m.profile(`${sourceNs('PokerTH 1.1.2')}/${k}`), q = await refMem.profile(`${POKERTH_NS}/${k}`);
+  const same = !!p && !!q && p.hands === q.hands && STATS.every((st) => JSON.stringify([p.stats[st]?.x, p.stats[st]?.n]) === JSON.stringify([q.stats[st]?.x, q.stats[st]?.n]));
+  profileCmp.push({ name, hands: p?.hands ?? 0, same, vpip: p ? [p.stats.vpip.x, p.stats.vpip.n] : null, pfr: p ? [p.stats.pfr.x, p.stats.pfr.n] : null });
+}
 const reasons = new Map(); for (const x of rejected) for (const q of x.reasons) reasons.set(q.replace(/\d+/g, '#'), (reasons.get(q.replace(/\d+/g, '#')) || 0) + 1);
 const out = {
   recording: dir, lines: merged.lines.length, gaps: merged.gaps.length, handsInLog: segs.length, evaluatedHands: evalHands,
-  accepted: accepted.length, correct, wrong, acceptRate: accepted.length / evalHands, ingest: { added: a1.added, reingestAdded: a2.added, duplicates: a2.duplicates },
+  accepted: accepted.length, correct, wrong, acceptRate: accepted.length / evalHands, profiles: profileCmp, profilesEqual: profileCmp.every((x) => x.same), ingest: { added: a1.added, reingestAdded: a2.added, duplicates: a2.duplicates },
   perHand: rejected.slice(0, 12).map((x) => `${x.hand}: ${x.reasons.join("; ")}`),
   topReasons: [...reasons].sort((x, y) => y[1] - x[1]).slice(0, 8), wrongEx,
 };

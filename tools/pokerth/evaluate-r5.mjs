@@ -114,7 +114,7 @@ if (INFO_ONLY) {
   const { Rng } = await import('../../src/core/rng.js');
   const calPick = handIds.slice(0, calHands + 4).map((h) => { const fs = byHand.get(h).filter((f) => !f.boundary); return fs[Math.floor(fs.length / 2)]?.file; }).filter(Boolean);
   const pool = frames.filter((f) => !f.boundary && f.hand > calibratedThrough + 4).map((f) => f.file);
-  const rng = new Rng('p4-R5'); const p4 = []; while (p4.length < 20 && pool.length) p4.push(pool.splice(rng.int(pool.length), 1)[0]);
+  const rng = new Rng(process.env.P4_SEED || 'p4-R5'); const p4 = []; while (p4.length < 20 && pool.length) p4.push(pool.splice(rng.int(pool.length), 1)[0]);
   console.log(JSON.stringify({ cardsCalibratedThrough: calibratedThrough, missing: status.missing, calibrationFrames: calPick, p4Frames: p4.sort() }));
   process.exit(0);
 }
