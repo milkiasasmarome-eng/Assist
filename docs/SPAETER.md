@@ -37,3 +37,6 @@ neu, Re-Raise-Modell, S7/S8, Handverlauf bei 1 Mio. Händen, Profil-Stichprobe b
 | 3 | Hand-History-Adapter TXT/CSV/XML für später berechtigte Daten | A | Format noch unbekannt |
 | 3 | Strategische Validierung mit 1 Mio. Händen je Variante | K | ≈ 60 CPU-Stunden; nur mit mehr Rechenkernen sinnvoll |
 | 3 | Mehrfach-Bruchpunkte (PELT) | E | |
+| 1 | Aufzeichnungsformat skalieren: Bilder als PNG-Text in einer JSON-Datei (10 min ≈ 500 MB bei 1 Bild/s) – Bilder getrennt bzw. blockweise speichern, nur den Protokoll- und Tischausschnitt sichern | 06 | R7-Vorbereitung (0.5.1) |
+| 2 | Platz-Zuordnung bei Aufnahmen, die mitten in einer Partie beginnen: zusätzlich über Namensfelder (Wortvorlagen) | 07 | Desktop-Test R6-Ausschnitt |
+| 2 | Weitere Protokollgrammatiken (andere Trainer) und Rang-Erkennung des Boards aus dem Textprotokoll als zweite Quelle | 06, 07 | Ursachenanalyse 0.5.1 |
