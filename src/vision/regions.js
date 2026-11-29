@@ -103,11 +103,12 @@ export function regionTypes(L) {
   t.push({ key: 'pot', label: 'Pot', kind: 'number' });
   L.regions.seats.forEach((_, i) => t.push({ key: `seat:${i}:stack`, label: `Stack Sitz ${i + 1}`, kind: 'number' }, { key: `seat:${i}:name`, label: `Name Sitz ${i + 1}`, kind: 'name' },
     { key: `seat:${i}:action`, label: `Aktion Sitz ${i + 1}`, kind: 'action' }, { key: `seat:${i}:button`, label: `Dealer-Button Sitz ${i + 1}`, kind: 'button' }));
+  t.push({ key: 'log', label: 'Textprotokoll (Log-Fenster)', kind: 'log' });
   t.push({ key: 'card.rank', label: 'Rangfeld (in der Karte)', kind: 'glyph' }, { key: 'card.suit', label: 'Farbfeld (in der Karte)', kind: 'glyph' });
   return t;
 }
 export const labelOf = (L, key) => (regionTypes(L).find((t) => t.key === key) || { label: key }).label;
-export const kindOf = (key) => (key.startsWith('check') ? 'check' : key.startsWith('hero') || key.startsWith('board') ? 'card' : key === 'pot' || key.endsWith(':stack') ? 'number' : key.endsWith(':name') ? 'name' : 'glyph');
+export const kindOf = (key) => (key === 'log' ? 'log' : key.startsWith('check') ? 'check' : key.startsWith('hero') || key.startsWith('board') ? 'card' : key === 'pot' || key.endsWith(':stack') ? 'number' : key.endsWith(':name') ? 'name' : 'glyph');
 
 const checkRects = (L) => (L.pendingChecks || L.checks.map((c) => c.rect));
 
@@ -118,6 +119,7 @@ export function getRegion(L, key) {
   if (k === 'hero') return L.regions.hero[+a] || null;
   if (k === 'board') return L.regions.board[+a] || null;
   if (k === 'pot') return L.regions.pot;
+  if (k === 'log') return L.regions.log || null;
   if (k === 'seat') return (L.regions.seats[+a] || {})[b] || null;
   if (key === 'card.rank') return L.card.rank;
   if (key === 'card.suit') return L.card.suit;
@@ -148,6 +150,7 @@ export function setRegion(L, key, rect) {
   if (k === 'hero') return `hero:${list(L.regions.hero, 2)}`;
   if (k === 'board') return `board:${list(L.regions.board, 5)}`;
   if (k === 'pot') { L.regions.pot = r; return 'pot'; }
+  if (k === 'log') { if (r) L.regions.log = r; else delete L.regions.log; return 'log'; }
   if (k === 'seat') {
     if (!L.regions.seats[i]) throw new Error(`Sitz ${i + 1} gibt es im Profil nicht`);
     L.regions.seats[i] = { ...L.regions.seats[i], [b]: r };
@@ -187,7 +190,7 @@ export const STEPS = [
   { id: 'learn', title: 'Karten beschriften und lernen', kinds: ['card'], hint: 'Karte in der Liste wählen, Beschriftung wie „Ah“ oder „Td“ eingeben, „Karte lernen“. Wiederholen, bis jeder Rang und jede Farbe gelernt ist.' },
   { id: 'numbers', title: 'Zahlen', kinds: ['number'], hint: 'Pot und Stacks einrahmen (optional), einen Bereich wählen, die angezeigte Zahl eintragen, „Zahl lernen“, bis alle Ziffern 0–9 gelernt sind.' },
   { id: 'names', title: 'Namen', kinds: ['name'], hint: 'Namensfelder der Sitze einrahmen (optional), einen Bereich wählen, den angezeigten Namen genau abschreiben, „Namen lernen“.' },
-  { id: 'actions', title: 'Aktionen, Button, eigener Platz', kinds: ['action', 'button'], hint: 'Optional für die Gedächtnis-Übernahme: je Sitz das Feld der sichtbaren Aktionsbeschriftung und die Stelle des Dealer-Buttons einrahmen. Ein Aktionsfeld wählen, das angezeigte Wort abschreiben, Typ wählen, „Aktion lernen“; einen Button-Bereich wählen, in dem der Button gerade liegt, „Button lernen“; eigenen Platz wählen.' },
+  { id: 'actions', title: 'Aktionen, Button, Textprotokoll, eigener Platz', kinds: ['action', 'button', 'log'], hint: 'Optional für die Gedächtnis-Übernahme: je Sitz das Feld der sichtbaren Aktionsbeschriftung und die Stelle des Dealer-Buttons einrahmen. Ein Aktionsfeld wählen, das angezeigte Wort abschreiben, Typ wählen, „Aktion lernen“; einen Button-Bereich wählen, in dem der Button gerade liegt, „Button lernen“; eigenen Platz wählen. Zeigt der Trainer ein laufendes Textprotokoll (Log-Fenster), dessen Textfläche einrahmen und die Grammatik wählen – es ist die zuverlässigste Quelle für Aktionen und Handgrenzen.' },
   { id: 'control', title: 'Kontrolle', kinds: [], hint: 'Erkennung an mehreren Bildern prüfen: grün = erkannt, gelb = unsicher, grau = leer. Unsichere Bereiche nachkalibrieren.' },
 ];
 
@@ -212,7 +215,8 @@ export function stepStatus(L, id) {
     }
     case 'actions': {
       const anyA = L.regions.seats.some((s) => s.action), anyB = L.regions.seats.some((s) => s.button);
-      const missing = [...(anyA && !Object.keys(L.actionWords || {}).length ? ['Aktionswörter'] : []), ...(anyB && !L.buttonColor ? ['Button-Farbe'] : []), ...((anyA || anyB) && L.heroSeat == null ? ['eigener Platz'] : [])];
+      const missing = [...(anyA && !Object.keys(L.actionWords || {}).length ? ['Aktionswörter'] : []), ...(anyB && !L.buttonColor ? ['Button-Farbe'] : []), ...((anyA || anyB) && L.heroSeat == null ? ['eigener Platz'] : []),
+        ...(L.regions.log && !L.logGrammar ? ['Protokollgrammatik'] : []), ...(L.regions.log && !anyB && !(L.tokenColors && L.tokenColors.dealer) ? ['Dealer-Button (für die Platzzuordnung des Protokolls)'] : [])];
       return { done: missing.length === 0, optional: true, missing };
     }
     case 'control': return { done: st.calibrated, optional: false, missing: st.missing };

@@ -8,6 +8,8 @@ import { recognizeFrame } from '../src/vision/recognize.js';
 import { createWizard } from './calibrate-ui.js';
 import { reconstruct } from '../src/vision/reconstruct.js';
 import { memoryCandidates } from '../src/vision/to-memory.js';
+import { prepLog, OCR_PARAMS, readLogLines } from '../src/vision/ocr-log.js';
+import { handsFromTextlog } from '../src/vision/textlog-run.js';
 import { handsToJsonl } from '../src/data/jsonl.js';
 
 const $ = (id) => document.getElementById(id);
@@ -189,6 +191,19 @@ $('bAnalyze').onclick = async () => {
       frames.push({ t: S.rec.frames[i].t, res: recognizeFrame(await frameImage(i), S.layout) });
       if (i % 10 === 0) { $('anaInfo').textContent = `Bild ${i + 1} von ${S.rec.frames.length} …`; await new Promise((r) => setTimeout(r)); }
     }
+    // 0.5.1: sichtbares Textprotokoll (falls im Profil eingerahmt): OCR offline (tesseract.js im Paket), jedes 2. Bild genügt
+    let textlog = null;
+    if (S.layout.regions.log && S.layout.logGrammar) {
+      const reader = await logReader();
+      try {
+        for (let i = 0; i < frames.length; i += 2) {
+          if (frames[i].res.layout !== 'passend') continue;
+          frames[i].lines = await reader.read(await frameImage(i), S.layout.regions.log);
+          if (i % 20 === 0) { $('anaInfo').textContent = `Textprotokoll: Bild ${i + 1} von ${frames.length} …`; await new Promise((r) => setTimeout(r)); }
+        }
+      } finally { await reader.close(); }
+      textlog = handsFromTextlog(frames, { trainer: S.rec.trainer, recording: S.rec.checksum, grammar: S.layout.logGrammar });
+    }
     const out = reconstruct(frames, { heroSeat: S.layout.heroSeat });
     S.result = { format: 'pai.visuell-haende/1', method: 'model', created: new Date().toISOString(), trainer: S.rec.trainer, layout: S.layout.id, recording: S.rec.checksum, software: VERSION, ...out };
     const cnt = (s) => out.hands.filter((h) => h.status === s).length;
@@ -201,12 +216,33 @@ $('bAnalyze').onclick = async () => {
       h.actions.map((a) => `S${a.seat + 1}:${a.type}`).join(' ') || '–', h.contributions.length,
       Object.entries(h.completeness || {}).filter(([, v]) => v).map(([k]) => ({ cards: 'Karten', stacks: 'Stacks', actions: 'Aktionen' })[k]).join(', ') || '–', h.issues.join('; ') || '–']));
     S.memory = memoryCandidates(S.result, { trainer: S.rec.trainer });
-    $('memInfo').textContent = `Gegnergedächtnis: ${S.memory.accepted.length} Hände vollständig und regelkonform (Namensraum ${S.memory.ns}); ${S.memory.rejected.length} nicht übernehmbar` +
+    // Mit Textprotokoll: nur dessen Hände übernehmen (die Bildrekonstruktion derselben Hände würde sonst doppelt zählen)
+    if (textlog) S.memory = { accepted: textlog.accepted, rejected: textlog.rejected.map((r) => ({ index: r.hand, reasons: r.reasons })), ns: S.memory.ns, textlog: { lines: textlog.lines, gaps: textlog.gaps, hands: textlog.handsInLog } };
+    $('memInfo').textContent = (S.memory.textlog ? `Textprotokoll: ${S.memory.textlog.hands} Hände, ${S.memory.textlog.lines} Zeilen, ${S.memory.textlog.gaps} Lücken. ` : '') + `Gegnergedächtnis: ${S.memory.accepted.length} Hände vollständig und regelkonform (Namensraum ${S.memory.ns}); ${S.memory.rejected.length} nicht übernehmbar` +
       (S.memory.rejected.length ? ` – häufigster Grund: ${mostCommon(S.memory.rejected.flatMap((r) => r.reasons))}` : '') + '.';
     $('bExportMemory').disabled = !S.memory.accepted.length;
     $('bExportHands').disabled = false;
   } catch (e) { $('anaInfo').textContent = `Auswertung nicht möglich: ${e.message}`; }
 };
+// OCR des Protokollbereichs: tesseract.js aus dem Paket (vendor/tesseract), sonst aus node_modules (Browser-Entwicklung); nie aus dem Netz
+async function logReader() {
+  const bases = ['../vendor/tesseract/', '../node_modules/'];
+  let base = null;
+  for (const b of bases) { try { const r = await fetch(`${b === '../vendor/tesseract/' ? b : `${b}tesseract.js/dist/`}tesseract.min.js`, { method: 'HEAD' }); if (r.ok) { base = b; break; } } catch { /* nächster Ort */ } }
+  if (!base) throw new Error('Texterkennung (tesseract.js) nicht im Paket gefunden');
+  const vendor = base === '../vendor/tesseract/';
+  const P = vendor ? { lib: `${base}tesseract.min.js`, worker: `${base}worker.min.js`, core: `${base}core`, lang: `${base}lang` }
+    : { lib: `${base}tesseract.js/dist/tesseract.min.js`, worker: `${base}tesseract.js/dist/worker.min.js`, core: `${base}tesseract.js-core`, lang: `${base}@tesseract.js-data/eng/4.0.0` };
+  if (!globalThis.Tesseract) await new Promise((ok, fail) => { const el = document.createElement('script'); el.src = P.lib; el.onload = ok; el.onerror = () => fail(new Error('tesseract.js nicht ladbar')); document.head.append(el); });
+  const abs = (u) => new URL(u, location.href).href;
+  const worker = await globalThis.Tesseract.createWorker('eng', 1, { workerPath: abs(P.worker), corePath: abs(P.core), langPath: abs(P.lang), workerBlobURL: false, gzip: true, cacheMethod: 'none' });
+  await worker.setParameters(OCR_PARAMS);
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  return {
+    async read(img, rect) { const p = prepLog(img, rect); cv.width = p.width; cv.height = p.height; ctx.putImageData(new ImageData(p.data, p.width, p.height), 0, 0); return readLogLines(worker, cv); },
+    close: () => worker.terminate(),
+  };
+}
 $('bExportHands').onclick = () => S.result && download(`haende-${S.result.recording.slice(0, 12)}.json`, S.result);
 const mostCommon = (list) => { const c = new Map(); for (const x of list) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] || '–'; };
 // Übernahme ins Gegnergedächtnis über den vorhandenen, geprüften Import (Datenverwaltung → Import): nur pai.hand/1, regelgeprüft

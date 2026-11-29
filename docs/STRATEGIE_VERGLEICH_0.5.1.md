@@ -43,3 +43,12 @@ Folgerung nach der vorab festgelegten Regel: keine vollständige Wiederholung vo
 `pai-040@pai-g-0.5.1` bei Gegnern ohne beendetes gezieltes Muster; nach einem Musterende entscheidet 0.5.1 anders (beabsichtigt, V3).
 Einschränkung: V2 zeigt Gleichheit auf dev03 mit 2.000 Händen je Tisch; bei sehr langen Sitzungen gegen Spieler mit belastbarem Muster
 kann das e-CUSUM auch ohne echtes Musterende auslösen (Fehlalarm ≤ 2,5 % je Muster, MUSTERENDE_KRITERIEN_0.5.md).
+
+### Nachtrag V3 (29.11.2026)
+
+`pai-040` (e-CUSUM) gegen `pai-040-k` (kumulativ), Pool muend05, 4 Tische × 12.000 Hände: **48.000/48.000 Hände inhaltsgleich**,
+BB/100 identisch (83,4). Beschreibend, keine Entscheidung hängt daran. Deutung: In diesem Szenario hat das Musterende-Verfahren keinen
+beobachtbaren Einfluss auf Entscheidungen. Einschränkung: Das Werkzeug zeichnet nicht auf, ob die Schlussfolgerung „limpt Premium“ im
+Agenten belastbar wurde und wann das e-CUSUM auslöste; die Gleichheit kann also auch daher rühren, dass die Schlussfolgerung bei der
+Aufdeckregel des Simulators nicht oder spät entstand. Der Nutzen des Verfahrens ist auf Musterebene belegt (MUSTERENDE_KRITERIEN_0.5.md),
+ein strategischer Nutzen ist **nicht** belegt.

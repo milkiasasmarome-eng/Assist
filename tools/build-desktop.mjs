@@ -30,6 +30,18 @@ cpSync(join(root, 'desktop', 'preload.cjs'), join(stage, 'preload.cjs')); // Br�
 }
 for (const d of ['app', 'src', 'models']) cpSync(join(root, d), join(stage, 'web', d), { recursive: true });
 writeFileSync(join(stage, 'web', 'package.json'), '{ "type": "module", "private": true }\n'); // ES-Module für den Hauptprozess (SQLite-Dienst)
+// 0.5.1: Texterkennung für das Textprotokoll (tesseract.js 7.0.0, Apache-2.0; Sprachdaten eng 4.0.0) – nur die benötigten Dateien, offline
+{
+  const V = join(stage, 'web', 'vendor', 'tesseract'), nm = join(root, 'node_modules');
+  for (const [from, to] of [['tesseract.js/dist/tesseract.min.js', 'tesseract.min.js'], ['tesseract.js/dist/worker.min.js', 'worker.min.js'], ['tesseract.js/LICENSE.md', 'LICENSE-tesseract.js.md'],
+    ['tesseract.js-core/LICENSE', 'LICENSE-tesseract.js-core'], ['@tesseract.js-data/eng/4.0.0/eng.traineddata.gz', 'lang/eng.traineddata.gz'],
+    ...['tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js', 'tesseract-core-relaxedsimd-lstm.wasm.js'].map((f) => [`tesseract.js-core/${f}`, `core/${f}`])]) {
+    const src = join(nm, from);
+    if (!existsSync(src)) throw new Error(`Texterkennung: ${from} fehlt (npm ci)`);
+    mkdirSync(dirname(join(V, to)), { recursive: true });
+    cpSync(src, join(V, to));
+  }
+}
 cpSync(join(root, 'tests', 'fixtures', 'pt-events.json'), join(stage, 'web', 'tests', 'fixtures', 'pt-events.json'));
 const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD']).toString().trim();
 const dirty = execFileSync('git', ['-C', root, 'status', '--porcelain', '--', 'app', 'src', 'models', 'desktop']).toString().trim() !== '';

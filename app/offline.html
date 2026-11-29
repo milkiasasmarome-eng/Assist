@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Offline-Analyse – Aufzeichnungen auswerten</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="app.css">
@@ -81,6 +81,7 @@
         <button id="bLearnCard" data-steps="learn">Karte lernen</button> <button id="bLearnNum" data-steps="numbers">Zahl lernen</button> <button id="bLearnName" data-steps="names">Namen lernen</button>
         <label data-steps="actions">Aktionstyp <select id="calActType"><option value="fold">Fold</option><option value="check">Check</option><option value="call">Call</option><option value="bet">Bet</option><option value="raise">Raise</option><option value="sb">Small Blind</option><option value="bb">Big Blind</option></select></label> <button id="bLearnAction" data-steps="actions">Aktion lernen</button> <button id="bLearnButton" data-steps="actions">Button lernen</button>
         <label data-steps="actions">Eigener Platz <select id="calHeroSeat"><option value="">–</option></select></label>
+        <label data-steps="actions">Grammatik des Textprotokolls <select id="calLogGrammar"><option value="">– kein Protokoll –</option><option value="pokerth-1.1">PokerTH 1.1</option></select></label>
       </div>
       <div data-steps="checks cards face learn numbers names">
         <h4 id="h-regions">Bereiche in diesem Schritt</h4>

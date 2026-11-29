@@ -63,6 +63,8 @@ export function validateLayout(x) {
   L.regions.board = R.board.map((r, i) => cardRect(r, `board[${i}]`));
   L.regions.hero = R.hero.map((r, i) => cardRect(r, `hero[${i}]`));
   L.regions.pot = R.pot ? rect(R.pot, 'pot') : null;
+  // 0.5.1: sichtbares Textprotokoll des Trainers (optional) und seine Grammatik (src/vision/textlog.js GRAMMARS)
+  if (R.log) L.regions.log = rect(R.log, 'log');
   if (!Array.isArray(R.seats) || R.seats.length > MAX_SEATS) throw new Error(`regions.seats: höchstens ${MAX_SEATS}`);
   L.regions.seats = R.seats.map((s, i) => ({ name: s && s.name ? rect(s.name, `seats[${i}].name`) : null, stack: s && s.stack ? rect(s.stack, `seats[${i}].stack`) : null,
     // 0.5.0: sichtbare Aktionsbeschriftung und Dealer-Button je Sitz (optional)
@@ -76,6 +78,7 @@ export function validateLayout(x) {
     L.actionWords = {};
     for (const [w, t] of Object.entries(x.actionWords)) { if (!/^[A-Za-z0-9_.-]{1,16}$/.test(w) || !TYPES.includes(t)) throw new Error(`actionWords: ${w}`); L.actionWords[w] = t; }
   }
+  if (x.logGrammar != null) { if (!['pokerth-1.1'].includes(x.logGrammar)) throw new Error('logGrammar unbekannt'); L.logGrammar = x.logGrammar; }
   if (x.heroSeat != null) { if (!Number.isInteger(x.heroSeat) || x.heroSeat < 0 || x.heroSeat >= L.regions.seats.length) throw new Error('heroSeat ungültig'); L.heroSeat = x.heroSeat; }
   if (x.buttonColor != null) { if (!Array.isArray(x.buttonColor) || x.buttonColor.length !== 3 || !x.buttonColor.every((v) => typeof v === 'number' && v >= 0 && v <= 255)) throw new Error('buttonColor ungültig'); L.buttonColor = x.buttonColor.slice(); }
   const C = x.card || {};
