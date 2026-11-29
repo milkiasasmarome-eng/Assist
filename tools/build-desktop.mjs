@@ -41,6 +41,22 @@ writeFileSync(join(stage, 'web', 'package.json'), '{ "type": "module", "private"
     mkdirSync(dirname(join(V, to)), { recursive: true });
     cpSync(src, join(V, to));
   }
+  // 0.6.0 (B2): Lizenzbanner der Bündel und vollständige Lizenztexte aller gebündelten bzw. einkompilierten Drittkomponenten
+  // (desktop/licenses/README.md); fehlt ein Text, bricht der Build ab
+  const LZ = join(stage, 'LIZENZEN');
+  mkdirSync(LZ, { recursive: true });
+  for (const f of ['tesseract.min.js.LICENSE.txt', 'worker.min.js.LICENSE.txt']) {
+    cpSync(join(nm, 'tesseract.js/dist', f), join(V, f));
+    cpSync(join(nm, 'tesseract.js/dist', f), join(LZ, f));
+  }
+  for (const [pkg, file] of [['tesseract.js', 'LICENSE.md'], ['tesseract.js-core', 'LICENSE'], ['regenerator-runtime', 'LICENSE'],
+    ['zlibjs', 'LICENSE'], ['wasm-feature-detect', 'LICENSE'], ['bmp-js', 'LICENSE'], ['is-url', 'LICENSE-MIT'], ['idb-keyval', 'LICENCE']]) {
+    const src = join(nm, pkg, file);
+    if (!existsSync(src)) throw new Error(`Lizenztext fehlt: ${pkg}/${file}`);
+    const v = JSON.parse(readFileSync(join(nm, pkg, 'package.json'), 'utf8')).version;
+    cpSync(src, join(LZ, `${pkg.replace('/', '_')}-${v}-${file}.txt`));
+  }
+  cpSync(join(root, 'desktop', 'licenses'), LZ, { recursive: true });
 }
 cpSync(join(root, 'tests', 'fixtures', 'pt-events.json'), join(stage, 'web', 'tests', 'fixtures', 'pt-events.json'));
 const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD']).toString().trim();

@@ -159,18 +159,18 @@ export class OpponentMemory {
     const B = 5000;
     if (hands.length <= B) return this._write(() => this._ingest(hands, o));
     const sorted = [...hands].sort(byTsId);
-    const tot = { added: 0, duplicates: 0, conflicts: [], rejected: [], rebuilt: [] };
+    const tot = { added: 0, duplicates: 0, conflicts: [], rejected: [], undecidable: [], rebuilt: [] };
     for (let i = 0; i < sorted.length; i += B) {
       const r = await this._write(() => this._ingest(sorted.slice(i, i + B), o));
-      tot.added += r.added; tot.duplicates += r.duplicates; tot.conflicts.push(...r.conflicts); tot.rejected.push(...r.rejected); tot.rebuilt.push(...r.rebuilt);
+      tot.added += r.added; tot.duplicates += r.duplicates; tot.conflicts.push(...r.conflicts); tot.rejected.push(...r.rejected); tot.undecidable.push(...r.undecidable); tot.rebuilt.push(...r.rebuilt);
     }
     return tot;
   }
 
-  async _ingest(hands, { validate = true, allowTombstones = false } = {}) {
+  async _ingest(hands, { validate = true, allowTombstones = false, payoutBudget } = {}) {
     // Nach einem Schreibfehler in diesem Prozess zuerst aus Rohdaten heilen (Prüfbefund M-4)
     if (this.dirty) { await this._rebuild(); await this.b.setMeta('needsRebuild', false); this.dirty = false; }
-    const res = { added: 0, duplicates: 0, conflicts: [], rejected: [], rebuilt: [] };
+    const res = { added: 0, duplicates: 0, conflicts: [], rejected: [], undecidable: [], rebuilt: [] };
     const sorted = [...hands].sort(byTsId);
     const recs = [];
     const touched = new Map();
@@ -180,7 +180,9 @@ export class OpponentMemory {
     for (const raw of sorted) {
       const h = publicView(raw);
       if (validate) {
-        const v = validateHand(h, { allowTombstones });
+        const v = validateHand(h, payoutBudget === undefined ? { allowTombstones } : { allowTombstones, payoutBudget });
+        // 0.6.0 (D1): nicht abschließend validierbare Hände getrennt ausweisen, nie übernehmen
+        if (v.status === 'undecidable') { res.undecidable.push({ id: raw && raw.id, error: v.errors.join('; ') }); continue; }
         if (!v.ok) { res.rejected.push({ id: raw && raw.id, error: v.errors.join('; ') }); continue; }
       }
       const [json, hashText] = canonicalPair(h); // ein Durchlauf für beide Texte (0.4.0, identisch zu canonical/contentHash)

@@ -274,13 +274,14 @@ async function primeMl() {
 /** Nach Löschen, Wiederherstellen oder Stapelimport: ML-Profile verwerfen und aus dem Gedächtnis neu aufbauen (abgeleitete Daten). */
 async function reprimeMl() { if (!S.settings.useMl) return; try { await call('ml', { on: false }); } catch { /* Worker neu */ } await primeMl(); }
 /** Nur tatsächlich übernommene Hände an die ML-Brücke (keine abgelehnten oder konfliktbehafteten; Dubletten zählt sie nicht doppelt). */
-const acceptedHands = (hands, r) => { const bad = new Set([...r.rejected, ...r.conflicts].map((x) => x && x.id)); return hands.filter((h) => !bad.has(h.id)); };
+const acceptedHands = (hands, r) => { const bad = new Set([...r.rejected, ...r.conflicts, ...(r.undecidable || [])].map((x) => x && x.id)); return hands.filter((h) => !bad.has(h.id)); };
 
 async function onHand(record) {
   let h;
   try { h = bridgeHandToPai(record); } catch (e) { note(`Hand abgelehnt: ${e.message}`); return; }
   const r = await S.mem.ingest([h]);
   if (r.rejected.length) note(`Hand abgelehnt: ${r.rejected[0].error}`);
+  if (r.undecidable?.length) note(`Hand nicht übernommen (nicht abschließend validierbar): ${r.undecidable[0].error}`);
   if (r.conflicts.length) note(`Hand ${h.id}: Konflikt mit gespeicherter Fassung (nicht übernommen)`);
   S.playersCache = null;
   if (S.settings.useMl && r.added) call('observe', { hands: [h], selfKey: SELF_KEY }).catch(() => {});
@@ -921,7 +922,7 @@ async function onFile(el) {
       const { hands, errors, meta } = fromPokerTrainerBackup(f.json, { file: f.name });
       const r = await S.mem.ingest(hands);
       S.playersCache = null;
-      note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), ${r.rejected.length + errors.length} abgelehnt${meta.trainingSkipped ? `, ${meta.trainingSkipped} Trainingshände nicht übernommen` : ''}`);
+      note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), ${r.rejected.length + errors.length} abgelehnt${r.undecidable?.length ? `, ${r.undecidable.length} nicht abschließend validierbar (zurückgestellt)` : ''}${meta.trainingSkipped ? `, ${meta.trainingSkipped} Trainingshände nicht übernommen` : ''}`);
       if (S.settings.useMl && r.added) call('observe', { hands: acceptedHands(hands, r), selfKey: SELF_KEY }).catch(() => {});
     } else if (act === 'import-pai') { const r = await S.mem.importBackup(f.json); note(`PAI-Sicherung wiederhergestellt: ${r.hands} Hände`); await reprimeMl(); }
     else if (act === 'replay-file') {

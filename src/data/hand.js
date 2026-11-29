@@ -39,11 +39,14 @@ const BOARD_LEN = [0, 3, 4, 5];
 
 /**
  * Prüft einen Datensatz vollständig (Struktur, Karten, Regeln, Abrechnung).
- * @returns {{ok:boolean, errors:string[]}}
+ * Ergebnis dreiwertig (0.6.0, Befund D1): status 'valid' (ok), 'invalid' (Widerspruch gefunden) oder 'undecidable' (die Prüfung
+ * konnte innerhalb ihrer Grenzen nicht abgeschlossen werden). Nur 'valid' hat ok = true; nicht abschließend geprüfte Hände gelten
+ * nie als geprüft.
+ * @returns {{ok:boolean, status:'valid'|'invalid'|'undecidable', errors:string[]}}
  */
-export function validateHand(h, { allowTombstones = false } = {}) {
+export function validateHand(h, { allowTombstones = false, payoutBudget = PAYOUT_BUDGET } = {}) {
   const errors = [];
-  const fail = (m) => { errors.push(m); return { ok: false, errors }; };
+  const fail = (m) => { errors.push(m); return { ok: false, status: 'invalid', errors }; };
   if (!h || typeof h !== 'object' || Array.isArray(h)) return fail('kein Objekt');
   if (h.schema !== SCHEMA.hand) return fail(`unbekanntes Schema ${h.schema}`);
   if (typeof h.id !== 'string' || !ID_RE.test(h.id)) return fail('ungültige ID');
@@ -140,7 +143,9 @@ export function validateHand(h, { allowTombstones = false } = {}) {
       if (c < own || c - own > maxWin) return fail(`Auszahlung an Platz ${s.seat} liegt außerhalb der berechtigten Pots`);
     }
     // Gibt es eine Rangfolge der lebenden Spieler (mit Gleichständen), die genau diese Auszahlung ergibt? (Prüfbefund P2-M1)
-    if (!payoutRealizable(st, skeleton, live, r.collected, rake, h.seats)) return fail('Auszahlung lässt sich keiner möglichen Gewinnerverteilung der Pots zuordnen');
+    const real = payoutRealizable(st, skeleton, live, r.collected, rake, h.seats, payoutBudget);
+    if (real === 'undecidable') { errors.push(`nicht abschließend validierbar: Zuordnung der Auszahlung zu den Pots nach ${payoutBudget} Prüfschritten offen`); return { ok: false, status: 'undecidable', errors }; }
+    if (real === 'no') return fail('Auszahlung lässt sich keiner möglichen Gewinnerverteilung der Pots zuordnen');
     if (h.board.length === 5) {
       const cards = new Map(h.shown.map((x) => [x.seat, x.cards]));
       if (h.heroCards != null) cards.set(h.hero, h.heroCards);
@@ -160,7 +165,7 @@ export function validateHand(h, { allowTombstones = false } = {}) {
       }
     }
   }
-  return { ok: true, errors };
+  return { ok: true, status: 'valid', errors };
 }
 
 /**
@@ -169,13 +174,15 @@ export function validateHand(h, { allowTombstones = false } = {}) {
  * dem Rake entspricht und niemand mehr erhält als ihm zusteht (mit Rake).
  * Verträglichkeit: Pots nach Berechtigtenkreis absteigend; enthält Pot j einen Gewinner von Pot j−1, sind seine
  * Gewinner genau diese; sonst beliebige nichtleere Teilmenge seiner Berechtigten (dann niedriger eingestuft).
+ * Ergebnis: 'yes' | 'no' | 'undecidable' (Prüfschritte erschöpft; früher fälschlich als 'yes' gewertet, Befund D1).
  */
-function payoutRealizable(st, skeleton, live, collected, rake, seats) {
+export const PAYOUT_BUDGET = 200000; // Schutz gegen Pathologien (höchstens 9 Spieler)
+function payoutRealizable(st, skeleton, live, collected, rake, seats, maxSteps = PAYOUT_BUDGET) {
   const pots = skeleton.pots;
   const want = new Map(seats.map((s) => [s.seat, collected[s.seat] ?? 0]));
   const subsets = (arr) => { const out = []; for (let m = 1; m < 1 << arr.length; m++) out.push(arr.filter((_, i) => m & (1 << i))); return out; };
   const chain = [];
-  let budget = 200000; // Schutz gegen Pathologien (höchstens 9 Spieler)
+  let budget = maxSteps, exhausted = false;
   const leaf = () => {
     const BIG = 1000;
     const score = new Map(live.map((s) => [s, 0]));
@@ -187,7 +194,7 @@ function payoutRealizable(st, skeleton, live, collected, rake, seats) {
     return diff === rake;
   };
   const dfs = (j) => {
-    if (--budget < 0) return true; // nicht entscheidbar ⇒ nicht ablehnen (Einzelgrenzen sind bereits geprüft)
+    if (--budget < 0) { exhausted = true; return true; } // Abbruch der Suche; Ergebnis unten als 'undecidable'
     if (j === pots.length) return leaf();
     const E = pots[j].eligible;
     const prev = j > 0 ? chain[j - 1].filter((s) => E.includes(s)) : [];
@@ -199,7 +206,8 @@ function payoutRealizable(st, skeleton, live, collected, rake, seats) {
     }
     return false;
   };
-  return dfs(0);
+  const found = dfs(0);
+  return exhausted ? 'undecidable' : found ? 'yes' : 'no';
 }
 
 /**
