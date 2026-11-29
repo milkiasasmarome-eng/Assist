@@ -152,6 +152,13 @@ for (const f of evalFrames) {
   }
 }
 // --dump-frames <datei>: erkannte Stacks/Board/Pot je Bild (alle Bilder nach der Kalibrierung; für die Handbildung aus dem Textprotokoll)
+// --export-layout <datei>: kalibriertes Profil (pai.layout/1) mit Protokollbereich und Grammatik für die Anwendung
+if (process.argv.includes('--export-layout')) {
+  const out = JSON.parse(JSON.stringify({ ...exportLayout(Lc), id: 'pokerth-1.1.2', name: 'PokerTH 1.1.2 (lokale Bot-Partie)', trainer: 'PokerTH 1.1.2', logGrammar: 'pokerth-1.1' }));
+  out.regions.log = { x: 768 / 1024, y: 434 / 600, w: 236 / 1024, h: 134 / 600 };
+  validateLayout(out);
+  writeFileSync(process.argv[process.argv.indexOf('--export-layout') + 1], JSON.stringify(out)); process.exit(0);
+}
 if (process.argv.includes('--card-candidates')) { // Entwicklungsdiagnose: Genauigkeit der Kandidaten unsicherer Boardkarten je Wertebereich
   const { recognizeCard: rc } = await import('../../src/vision/recognize.js');
   const bins = {};
