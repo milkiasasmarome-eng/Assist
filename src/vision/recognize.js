@@ -112,7 +112,7 @@ export function recognizeCard(img, r, L) {
     if (red !== !!L.suitRed[suit]) suit = null;
   }
   const conf = Math.min(rk.score, sv.score);
-  if (!rk.label || !suit) return { card: null, state: 'unsicher', confidence: conf, candidate: (rk.candidate || '?') + (sv.candidate || '?') };
+  if (!rk.label || !suit) return { card: null, state: 'unsicher', confidence: conf, candidate: (rk.candidate || '?') + (sv.candidate || '?'), rankScore: rk.score, suitScore: sv.score, rankMargin: rk.margin, suitMargin: sv.margin };
   return { card: rk.label + suit, state: 'erkannt', confidence: conf };
 }
 

@@ -82,7 +82,7 @@ async function useRecording(rec) {
 $('fRec').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { await useRecording(JSON.parse(await f.text())); } catch (err) { $('recInfo').textContent = `Datei nicht lesbar: ${err.message}`; } };
 const toDataUrl = (src, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0); return c.toDataURL('image/png'); };
 $('fImgs').onchange = async (e) => {
-  const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name));
+  const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); // Zahlen numerisch (L-89: „1000.png“ nach „999.png“)
   const rec = newRecording({ trainer: $('recTrainer').value.trim() || 'Bildimport', source: 'bilddateien' });
   let t = 0;
   for (const f of files) { const bmp = await createImageBitmap(f); addFrame(rec, t += 500, toDataUrl(bmp, bmp.width, bmp.height)); }

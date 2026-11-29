@@ -45,7 +45,16 @@ export function fromPokerThLog(t, { fileSha256, baseTs = 0 }) {
   return { accepted, rejected, ns: POKERTH_NS };
 }
 
-function convert(h, A, names, { fileSha256, ts }) {
+/**
+ * Eine Hand aus Protokollzeilen (Form der PokerTH-Tabellen Hand/Action) bilden und prüfen – auch für das per Bildauswertung gelesene
+ * Textprotokoll (src/vision/textlog.js) verwendet. ns/handId/via bestimmen die Herkunft.
+ */
+export function handFromRows(h, A, names, { ns = POKERTH_NS, handId, via = 'handprotokoll', method = 'exact', extra = {}, ts }) {
+  try { return convert(h, A, names, { fileSha256: null, ts, ns, handId, via, method, extra }); }
+  catch (e) { return { ok: false, reasons: [`Regelprüfung: ${e.message}`] }; }
+}
+
+function convert(h, A, names, { fileSha256, ts, ns = POKERTH_NS, handId: hid = null, via = 'handprotokoll', method = 'exact', extra = null }) {
   const seats = [];
   for (let s = 1; s <= 10; s++) {
     const cash = h[`Seat_${s}_Cash`];
@@ -101,10 +110,10 @@ function convert(h, A, names, { fileSha256, ts }) {
   const collected = {};
   for (const a of A.filter((x) => x.Action === 'wins' || x.Action === 'wins (side pot)')) collected[a.Player - 1] = (collected[a.Player - 1] || 0) + a.Amount;
   const live = st.players.filter((q) => !q.folded).length;
-  const handId = `${fileSha256.slice(0, 12)}-g${h.UniqueGameID}-h${h.HandID}`;
+  const handId = hid ?? `${fileSha256.slice(0, 12)}-g${h.UniqueGameID}-h${h.HandID}`;
   const hand = {
-    schema: 'pai.hand/1', id: `${POKERTH_NS}:${handId}`, ts,
-    source: { ns: POKERTH_NS, handId, origin: 'import', via: 'handprotokoll', method: 'exact', file: fileSha256, game: h.UniqueGameID, hand: h.HandID },
+    schema: 'pai.hand/1', id: `${ns}:${handId}`, ts,
+    source: extra ? { ns, handId, origin: 'import', via, method, ...extra } : { ns, handId, origin: 'import', via, method, file: fileSha256, game: h.UniqueGameID, hand: h.HandID },
     game: { sb: h.Sb_Amount, bb: h.Bb_Amount, ante: 0 }, button, seats, hero: null, heroCards: null,
     actions, board, shown, result: { collected, rake: 0, showdown: live > 1 },
   };

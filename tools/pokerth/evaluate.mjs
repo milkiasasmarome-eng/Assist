@@ -38,7 +38,7 @@ for (const h of db.prepare('select * from Hand order by HandID').all()) {
 }
 
 // ---------- Bilder und Zuordnung (Zählerstand c ⇒ Hand c + 1; Grenzbilder ±2 s ausgenommen)
-const files = readdirSync(join(dir, 'frames')).filter((f) => f.endsWith('.png')).sort();
+const files = readdirSync(join(dir, 'frames')).filter((f) => f.endsWith('.png')).sort((a, b) => Number(a.slice(0, -4)) - Number(b.slice(0, -4)));
 const states = readFileSync(join(dir, 'logstate.txt'), 'utf8').trim().split('\n').map((l) => l.split(' ').map(Number));
 const changes = states.filter((s, i) => i > 0 && s[1] !== states[i - 1][1]).map((s) => s[0]);
 const countAt = (t) => { let c = 0; for (const s of states) if (s[0] <= t) c = s[1]; return c; };

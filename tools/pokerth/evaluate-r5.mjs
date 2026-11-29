@@ -42,7 +42,7 @@ for (const h of db.prepare('select * from Hand order by HandID').all()) {
 }
 
 // ---------- Bilder und Zuordnung (Zählerstand c ⇒ Hand c + 1; Grenzbilder ±2 s ausgenommen)
-const files = readdirSync(join(dir, 'frames')).filter((f) => f.endsWith('.png')).sort();
+const files = readdirSync(join(dir, 'frames')).filter((f) => f.endsWith('.png')).sort((a, b) => Number(a.slice(0, -4)) - Number(b.slice(0, -4)));
 const states = readFileSync(join(dir, 'logstate.txt'), 'utf8').trim().split('\n').map((l) => l.split(' ').map(Number));
 const changes = states.filter((s, i) => i > 0 && s[1] !== states[i - 1][1]).map((s) => s[0]);
 const countAt = (t) => { let c = 0; for (const s of states) if (s[0] <= t) c = s[1]; return c; };
@@ -62,13 +62,19 @@ const img = (f) => decodePng(readFileSync(join(dir, 'frames', f.file)));
 // ---------- Kalibrierung (Hände 1–4, ggf. weitere bis vollständig)
 const L = pokerthLayout();
 let calHands = 0;
+const seenRank = new Map(); // Rang → Menge (Hand:Platz) gelernter Boardkarten
 const calErrors = [];
 const byHand = new Map(); for (const f of frames) { if (!byHand.has(f.hand)) byHand.set(f.hand, []); byHand.get(f.hand).push(f); }
 const handIds = [...byHand.keys()].sort((a, b) => a - b);
 const cnt = (k, x) => (L.templates[k][x] || []).length;
 const cardsDone = () => !layoutStatus(L).missing.some((x) => /^(Rang|Farbe|Karten)/.test(x));
 for (const hid of handIds) {
-  if (calHands >= 4 && (INFO_ONLY && !LABELS.calibration.length ? cardsDone() : layoutStatus(L).calibrated)) break;
+  // CAL_MIN (0.5.1, nach R6): Kalibrierung bis jeder Rang und jede Farbe mindestens CAL_MIN Beispiele hat (Standard 1 = wie R5/R6)
+  const calMin = Number(process.env.CAL_MIN || 1);
+  // verschiedene Karten (Hand, Platz) je Rang zählen, nicht Bilder derselben Karte
+  const enough = () => [...'23456789TJQKA'].every((r) => (seenRank.get(r) || new Set()).size >= calMin) && [...'cdhs'].every((x) => cnt('suit', x) >= calMin);
+  if (process.env.CAL_DEBUG) console.error(hid, [...'23456789TJQKA'].map((r) => r + cnt('rank', r)).join(' '), [...'cdhs'].map((x) => x + cnt('suit', x)).join(' '));
+  if (calHands >= 4 && (INFO_ONLY && !LABELS.calibration.length ? cardsDone() : layoutStatus(L).calibrated) && enough()) break;
   calHands++;
   const T = truth.get(hid);
   for (const f of byHand.get(hid)) {
@@ -80,7 +86,12 @@ for (const hid of handIds) {
       const px = (x, y) => { const k = (y * im.width + x) * 4; return im.data[k] + im.data[k + 1] + im.data[k + 2]; };
       if (px(430, 182) > 650) learnFace(im, L.regions.board[0], L); else continue;
     }
-    T.board.forEach((c, i) => { if (cardPresent(im, L.regions.board[i], L).present && (cnt('rank', c[0]) < 3 || cnt('suit', c[1]) < 3)) learnCard(im, L.regions.board[i], c, L); });
+    T.board.forEach((c, i) => {
+      if (!cardPresent(im, L.regions.board[i], L).present) return;
+      const inst = `${hid}:${i}`, set = seenRank.get(c[0]) || new Set(), calMinN = Number(process.env.CAL_MIN || 1);
+      const firstOfInst = !set.has(inst);
+      if (calMinN > 1 ? firstOfInst && set.size < calMinN : cnt('rank', c[0]) < 3 || cnt('suit', c[1]) < 3) { learnCard(im, L.regions.board[i], c, L); set.add(inst); seenRank.set(c[0], set); }
+    });
     if (T.hero) [T.hero.slice(0, 2), T.hero.slice(2)].forEach((c, i) => { if (cardPresent(im, L.regions.hero[i], L).present && (cnt('rank', c[0]) < 3 || cnt('suit', c[1]) < 3)) learnCard(im, L.regions.hero[i], c, L); });
     for (const i of T.active) { const nm = NAMES[i + 1]; if (nm && !(L.learnedNames ||= new Set()).has(nm)) { try { learnName(im, L.regions.seats[i].name, nm, L); L.learnedNames.add(nm); } catch (e) { calErrors.push([f.file, i + 1, e.message]); if (/Glyphen/.test(e.message) && (L.words?.[nm]?.t.length || 0) < 3) learnWord(im, L.regions.seats[i].name, nm, L); } } }
     for (const lb of LABELS.actions.filter((x) => x.file === f.file)) { try { learnAction(im, L.regions.seats[lb.seat - 1].action, lb.word, lb.type, L); } catch (e) { calErrors.push([f.file, lb.seat, e.message]); } }
@@ -137,8 +148,27 @@ for (const f of evalFrames) {
   for (const lb of LABELS.p4.filter((x) => x.file === f.file)) {
     const r = res.stacks[lb.seat - 1];
     if (lb.value == null) { if (r && r.state === 'erkannt') { m.stackRec++; m.stackWrong.push([f.file, lb.seat, r.value, null]); } continue; }
-    m.stackVis++; if (r && r.state === 'erkannt') { m.stackRec++; if (r.value === lb.value) m.stackOk++; else m.stackWrong.push([f.file, lb.seat, r.value, lb.value]); }
+    m.stackVis++; if (r && r.state === "erkannt") { m.stackRec++; if (r.value === lb.value) m.stackOk++; else m.stackWrong.push([f.file, lb.seat, r.value, lb.value]); } else (m.stackMissed ||= []).push([f.file, lb.seat, lb.value, r?.state, r?.text ?? null]);
   }
+}
+// --dump-frames <datei>: erkannte Stacks/Board/Pot je Bild (alle Bilder nach der Kalibrierung; für die Handbildung aus dem Textprotokoll)
+if (process.argv.includes('--card-candidates')) { // Entwicklungsdiagnose: Genauigkeit der Kandidaten unsicherer Boardkarten je Wertebereich
+  const { recognizeCard: rc } = await import('../../src/vision/recognize.js');
+  const bins = {};
+  for (const f of frames.filter((x) => x.hand > calibratedThrough && !x.boundary)) {
+    const im = img(f); const T = truth.get(f.hand);
+    L.regions.board.forEach((r, i) => { const c = rc(im, r, Lc); if (c.state !== 'unsicher' || !c.candidate || c.candidate.includes('?') || !T.fullBoard[i] || i >= T.board.length) return; const which = (c.rankScore < 0.72 || c.rankMargin < 0.06 ? 'R' : '') + (c.suitScore < 0.72 || c.suitMargin < 0.06 ? 'F' : ''); const b = which + ':' + (Math.floor(c.confidence * 20) / 20).toFixed(2); (bins[b] ||= [0, 0]); bins[b][1]++; if (c.candidate === T.fullBoard[i]) bins[b][0]++; });
+  }
+  console.log(JSON.stringify(Object.fromEntries(Object.entries(bins).sort()))); process.exit(0);
+}
+if (process.argv.includes('--card-debug')) { // unsichere Boardkarten: Kandidat, Werte (Entwicklungsdiagnose)
+  const { recognizeCard: rc } = await import('../../src/vision/recognize.js');
+  for (const fn of process.argv[process.argv.indexOf('--card-debug') + 1].split(',')) { const f = frames.find((x) => x.file === fn); const im = img(f); console.log(fn, L.regions.board.map((r) => { const c = rc(im, r, Lc); return c.state === 'erkannt' ? c.card : `${c.state}:${c.candidate || ''}:${(c.confidence ?? 0).toFixed(3)}${c.reason ? ':' + c.reason : ''}`; }).join(' | ')); }
+  process.exit(0);
+}
+if (process.argv.includes('--dump-frames')) {
+  const out = []; for (const f of frames) { const r = results.find((x) => x.t === f.t)?.res || recognizeFrame(img(f), Lc); out.push({ file: f.file, t: f.t, layout: r.layout, button: r.button ?? null, stacks: r.stacks.map((x) => (x && x.state === 'erkannt' ? x.value : x && x.state === 'leer' ? null : -1)), board: r.board.map((b) => (b.state === 'erkannt' ? b.card : b.state === 'leer' ? null : '?')) }); }
+  writeFileSync(process.argv[process.argv.indexOf('--dump-frames') + 1], JSON.stringify({ calibratedThrough, frames: out })); process.exit(0);
 }
 if (process.argv.includes('--debug-hand')) { const hd = Number(process.argv[process.argv.indexOf('--debug-hand') + 1]); for (const f of evalFrames.filter((x) => x.hand === hd)) { const r = results.find((x) => x.t === f.t).res; console.log(f.file, f.boundary ? 'G' : ' ', r.layout, 'board', r.board.map((b) => (b.state === 'erkannt' ? b.card : b.state[0])).join(','), 'pot', r.pot?.value ?? r.pot?.state, 'st', r.stacks.map((x) => (x?.state === 'erkannt' ? x.value : '-')).join(','), 'nm', r.names.map((x) => (x?.state === 'erkannt' ? 'N' : x?.state?.[0] ?? '-')).join(''), 'act', (r.actions || []).map((x) => (x?.state === 'erkannt' ? x.type : x?.state?.[0] ?? '-')).join(',')); } process.exit(0); }
 const rec = reconstruct(results, { heroSeat: 0 });
@@ -179,6 +209,7 @@ const report = {
   P1: { value: counted.size / evalHands.length, right: counted.size, of: evalHands.length, limit: 0.8 },
   P2: { value: wrong.length, limit: 0, hands: wrong },
   P3: { value: m.cardOk / m.cardRec, recognized: m.cardRec, wrong: m.cardWrong.slice(0, 10), limit: 0.995 },
+  P4missed: m.stackMissed || [],
   P4: { accuracy: m.stackOk / m.stackRec, coverage: m.stackRec / m.stackVis, n: m.stackVis, wrong: m.stackWrong.slice(0, 10), limits: [0.99, 0.9] },
   P5: { unpassend: p5.filter((x) => x === 'unpassend').length, of: p5.length },
   'R5-N': { accuracy: m.nameOk / m.nameRec, coverage: m.nameRec / m.nameVis, n: m.nameVis, wrong: (m.nameWrong || []).slice(0, 8), limits: [0.99, 0.9] },
