@@ -199,3 +199,35 @@ Trainer; Mehrtisch gesperrt bis Einzeltisch-FAT und Freigabe.
 
 **Nächster konkreter Schritt:** test6 zu Ende rechnen (`tools/test6/run.sh 3 …`, setzt fort) und nach Plan auswerten; Windows-FAT
 W1–W7 und A2 durch den Nutzer; für Bilder am fremden Trainer neuer Ansatz (Handgrenzen über Marken, höhere Bildrate) vor einer R7.
+
+---
+
+## Nachtrag 29.11.2026 – Strategischer Abschluss und Neuausrichtung der Offline-Bilderkennung (0.5.1-dev)
+
+**Erledigt (aus ausgeführten Tests):**
+- **test6 abgeschlossen** (nach Neustart fortgesetzt, 120/120 Blöcke blind gesichert, Prüfsummen geprüft) und nach Plan ausgewertet:
+  H0a, H1 (+12,6 BB/100 [7,3; 18,0]), H2, N1 bestanden; **H1L nicht** (p = 0,18, 3 von 10 Besetzungen schlechter) ⇒ **`pai-040` bleibt
+  Standard**. Fehlende val05 als methodische Einschränkung vor der Auswertung festgehalten.
+- **Versionsverwaltung:** e-CUSUM verändert Entscheidungen ⇒ Engine `pai-g-0.5.1`, Konfigurationsfeld `targetedEnd`, Programm
+  0.5.1-dev. Kontrollierter Vergleich (Regeln vorab): V1 und V2 je Hand identisch (16.000 Hände) ⇒ keine Wiederholung von test6;
+  V3 (Musterende-Szenario, 48.000 Hände) ebenfalls identisch – ein strategischer Nutzen von e-CUSUM ist nicht belegt.
+- **Ursachenanalyse Bilderkennung** (`BILDERKENNUNG_URSACHEN_0.5.md`): Informationen stehen im sichtbaren Textprotokoll des Trainers;
+  Hauptursachen waren Kalibrierung (zu wenig verschiedene Karten/Ziffern), ungeeignetes Verfahren für Platzbeschriftungen und ein Fehler
+  im Testgerüst und im Bildimport (Sortierung als Text, L-89). Neues Verfahren: OCR des Textprotokolls (tesseract.js, Apache-2.0, offline
+  im Paket) + Bilderkennung für Karten/Stacks/Dealer-Marke + Regelprüfung.
+- **R7** (Kriterien vorab, Profil fest): Karten 1,000, Stacks 1,000/1,000, **28/40 Hände vollständig übernommen, 0 Abweichungen**,
+  SQLite ohne Dubletten, Profile gleich der Referenz. Nicht bestanden: Präzision Textprotokoll 0,970 (< 0,98), Anwendungslauf 2/14.
+  Korrigiert (jedes Bild, tolerante Straßenzeilen, sichere Fortschreibung): an R7 als Entwicklungsdaten 30/40 bzw. Anwendung 11/14,
+  alle richtig – **nicht neu bewertet**.
+- **Alternative Datenquelle:** Import regulärer PokerTH-Handprotokolle (*.pdb) in der Desktop-Anwendung, nur sichtbare Inhalte, Herkunft
+  `pokerth-log`; R2–R7 175/181 Hände, Folgehand-Abgleich ohne Abweichung.
+- **Paket** Windows 0.5.1-dev, Commit 1be60a8, SHA-256 2536df9a…99c4, 80 Paketprüfsummen ok, 86 Module / 13 Modelle. Tests:
+  `npm run check` 370/370, Desktop-Rauchtest 24/24, Betriebsart B 5/5, Textprotokoll-Kette 6/6, Assistent 16/16, a11y 0 Verstöße,
+  E2E 61/61 (Linux-Build desselben Codes). Qualität ≈ 8,7.
+
+**Nicht geprüft / offen:** Windows-Ausführung und 8-GB-Rechner (W1–W7, nur durch den Nutzer); Korrekturen nach R7 an neuer Aufnahme;
+Präzision des Textprotokolls ≥ 0,98; Aufzeichnungsgröße (PNG-Text, 10 min ≈ 500 MB); strategischer Mehrwert gegenüber 0.2.0.
+Mehrtisch bleibt gesperrt.
+
+**Nächster konkreter Schritt:** Windows-FAT (W1–W7, A2, X1, H1) durch den Nutzer; danach R8 mit vorab festgelegten Kriterien für die
+Korrekturen nach R7.
