@@ -1,0 +1,38 @@
+{
+  "total": 6,
+  "passed": 5,
+  "results": [
+    {
+      "name": "X1 Auswertung mit Textprotokoll abgeschlossen (OCR im Paket, offline)",
+      "ok": true,
+      "detail": "Textprotokoll: 14 Hände, 371 Zeilen, 0 Lücken. Gegnergedächtnis: 2 Hände vollständig und regelkonform (Namensraum visuell-pokerth-1.1.2); 12 nicht übernehmbar – häufigster Grund: Button-Platz nicht beteiligt (totes Button oder Marke falsch). · 147 s"
+    },
+    {
+      "name": "X2 keine Anfragen außerhalb app:// (Netzsperre, OCR lokal)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "X3 übernommene Hände gleich dem Protokoll (keine falsche Übernahme)",
+      "ok": false,
+      "detail": "1/2 richtig"
+    },
+    {
+      "name": "X4 Import ins Gegnergedächtnis (SQLite): alle neu",
+      "ok": true,
+      "detail": "Import gedaechtnis.jsonl: 2 Zeilen, 2 gültig, 0 abgelehnt, 2 neu, 0 Dubletten, 0 Konflikte · Prüfsumme a29e96bcc454"
+    },
+    {
+      "name": "X5 erneuter Import: 0 neu (keine Dubletten im Gedächtnis)",
+      "ok": true,
+      "detail": "Import gedaechtnis-erneut.jsonl: 2 Zeilen, 2 gültig, 0 abgelehnt, 0 neu, 2 Dubletten, 0 Konflikte · Prüfsumme a29e96bcc454"
+    },
+    {
+      "name": "X6 keine Skriptfehler",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "hands": 2,
+  "correct": 1
+}

@@ -1,0 +1,281 @@
+{
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR7",
+ "lines": 749,
+ "gaps": 1,
+ "handsInLog": 39,
+ "evaluatedHands": 40,
+ "accepted": 28,
+ "correct": 27,
+ "wrong": 1,
+ "acceptRate": 0.7,
+ "profiles": [
+  {
+   "name": "Human Player",
+   "hands": 3,
+   "same": true,
+   "vpip": [
+    3,
+    3
+   ],
+   "pfr": [
+    0,
+    3
+   ]
+  },
+  {
+   "name": "Player 1",
+   "hands": 4,
+   "same": true,
+   "vpip": [
+    4,
+    4
+   ],
+   "pfr": [
+    0,
+    4
+   ]
+  },
+  {
+   "name": "Player 2",
+   "hands": 28,
+   "same": false,
+   "vpip": [
+    23,
+    28
+   ],
+   "pfr": [
+    9,
+    28
+   ]
+  },
+  {
+   "name": "Player 3",
+   "hands": 28,
+   "same": false,
+   "vpip": [
+    22,
+    28
+   ],
+   "pfr": [
+    12,
+    28
+   ]
+  },
+  {
+   "name": "Player 4",
+   "hands": 3,
+   "same": true,
+   "vpip": [
+    2,
+    3
+   ],
+   "pfr": [
+    0,
+    3
+   ]
+  },
+  {
+   "name": "Player 5",
+   "hands": 4,
+   "same": true,
+   "vpip": [
+    3,
+    4
+   ],
+   "pfr": [
+    0,
+    4
+   ]
+  }
+ ],
+ "profilesEqual": false,
+ "ingest": {
+  "added": 28,
+  "reingestAdded": 0,
+  "duplicates": 28
+ },
+ "perHand": [
+  "1: Button-Platz nicht beteiligt (totes Button oder Marke falsch)",
+  "2: Platz 1 nicht am Zug (Aktion 15)",
+  "3: Platz 5 nicht am Zug (Aktion 20)",
+  "7: Dealer-Marke nicht sicher erkannt",
+  "18: Lücke im Textprotokoll",
+  "23: Startstack Player 3: Bild 10960 ≠ Fortschreibung 11360",
+  "27: Regelprüfung: Board zu kurz für erreichte Straße 3",
+  "34: Startstack Player 2: Bild 13120 ≠ Fortschreibung 13760",
+  "36: Regelprüfung: ungültiges Board",
+  "39: Regelprüfung: Board zu kurz für erreichte Straße 3",
+  "40: Handende (Auszahlung) fehlt"
+ ],
+ "topReasons": [
+  [
+   "Platz # nicht am Zug (Aktion #)",
+   2
+  ],
+  [
+   "Startstack Player #: Bild # ≠ Fortschreibung #",
+   2
+  ],
+  [
+   "Regelprüfung: Board zu kurz für erreichte Straße #",
+   2
+  ],
+  [
+   "Button-Platz nicht beteiligt (totes Button oder Marke falsch)",
+   1
+  ],
+  [
+   "Dealer-Marke nicht sicher erkannt",
+   1
+  ],
+  [
+   "Lücke im Textprotokoll",
+   1
+  ],
+  [
+   "Regelprüfung: ungültiges Board",
+   1
+  ],
+  [
+   "Handende (Auszahlung) fehlt",
+   1
+  ]
+ ],
+ "wrongEx": [
+  {
+   "hand": 9,
+   "ref": null,
+   "got": {
+    "seats": [
+     [
+      2,
+      "Player 2",
+      25300
+     ],
+     [
+      3,
+      "Player 3",
+      4700
+     ]
+    ],
+    "button": 3,
+    "actions": [
+     {
+      "st": 0,
+      "seat": 3,
+      "type": "sb",
+      "amount": 20,
+      "to": 20,
+      "allIn": false
+     },
+     {
+      "st": 0,
+      "seat": 2,
+      "type": "bb",
+      "amount": 40,
+      "to": 40,
+      "allIn": false
+     },
+     {
+      "st": 0,
+      "seat": 3,
+      "type": "raise",
+      "amount": 100,
+      "to": 120,
+      "allIn": false
+     },
+     {
+      "st": 0,
+      "seat": 2,
+      "type": "raise",
+      "amount": 160,
+      "to": 200,
+      "allIn": false
+     },
+     {
+      "st": 0,
+      "seat": 3,
+      "type": "raise",
+      "amount": 160,
+      "to": 280,
+      "allIn": false
+     },
+     {
+      "st": 0,
+      "seat": 2,
+      "type": "call",
+      "amount": 80,
+      "to": 280,
+      "allIn": false
+     },
+     {
+      "st": 1,
+      "seat": 2,
+      "type": "check",
+      "amount": 0,
+      "to": 0,
+      "allIn": false
+     },
+     {
+      "st": 1,
+      "seat": 3,
+      "type": "bet",
+      "amount": 40,
+      "to": 40,
+      "allIn": false
+     },
+     {
+      "st": 1,
+      "seat": 2,
+      "type": "call",
+      "amount": 40,
+      "to": 40,
+      "allIn": false
+     },
+     {
+      "st": 2,
+      "seat": 2,
+      "type": "check",
+      "amount": 0,
+      "to": 0,
+      "allIn": false
+     },
+     {
+      "st": 2,
+      "seat": 3,
+      "type": "check",
+      "amount": 0,
+      "to": 0,
+      "allIn": false
+     },
+     {
+      "st": 3,
+      "seat": 2,
+      "type": "check",
+      "amount": 0,
+      "to": 0,
+      "allIn": false
+     },
+     {
+      "st": 3,
+      "seat": 3,
+      "type": "check",
+      "amount": 0,
+      "to": 0,
+      "allIn": false
+     }
+    ],
+    "board": [
+     "Ad",
+     "Jc",
+     "7h",
+     "8s",
+     "Ah"
+    ],
+    "collected": {
+     "3": 640
+    }
+   }
+  }
+ ]
+}
