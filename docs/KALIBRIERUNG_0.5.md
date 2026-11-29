@@ -97,3 +97,21 @@ unabhängige Prüfung des Kandidaten. Ein bestandenes test6 belegt den Kandidate
 (`pai-050@pai-g-0.5.0`, Musterende kumulativ); für `pai-g-0.5.1` gilt die Übertragung nur nach STRATEGIE_VERGLEICH_0.5.1.md
 (Gegner ohne beendetes Muster). Hypothesen, Fallzahl, Modelle und Übernahmekriterien bleiben unverändert; die Blöcke werden blind
 gesichert (`tools/test6/secure.sh`) und erst nach dem letzten Block nach Plan ausgewertet.
+
+### Ergebnis test6 (ausgewertet am 29.11.2026 nach dem letzten Block, `tools/test6/evaluate.mjs`, Plan unverändert)
+
+120/120 Blöcke, Prüfsummen laut MANIFEST, 376/376/100/100 Tische × 2.000 Hände. Rohdaten `tests/results/v05/test6/`,
+Auswertung `tests/results/v05/test6/auswertung.json`.
+
+| Hypothese | Ergebnis | Entscheidung |
+|---|---|---|
+| H0a | 2.557.257 Entscheidungen, 0 ungültig, 0 Regelverstöße, 0 Chipfehler | bestanden |
+| H1 `pai-050` − `pai-040` | **+12,6 BB/100**, 95 % [7,3; 18,0], SD 52,9 je Tisch, p (zweiseitig) = 5,2·10⁻⁶, Holm-Stufe 0,05 | bestanden |
+| H2 `pai-040-noml` − `tag` | +71,3 BB/100 [58,9; 83,6], p = 8·10⁻²⁰, Holm-Stufe 0,025 | bestanden |
+| H1L (10 Besetzungen) | Mittel +12,5, p = **0,18**; je Besetzung −7,0 · −8,9 · +28,1 · +71,8 · +26,4 · +3,7 · +26,3 · +5,0 · −26,5 · +6,2 | **nicht bestanden** |
+| N1 | untere 95-%-Grenze +7,3 > −10 | bestanden |
+
+**Entscheidung nach Plan: `pai-040` bleibt Standard** (Freigabe nur bei H0a ∧ N1 ∧ H1 ∧ H1L). Der Kandidat ist im Mittel über Tische
+besser und nicht unterlegen, aber der Vorteil ist nicht über die Gegnerbesetzungen gesichert: In 3 von 10 Besetzungen ist er schlechter.
+Einschränkungen: keine val05 (siehe oben); geprüft ist `pai-g-0.5.0`; für `pai-g-0.5.1` gilt die Übertragung nach
+STRATEGIE_VERGLEICH_0.5.1.md. Keine nachträgliche Änderung von Hypothesen, Fallzahl oder Kriterien.
