@@ -27,3 +27,19 @@ Seeds wie im Werkzeug (`tools/strategy-eval-03.js`, Startwert je Tisch), Rechenl
 - V1 und V2 bestanden ⇒ keine vollständige Wiederholung von test6 für 0.5.1; die Übertragbarkeit gilt nur für Gegner ohne beendetes
   Muster und wird so in VERSIONEN.md vermerkt.
 - V2 nicht bestanden ⇒ test6 gilt nicht für 0.5.1; eigene Messung `pai-040@pai-g-0.5.1` gegen `pai-040@pai-g-0.5.0` auf neuer Gruppe.
+
+## Ergebnisse (angehängt nach der Messung, 29.11.2026)
+
+Code 3e565d3 (Kennung pai-g-0.5.1), eingefrorener Arbeitsbaum 36436c5. Zusammenfassungen und Prüfsummen der Rohdaten (je Hand) unter
+`tests/results/v05/vergleich-0.5.1/`.
+
+| Nr. | Ergebnis | Regel | Bewertung |
+|---|---|---|---|
+| V1 | `pai-040-k` (aktuell) und `pai-040` (36436c5): 1.000/1.000 Hände inhaltsgleich (ohne Zeitangaben) | identisch | bestanden |
+| V2 | `pai-040` und `pai-040-k`: 16.000/16.000 Hände inhaltsgleich, Fold-Daten gleich, BB/100 gleich (169,6) | 8/8 Tische identisch | bestanden |
+| V3 | siehe Nachtrag | beschreibend | – |
+
+Folgerung nach der vorab festgelegten Regel: keine vollständige Wiederholung von test6 für 0.5.1. test6 (`pai-040@pai-g-0.5.0`) gilt für
+`pai-040@pai-g-0.5.1` bei Gegnern ohne beendetes gezieltes Muster; nach einem Musterende entscheidet 0.5.1 anders (beabsichtigt, V3).
+Einschränkung: V2 zeigt Gleichheit auf dev03 mit 2.000 Händen je Tisch; bei sehr langen Sitzungen gegen Spieler mit belastbarem Muster
+kann das e-CUSUM auch ohne echtes Musterende auslösen (Fehlalarm ≤ 2,5 % je Muster, MUSTERENDE_KRITERIEN_0.5.md).
