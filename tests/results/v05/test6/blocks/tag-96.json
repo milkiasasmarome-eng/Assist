@@ -1,0 +1,50 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test6",
+ "variant": "tag",
+ "handsPerTable": 2000,
+ "tables": 4,
+ "firstTable": 96,
+ "samples": 600,
+ "date": "2026-11-29T02:52:14.894Z",
+ "info": {},
+ "hands": 8000,
+ "bb100": 59.23637500000001,
+ "technical": {
+  "decisions": 0,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 0,
+  "decisionMs": null
+ },
+ "riverCallFold": null,
+ "foldAll": null,
+ "perTable": [
+  {
+   "table": 96,
+   "lineup": "g6g1,g6g2,g6g3,g6g4,g6g5",
+   "hands": 2000,
+   "bb100": 87.064
+  },
+  {
+   "table": 97,
+   "lineup": "g6h1,g6h2,g6h3,g6h4,g6h5",
+   "hands": 2000,
+   "bb100": 91.604
+  },
+  {
+   "table": 98,
+   "lineup": "g6i1,g6i2,g6i3,g6i4,g6i5",
+   "hands": 2000,
+   "bb100": -0.6265000000000015
+  },
+  {
+   "table": 99,
+   "lineup": "g6j1,g6j2,g6j3,g6j4,g6j5",
+   "hands": 2000,
+   "bb100": 58.90399999999999
+  }
+ ],
+ "seconds": 1.6
+}

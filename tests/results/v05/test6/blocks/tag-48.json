@@ -1,0 +1,74 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test6",
+ "variant": "tag",
+ "handsPerTable": 2000,
+ "tables": 8,
+ "firstTable": 48,
+ "samples": 600,
+ "date": "2026-11-29T02:36:45.062Z",
+ "info": {},
+ "hands": 16000,
+ "bb100": 46.66000000000006,
+ "technical": {
+  "decisions": 0,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 0,
+  "decisionMs": null
+ },
+ "riverCallFold": null,
+ "foldAll": null,
+ "perTable": [
+  {
+   "table": 48,
+   "lineup": "g6i1,g6i2,g6i3,g6i4,g6i5",
+   "hands": 2000,
+   "bb100": -7.853499999999995
+  },
+  {
+   "table": 49,
+   "lineup": "g6j1,g6j2,g6j3,g6j4,g6j5",
+   "hands": 2000,
+   "bb100": 76.1625
+  },
+  {
+   "table": 50,
+   "lineup": "g6a1,g6a2,g6a3,g6a4,g6a5",
+   "hands": 2000,
+   "bb100": 97.05600000000003
+  },
+  {
+   "table": 51,
+   "lineup": "g6b1,g6b2,g6b3,g6b4,g6b5",
+   "hands": 2000,
+   "bb100": 32.21050000000002
+  },
+  {
+   "table": 52,
+   "lineup": "g6c1,g6c2,g6c3,g6c4,g6c5",
+   "hands": 2000,
+   "bb100": 7.9425000000000034
+  },
+  {
+   "table": 53,
+   "lineup": "g6d1,g6d2,g6d3,g6d4,g6d5",
+   "hands": 2000,
+   "bb100": 139.37400000000005
+  },
+  {
+   "table": 54,
+   "lineup": "g6e1,g6e2,g6e3,g6e4,g6e5",
+   "hands": 2000,
+   "bb100": -33.5615
+  },
+  {
+   "table": 55,
+   "lineup": "g6f1,g6f2,g6f3,g6f4,g6f5",
+   "hands": 2000,
+   "bb100": 61.9495
+  }
+ ],
+ "seconds": 1.8
+}
