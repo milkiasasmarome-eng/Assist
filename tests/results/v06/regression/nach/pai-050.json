@@ -6,7 +6,7 @@
  "tables": 2,
  "firstTable": 0,
  "samples": 600,
- "date": "2026-11-30T00:15:15.134Z",
+ "date": "2026-11-30T02:44:54.044Z",
  "info": {
   "engine": "pai-g-0.5.1",
   "spec": "f=030,ties=v021,roles=0,rel=1,rr=0,rule=v2,mode=robust,tgt=1,ml=ens8,cal=fold-calibration-0.4.0-noml,end=ecusum",
@@ -35,9 +35,9 @@
   "chipErrors": 0,
   "adaptedDecisions": 18,
   "decisionMs": {
-   "median": 15.54,
-   "p95": 28.02,
-   "max": 69.2
+   "median": 12.56,
+   "p95": 25.61,
+   "max": 52.6
   }
  },
  "riverCallFold": {
@@ -67,5 +67,5 @@
    "bb100": 202.9460000000001
   }
  ],
- "seconds": 28.8
+ "seconds": 23.5
 }

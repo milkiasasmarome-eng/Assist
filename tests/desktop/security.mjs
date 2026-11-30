@@ -31,7 +31,8 @@ check('SE8 Einbettung der PAI-Seite verhindert', r.einbettung === 'kein Zugriff'
 await coach.waitForTimeout(1500);
 const after = await coach.evaluate(async () => ({ hands: (await window.__pai.mem.verify()).hands ?? null, modes: localStorage.getItem('pai-modes'), st: await window.paiDesktop.modes.get(), dec: window.__pai.session.stats, status: document.getElementById('bridgeStatus').textContent }));
 check('SE9 Betriebsart unverändert (keine), Trainer-Speicher wirkt nicht auf PAI', after.st.status.active === null && after.modes === before.modes, JSON.stringify({ st: after.st.status.active, modes: after.modes }));
-check('SE10 Ereignisflut und gefälschte Formen verworfen, nichts verarbeitet', after.dec.events === 0 && Object.values(after.st.status.drops).reduce((a, b) => a + b, 0) >= 300, JSON.stringify(after.st.status.drops));
+// 0.6.0 (Vorprüfung M5): der Trainer-Preload lässt höchstens 60 Nachrichten je Sekunde durch; der Rest erreicht den Hauptprozess nicht
+check('SE10 Ereignisflut und gefälschte Formen verworfen, nichts verarbeitet', after.dec.events === 0 && Object.values(after.st.status.drops).reduce((a, b) => a + b, 0) >= 60, JSON.stringify(after.st.status.drops));
 check('SE11 Datenintegrität: Gegnergedächtnis unverändert', after.hands === before.hands, `${before.hands} → ${after.hands}`);
 check('SE12 Ablehnungen sichtbar gemeldet', /verworfen/.test(after.status), after.status);
 // Betriebsart B an, dann Aufnahme anmelden (Offline-Seite) ⇒ B gesperrt; Rate-Grenze greift auch in B
