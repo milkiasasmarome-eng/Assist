@@ -42,7 +42,7 @@ Bildschirmfreigabe mit Quellwahl-Dialog. Status: **B** bestanden (hier ausgefüh
 
 `node tools/windows-testkit.mjs` baut ein ISO-Abbild: `Selbsttest-starten.cmd` prüft das unveränderte Paket gegen seine Prüfsummen und
 lässt Rauchtest, Einzelinstanz, Sicherheit, Betriebsart B und Bildschirmaufnahme laufen (ohne Internet, ohne Installation, eigene
-Testordner). Ergebnis mit Zuordnung zu W1–W5, A1–A5, A7, D2, S1. **Noch nie unter Windows gelaufen.** Kein Ersatz für die Abnahme.
+Testordner). Ergebnis mit Zuordnung zu W1–W5, A1–A5, A7, D2, S1. **Lauf vom 30.11.2026 auf dem Rechner des Nutzers (Windows 11 Home, 7,8 GB), Paket `5278f18b…c15a`: 65 von 65 bestanden** (W1–W5, A1–A5, A7, D2, S1; Bildschirm dabei nicht beobachtet). Kein Ersatz für die Abnahme: von Hand bleiben W1 (Doppelklick, Warnung), W4, W6, W7, W8, A3 (Quellwahl ansehen), A6.
 Seit dem Paket aus 76ca911 behoben: W-1, W-2, W-5 (`BEFUNDE_0.6.md`); Linux mit virtuellem Bildschirm: Aufnahme `capture.mjs` bestanden.
 
 ## Gebündelte Nutzerhandlungen (Windows)

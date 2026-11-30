@@ -288,3 +288,15 @@ unberührten PokerTH-Aufnahme für die Korrektur L-100; Entscheidung über die z
 
 **Nächster Schritt:** Entscheidung des Nutzers (direkt auf dem Laptop oder virtuelle Maschine), Testpaket übergeben, Selbsttest unter
 Windows, Ergebnis in `docs/FAT_0.6.md` eintragen.
+
+## Nachtrag 30.11.2026 (4) – Erster Lauf unter Windows: Selbsttest bestanden (65/65)
+
+- Rechner des Nutzers, Windows 11 Home 25H2 (10.0.26200), 7,8 GB, 0,9 GB frei bei Beginn; Paket aus 272e719
+  (ZIP-SHA-256 `5278f18b837424668747366a633f90a4cc4d14427b0f5492860beabeef52c15a`), Testwerkzeug Stand 272e719, Zeitfaktor 3, Dauer ≈ 3 min.
+- Paket 3/3, Rauchtest 25/25, Einzelinstanz 3/3, Sicherheit 17/17, Betriebsart B 5/5, Bildschirmaufnahme 12/12 (auch C12 verborgenes Fenster).
+  Automatisch geprüfte FAT-Fälle W1–W5, A1–A5, A7, D2, S1 bestanden. Ergebnis beim Nutzer: `D:\PAI-Austausch\ergebnis`.
+- Einschränkungen: ausgeführt über die Laptop-Sitzung, den Bildschirm hat niemand beobachtet (Windows-Meldungen nicht beurteilt);
+  Start direkt, nicht per Doppelklick; Quellwahl-Dialog im Test beantwortet, nicht angesehen (W-3 offen); C12 prüft „verborgen“, nicht
+  „vom Trainer verdeckt“. **Keine Abnahme, keine Freigabe**: Handprüfungen W1, W4, W6, W7, W8, A3, A6 und P7 (R9) stehen aus.
+
+**Nächster Schritt:** Handprüfungen aus `docs/FAT_0.6.md` durch den Nutzer; R9 für L-100.
