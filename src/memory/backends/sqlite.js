@@ -18,7 +18,8 @@
 
 import { DatabaseSync } from 'node:sqlite';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
-import { existsSync, readdirSync, renameSync, rmSync, openSync, fsyncSync, closeSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, openSync, fsyncSync, closeSync } from 'node:fs';
+import { renameRetry, RM_RETRY } from './fs-retry.js';
 import { dirname, basename, join } from 'node:path';
 import { DICT_V1 } from './dict-v1.js';
 
@@ -106,7 +107,7 @@ export class SqliteBackend {
     const tmp = `${bak}.${process.pid}.tmp`;
     // liegengebliebene Kopien früherer Abbrüche dieser Sicherung entfernen (nie vollständig geprüft, nie als Sicherung gezählt)
     const dir = dirname(this.path), pre = basename(bak);
-    for (const x of readdirSync(dir)) if (x.startsWith(`${pre}.`) && x.endsWith('.tmp')) rmSync(join(dir, x), { force: true });
+    for (const x of readdirSync(dir)) if (x.startsWith(`${pre}.`) && x.endsWith('.tmp')) rmSync(join(dir, x), RM_RETRY);
     try {
       const src = new DatabaseSync(this.path);
       try { src.exec('PRAGMA busy_timeout = 60000'); src.prepare('VACUUM INTO ?').run(tmp); } finally { src.close(); }
@@ -122,8 +123,8 @@ export class SqliteBackend {
       } finally { chk.close(); }
       const fd = openSync(tmp, 'r+');
       try { fsyncSync(fd); } finally { closeSync(fd); }
-      renameSync(tmp, bak);
-    } catch (e) { rmSync(tmp, { force: true }); throw e; }
+      renameRetry(tmp, bak); // Befund W-5: frisch geschriebene Datei kann unter Windows kurz gesperrt sein
+    } catch (e) { try { rmSync(tmp, RM_RETRY); } catch { /* Rest wird beim nächsten Lauf entfernt */ } throw e; }
     return bak;
   }
   /**

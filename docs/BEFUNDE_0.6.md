@@ -86,3 +86,18 @@ desselben Codes (Windows nur durch den Nutzer, FAT_0.6).
 | Nr. | Befund | Status | Nachweis |
 |---|---|---|---|
 | R8-1 | Blindstufe bei All-in-Small-Blind falsch übernommen ⇒ 1 von 47 Händen doppelt gezählt (R8-DUP, X7) | behoben, **nicht unabhängig bestätigt** | Korrektur 223d24e (L-100), Test V6-IN7, Diagnose an R8 46/46 |
+
+## Erster Lauf mit echter Bildschirmquelle, Vorbereitung des Windows-Tests (30.11.2026, Befunde W-…)
+
+Die Aufnahme über die Oberfläche (Bildschirmfreigabe → Quellwahl → PNG → Aufzeichnungsdatei) war bis dahin nie durchgehend gelaufen:
+Die Desktop-Tests liefen ohne Bildschirm, die Aufzeichnungsmessungen direkt gegen die Datei. Neu: `tests/desktop/capture.mjs` (Linux mit
+virtuellem Bildschirm; unter Windows im Selbsttest). Die unabhängige Windows-Prüfung des Produktcodes brach am Nutzungslimit ab: nur der
+Blickwinkel Dateisystem wurde fertig, Electron/Chromium und Nutzerdaten nicht, eine Gegenprüfung fand nicht statt [OFFEN].
+
+| Nr. | Befund | Schwere | Status | Nachweis |
+|---|---|---|---|---|
+| W-1 | Aufnahme startete nicht („Invalid capture constraints“): gemeinsame Quellenabfrage lieferte zeitweise keine Quelle; Ablehnung mit `callback({})` statt `null` (Fehler und zweiter Rückruf im Hauptprozess); nach Abbruch blieb eine leere Aufzeichnung in der Liste; Reihenfolge der Quellen zufällig, bei vielen Fenstern konnte der Bildschirm fehlen | hoch | behoben (Linux) | getrennte Abfragen, Bildschirme zuerst, eigene Fenster nicht angeboten, Rückruf genau einmal, leere Datei verworfen, deutsche Meldung; capture C1–C3, V6-RF5 |
+| W-2 | Bei verborgenem Fenster drosselt Chromium die Zeitgeber: 533 statt 800 Bilder in 400 s bei 2 Bildern/s (kurz gemessen 20 statt 48 bei 4/s), ohne Hinweis; unter Windows gilt ein vollständig verdecktes Fenster voraussichtlich ebenfalls als verborgen (Trainer im Vordergrund) | hoch | behoben (Linux), **unter Windows ungeprüft** | `backgroundThrottling: false`; danach 801 von 800; capture C12 |
+| W-3 | Quellwahl als Reihe von bis zu neun Schaltflächen | mittel | geändert, **unter Windows ungeprüft** | unter Windows als Liste; im FAT A3 ansehen |
+| W-4 | Datenordner liegt fest auf dem Systemlaufwerk; unter 2 GiB frei endet jede Aufnahme sofort (Reserve). Rechner des Nutzers: C: 3,2 GB frei | mittel | offen | Umgehung: Start mit `--user-data-dir=<Ordner>`; wählbarer Datenordner siehe SPAETER |
+| W-5 | Umbenennen/Löschen direkt nach dem Schreiben ohne Wiederholung (kurze Sperre durch Schutzprogramme unter Windows) | gering | behoben (nicht unter Windows ausgelöst) | `fs-retry.js`, V6-S7; Nebendateien vor der Hauptdatei gelöscht |

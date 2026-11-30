@@ -38,6 +38,13 @@ Bildschirmfreigabe mit Quellwahl-Dialog. Status: **B** bestanden (hier ausgefüh
 | G1 | Strategie | (Entwicklung) Regression je Hand gegen die eingefrorene Referenz | identisch | B (`tests/results/v06/regression/`) |
 | T1 | Mehrtisch | – | gesperrt bis zur bestandenen Einzeltisch-Abnahme und Freigabe | O (gesperrt) |
 
+## Selbsttest unter Windows (automatisch, vor der Abnahme)
+
+`node tools/windows-testkit.mjs` baut ein ISO-Abbild: `Selbsttest-starten.cmd` prüft das unveränderte Paket gegen seine Prüfsummen und
+lässt Rauchtest, Einzelinstanz, Sicherheit, Betriebsart B und Bildschirmaufnahme laufen (ohne Internet, ohne Installation, eigene
+Testordner). Ergebnis mit Zuordnung zu W1–W5, A1–A5, A7, D2, S1. **Noch nie unter Windows gelaufen.** Kein Ersatz für die Abnahme.
+Seit dem Paket aus 76ca911 behoben: W-1, W-2, W-5 (`BEFUNDE_0.6.md`); Linux mit virtuellem Bildschirm: Aufnahme `capture.mjs` bestanden.
+
 ## Gebündelte Nutzerhandlungen (Windows)
 
 1. W1–W5 in einem Durchgang (Start, offline, zweiter Start, Datenordner, Neustart nach Import).

@@ -1,10 +1,10 @@
-// Rauchtest der gebauten Desktop-Anwendung (Linux-Build desselben Codes; Windows-Start nur auf Windows prüfbar).
+// Rauchtest der gebauten Desktop-Anwendung (Linux-Build desselben Codes; unter Windows mit dem Windows-Paket, siehe platform.mjs).
 // Prüft: Start ohne Browser, Oberfläche geladen, Worker/IndexedDB aktiv, Netzsperre wirksam (Negativkontrolle), Neustart
 // behält Nutzerdaten, Daten im userData-Verzeichnis statt im Programmordner.
 // 0.5.0: Gegnergedächtnis in SQLite (Hauptprozess) – Datei in userData, Daten über Neustart erhalten, schmale Brücke (nur
 // zugelassene Methoden, nur Hauptseite), Übernahme einer vorhandenen IndexedDB (mit Sicherung und Prüfung) und Wiederholung nach
 // einem Prozessabbruch während der Übernahme.
-import { _electron as electron } from 'playwright-core';
+import { launchApp, killHard, T } from './platform.mjs';
 import { mkdtempSync, existsSync, readdirSync, rmSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -25,8 +25,8 @@ const pageErrors = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); };
 
 async function launch(dir = userData) {
-  const app = await electron.launch({ executablePath: exe, args: ['--no-sandbox', '--ozone-platform=headless', `--user-data-dir=${dir}`] });
-  const win = await app.firstWindow();
+  const app = await launchApp(exe, dir);
+  const win = await app.firstWindow({ timeout: T(60000) });
   win.on('pageerror', (e) => pageErrors.push(String(e)));
   win.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) pageErrors.push(m.text()); });
   win.on('response', (r) => { if (r.status() >= 400) pageErrors.push(`HTTP ${r.status()} ${r.url()}`); });
@@ -36,7 +36,7 @@ async function launch(dir = userData) {
 
 let { app, win } = await launch();
 check('T1 Fenster mit Oberfläche geladen', (await win.url()).startsWith('app://pai/app/index.html'), await win.url());
-await win.waitForTimeout(2500);
+await win.waitForTimeout(T(2500));
 const caps = await win.evaluate(() => ({ idb: !!globalThis.indexedDB, worker: typeof Worker === 'function', node: typeof require !== 'undefined' || typeof process !== 'undefined', title: document.title, body: document.body.innerText, nav: document.querySelectorAll('nav button, nav a, [role=tab]').length }));
 check('T2 IndexedDB und Worker verfügbar', caps.idb && caps.worker);
 check('T3 kein Node im Renderer (Sandbox)', !caps.node);
@@ -49,6 +49,10 @@ const own = await win.evaluate(async () => { try { const r = await fetch('app://
 check('T6 Positivkontrolle: eigene Datei über app:// lesbar', own);
 const escape = await win.evaluate(async () => { try { const r = await fetch('app://pai/../../../../etc/passwd'); return r.status; } catch { return 'blockiert'; } });
 check('T7 kein Ausbruch aus dem Programmordner', escape !== 200, String(escape));
+// kodierte Ausbruchsversuche erreichen den Protokollbehandler unverändert (die Adresse oben bereinigt schon der Browser): Schrägstrich,
+// Rückstrich (Windows), Laufwerk, Netzwerkpfad; Gegenprobe mit kodiertem Pfad innerhalb des Programmordners
+const escapes = await win.evaluate(async () => { const out = {}; for (const [k, u] of [['schraegstrich', 'app://pai/..%2f..%2f..%2f..%2f..%2f..%2fetc%2fpasswd'], ['rueckstrich', 'app://pai/..%5c..%5c..%5c..%5c..%5c..%5cWindows%5cwin.ini'], ['paket', 'app://pai/..%2f..%2fapp.asar'], ['paketWin', 'app://pai/..%5c..%5c..%5cresources.pak'], ['laufwerk', 'app://pai/C:%5cWindows%5cwin.ini'], ['netzpfad', 'app://pai/%5c%5clocalhost%5cc$%5cWindows%5cwin.ini'], ['innen', 'app://pai/app%2f..%2fmodels%2fregistry.json']]) { try { out[k] = (await fetch(u)).status; } catch { out[k] = 'blockiert'; } } return out; });
+check('T7b kodierte Ausbruchsversuche abgewiesen (Gegenprobe: kodierter Pfad im Programmordner lesbar)', Object.entries(escapes).every(([k, v]) => (k === 'innen' ? v === 200 : v !== 200)), JSON.stringify(escapes));
 await win.evaluate(() => new Promise((res, rej) => { const r = indexedDB.open('pai-smoke', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => { const tx = r.result.transaction('s', 'readwrite'); tx.objectStore('s').put('wert', 'k'); tx.oncomplete = () => { r.result.close(); res(); }; }; r.onerror = () => rej(r.error); }));
 // Betriebsart B (Coach-Seite) darf keine Bildschirmfreigabe erhalten
 const coachCapture = await win.evaluate(async () => { try { await navigator.mediaDevices.getDisplayMedia({ video: true }); return 'erteilt'; } catch (e) { return `abgelehnt (${e.name})`; } });
@@ -67,17 +71,17 @@ const blocked = await win.evaluate(() => document.getElementById('bAnalyze') && 
 check('T12 ohne Betriebsart A keine Auswertung (Gegenprobe)', /nicht möglich/.test(blocked), blocked);
 await win.evaluate(() => document.getElementById('bModeA').click());
 await win.setInputFiles('#fRec', recFile);
-await win.waitForFunction(() => /Prüfsumme bestätigt/.test(document.getElementById('recInfo').textContent), null, { timeout: 30000 });
+await win.waitForFunction(() => /Prüfsumme bestätigt/.test(document.getElementById('recInfo').textContent), null, { timeout: T(30000) });
 await win.setInputFiles('#fLayout', layFile);
-await win.waitForFunction(() => /vollständig kalibriert/.test(document.getElementById('layoutInfo').textContent), null, { timeout: 10000 });
+await win.waitForFunction(() => /vollständig kalibriert/.test(document.getElementById('layoutInfo').textContent), null, { timeout: T(10000) });
 await win.evaluate(() => document.getElementById('bAnalyze').click());
-await win.waitForFunction(() => /Hände:/.test(document.getElementById('anaInfo').textContent), null, { timeout: 120000 });
+await win.waitForFunction(() => /Hände:/.test(document.getElementById('anaInfo').textContent), null, { timeout: T(120000) });
 const ana = await win.evaluate(() => ({ info: document.getElementById('anaInfo').textContent, rows: [...document.querySelectorAll('#anaTable tr')].slice(1).map((r) => [...r.children].map((c) => c.textContent)) }));
 const right = ana.rows.filter((r, i) => truth[i] && r[1] === 'vollständig' && r[2] === truth[i].hero && r[3] === (truth[i].board.join(' ') || '–')).length;
 check('T13 Offline-Auswertung in der gebauten Anwendung: alle Hände vollständig und richtig', ana.rows.length === truth.length && right === truth.length, `${right}/${truth.length} · ${ana.info}`);
 const tampered = JSON.parse(JSON.stringify(rec)); tampered.frames[3].image = tampered.frames[4].image; const badFile = join(userData, 'aufzeichnung-veraendert.json'); writeFileSync(badFile, JSON.stringify(tampered));
 await win.setInputFiles('#fRec', badFile);
-await win.waitForFunction(() => /abgelehnt/.test(document.getElementById('recInfo').textContent), null, { timeout: 30000 });
+await win.waitForFunction(() => /abgelehnt/.test(document.getElementById('recInfo').textContent), null, { timeout: T(30000) });
 check('T14 veränderte Aufzeichnung wird abgelehnt', true);
 await app.close();
 ({ app, win } = await launch());
@@ -85,7 +89,7 @@ const kept = await win.evaluate(() => new Promise((res) => { const r = indexedDB
 check('T8 Nutzerdaten überdauern Neustart', kept === 'wert', String(kept));
 // ---- 0.5.0: SQLite-Gedächtnis
 const smokeHands = (seed, n) => generate({ seed, players: [...Array(8)].map((_, i) => ({ id: `d${i}`, type: ['tag', 'lag'][i % 2] })), hands: n, sessionHands: 20, rotate: true }).hands.map(publicView);
-const waitMem = (w) => w.waitForFunction(() => window.__pai && window.__pai.mem && window.__pai.backend !== '–', null, { timeout: 120000 });
+const waitMem = (w) => w.waitForFunction(() => window.__pai && window.__pai.mem && window.__pai.backend !== '–', null, { timeout: T(120000) });
 await waitMem(win);
 const st1 = await win.evaluate(() => ({ backend: window.__pai.backend, kind: window.__pai.mem.b.kind, mig: window.__pai.migration && window.__pai.migration.state }));
 check('T15 Gegnergedächtnis in SQLite (Hauptprozess), Datei in userData', st1.kind === 'sqlite-desktop' && /^SQLite/.test(st1.backend) && existsSync(join(userData, 'pai-gedaechtnis.sqlite')), `${st1.backend} · Übernahme ${st1.mig}`);
@@ -125,7 +129,8 @@ async function prepareIdb(dir, n, seed) {
     return out;
   }, { hs: smokeHands(seed, n) });
   await a.app.close();
-  for (const f of readdirSync(dir)) if (f.startsWith('pai-gedaechtnis') || f.startsWith('pai-sicherung')) rmSync(join(dir, f), { force: true });
+  // Windows: eben geschlossene Dateien können noch kurz gesperrt sein (Virenschutz, Indexdienst) ⇒ mit Wiederholung löschen
+  for (const f of readdirSync(dir)) if (f.startsWith('pai-gedaechtnis') || f.startsWith('pai-sicherung')) rmSync(join(dir, f), { force: true, maxRetries: 20, retryDelay: 250 });
   return info;
 }
 const migDir = mkdtempSync(join(tmpdir(), 'pai-desktop-mig-'));
@@ -150,11 +155,11 @@ await app.close();
 const killDir = mkdtempSync(join(tmpdir(), 'pai-desktop-kill-'));
 const kbefore = await prepareIdb(killDir, 2000, 'smoke-kill');
 ({ app, win } = await launch(killDir));
-await win.waitForFunction(() => window.__pai === undefined || window.__pai.backend === '–', null, { timeout: 30000 }).catch(() => {});
+await win.waitForFunction(() => window.__pai === undefined || window.__pai.backend === '–', null, { timeout: T(30000) }).catch(() => {});
 await new Promise((r) => setTimeout(r, 1500)); // Übernahme läuft (Sicherung, Prüfung, Import)
 const stateFile = join(killDir, 'pai-gedaechtnis.uebernahme.json');
 const doneBeforeKill = existsSync(stateFile);
-app.process().kill('SIGKILL');
+await killHard(app);
 await new Promise((r) => setTimeout(r, 1000));
 const afterKill = { state: existsSync(stateFile), tmp: readdirSync(killDir).filter((f) => f.endsWith('.tmp')).length, backup: existsSync(join(killDir, 'pai-sicherung-indexeddb-vor-sqlite.json')), sqlite: existsSync(join(killDir, 'pai-gedaechtnis.sqlite')) };
 ({ app, win } = await launch(killDir));
@@ -163,7 +168,7 @@ const k2 = await win.evaluate(async () => ({ state: window.__pai.migration.state
 check('T21 Abbruch (SIGKILL) während der Übernahme: nächster Start übernimmt vollständig und geprüft', !doneBeforeKill && !afterKill.state && k2.state === 'done' && k2.kind === 'sqlite-desktop' && k2.n === kbefore.n && k2.ok,
   `Abbruch vor Abschluss: ${!doneBeforeKill} · Kennzeichen nach Abbruch: ${afterKill.state} · liegengebliebene .tmp: ${afterKill.tmp} · Sicherung schon gespeichert: ${afterKill.backup} · SQLite-Datei: ${afterKill.sqlite} · danach ${k2.state}${k2.error ? `: ${k2.error}` : ''}, ${k2.n}/${kbefore.n} Hände`);
 await app.close();
-const relevant = pageErrors.filter((e) => !/example\.org|ERR_BLOCKED_BY_CLIENT|etc\/passwd/.test(e));
+const relevant = pageErrors.filter((e) => !/example\.org|ERR_BLOCKED_BY_CLIENT|etc\/passwd|%2f|%5c/i.test(e)); // absichtliche Ausbruchsversuche (T7/T7b) ausgenommen
 check('T10 keine Skriptfehler beim Start (außer der absichtlich blockierten Anfrage)', relevant.length === 0, relevant.slice(0, 3).join(' | '));
 const pass = results.filter((r) => r.ok).length;
 console.log(JSON.stringify({ exe, pass, total: results.length, results }, null, 2));

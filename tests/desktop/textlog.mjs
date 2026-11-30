@@ -5,7 +5,7 @@
 // 0.6.0: Ein Bilderordner wird vorab als Aufzeichnungsdatei pai.aufzeichnung/2 (SQLite) in den Nutzerdatenordner geschrieben und in der
 // Anwendung über die Liste gespeicherter Aufzeichnungen geladen (volle Länge, Bild für Bild). X7/X8: Import des Protokolls derselben
 // Partie ins selbe Gedächtnis ⇒ quellenübergreifende Dubletten, Profile unverändert.
-import { _electron as electron } from 'playwright-core';
+import { launchApp } from './platform.mjs';
 import { mkdtempSync, readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
 import { RecordingStore } from '../../src/capture/rec-store.js';
 import { join } from 'node:path';
@@ -26,7 +26,7 @@ if (statSync(recFile).isDirectory()) {
   console.error(`# Aufzeichnungsdatei: ${fr.length} Bilder, ${Math.round(st.info(id).fileBytes / 1048576)} MB`);
 }
 const results = [], check = (name, ok, detail = '') => results.push({ name, ok: !!ok, detail });
-const app = await electron.launch({ executablePath: exe, args: ['--no-sandbox', '--ozone-platform=headless', `--user-data-dir=${userData}`] });
+const app = await launchApp(exe, userData);
 const win = await app.firstWindow();
 const errors = [], requests = [];
 win.on('pageerror', (e) => errors.push(String(e)));

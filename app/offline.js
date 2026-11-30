@@ -38,6 +38,8 @@ function sqliteSink() {
     open: async (meta) => { id = (await recCall('create', meta)).id; },
     append: (t, png, w, h) => RECF.call('append', { id, t, png, w, h }),
     finish: async () => ({ kind: 'sqlite', id, info: (await recCall('finish', { id })).info }),
+    // Befund W-1: Aufnahme kam nicht zustande (keine Freigabe) – die leere Datei nicht in der Liste zurücklassen
+    discard: async () => { if (!id) return; await recCall('finish', { id }); await recCall('remove', { id }); },
   };
 }
 async function useSqliteRecording(id) {

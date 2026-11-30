@@ -11,7 +11,8 @@
 //   Prüfsumme (SHA-256 über das kanonische payload) und Handzahl, dann atomare Umbenennung in die feste Sicherungsdatei.
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { openSync, writeSync, fsyncSync, closeSync, renameSync, rmSync, readFileSync, statSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { openSync, writeSync, fsyncSync, closeSync, rmSync, readFileSync, statSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { renameRetry, RM_RETRY } from './fs-retry.js';
 import { SqliteBackend } from './sqlite.js';
 import { checkCall, LIMITS } from './ipc-api.js';
 import { canonical, sha256 } from '../../core/hash.js';
@@ -100,7 +101,8 @@ export function createDbService({ dir, file = DB_FILE, lockMs = LIMITS.lockMs } 
     if (!u) return;
     uploads.delete(token);
     try { if (u.fd !== null) closeSync(u.fd); } catch { /* bereits geschlossen */ }
-    rmSync(u.tmp, { force: true });
+    // Befund W-5: mit Wiederholung; ein Rest bleibt als .tmp liegen und darf das Beenden des Programms nicht abbrechen
+    try { rmSync(u.tmp, RM_RETRY); } catch { /* liegengebliebene Teil-Sicherung, kein gültiger Stand */ }
   }
   async function backupCommit(owner, token, { checksum, hands }) {
     const u = upload(owner, token);
@@ -110,7 +112,7 @@ export function createDbService({ dir, file = DB_FILE, lockMs = LIMITS.lockMs } 
       if (!j || j.format !== 'PAI-Backup' || j.version !== 1 || !j.payload) throw new Error('Sicherung: kein PAI-Backup Version 1');
       if (j.checksum !== checksum || (await sha256(canonical(j.payload))) !== checksum) throw new Error('Sicherung: Prüfsumme stimmt nicht');
       if (!Array.isArray(j.payload.hands) || j.payload.hands.length !== hands) throw new Error(`Sicherung: ${j.payload.hands?.length} statt ${hands} Hände`);
-      renameSync(u.tmp, bakPath);
+      renameRetry(u.tmp, bakPath);
       uploads.delete(token);
       const fd = openSync(dir, 'r'); try { fsyncSync(fd); } catch { /* Verzeichnis-fsync nicht überall möglich */ } finally { closeSync(fd); }
       return { file: bakPath, bytes: size(bakPath), hands };
@@ -122,7 +124,7 @@ export function createDbService({ dir, file = DB_FILE, lockMs = LIMITS.lockMs } 
     const tmp = `${statePath}.${process.pid}.tmp`, buf = Buffer.from(JSON.stringify(v), 'utf8');
     const fd = openSync(tmp, 'w');
     try { for (let off = 0; off < buf.length;) off += writeSync(fd, buf, off, buf.length - off); fsyncSync(fd); } finally { closeSync(fd); }
-    renameSync(tmp, statePath);
+    renameRetry(tmp, statePath);
     const d = openSync(dir, 'r'); try { fsyncSync(d); } catch { /* nicht überall möglich */ } finally { closeSync(d); }
     return true;
   }

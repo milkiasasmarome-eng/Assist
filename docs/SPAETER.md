@@ -49,3 +49,4 @@ neu, Re-Raise-Modell, S7/S8, Handverlauf bei 1 Mio. Händen, Profil-Stichprobe b
 | 3 | Code-Signatur des Windows-Pakets (kostenpflichtig, Entscheidung des Nutzers) | 10 | |
 | 2 | Strategie: `pai-050` an einer neuen, unberührten Validierungsgruppe mit ≥ 30 Besetzungen prüfen (H1L scheiterte an 10 Besetzungen, L-94); Hypothese: Kalibrator nach Gegnertyp schichten | 02 | KALIBRIERUNG_0.5.md |
 | 3 | Strategie: Nutzen von e-CUSUM-Musterende mit nicht stationären Gegnern über mehr Tische zeigen (V3 bisher ohne Unterschied) | 03 | STRATEGIE_VERGLEICH_0.5.1.md |
+- Wählbarer Datenordner (Befund W-4): Nutzerdaten und Aufzeichnungen auf ein anderes Laufwerk legen; mit Migration und Sicherung.

@@ -25,7 +25,12 @@ export class ScreenRecorder {
     // Prüfbefund G1: Aufzeichnungsdatei vor der Freigabe öffnen – scheitert sie, wird gar nicht erst aufgenommen
     if (this.sink) await this.sink.open({ trainer, source: 'bildschirm', region: this.region, fps: this.fps });
     try { this.stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: this.fps }, audio: false }); }
-    catch (e) { if (this.sink) await this.sink.finish().catch(() => {}); throw e; }
+    catch (e) {
+      // Befund W-1: keine Freigabe (abgebrochen, keine Quelle, vom System verweigert) – die eben angelegte leere Aufzeichnung wieder
+      // entfernen und den Grund verständlich melden (der Browser liefert nur eine englische Kurzmeldung)
+      if (this.sink) await (this.sink.discard ? this.sink.discard() : this.sink.finish()).catch(() => {});
+      throw new Error(`Bildschirmfreigabe nicht erteilt (abgebrochen, keine Quelle gewählt oder vom System verweigert${e && e.name ? `; ${e.name}` : ''})`, { cause: e });
+    }
     const track = this.stream.getVideoTracks()[0];
     track.addEventListener('ended', () => { if (this.state !== 'inaktiv') this.stop('Freigabe beendet').catch(() => {}); });
     this.video = document.createElement('video');

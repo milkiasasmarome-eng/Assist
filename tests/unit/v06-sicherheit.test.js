@@ -111,3 +111,25 @@ test('V6-S6 Prüfbefund H1: Schreibabschnitt nach Leerlaufgrenze verworfen; dana
   assert.ok((await svc.handle(1, 'setMeta', ['c', 3])).ok, 'nach Abschluss wieder möglich');
   await svc.close();
 });
+
+test('V6-S7 Umbenennen mit Wiederholung bei vorübergehend gesperrter Datei (Befund W-5): nur EBUSY/EPERM/EACCES, begrenzt', async () => {
+  const { renameRetry, RM_RETRY } = await import('../../src/memory/backends/fs-retry.js');
+  const err = (code) => Object.assign(new Error(code), { code });
+  const waits = [];
+  let n = 0;
+  renameRetry('a', 'b', { rename: () => { if (++n < 3) throw err(n === 1 ? 'EPERM' : 'EBUSY'); }, wait: (ms) => waits.push(ms) });
+  assert.equal(n, 3); assert.deepEqual(waits, [50, 100]);
+  n = 0;
+  assert.throws(() => renameRetry('a', 'b', { rename: () => { n++; throw err('ENOENT'); }, wait: () => {} }), /ENOENT/);
+  assert.equal(n, 1); // anderer Fehler: kein zweiter Versuch
+  n = 0;
+  assert.throws(() => renameRetry('a', 'b', { tries: 4, rename: () => { n++; throw err('EACCES'); }, wait: () => {} }), /EACCES/);
+  assert.equal(n, 4); // begrenzt, letzter Fehler unverändert
+  assert.equal(RM_RETRY.force, true); assert.ok(RM_RETRY.maxRetries >= 3);
+  // echter Lauf: Datei ersetzen
+  const { mkdtempSync, writeFileSync, readFileSync } = await import('node:fs');
+  const { join } = await import('node:path'); const { tmpdir } = await import('node:os');
+  const d = mkdtempSync(join(tmpdir(), 'pai-ren-')); writeFileSync(join(d, 'x.tmp'), 'neu'); writeFileSync(join(d, 'x'), 'alt');
+  renameRetry(join(d, 'x.tmp'), join(d, 'x'));
+  assert.equal(readFileSync(join(d, 'x'), 'utf8'), 'neu');
+});

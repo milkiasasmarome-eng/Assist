@@ -275,3 +275,16 @@ Qualitätsmatrix, Windows-Paket, FAT_0.6, Abschlussbericht.
 
 **Nächster Schritt:** Windows-FAT (`docs/FAT_0.6.md`, gebündelte Nutzerhandlungen) durch den Nutzer; danach R9 an einer neuen,
 unberührten PokerTH-Aufnahme für die Korrektur L-100; Entscheidung über die zweite Umgebung (Installation PyPokerEngine).
+
+## Nachtrag 30.11.2026 (3) – Vorbereitung des Windows-Tests, erste Befunde mit echter Bildschirmquelle
+
+- **Befunde W-1 bis W-5** (`docs/BEFUNDE_0.6.md`): Aufnahme startete nicht und verlor bei verborgenem Fenster Bilder – beides behoben
+  (Linux, virtueller Bildschirm); das Paket aus 76ca911 (`cbcf26a9…`) ist damit überholt.
+- **Tests:** `tests/desktop/platform.mjs` (Windows-taugliche Starts), neu `capture.mjs`, `instance.mjs`, `selbsttest.mjs` (Paketprüfung,
+  fünf Läufe, Zuordnung zu den FAT-Fällen); `tools/windows-testkit.mjs` baut ein ISO-Abbild mit Node für Windows und playwright-core.
+- **Rechner des Nutzers** (Windows 11 Home, 7,8 GB, C: 3,2 GB frei): die VirtualBox-Maschine hing in der Firmware (Windows-Hypervisor
+  aktiv, Speicher knapp), Windows wurde darin nie installiert. Empfehlung: Selbsttest direkt auf dem Rechner, Arbeitsordner auf D:.
+- **Offen:** Lauf unter Windows (noch keiner); Windows-Prüfung des Produktcodes unvollständig (Nutzungslimit); P7 und P8 unverändert.
+
+**Nächster Schritt:** Entscheidung des Nutzers (direkt auf dem Laptop oder virtuelle Maschine), Testpaket übergeben, Selbsttest unter
+Windows, Ergebnis in `docs/FAT_0.6.md` eintragen.

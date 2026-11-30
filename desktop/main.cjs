@@ -135,7 +135,7 @@ function trainerSession() {
   ses.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !(d.url.startsWith('trainer://local/') || d.url.startsWith('devtools://') || d.url.startsWith('blob:') || d.url.startsWith('data:')) }));
   ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
   ses.setPermissionCheckHandler(() => false);
-  ses.setDisplayMediaRequestHandler((_req, cb) => cb({}));
+  ses.setDisplayMediaRequestHandler((_req, cb) => cb(null)); // Befund W-1: Ablehnung laut Electron mit null
   return ses;
 }
 
@@ -239,6 +239,50 @@ async function chooseTrainer(givenPath) {
 }
 app.paiOpenTrainer = (p) => chooseTrainer(p);
 
+// Quellen für eine Aufnahme (Befund W-1, erster Lauf mit echter Bildschirmquelle): Bildschirme zuerst, danach fremde Fenster. Getrennte
+// Abfragen mit Zeitgrenze – die gemeinsame Abfrage lieferte ohne Fensterliste zeitweise gar keine Quelle, und ihre Reihenfolge ist nicht
+// festgelegt (bei vielen Fenstern fehlte der Bildschirm in der Auswahl). Eigene Fenster der Anwendung werden nicht angeboten.
+const MAX_CAPTURE_SOURCES = 9;
+const screenLabel = (name) => (/^entire screen$/i.test(name) ? 'Ganzer Bildschirm' : /^screen (\d+)$/i.test(name) ? `Bildschirm ${name.match(/\d+/)[0]}` : `Bildschirm: ${name}`);
+async function captureSources() {
+  const get = (type) => Promise.race([
+    desktopCapturer.getSources({ types: [type], thumbnailSize: { width: 0, height: 0 } }).catch(() => []),
+    new Promise((resolve) => setTimeout(() => resolve([]), 5000)),
+  ]);
+  const screens = await get('screen');
+  const windows = await get('window');
+  const own = new Set(BrowserWindow.getAllWindows().map((w) => { try { return w.getMediaSourceId(); } catch { return ''; } }));
+  const list = [...screens.map((s) => ({ source: s, label: screenLabel(String(s.name)) })),
+    ...windows.filter((s) => !own.has(s.id)).map((s) => ({ source: s, label: `Fenster: ${s.name}` }))];
+  return { list: list.slice(0, MAX_CAPTURE_SOURCES), omitted: Math.max(0, list.length - MAX_CAPTURE_SOURCES) };
+}
+/** Quellwahl im sichtbaren Dialog des Hauptprozesses; null = keine Freigabe (nicht zugelassen, keine Quelle, abgebrochen). */
+async function chooseCaptureSource(req) {
+  const url = req.frame && req.frame.url;
+  const wc = req.frame && WC.fromFrame(req.frame);
+  const allowed = () => !!wc && !wc.isDestroyed() && !!authority && authority.captureAllowed(wc.id);
+  if (!fromCapturePage(url) || !wc || req.frame !== wc.mainFrame || !allowed()) return null;
+  const { list, omitted } = await captureSources();
+  const win = BrowserWindow.fromWebContents(wc) || BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+  const title = 'Bildschirmfreigabe für eine Trainingsaufzeichnung';
+  if (!list.length) {
+    await dialog.showMessageBox(win, { type: 'warning', title, message: 'Keine Quelle für die Aufnahme gefunden.', detail: 'Das System hat weder einen Bildschirm noch ein Fenster zur Aufnahme angeboten. Es wurde nichts aufgezeichnet.', buttons: ['Schließen'] });
+    return null;
+  }
+  // Windows: Quellen als Liste untereinander (Befehlsverknüpfungen) statt als Reihe von bis zu zehn Schaltflächen; „&“ ist dort ein
+  // Tastenkürzel-Zeichen und wird verdoppelt
+  const WIN = process.platform === 'win32';
+  const r = await dialog.showMessageBox(win, {
+    type: 'question', title,
+    message: 'Welche Quelle soll aufgezeichnet werden?',
+    detail: `Nur für autorisierte Trainingssimulationen ohne Echtgeld. Die Aufnahme ist sichtbar gekennzeichnet, bleibt lokal und wird erst nach Abschluss ausgewertet. Während der Aufnahme gibt es keine Empfehlungen.${omitted ? ` Nicht aufgeführt: ${omitted} weitere Fenster – das gewünschte Fenster vorher in den Vordergrund holen oder den Bildschirm wählen.` : ''}`,
+    buttons: [...list.map((x) => (WIN ? x.label.replace(/&/g, '&&') : x.label).slice(0, 70)), 'Abbrechen'], cancelId: list.length, defaultId: list.length, noLink: !WIN,
+  });
+  // der Zustand kann sich während des Dialogs geändert haben (Seite gewechselt, Aufnahme abgemeldet, Betriebsart geändert)
+  if (!(r.response >= 0 && r.response < list.length) || !allowed()) return null;
+  return { video: list[r.response].source };
+}
+
 function resolveInside(urlStr) {
   const u = new URL(urlStr);
   if (u.host !== 'pai') return null;
@@ -251,7 +295,10 @@ function resolveInside(urlStr) {
 function createWindow() {
   const win = new BrowserWindow({
     width: 1400, height: 900, title: 'Poker-Trainingsanalyse',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, webviewTag: false, preload: path.join(__dirname, 'preload.cjs') },
+    // Befund W-2: Zeitgeber der Seite nicht drosseln, wenn das Fenster verdeckt, verkleinert oder verborgen ist. Während einer Aufnahme
+    // liegt der Trainer im Vordergrund; gedrosselt fiele die Bildrate auf etwa 1 Bild/s (nach Minuten noch weiter) und der Herzschlag
+    // der Aufnahme käme zu selten – die Aufnahme liefe scheinbar weiter, wäre aber lückenhaft.
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, webviewTag: false, backgroundThrottling: false, preload: path.join(__dirname, 'preload.cjs') },
   });
   mainWin = win;
   win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
@@ -297,24 +344,12 @@ app.whenReady().then(async () => {
   const captureOk = (wc, details) => !!wc && fromCapturePage(details && details.requestingUrl) && (details.isMainFrame !== false) && !!authority && authority.captureAllowed(wc.id);
   ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'display-capture' && captureOk(wc, details)));
   ses.setPermissionCheckHandler((wc, perm, _origin, details) => perm === 'display-capture' && captureOk(wc, details));
-  // Bildschirmfreigabe (Modul 06): nur von der Offline-Seite, Quelle wählt der Nutzer in einem sichtbaren Dialog; sonst abgelehnt
-  ses.setDisplayMediaRequestHandler(async (req, cb) => {
-    try {
-      const url = req.frame && req.frame.url;
-      const wc = req.frame && WC.fromFrame(req.frame);
-      if (!fromCapturePage(url) || !wc || req.frame !== wc.mainFrame || !authority || !authority.captureAllowed(wc.id)) return cb({});
-      const sources = (await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } })).slice(0, 8);
-      if (!sources.length) return cb({});
-      const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
-      const r = await dialog.showMessageBox(win, {
-        type: 'question', title: 'Bildschirmfreigabe für eine Trainingsaufzeichnung',
-        message: 'Welche Quelle soll aufgezeichnet werden?',
-        detail: 'Nur für autorisierte Trainingssimulationen ohne Echtgeld. Die Aufnahme ist sichtbar gekennzeichnet, bleibt lokal und wird erst nach Abschluss ausgewertet. Während der Aufnahme gibt es keine Empfehlungen.',
-        buttons: [...sources.map((x) => x.name.slice(0, 60)), 'Abbrechen'], cancelId: sources.length, defaultId: sources.length, noLink: true,
-      });
-      if (r.response >= sources.length) return cb({});
-      cb({ video: sources[r.response] });
-    } catch { cb({}); }
+  // Bildschirmfreigabe (Modul 06): nur von der Offline-Seite, Quelle wählt der Nutzer in einem sichtbaren Dialog; sonst abgelehnt.
+  // Befund W-1: Rückruf genau einmal; Ablehnung mit null (laut Electron – ein leeres Objekt löst dort einen Fehler aus).
+  ses.setDisplayMediaRequestHandler((req, cb) => {
+    let answered = false;
+    const answer = (streams) => { if (answered) return; answered = true; try { cb(streams); } catch (e) { console.error('Bildschirmfreigabe nicht übergeben:', e && e.message); } };
+    chooseCaptureSource(req).then(answer, () => answer(null));
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: 'Datei', submenu: [{ label: 'Eigenen Trainer öffnen … (Betriebsart B)', click: () => chooseTrainer() }, { label: 'Zuletzt gewählten Trainer öffnen', click: () => { if (fsSync.existsSync(trainerFile())) openTrainerWindow(); } }, { type: 'separator' }, { role: 'reload', label: 'Neu laden' }, { type: 'separator' }, { role: 'quit', label: 'Beenden' }] },

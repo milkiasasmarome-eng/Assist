@@ -88,3 +88,29 @@ test('V6-RF4 Manipulation eines Bildes oder der Reihenfolge wird erkannt', () =>
   assert.throws(() => st.frame(id, 2), /Prüfsumme/);
   st.closeReaders();
 });
+
+test('V6-RF5 Aufnahme ohne Bildschirmfreigabe (Befund W-1): leere Aufzeichnung verworfen, Meldung verständlich, Zustand inaktiv', async () => {
+  const { ScreenRecorder } = await import('../../src/capture/recorder.js');
+  const orig = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const refuse = async () => { const e = new Error('Invalid capture constraints'); e.name = 'AbortError'; throw e; };
+  Object.defineProperty(globalThis, 'navigator', { value: { mediaDevices: { getDisplayMedia: refuse } }, configurable: true, writable: true });
+  try {
+    const calls = [];
+    const sink = { open: async () => { calls.push('open'); }, append: async () => ({ ok: true }), finish: async () => { calls.push('finish'); }, discard: async () => { calls.push('discard'); } };
+    const r = new ScreenRecorder({ sink });
+    await assert.rejects(() => r.start('Test'), (e) => /Bildschirmfreigabe nicht erteilt/.test(e.message) && /AbortError/.test(e.message) && e.cause && e.cause.name === 'AbortError');
+    assert.deepEqual(calls, ['open', 'discard']); // Datei vor der Freigabe geöffnet (V-G1), ohne Freigabe wieder entfernt
+    assert.equal(r.state, 'inaktiv');
+    // Senke ohne „discard“ (z. B. älterer Aufrufer): abschließen statt verwerfen, weiterhin verständliche Meldung
+    const calls2 = [];
+    const r2 = new ScreenRecorder({ sink: { open: async () => { calls2.push('open'); }, append: async () => ({ ok: true }), finish: async () => { calls2.push('finish'); } } });
+    await assert.rejects(() => r2.start('Test'), /Bildschirmfreigabe nicht erteilt/);
+    assert.deepEqual(calls2, ['open', 'finish']);
+    // scheitert schon das Öffnen der Datei, wird die Freigabe gar nicht angefragt
+    let asked = false;
+    globalThis.navigator.mediaDevices.getDisplayMedia = async () => { asked = true; throw new Error('nicht erwartet'); };
+    const r3 = new ScreenRecorder({ sink: { open: async () => { throw new Error('Aufzeichnen nur in Betriebsart A'); }, finish: async () => {} } });
+    await assert.rejects(() => r3.start('Test'), /Betriebsart A/);
+    assert.equal(asked, false);
+  } finally { if (orig) Object.defineProperty(globalThis, 'navigator', orig); else delete globalThis.navigator; }
+});
