@@ -48,7 +48,7 @@ await win.setInputFiles('#fLayout', layFile);
 await win.waitForFunction(() => /vollständig kalibriert/.test(document.getElementById('layoutInfo').textContent), null, { timeout: 30000 });
 const t0 = Date.now();
 await win.evaluate(() => document.getElementById('bAnalyze').click());
-await win.waitForFunction(() => /Gegnergedächtnis|nicht möglich/.test(document.getElementById('memInfo').textContent + document.getElementById('anaInfo').textContent), null, { timeout: 1800000 });
+await win.waitForFunction(() => /Gegnergedächtnis|nicht möglich/.test(document.getElementById('memInfo').textContent + document.getElementById('anaInfo').textContent), null, { timeout: 4 * 3600000 }); // 0.6.0: volle Länge (R8), vor jeder Auswertung angehoben
 const info = await win.evaluate(() => ({ ana: document.getElementById('anaInfo').textContent, mem: document.getElementById('memInfo').textContent }));
 check('X1 Auswertung mit Textprotokoll abgeschlossen (OCR im Paket, offline)', /Textprotokoll:/.test(info.mem), `${info.mem} · ${Math.round((Date.now() - t0) / 1000)} s`);
 check('X2 keine Anfragen außerhalb app:// (Netzsperre, OCR lokal)', requests.every((u) => /^(app:|blob:|data:|devtools:)/.test(u)), requests.filter((u) => !/^(app:|blob:|data:|devtools:)/.test(u)).slice(0, 3).join(' '));
