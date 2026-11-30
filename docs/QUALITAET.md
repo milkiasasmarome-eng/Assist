@@ -101,3 +101,32 @@ und Gedächtnis-Übernahme am unabhängigen Trainer.
 | **Gewichtet** | 100 % | ≈ 8,6 | **≈ 8,7** | 0,15·9,5 + 0,20·7,5 + 0,10·9 + 0,10·9 + 0,10·8,5 + 0,10·9 + 0,10·8,5 + 0,05·9 + 0,05·8,5 + 0,05·9,5 = 8,68 |
 
 Zwischenziel ≥ 9,0: **nicht erreicht** (Strategie 7,5 begrenzt). Windows-Ausführung weiterhin ungeprüft.
+
+## 0.6.0-dev (30.11.2026) – Bewertungsregeln mit Pflichtkriterien
+
+**Zwingende Abnahmekriterien** (ein nicht bestandenes Kriterium verhindert die Freigabe unabhängig von der Note; „Linux“ = am
+Linux-Build desselben Codes nachgewiesen, ersetzt keinen Windows-Nachweis):
+
+| Nr. | Pflichtkriterium | Nachweis | 0.5.1 | 0.6.0 |
+|---|---|---|---|---|
+| P1 | Datenintegrität (keine Doppelzählung, kein Fehlschlüssel, nur gültige Hände, Altdaten migriert) | V6-HV/IN, Migration, R8-DUP | nicht erfüllt (B6, D1–D3) | erfüllt (Linux) |
+| P2 | Technisch wirksame Sicherheits- und Betriebsartentrennung | security.mjs 17/17, mode-b 5/5, V6-S | nicht erfüllt (S1–S14) | erfüllt (Linux); Windows offen |
+| P3 | Austauschbarkeit der Datenquellen | adapter-removal (3 Szenarien) | nicht erfüllt (A1–A3) | erfüllt (Code); zweite Umgebung praktisch offen |
+| P4 | Zuverlässige Aufzeichnung und Wiederherstellung | V6-RF, 10/30/60 min, SIGKILL | nicht erfüllt (B4) | erfüllt (Linux) |
+| P5 | Ressourcenstabilität | Grenzen, Messungen | teilweise | erfüllt (Linux); 8-GB-Windows offen |
+| P6 | Strategische Mindestqualität ohne unbeabsichtigte Regression | Regression je Hand, Live-Regression | erfüllt | erfüllt |
+| P7 | Unabhängige Offline-Funktionsprüfung | R8 | nicht erfüllt (R7-P, R7-D) | siehe R8 unten |
+| P8 | Windows-Funktionsfähigkeit | FAT_0.6 W-Fälle | offen | **offen (nur Nutzer)** |
+| P9 | Vollständige Lizenzhinweise | `LIZENZEN/`, Build-Prüfung | nicht erfüllt (B2) | erfüllt |
+
+**Kriterien je Kategorie** (Note = höchste Stufe, deren Bedingungen alle belegt sind; Selbstbewertung):
+- *Mathematik:* 9 = unabhängige Referenzen für Bewertung/Equity; 9,5 = zusätzlich keine bekannte Annahme ungeprüfter Fälle.
+- *Strategie:* 7,5 = regelkonform, kontrollierte Messungen nach Plan; ≥ 8,5 erst mit belegtem Mehrwert über Besetzungen hinweg.
+- *Gegnergedächtnis:* 7,5 = je Quelle korrekt; 9 = quellenübergreifend ohne Doppelzählung, stabile Identität, eigener Spieler getrennt,
+  Zeitachse ehrlich; 9,5 = zusätzlich zweite Umgebung und Windows.
+- *Mustererkennung, ML:* unverändert (keine neuen Nachweise).
+- *Visuelle Analyse:* 8 = Kette nutzbar, Kriterien teilweise verfehlt; 9 = unabhängige Prüfung (R8) aller Kriterien bestanden.
+- *Coach/Oberfläche:* 8,5 = Linux geprüft, Windows offen.
+- *Datenbank/Sicherheit:* 6,5 = bekannte Lücken in Trennung/Herkunft; 9 = Lücken geschlossen und am Build nachgewiesen.
+- *Performance:* 7,5 = harte Grenze bei Aufnahmen; 8,5 = 60 min stabil, 8-GB-Windows offen.
+- *Qualitätssicherung/Doku:* 8 = Werkzeug ≠ Produkt, Lizenzlücken; 9 = einheitlich, unabhängige Vorprüfung umgesetzt.
