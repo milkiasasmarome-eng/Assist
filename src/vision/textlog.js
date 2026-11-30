@@ -125,8 +125,8 @@ const winnings = (seg, nm) => seg.rows.filter((x) => x.name === nm && x.act === 
  *        jede Hand wird dagegen geprüft); heroSeat: Platz des eigenen Spielers laut Layoutprofil
  * @returns {{ok:true, hand}|{ok:false, reasons:string[]}}
  */
-export function handFromTextlog(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null, recordingStart = 0 }) {
-  const out = handFromTextlogInner(seg, img, { trainer, recording, carry, seatMap, heroSeat, recordingStart });
+export function handFromTextlog(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null, recordingStart = 0, blindLevel = null }) {
+  const out = handFromTextlogInner(seg, img, { trainer, recording, carry, seatMap, heroSeat, recordingStart, blindLevel });
   // Fortschreibung auch für abgelehnte Hände: Endstack je Name = Start (Bild oder Vorhand) − Einsätze + Auszahlung, sofern das
   // Protokoll der Hand vollständig ist (keine Lücke, keine unlesbare Aktionszeile) und alle Startwerte bekannt sind –
   // nur wenn allein Bildangaben fehlten (Dealer-Marke, Button-Platz, Board), nicht bei Regelverstoß oder Widerspruch (Lesefehler, R7)
@@ -143,7 +143,7 @@ export function handFromTextlog(seg, img, { trainer, recording, carry = null, se
   return out;
 }
 
-function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null, recordingStart = 0 }) {
+function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null, recordingStart = 0, blindLevel = null }) {
   const reasons = [];
   if (seg.gap) reasons.push('Lücke im Textprotokoll');
   if (seg.unparsed) reasons.push(`${seg.unparsed} Protokollzeile(n) nicht lesbar`);
@@ -180,8 +180,18 @@ function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seat
     seats.push({ seat: s, name: nm, stack, stackFrom: v != null ? 'beobachtet' : 'abgeleitet' });
   }
   for (const r of seg.rows) if (!seatOf.has(r.name)) return { ok: false, reasons: [`unbekannter Name „${r.name}“`] };
+  // Blindstufe (R8, L-100): Das Protokoll zeigt nur den gesetzten Betrag. Setzt ein Blind all-in weniger als die Stufe, ist die Stufe
+  // nicht sichtbar ⇒ aus der Vorhand derselben Partie mit gleicher anderer Blindhöhe übernehmen (abgeleitet), sonst ablehnen.
+  const stackOf = (nm) => seats.find((x) => x.name === nm).stack;
+  const sbAllIn = sb.amount >= stackOf(sb.name), bbAllIn = bb.amount >= stackOf(bb.name);
+  let level = { sb: sb.amount, bb: bb.amount }, levelDerived = null;
+  if (sbAllIn || bbAllIn) {
+    const ok = blindLevel && (sbAllIn ? !bbAllIn && blindLevel.bb === bb.amount && blindLevel.sb >= sb.amount : !sbAllIn && blindLevel.sb === sb.amount && blindLevel.bb >= bb.amount);
+    if (!ok) return { ok: false, reasons: ['Blindstufe unsicher (Blind all-in, Stufe nicht sichtbar)'] };
+    level = { sb: blindLevel.sb, bb: blindLevel.bb }; levelDerived = sbAllIn ? 'game.sb' : 'game.bb';
+  }
   const neutral = {
-    seats, button: img.button, blinds: { sb: sb.amount, bb: bb.amount, ante: 0 },
+    seats, button: img.button, blinds: { sb: level.sb, bb: level.bb, ante: 0 },
     forced: [{ type: 'sb', seat: seatOf.get(sb.name), amount: sb.amount }, { type: 'bb', seat: seatOf.get(bb.name), amount: bb.amount }],
     actions: seg.rows.filter((r) => ['fold', 'check', 'call', 'put'].includes(r.act)).map((r) => ({ street: r.street, seat: seatOf.get(r.name), kind: r.act, amount: r.amount ?? undefined })),
     board: img.board.slice(0, 5), shows: seg.rows.filter((r) => r.act === 'show').map((r) => ({ seat: seatOf.get(r.name), cards: null })),
@@ -194,13 +204,14 @@ function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seat
   const time = { kind: 'recording-relative', offsetMs: seg.startFrame, game: seg.game, hand: seg.hand, ...(recordingStart ? { recordingStart: new Date(recordingStart).toISOString() } : {}) };
   const derived = seats.filter((s) => s.stackFrom === 'abgeleitet').map((s) => `seats.${s.seat}.stack`);
   const r = buildHand(neutral, { ns, handId, via: 'bildauswertung-textprotokoll', method: 'model', ts: (Number.isFinite(recordingStart) ? recordingStart : 0) + seg.startFrame,
-    extra: { recording, game: seg.game, hand: seg.hand, time, fields: { observed: ['actions', 'blinds', 'result'], derived: ['button', ...derived], unknown: ['heroCards', 'shownCards'] } } });
+    extra: { recording, game: seg.game, hand: seg.hand, time, fields: { observed: ['actions', 'result', ...(levelDerived ? [] : ['blinds'])], derived: ['button', ...derived, ...(levelDerived ? [levelDerived] : [])], unknown: ['heroCards', 'shownCards'] } } });
   // Endstacks aus der Bilanz des vollständigen Protokolls (unabhängig vom Board), für die Fortschreibung in die Folgehand
   const end = new Map();
   for (const s of seats) end.set(s.name, s.stack - balance(seg, s.name) + winnings(seg, s.name));
   // nach R7: abgelehnte Hände geben Endstacks nur weiter, wenn allein Bildangaben fehlten (Board), nicht bei Regelverstoß (Lesefehler)
   const imageOnly = !r.ok && r.reasons.every((x) => /Board/.test(x));
-  return r.ok ? { ...r, seatMap: seatsUsed, end } : { ...r, seatMap: seatsUsed, ...(imageOnly ? { end } : {}) };
+  const lv = sbAllIn || bbAllIn ? null : level; // nur sicher gesehene Stufen weitergeben
+  return r.ok ? { ...r, seatMap: seatsUsed, end, level: lv } : { ...r, seatMap: seatsUsed, level: lv, ...(imageOnly ? { end } : {}) };
 }
 
 /** Endstacks einer gebildeten Hand je Name (Start − Einsätze + Auszahlung) – Startwerte der Folgehand (Fortschreibung). */

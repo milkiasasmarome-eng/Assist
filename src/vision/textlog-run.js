@@ -39,13 +39,14 @@ export function handsFromTextlog(frames, { trainer, recording, grammar, heroSeat
   const segs = segmentHands(merged, { grammar });
   const accepted = [], rejected = [], seatMap = new Map();
   let carry = null, carryFor = null;
-  let game = null;
+  let game = null, level = null;
   segs.forEach((seg, i) => {
     // Prüfbefund M8: neue Partie ⇒ neue Sitzordnung, keine Fortschreibung über die Partiegrenze
-    if (seg.game !== game) { seatMap.clear(); carry = null; carryFor = null; game = seg.game; }
+    if (seg.game !== game) { seatMap.clear(); carry = null; carryFor = null; level = null; game = seg.game; }
     const learnOnly = skipHand(seg.hand);
     const img = imageFactsFor(seg, segs[i + 1], ordered, grammar.timing);
-    const r = handFromTextlog(seg, img, { trainer, recording, carry: carryFor === seg.hand ? carry : null, seatMap, heroSeat, recordingStart });
+    const r = handFromTextlog(seg, img, { trainer, recording, carry: carryFor === seg.hand ? carry : null, seatMap, heroSeat, recordingStart, blindLevel: level });
+    if (r.level) level = r.level;
     if (r.seatMap) for (const [k, v] of r.seatMap) seatMap.set(k, v);
     if (!r.ok) { if (!learnOnly) rejected.push({ game: seg.game, hand: seg.hand, reasons: r.reasons }); carry = r.end || null; carryFor = r.end ? seg.hand + 1 : null; return; }
     carry = endStacks(r.hand); carryFor = seg.hand + 1;

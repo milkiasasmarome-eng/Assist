@@ -24,7 +24,9 @@ export async function dedupKeys(h) {
   const seats = [...h.seats].sort((a, b) => a.seat - b.seat).map((s) => [s.seat, s.name, s.stack]);
   // Familie bewusst nicht im Inhaltsschlüssel: gleiche Hand aus einer anderen Familie soll als „unklar“ auffallen (R4)
   const family = familyOf(h.source.ns);
-  const state = { b: h.button, g: [h.game.sb, h.game.bb, h.game.ante || 0], seats };
+  // R8 (L-100): tatsächlich gesetzte Pflichteinsätze statt Blindstufe – bei einem All-in-Blind kennt eine Quelle die Stufe nicht
+  const forced = h.actions.filter((a) => a.type === 'sb' || a.type === 'bb' || a.type === 'ante').map((a) => [a.seat, a.type, a.amount]);
+  const state = { b: h.button, g: forced, seats };
   const full = { ...state, a: h.actions.map((a) => [a.st, a.seat, a.type, a.amount]), board: reachedBoard(h), c: Object.entries(h.result.collected || {}).filter(([, v]) => v > 0).sort() };
   const g = h.source.game, n = h.source.hand;
   const coord = Number.isInteger(g) && Number.isInteger(n) ? `${family}/${g}/${n}` : null;

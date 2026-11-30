@@ -147,3 +147,34 @@ test('V6-IN6 Prüfbefunde M1/G4: abweichende Partie-Koordinaten ⇒ keine Dublet
   const p = await pseudonymizeHand(visual([h])[0], 'salz-mit-sechzehn-zeichen');
   assert.equal(p.source.via, 'bildauswertung-textprotokoll'); assert.equal(p.source.time.kind, 'recording-relative'); assert.equal(p.source.recording, undefined);
 });
+
+test('V6-IN7 R8-Fall (L-100): Small Blind all-in unter der Stufe – Dublette trotz abweichender Blindstufe; Bildauswertung ohne sichtbare Stufe lehnt ab', async () => {
+  const { scriptHand } = await import('../helpers.js');
+  const { mergeWindows, segmentHands, handFromTextlog, registerGrammar } = await import('../../src/vision/textlog.js');
+  const { GRAMMAR } = await import('../../src/data/adapters/pokerth-textlog.js');
+  // 3 Spieler, Small Blind mit 30 Chips (Stufe 50/100) all-in, Button callt, Big Blind checkt bis zum Showdown (wie Hand 65 in R8)
+  const X = [['next'], ['check'], ['check']];
+  const base = scriptHand({ id: 'r8', players: ['A', 'B', 'C'], stacks: [5000, 30, 5000], button: 0, sb: 50, bb: 100, script: [['call'], ['check'], ...X, ...X, ...X],
+    board: ['2c', '7d', '9h', 'Js', 'Kd'], cards: { 0: 'KcKh', 1: 'AhAd', 2: 'QcQd' } });
+  assert.ok(validateHand(base).ok, JSON.stringify(validateHand(base).errors));
+  const proto = { ...structuredClone(base), id: 'pokerth-log:f-g1-h65', source: { ns: 'pokerth-log', handId: 'f-g1-h65', origin: 'import', via: 'handprotokoll', method: 'exact', game: 1, hand: 65 } };
+  const bild = { ...structuredClone(base), id: 'visuell-pokerth-1.1.2:r-g1-h65', source: { ns: 'visuell-pokerth-1.1.2', handId: 'r-g1-h65', origin: 'import', via: 'bildauswertung-textprotokoll', method: 'model', game: 1, hand: 65 }, shown: [] };
+  bild.game = { ...bild.game, sb: 30 }; // Bildauswertung bis R8: gesetzter Betrag als Stufe
+  assert.ok(validateHand(bild).ok);
+  const m = await OpponentMemory.open(new MemoryBackend());
+  await m.ingest([bild]);
+  const r = await m.ingest([proto]);
+  assert.equal(r.added, 0); assert.equal(r.crossDuplicates.length, 1, 'gleiche gesetzte Blinds und Aktionen ⇒ Dublette');
+  // Bildauswertung: Stufe nicht sichtbar ⇒ ohne bekannte Stufe der Partie abgelehnt, mit Stufe der Vorhand übernommen (abgeleitet)
+  const G = registerGrammar(GRAMMAR);
+  const lines = ['## Game: 1 | Hand: 65 ##', 'B posts small blind ($30)', 'C posts big blind ($100)', 'A calls $100.', 'C checks.',
+    '--- Flop --- [2c,7d,9h]', 'C checks.', 'A checks.', '--- Turn --- [2c,7d,9h,Js]', 'C checks.', 'A checks.', '--- River --- [2c,7d,9h,Js,Kd]', 'C checks.', 'A checks.',
+    'A shows [Kc,Kh] - "Three of a Kind"', 'B shows [Ah,Ad] - "One Pair"', 'C shows [Qc,Qd] - "One Pair"', 'A wins $230', '## Game: 1 | Hand: 66 ##'];
+  const win = []; for (let e = 3; e <= lines.length; e += 2) win.push({ frame: 1000 * e, lines: lines.slice(Math.max(0, e - 6), e) });
+  const [seg] = segmentHands(mergeWindows(win, { grammar: G }), { grammar: G });
+  const img = { stacks: [5000, 30, 5000], button: 0, board: ['2c', '7d', '9h', 'Js', 'Kd'] };
+  const no = handFromTextlog(seg, img, { trainer: 'PokerTH 1.1.2', recording: 'r' });
+  assert.ok(!no.ok); assert.match(no.reasons[0], /Blindstufe unsicher/);
+  const yes = handFromTextlog(seg, img, { trainer: 'PokerTH 1.1.2', recording: 'r', blindLevel: { sb: 50, bb: 100 } });
+  assert.ok(yes.ok, JSON.stringify(yes.reasons)); assert.equal(yes.hand.game.sb, 50); assert.ok(yes.hand.source.fields.derived.includes('game.sb'));
+});
