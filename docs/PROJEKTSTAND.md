@@ -254,3 +254,24 @@ Korrekturen nach R7.
 **Nächster Schritt:** Commit des Zwischenstands nach grüner Prüfkette → unabhängige Vorprüfung durch einen Prüfagenten →
 Korrekturen → eingefrorener Commit → R8 nach `docs/VISION_KRITERIEN_POKERTH_R8.md` (`tools/pokerth/r8-auswertung.sh`) →
 Qualitätsmatrix, Windows-Paket, FAT_0.6, Abschlussbericht.
+
+## Nachtrag 30.11.2026 (2) – Abschluss Entwicklungsauftrag 0.6.0 (zur Windows-Abnahme vorbereitet, **nicht freigegeben**)
+
+- **Stand:** Programm 0.6.0-dev, Engine `pai-g-0.5.1` (unverändert, Regression je Hand und im Live-Pfad identisch), Strategie
+  `pai-040`, Rückfall `pai-040-noml`, Speicherformat 4, Aufzeichnungsformat `pai.aufzeichnung/2`. Paket Windows x64 aus Commit 76ca911,
+  ZIP-SHA-256 `cbcf26a9ba01b8cbdf451bbabf0af8c677e98d1f3d57fe38b6265fcbbe5bf913`, 106 Dateiprüfsummen, 25 Lizenztexte, nicht signiert.
+- **Selbsttests (Linux-Build desselben Codes):** Unit 395/395, Rauchtest 24/24, Betriebsart B mit echtem Trainer 5/5, Sicherheit mit
+  feindlichem Trainer 17/17, E2E 61/61, Adapterentfernung 3/3 Szenarien (aus `git archive`), Aufzeichnung 10/30/60 min + SIGKILL.
+- **Unabhängige Vorprüfung:** 4 hohe, 8 mittlere, 9 geringe Befunde; alle hohen behoben, mittlere bis auf V-M2 (dokumentiert), geringe bis
+  auf V-G6 (dokumentiert) – `docs/BEFUNDE_0.6.md`.
+- **R8:** K, S, P (0,996/0,958), H (47/68), H0, M bestanden; **R8-DUP und R8-D (X7) nicht bestanden** (1 von 47 Händen doppelt gezählt,
+  Blindstufe bei All-in-Small-Blind). Korrektur danach (223d24e, L-100), nur diagnostisch bestätigt.
+- **Zweite unabhängige Umgebung:** nicht praktisch geprüft (Installation von PyPokerEngine von der Sitzungsprüfung abgelehnt) –
+  Programmunabhängigkeit ist im Code und durch Entfernungsnachweis belegt, praktisch nur an PokerTH.
+- **Qualität** nach Pflichtkriterien: 0.5.1 ≈ 8,1 → 0.6.0 ≈ 8,6; Ziel 9,0 nicht erreicht. **Keine Freigabe:** P7 (R8-DUP) nicht erfüllt,
+  P8 (Windows) offen.
+- **Sicherungen:** `Sicherung_PAI_2026-11-29_Bestand-0.5.1` und `Sicherung_PAI_2026-11-30_Stand-0.6.0` (lokal unter
+  `/home/user/Sicherungen`, Manifeste in `docs/sicherungen/`, Prüfung bestanden; dauerhaft ist der Fernzweig).
+
+**Nächster Schritt:** Windows-FAT (`docs/FAT_0.6.md`, gebündelte Nutzerhandlungen) durch den Nutzer; danach R9 an einer neuen,
+unberührten PokerTH-Aufnahme für die Korrektur L-100; Entscheidung über die zweite Umgebung (Installation PyPokerEngine).
