@@ -40,3 +40,12 @@ neu, Re-Raise-Modell, S7/S8, Handverlauf bei 1 Mio. Händen, Profil-Stichprobe b
 | 1 | Aufzeichnungsformat skalieren: Bilder als PNG-Text in einer JSON-Datei (10 min ≈ 500 MB bei 1 Bild/s) – Bilder getrennt bzw. blockweise speichern, nur den Protokoll- und Tischausschnitt sichern | 06 | R7-Vorbereitung (0.5.1) |
 | 2 | Platz-Zuordnung bei Aufnahmen, die mitten in einer Partie beginnen: zusätzlich über Namensfelder (Wortvorlagen) | 07 | Desktop-Test R6-Ausschnitt |
 | 2 | Weitere Protokollgrammatiken (andere Trainer) und Rang-Erkennung des Boards aus dem Textprotokoll als zweite Quelle | 06, 07 | Ursachenanalyse 0.5.1 |
+| – | (0.6.0) Aufzeichnungsformat skalieren – **erledigt** mit `pai.aufzeichnung/2` (SQLite je Aufnahme, blockweise); Zuschnitt auf Regionen bleibt optional | 06 | `tests/results/v06/aufzeichnung-leistung.json` |
+| 1 | Zweite unabhängige Trainingsumgebung praktisch prüfen: Kandidat PyPokerEngine (MIT, PyPI) über den Handhistorien-Weg (Adapter → `build-hand.js`), Abgleich der Endstacks; Installation eines neuen Pakets braucht die Freigabe des Nutzers | 08, 07 | 0.6.0: Installation von der Sitzungsprüfung abgelehnt |
+| 2 | Partie-Koordinate mit Sitzungs-/Dateikennung (Prüfbefund V-M2), damit Spielnummern verschiedener Sitzungen nie zusammenfallen und abweichend gelesene Stacks trotzdem als mögliche Dublette auffallen | 04 | `src/memory/dedup.js` |
+| 2 | Bei Dubletten die genauere Fassung bevorzugen (Protokoll `exact` vor Bildauswertung `model`, V-G6) | 04 | |
+| 2 | Feldkennzeichnung beobachtet/abgeleitet/unbekannt für alle Quellen (D4; bisher nur Textprotokoll) | 07 | |
+| 2 | PokerKit (MIT) als unabhängige Referenz für Seitentöpfe und Auszahlungen in `tests/reference/` | 01 | Installation braucht Freigabe |
+| 3 | Code-Signatur des Windows-Pakets (kostenpflichtig, Entscheidung des Nutzers) | 10 | |
+| 2 | Strategie: `pai-050` an einer neuen, unberührten Validierungsgruppe mit ≥ 30 Besetzungen prüfen (H1L scheiterte an 10 Besetzungen, L-94); Hypothese: Kalibrator nach Gegnertyp schichten | 02 | KALIBRIERUNG_0.5.md |
+| 3 | Strategie: Nutzen von e-CUSUM-Musterende mit nicht stationären Gegnern über mehr Tische zeigen (V3 bisher ohne Unterschied) | 03 | STRATEGIE_VERGLEICH_0.5.1.md |
