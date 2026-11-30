@@ -94,6 +94,13 @@ export class CoachSession {
   async onEvent(ev) {
     this.stats.events++;
     if (!ev || ev.v !== 1 || typeof ev.type !== 'string') { this.stats.rejected++; return; }
+    // 0.6.0 (S3/S4): Kennungen begrenzt, Ereignisrate begrenzt (zusätzlich zur Prüfung im Desktop-Hauptprozess)
+    if (ev.type !== 'hand' && !(typeof ev.decisionId === 'string' && /^[A-Za-z0-9_.:#-]{1,120}$/.test(ev.decisionId))) { this.stats.rejected++; return; }
+    if (ev.type === 'decision') { // nur Entscheidungen sind rechenintensiv (bis 20.000 Stichproben je Ereignis)
+      const t = this.now();
+      this._win = (this._win || []).filter((x) => t - x < 1000); this._win.push(t);
+      if (this._win.length > 50) { this.stats.rejected++; return; }
+    }
     if (ev.type === 'decision') return this._decision(ev);
     if (ev.type === 'acted') return this._acted(ev);
     if (ev.type === 'hand') { this.stats.hands++; await this.onHand(ev.record); this.onUpdate(this); return; }
@@ -135,6 +142,11 @@ export class CoachSession {
   }
 
   _acted(ev) {
+    // 0.6.0 (S3): Form der Handlung vollständig prüfen (Typ, Betrag, keine Zusatzfelder), sonst verworfen
+    const a = ev.action;
+    const okAct = a && typeof a === 'object' && !Array.isArray(a) && Object.keys(a).every((k) => ['t', 'a', 'ai'].includes(k))
+      && ['fold', 'check', 'call', 'bet', 'raise', 'allin'].includes(a.t) && Number.isSafeInteger(a.a) && a.a >= 0 && (a.ai === undefined || typeof a.ai === 'boolean');
+    if (!okAct) { this.stats.rejected++; return; }
     const entry = this.byId.get(String(ev.decisionId));
     this.stats.acted++;
     if (!entry) return;

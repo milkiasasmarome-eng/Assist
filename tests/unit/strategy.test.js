@@ -13,7 +13,7 @@ import { CLASSES } from '../../src/core/cards.js';
 // 6 Plätze, Button 0 ⇒ SB 1, BB 2, UTG 3, HJ 4, CO 5
 const seats = (stack = 10000) => [0, 1, 2, 3, 4, 5].map((s) => ({ seat: s, id: `p${s}`, name: `P${s}`, start: Array.isArray(stack) ? stack[s] : stack }));
 const ev = (o) => ({ v: 1, type: 'decision', heroSeat: o.hero, heroCards: o.cards, board: o.board || [], button: 0, sb: 50, bb: 100, seats: seats(o.stack), actions: o.actions || [] });
-const run = (o, ctx = {}) => decide(fromTrainerDecision(ev(o)), { mode: 'base', samples: 1500, seed: 7, ...ctx });
+const run = (o, ctx = {}) => decide(fromTrainerDecision(ev(o), 'pokertrainer'), { mode: 'base', samples: 1500, seed: 7, ...ctx });
 const F = (s, st = 0) => ({ st, s, t: 'fold', a: 0 });
 const C = (s, st = 0) => ({ st, s, t: 'call', a: 0 });
 const K = (s, st = 0) => ({ st, s, t: 'check', a: 0 });
@@ -50,7 +50,7 @@ test('G2-5 Nut Flush gegen River-Bet: nie Fold', () => {
 });
 
 test('G2-6 Alle angebotenen Beträge sind legal', () => {
-  const v = fromTrainerDecision(ev({ hero: 5, cards: 'KdQd', actions: [F(3), R(4, 250)] }));
+  const v = fromTrainerDecision(ev({ hero: 5, cards: 'KdQd', actions: [F(3), R(4, 250)] }), 'pokertrainer');
   const r = decide(v, { mode: 'base', samples: 500, seed: 3 });
   for (const o of r.options) if (o.to != null) { assert.ok(o.to >= v.legal.minTo && o.to <= v.legal.maxTo, o.label); }
 });

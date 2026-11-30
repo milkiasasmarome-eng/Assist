@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { readPokerThLog } from '../../src/data/adapters/pokerth-reader.js';
 import { fromPokerThLog, POKERTH_NS, pokerthCard } from '../../src/data/adapters/pokerth-log.js';
 import { validateHand } from '../../src/data/hand.js';
+import { playerIdFor } from '../../src/data/identity.js';
 import { OpponentMemory } from '../../src/memory/memory.js';
 import { SqliteBackend } from '../../src/memory/backends/sqlite.js';
 
@@ -61,7 +62,8 @@ test('V5-PT3 Gedächtnis: SQLite, Neustart ohne Dubletten, eigener Namensraum, V
   m = await OpponentMemory.open(new SqliteBackend(file));
   const r2 = await m.ingest(accepted);
   assert.equal(r2.added, 0); assert.equal(r2.duplicates, accepted.length);
-  const name = 'Player 3', key = `${POKERTH_NS}/Player_3`, seat = rows.players.find((p) => p.Player === name).Seat;
+  // 0.6.0 (D2): stabile, kollisionsfreie Kennung statt Ersetzen/Kürzen des Namens
+  const name = 'Player 3', key = `${POKERTH_NS}/${playerIdFor(name)}`, seat = rows.players.find((p) => p.Player === name).Seat;
   const p = await m.profile(key);
   const ids = new Set(accepted.filter((h) => h.seats.some((s) => s.name === name)).map((h) => h.source.hand));
   assert.equal(p.hands, ids.size);

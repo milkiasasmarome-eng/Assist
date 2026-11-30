@@ -16,7 +16,8 @@ import { parseCards } from '../src/core/cards.js';
 import { VERSION } from '../src/core/version.js';
 import { fromPokerTrainerBackup } from '../src/data/adapters/pokertrainer.js';
 import { fnv1aHex } from '../src/data/adapters/pokertrainer-events.js';
-import { decisionEventsFromHand, decisionEventsFromTrainerEvents } from '../src/coach/replay.js';
+import { decisionEventsFromHand } from '../src/coach/replay.js';
+import { decisionEventsFromTrainerEvents } from '../src/data/adapters/pokertrainer-events.js';
 import { computeDecision } from '../src/coach/compute.js';
 import { fromTrainerDecision } from '../src/strategy/view.js';
 import { createMlFold } from '../src/strategy/ml-bridge.js';
@@ -121,7 +122,7 @@ if (!conv.error) {
     replay.set(key, { event, actual });
     const td = tDec.get(key); if (!td) continue; n++;
     try {
-      const L = fromTrainerDecision(event).legal;
+      const L = fromTrainerDecision(event, 'pokertrainer').legal;
       const ok = L.pot === td.pot && L.toCall === td.callAmt && L.canRaise === td.canRaise && (!L.canRaise || (L.minTo === td.minTo && L.maxTo === td.maxTo));
       if (ok) same++; else if (ex.length < 3) ex.push(`${key}: PAI ${L.pot}/${L.toCall}/${L.minTo}-${L.maxTo}, Trainer ${td.pot}/${td.callAmt}/${td.minTo}-${td.maxTo}`);
     } catch (e) { err++; if (ex.length < 3) ex.push(`${key}: ${e.message}`); }
@@ -188,7 +189,7 @@ for (const { key, event } of list.slice(0, MAXDEC)) {
   const td = tDec.get(key);
   const t0 = performance.now();
   try {
-    const { result } = computeDecision(event, { profiles: {}, ml, now: NOW });
+    const { result } = computeDecision(event, { ns: 'pokertrainer', profiles: {}, ml, now: NOW });
     lat.push(performance.now() - t0);
     rows.push({ key, street: event.street, pai: { type: result.action.type, to: result.action.to ?? null, eq: result.equity.value, need: result.potOdds ? result.potOdds.breakEven : null, engine: result.engine, method: result.method, config: result.config.strategy },
       trainer: td ? { type: td.rec ? td.rec.t : null, to: td.rec ? td.rec.a : null, eq: td.eq, need: td.need, mode: td.mode } : null });

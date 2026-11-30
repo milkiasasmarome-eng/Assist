@@ -31,7 +31,7 @@ test('V4-U1 Vergleichsdaten der Oberfläche entsprechen genau den vorhandenen Er
 test('V4-U2 Analysehistorie: gespeicherter Auszug enthält Strategie, ML-Modell und Rückfall je Entscheidung und behält frühere Sitzungen', async () => {
   const fx = JSON.parse(readFileSync(new URL('tests/fixtures/pt-events.json', ROOT)));
   const decs = fx.decisions.map((d) => d.event);
-  const mk = () => new CoachSession({ compute: async (ev) => computeDecision(ev, { samples: 300 }) });
+  const mk = () => new CoachSession({ compute: async (ev) => computeDecision(ev, { ns: 'pokertrainer', samples: 300 }) });
   const s1 = mk();
   for (const ev of decs.slice(0, 3)) {
     await s1.onEvent(ev);
@@ -90,7 +90,7 @@ test('V4-U4 Prüfbefund B4: Anzeige folgt result.config – geladenes, aber ande
   const mlState = { state: 'geladen', version: OTHER, source: 'active', reason: null };
   const ml = fakeMl(OTHER);
   const next = engineConfig(ml).config;
-  const r = computeDecision(EV, { ml, samples: 200 }).result;
+  const r = computeDecision(EV, { ns: 'pokertrainer', ml, samples: 200 }).result;
   // engineConfig (Anzeige vor der Entscheidung) = result.config ohne die entscheidungsabhängige Angabe targeted
   const { targeted, ...cfgNoTargeted } = r.config;
   assert.deepEqual(cfgNoTargeted, next);
@@ -113,7 +113,7 @@ test('V4-U4 Prüfbefund B4: Anzeige folgt result.config – geladenes, aber ande
   assert.match(fallbackReason(engineConfig(null).config, { state: 'wird vorbereitet' }, true, STANDARD.mlModel), /gespeicherten Händen vorbereitet/);
   // konfiguriertes Modell geladen: vor der ersten Entscheidung „geladen, noch keine Entscheidung“, erst danach „ML aktiv“
   const good = GOOD();
-  const n2 = engineConfig(good).config, r2 = computeDecision(EV, { ml: good, samples: 200 }).result;
+  const n2 = engineConfig(good).config, r2 = computeDecision(EV, { ns: 'pokertrainer', ml: good, samples: 200 }).result;
   assert.equal(r2.config.fallback, false); assert.equal(r2.config.mlModel, STANDARD.mlModel); assert.ok(usedMl(r2.config));
   assert.equal(strategyStatus({ next: n2 }).mlActive, false);
   assert.doesNotMatch(strategyStatus({ next: n2 }).text, /ML aktiv/);

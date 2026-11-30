@@ -7,7 +7,9 @@ import { join, dirname, normalize, relative } from 'node:path';
 export function checkPackage(web) {
   const missing = [], seen = new Set();
   // ipc-server.js: vom Hauptprozess (desktop/main.cjs) dynamisch geladen (SQLite-Gedächtnis, 0.5.0)
-  const queue = ['app/main.js', 'app/coach-worker.js', 'app/index.html', 'app/app.css', 'app/offline.html', 'app/offline.js', 'src/memory/backends/ipc-server.js'];
+  const queue = ['app/main.js', 'app/coach-worker.js', 'app/index.html', 'app/app.css', 'app/offline.html', 'app/offline.js', 'src/memory/backends/ipc-server.js', 'src/capture/rec-store.js', 'src/modes/authority.js', 'src/data/adapters/registry.js',
+    // 0.6.0: vom Adapterverzeichnis dynamisch geladene Adapter (berechnete Adresse) ausdrücklich prüfen
+    ...['pokertrainer.js', 'pokertrainer-events.js', 'pokerth-log.js', 'pokerth-textlog.js', 'pokerth-reader.js'].map((f) => `src/data/adapters/${f}`)];
   const isNodeOnly = (spec) => spec.startsWith('node:');
   while (queue.length) {
     const rel = normalize(queue.shift());

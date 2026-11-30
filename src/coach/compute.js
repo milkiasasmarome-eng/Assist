@@ -31,7 +31,8 @@ export function engineConfig(ml, o = {}) {
  * @param {{profiles?:Object<string,object>, mode?:string, samples?:number, ml?:object}} o  profiles: rohe PAI-Profile je Schlüssel
  */
 export function computeDecision(ev, o = {}) {
-  const view = fromTrainerDecision(ev);
+  requireNs(o.ns);
+  const view = fromTrainerDecision(ev, o.ns);
   const profiles = new Map(Object.entries(o.profiles || {}));
   const samples = Math.min(20000, Math.max(200, Number(o.samples) || 1500)); // begrenzt (Prüfrunde 3, N-7)
   const { C, useMl, cal, config } = engineConfig(o.ml, o);
@@ -53,22 +54,7 @@ export function computeDecision(ev, o = {}) {
 }
 
 /** Schlüssel der Gegner eines Ereignisses (für das Laden ihrer Profile). */
-export const opponentKeys = (ev, ns = 'pokertrainer') => ev.seats.filter((s) => s.seat !== ev.heroSeat).map((s) => `${ns}/${s.id}`);
+export const opponentKeys = (ev, ns) => { requireNs(ns); return ev.seats.filter((s) => s.seat !== ev.heroSeat).map((s) => `${ns}/${s.id}`); };
 
-import { convertHand } from '../data/adapters/pokertrainer.js';
-
-const REC_KEYS = new Set(['v', 'id', 'ts', 'no', 'button', 'sb', 'bb', 'n', 'seats', 'actions', 'board', 'shown', 'won', 'returned', 'rake', 'showdown', 'heroSeat', 'hero']);
-const SEAT_KEYS = new Set(['seat', 'id', 'name', 'pos', 'start']);
-const ACT_KEYS = new Set(['st', 's', 't', 'a', 'add', 'ai']);
-
-/**
- * Handdatensatz aus dem Ereignis "hand" der Schnittstelle prüfen (Positivliste aller Felder, auch verschachtelt) und in
- * pai.hand/1 umwandeln. Unbekannte Felder (z. B. Gegnerkarten, Seeds, Coach-Daten) führen zur Ablehnung.
- */
-export function bridgeHandToPai(record, app = 'pokertrainer-bridge') {
-  if (!record || typeof record !== 'object') throw new Error('Handdatensatz fehlt');
-  for (const k of Object.keys(record)) if (!REC_KEYS.has(k)) throw new Error(`Unzulässiges Feld im Handdatensatz: ${k}`);
-  for (const s of record.seats || []) for (const k of Object.keys(s)) if (!SEAT_KEYS.has(k)) throw new Error(`Unzulässiges Feld in seats: ${k}`);
-  for (const a of record.actions || []) for (const k of Object.keys(a)) if (!ACT_KEYS.has(k)) throw new Error(`Unzulässiges Feld in actions: ${k}`);
-  return convertHand(record, { app });
-}
+/** Namensraum der Ereignisquelle (vom Adapter der verbundenen Trainingsumgebung); ohne ihn wird nicht gerechnet (0.6.0, S8). */
+function requireNs(ns) { if (typeof ns !== 'string' || !/^[A-Za-z0-9_.-]{1,64}$/.test(ns)) throw new Error('Namensraum der Ereignisquelle fehlt'); }

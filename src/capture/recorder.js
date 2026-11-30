@@ -1,13 +1,17 @@
 // Modul 06 – sichtbare lokale Bildschirmaufzeichnung (nur Browser/Electron-Renderer). Die Quelle wählt der Nutzer selbst
-// (getDisplayMedia; in der Desktop-Anwendung über einen Auswahldialog des Hauptprozesses). Bilder bleiben im Arbeitsspeicher, bis der
-// Nutzer die abgeschlossene Aufzeichnung ausdrücklich speichert. Entzieht der Nutzer die Freigabe, endet die Aufnahme sofort.
+// (getDisplayMedia; in der Desktop-Anwendung über einen Auswahldialog des Hauptprozesses). Entzieht der Nutzer die Freigabe, endet
+// die Aufnahme sofort. 0.6.0 (AP5/B4): In der Desktop-Anwendung schreibt ein „sink“ jedes Bild als PNG-Bytes sofort in die
+// Aufzeichnungsdatei (SQLite, Hauptprozess); höchstens 2 Bilder sind unterwegs, sonst wird das Bild sichtbar als übersprungen gezählt.
+// Ohne sink (Browser-Testbetrieb) bleiben Bilder im Arbeitsspeicher, begrenzt auf 300 MB; jede Grenze beendet die Aufnahme mit Grund.
 // Keine Analyse während der Aufnahme: Diese Datei importiert keine Erkennungs-, Strategie- oder Coach-Module.
 import { newRecording, addFrame, finishRecording, MAX_FRAMES } from '../vision/recording.js';
 
 export const HEARTBEAT_KEY = 'pai-aufnahme-aktiv'; // vom Coach gelesen (keine Echtzeitempfehlungen während einer Aufnahme)
 
 export class ScreenRecorder {
-  constructor({ fps = 2, region = null, maxFrames = 3600, onState = () => {} } = {}) {
+  constructor({ fps = 2, region = null, maxFrames = 3600, onState = () => {}, hooks = {}, sink = null } = {}) {
+    this.sink = sink; this.inflight = 0; this.skipped = 0; this.bytes = 0; this.failure = null;
+    this.hooks = hooks; // 0.6.0: Herzschlag/Ende auch an die Betriebsartenverwaltung des Hauptprozesses (Desktop)
     this.fps = Math.min(5, Math.max(0.5, fps));
     this.region = region; // relativ {x,y,w,h} oder null = ganzes freigegebenes Bild
     this.maxFrames = Math.min(maxFrames, MAX_FRAMES);
@@ -25,7 +29,8 @@ export class ScreenRecorder {
     this.video.muted = true; this.video.srcObject = this.stream;
     await this.video.play();
     this.canvas = document.createElement('canvas');
-    this.rec = newRecording({ trainer, source: 'bildschirm', region: this.region });
+    this.rec = this.sink ? { frames: { length: 0 } } : newRecording({ trainer, source: 'bildschirm', region: this.region });
+    if (this.sink) await this.sink.open({ trainer, source: 'bildschirm', region: this.region, fps: this.fps });
     this.t0 = performance.now();
     this.state = 'läuft';
     this.timer = setInterval(() => this.grab(), 1000 / this.fps);
@@ -33,7 +38,11 @@ export class ScreenRecorder {
     this.onState(this.status());
   }
 
-  heartbeat() { try { if (this.state === 'läuft' || this.state === 'pausiert') localStorage.setItem(HEARTBEAT_KEY, String(Date.now())); } catch { /* egal */ } }
+  heartbeat() {
+    if (this.state !== 'läuft' && this.state !== 'pausiert') return;
+    if (this.hooks.beat) this.hooks.beat();
+    try { localStorage.setItem(HEARTBEAT_KEY, String(Date.now())); } catch { /* Browser-Testbetrieb: Coach liest dann „Aufnahme unklar“ */ }
+  }
 
   grab() {
     if (this.state !== 'läuft' || !this.video.videoWidth) return;
@@ -42,9 +51,35 @@ export class ScreenRecorder {
     const sx = Math.round(r.x * W), sy = Math.round(r.y * H), sw = Math.max(1, Math.round(r.w * W)), sh = Math.max(1, Math.round(r.h * H));
     this.canvas.width = sw; this.canvas.height = sh;
     this.canvas.getContext('2d').drawImage(this.video, sx, sy, sw, sh, 0, 0, sw, sh);
-    addFrame(this.rec, Math.round(performance.now() - this.t0), this.canvas.toDataURL('image/png'));
-    if (this.rec.frames.length >= this.maxFrames) this.stop('Höchstzahl der Bilder erreicht').catch(() => {});
+    const t = Math.round(performance.now() - this.t0);
+    if (this.sink) {
+      if (this.inflight >= 2) { this.skipped++; this.onState(this.status()); return; }
+      this.inflight++;
+      this.canvas.toBlob((blob) => {
+        if (!blob) { this.inflight--; this._fail('Bild konnte nicht als PNG erzeugt werden'); return; }
+        blob.arrayBuffer().then((buf) => this.sink.append(t, new Uint8Array(buf), sw, sh)).then((r) => {
+          this.inflight--;
+          if (r && r.ok) { this.rec.frames.length = r.frames; this.bytes = r.bytes; this.onState(this.status()); }
+          else if (r && r.stop) this._fail(r.reason);
+          else { this.skipped++; this.onState(this.status()); }
+        }, (e) => { this.inflight--; this._fail(`Schreibfehler: ${e.message}`); });
+      }, 'image/png');
+      if (this.rec.frames.length + this.inflight >= this.maxFrames) this._fail('Höchstzahl der Bilder erreicht');
+      return;
+    }
+    const url = this.canvas.toDataURL('image/png');
+    this.bytes += url.length;
+    addFrame(this.rec, t, url);
+    if (this.rec.frames.length >= this.maxFrames) this._fail('Höchstzahl der Bilder erreicht');
+    else if (this.bytes > 300 * 1048576) this._fail('Speichergrenze im Browser-Testbetrieb (300 MB) erreicht');
     this.onState(this.status());
+  }
+
+  /** Grenze oder Fehler: Aufnahme sichtbar beenden (nie still); der Grund steht im Status und im Ergebnis. */
+  _fail(reason) {
+    if (this.failure || this.state === 'inaktiv') return;
+    this.failure = reason;
+    this.stop(reason).then((rec) => { this.lastResult = rec; this.onState({ ...this.status(), reason, result: rec }); }, (e) => this.onState({ ...this.status(), reason: `${reason}; Beenden fehlgeschlagen: ${e.message}` }));
   }
 
   pause() { if (this.state === 'läuft') { this.state = 'pausiert'; this.onState(this.status()); } }
@@ -58,10 +93,15 @@ export class ScreenRecorder {
     this.video.srcObject = null;
     this.state = 'inaktiv';
     try { localStorage.removeItem(HEARTBEAT_KEY); } catch { /* egal */ }
-    const rec = await finishRecording(this.rec);
+    if (this.hooks.stop) this.hooks.stop();
+    let rec;
+    if (this.sink) {
+      for (let k = 0; this.inflight > 0 && k < 100; k++) await new Promise((r) => setTimeout(r, 50)); // laufende Schreibvorgänge abwarten
+      rec = await this.sink.finish();
+    } else rec = await finishRecording(this.rec);
     this.onState({ ...this.status(), reason });
     return rec;
   }
 
-  status() { return { state: this.state, frames: this.rec ? this.rec.frames.length : 0, seconds: this.rec && this.t0 ? Math.round((performance.now() - this.t0) / 1000) : 0 }; }
+  status() { return { state: this.state, frames: this.rec ? this.rec.frames.length : 0, seconds: this.rec && this.t0 ? Math.round((performance.now() - this.t0) / 1000) : 0, megabytes: Math.round(this.bytes / 1048576), skipped: this.skipped, failure: this.failure }; }
 }

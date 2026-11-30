@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
 export const MAX_POKERTH_BYTES = 64 * 1024 * 1024;
+// 0.6.0 (R4): Zeilengrenzen, damit eine kleine, aber stark komprimierte Datei den Speicher nicht sprengt
+export const MAX_ROWS = Object.freeze({ hands: 200000, actions: 4000000, players: 200000 });
 const MAGIC = Buffer.from('SQLite format 3\0', 'latin1');
 
 /** @param {Uint8Array} bytes Inhalt der Datei → { players, hands, actions, session, fileSha256 } */
@@ -27,6 +29,10 @@ export function readPokerThLog(bytes) {
     const cols = ['HandID', 'UniqueGameID', 'Dealer_Seat', 'Sb_Amount', 'Sb_Seat', 'Bb_Amount', 'Bb_Seat',
       ...Array.from({ length: 10 }, (_, i) => [`Seat_${i + 1}_Cash`, `Seat_${i + 1}_Card_1`, `Seat_${i + 1}_Card_2`]).flat(),
       'BoardCard_1', 'BoardCard_2', 'BoardCard_3', 'BoardCard_4', 'BoardCard_5'];
+    for (const [t, k] of [['Hand', 'hands'], ['Action', 'actions'], ['Player', 'players']]) {
+      const n = db.prepare(`SELECT count(*) AS n FROM ${t}`).get().n;
+      if (n > MAX_ROWS[k]) throw new Error(`Tabelle ${t}: ${n} Zeilen (höchstens ${MAX_ROWS[k]})`);
+    }
     const hands = db.prepare(`SELECT ${cols.join(', ')} FROM Hand`).all().map((r) => ({ ...r }));
     const actions = db.prepare('SELECT ActionID, HandID, UniqueGameID, BeRo, Player, Action, Amount FROM Action').all().map((r) => ({ ...r }));
     return { session: session.map((r) => ({ ...r })), players, hands, actions, fileSha256: createHash('sha256').update(b).digest('hex') };

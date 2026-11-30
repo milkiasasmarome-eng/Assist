@@ -64,6 +64,8 @@ export class IpcProxyBackend {
   }
 
   async getMeta(k) { return this._c('getMeta', k); }
+  /** 0.6.0 (D5): dauerhafte Sicherung vor einer Migration als Dateikopie im Nutzerdatenordner (Hauptprozess). */
+  async _backupFile(tag) { return this._c('snapshot', tag); }
   async setMeta(k, v) { await this._c('setMeta', k, v); }
   async putHands(recs) { await this._chunked('putHands', recs.map(({ id, ts, hash, json, players }) => ({ id, ts, hash, json, players })), LIMITS.hands); }
   async replaceHand(r) { await this._c('replaceHand', { id: r.id, ts: r.ts, hash: r.hash, json: r.json, players: r.players }); }

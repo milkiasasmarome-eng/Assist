@@ -523,7 +523,7 @@ test('V4-P2 Migration Speicherformat 2 → 3: Sicherung davor, Rohdaten unverän
   let backup = null;
   const m = await OpponentMemory.open(new SqliteBackend(f), { onBeforeMigration: (b) => { backup = b; } });
   assert.ok(backup && backup.payload.storeVersion === 2 && backup.payload.hands.length === 300);
-  assert.equal(await m.b.getMeta('storeVersion'), 3);
+  assert.equal(await m.b.getMeta('storeVersion'), SCHEMA.store); // 0.6.0: Zielformat 4 (Migration 3→4 schließt an)
   const raw2 = []; for (const id of await m.b.allHandIds()) raw2.push([id, (await m.b.getHand(id)).hash]);
   assert.deepEqual(raw2, raw);
   assert.ok(!('af' in (await m.rawProfile(k)).rel));

@@ -88,3 +88,21 @@ export function convertHand(rec, ctx = {}) {
     result: { collected, rake: rec.rake || 0, showdown: !!rec.showdown },
   };
 }
+
+// Live-Handdatensatz der Schnittstelle (0.6.0 aus src/coach/compute.js hierher verlegt: Format des PokerTrainers, Befund A3)
+
+const REC_KEYS = new Set(['v', 'id', 'ts', 'no', 'button', 'sb', 'bb', 'n', 'seats', 'actions', 'board', 'shown', 'won', 'returned', 'rake', 'showdown', 'heroSeat', 'hero']);
+const SEAT_KEYS = new Set(['seat', 'id', 'name', 'pos', 'start']);
+const ACT_KEYS = new Set(['st', 's', 't', 'a', 'add', 'ai']);
+
+/**
+ * Handdatensatz aus dem Ereignis "hand" der Schnittstelle prüfen (Positivliste aller Felder, auch verschachtelt) und in
+ * pai.hand/1 umwandeln. Unbekannte Felder (z. B. Gegnerkarten, Seeds, Coach-Daten) führen zur Ablehnung.
+ */
+export function bridgeHandToPai(record, app = 'pokertrainer-bridge') {
+  if (!record || typeof record !== 'object') throw new Error('Handdatensatz fehlt');
+  for (const k of Object.keys(record)) if (!REC_KEYS.has(k)) throw new Error(`Unzulässiges Feld im Handdatensatz: ${k}`);
+  for (const s of record.seats || []) for (const k of Object.keys(s)) if (!SEAT_KEYS.has(k)) throw new Error(`Unzulässiges Feld in seats: ${k}`);
+  for (const a of record.actions || []) for (const k of Object.keys(a)) if (!ACT_KEYS.has(k)) throw new Error(`Unzulässiges Feld in actions: ${k}`);
+  return convertHand(record, { app });
+}

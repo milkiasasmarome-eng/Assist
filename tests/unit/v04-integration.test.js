@@ -8,7 +8,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fromPokerTrainerBackup } from '../../src/data/adapters/pokertrainer.js';
 import { fromPokerTrainerEvents, fnv1aHex, isPokerTrainerEvents } from '../../src/data/adapters/pokertrainer-events.js';
-import { decisionEventsFromHand, decisionEventsFromTrainerEvents } from '../../src/coach/replay.js';
+import { decisionEventsFromHand } from '../../src/coach/replay.js';
+import { decisionEventsFromTrainerEvents } from '../../src/data/adapters/pokertrainer-events.js';
 import { computeDecision } from '../../src/coach/compute.js';
 
 const fx = (n) => JSON.parse(readFileSync(new URL(`../fixtures/${n}`, import.meta.url), 'utf8'));
@@ -72,7 +73,7 @@ test('I4 Kanaltrennung: Inhalt des Trainer-Kanals und Trainer-Gegnerwerte haben 
   assert.deepEqual(b.decisions, a.decisions);
   assert.ok(!/pokertrainer-coach|recommendations|opponents|alternatives|"equity"/.test(JSON.stringify(a.decisions)));
   // PAI-Empfehlung damit ebenfalls unverändert (gleiches Ereignis, gleicher Seed)
-  const x = computeDecision(a.decisions[0].event, { samples: 300, now: 1 }), y = computeDecision(b.decisions[0].event, { samples: 300, now: 1 });
+  const x = computeDecision(a.decisions[0].event, { ns: 'pokertrainer', samples: 300, now: 1 }), y = computeDecision(b.decisions[0].event, { ns: 'pokertrainer', samples: 300, now: 1 });
   assert.deepEqual(y.result.options.map((o) => o.evBase), x.result.options.map((o) => o.evBase));
   assert.equal(x.result.method, 'model');
 });

@@ -20,6 +20,7 @@ const METHODS = Object.freeze([
   'lockBegin', 'lockEnd',
   'backupBegin', 'backupWrite', 'backupCommit', 'backupRemove',
   'stateGet', 'stateSet',
+  'snapshot',
 ]);
 const ALLOWED = new Set(METHODS);
 const MAX_ARGS = 2;
@@ -37,4 +38,17 @@ function readPokerTh(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength > 64 * 1024 * 1024) return Promise.reject(new Error('Datei fehlt oder zu groß'));
   return ipcRenderer.invoke('pai:pokerth', bytes);
 }
-if (page === 'app://pai/app/index.html') contextBridge.exposeInMainWorld('paiDesktop', Object.freeze({ db: Object.freeze({ call }), pokerth: Object.freeze({ read: readPokerTh }) }));
+// 0.6.0 (AP2): Betriebsart nur über den Hauptprozess (dort verbindlich verwaltet); Live-Ereignisse des Trainers nur vom Hauptprozess,
+// der Absender, Größe, Rate, Form und Betriebsart bereits geprüft hat. Status-Änderungen werden gemeldet.
+const modes = Object.freeze({
+  get: () => ipcRenderer.invoke('pai:modes', 'get'),
+  set: (m) => ipcRenderer.invoke('pai:modes', 'set', m === 'A' || m === 'B' ? m : null),
+  onStatus: (cb) => { if (typeof cb === 'function') ipcRenderer.on('pai:modes-status', (_e, st) => cb(st)); },
+});
+const live = Object.freeze({ onEvent: (cb) => { if (typeof cb === 'function') ipcRenderer.on('pai:live-event', (_e, ev) => cb(ev)); } });
+const recording = Object.freeze({ start: () => ipcRenderer.invoke('pai:recording', 'start'), beat: () => ipcRenderer.invoke('pai:recording', 'beat'), stop: () => ipcRenderer.invoke('pai:recording', 'stop') });
+// 0.6.0 (AP5): Aufzeichnungsdateien (nur Offline-Seite); der Hauptprozess prüft Absender, Eigentum und Grenzen erneut
+const REC_OPS = new Set(['create', 'append', 'finish', 'list', 'times', 'frame', 'verify', 'info', 'recover', 'remove']);
+const rec = Object.freeze({ call: (op, a) => (REC_OPS.has(op) ? ipcRenderer.invoke('pai:rec', op, a && typeof a === 'object' ? a : {}) : Promise.reject(new Error('Auftrag nicht zugelassen'))) });
+if (page === 'app://pai/app/index.html') contextBridge.exposeInMainWorld('paiDesktop', Object.freeze({ db: Object.freeze({ call }), pokerth: Object.freeze({ read: readPokerTh }), modes, live }));
+else if (page === 'app://pai/app/offline.html') contextBridge.exposeInMainWorld('paiDesktop', Object.freeze({ modes, recording, rec }));

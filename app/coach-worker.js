@@ -73,7 +73,7 @@ async function handle(e) {
     if (m.cmd === 'decide') {
       await ensureMl(!!m.useMl);
       const t0 = performance.now();
-      const out = computeDecision(m.event, { profiles: m.profiles, hypotheses: m.hypotheses || null, mode: m.mode, samples: m.samples, ml: primed ? ml : null, extraTo: m.extraTo });
+      const out = computeDecision(m.event, { ns: m.ns, profiles: m.profiles, hypotheses: m.hypotheses || null, mode: m.mode, samples: m.samples, ml: primed ? ml : null, extraTo: m.extraTo });
       reply(m.id, { out, workerMs: performance.now() - t0 });
     } else if (m.cmd === 'replay') {
       // Nachanalyse gespeicherter Hände (Batch), Fortschritt je Hand
@@ -82,7 +82,7 @@ async function handle(e) {
       for (const h of m.hands) {
         for (const { event, actual } of decisionEventsFromHand(h)) {
           try {
-            const out = computeDecision(event, { samples: m.samples || 600, mode: 'base' });
+            const out = computeDecision(event, { ns: h.source && h.source.ns, samples: m.samples || 600, mode: 'base' });
             const g = gradeDecision(out.result, actual);
             rows.push({ hand: h.id, street: out.view.street, toCall: out.view.legal.toCall, live: out.view.players.filter((p) => !p.folded).length,
               rec: out.result.best.label, chosen: g ? g.matched : actual.t, grade: g ? g.grade : 'nicht zuordenbar', lossBB: g ? g.lossBB : null });

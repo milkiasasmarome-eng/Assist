@@ -231,3 +231,26 @@ Mehrtisch bleibt gesperrt.
 
 **Nächster konkreter Schritt:** Windows-FAT (W1–W7, A2, X1, H1) durch den Nutzer; danach R8 mit vorab festgelegten Kriterien für die
 Korrekturen nach R7.
+
+## Nachtrag 30.11.2026 – Entwicklungsauftrag 0.6.0 (Zwischenstand, Arbeitspakete 1–7)
+
+**Erledigt (aus ausgeführten Tests; Details und Nachweise je Befund: `docs/BEFUNDE_0.6.md`):**
+- AP1 Sicherung `Sicherung_PAI_2026-11-29_Bestand-0.5.1` (git-Bündel, 1599 Prüfsummen, Pakete; Wiederherstellung geprüft:
+  1599/1599 Dateien, 454/454 test6-Blöcke; Werkzeug `tools/sicherung.mjs`, Manifest `docs/sicherungen/`).
+- AP9 Lizenztexte aller gebündelten/einkompilierten Drittkomponenten (`desktop/licenses/`, im Paket `LIZENZEN/`), LIZENZEN.md neu.
+- AP4.4 Handprüfung dreiwertig (valid/invalid/undecidable), unentscheidbare Hände nie im Gedächtnis.
+- AP3 neutraler Handbaustein `src/data/build-hand.js`, Grammatik im Adapter, Adapterverzeichnis `registry.js`, Kern ohne Trainernamen,
+  `tools/deps.js` über src/app/desktop; Entfernungsnachweis `tools/adapter-removal.mjs` (PokerTrainer, PokerTH, beide).
+- AP2 Trainer im getrennten Ursprung/Sitzung, Ereignisse nur über den Hauptprozess (Absender, Größe, Rate, Form), Betriebsart im
+  Hauptprozess (`src/modes/authority.js`), Aufnahme sperrt B, CSP/frame-ancestors, Einzelinstanz, IPC-Grenzen; Desktop-Sicherheitstest
+  mit feindlichem Trainer 17/17, echter PokerTrainer 5/5.
+- AP4 Dublettenschutz über Quellen (R1–R4, Prüfliste), eigener Spieler nicht in der Population, Zeitart je Quelle, stabile
+  Spielerkennung, Migration 3→4 mit Sicherung und Bericht (Speicherformat 4).
+- AP5 Aufzeichnungsformat `pai.aufzeichnung/2` (SQLite je Aufnahme, PNG-BLOB, Prüfkette, Wiederherstellung); 10/30/60 min:
+  339/1017/2034 MB, Schreiben p95 ≈ 13–15 ms, RSS ≈ 100–225 MB, SIGKILL bei 30 min ⇒ 1801 Bilder wiederhergestellt (Linux).
+- AP6 Regression je Hand identisch (pai-040, pai-050, pai-040-noml); Engine bleibt `pai-g-0.5.1`, Programm 0.6.0-dev.
+- AP7 Messwerkzeug mit Produktmodulen; Diagnose R7 (verbraucht): Präzision 0,992 / Abdeckung 0,983.
+
+**Nächster Schritt:** Commit des Zwischenstands nach grüner Prüfkette → unabhängige Vorprüfung durch einen Prüfagenten →
+Korrekturen → eingefrorener Commit → R8 nach `docs/VISION_KRITERIEN_POKERTH_R8.md` (`tools/pokerth/r8-auswertung.sh`) →
+Qualitätsmatrix, Windows-Paket, FAT_0.6, Abschlussbericht.

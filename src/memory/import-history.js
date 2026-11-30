@@ -13,7 +13,8 @@ import { sha256 } from '../core/hash.js';
 import { VERSION } from '../core/version.js';
 
 export const IMPORT_FORMAT = 'pai.import-report/1';
-export const IMPORT_LIMITS = { maxBytes: 512 * 1024 * 1024, maxLineChars: 200000, maxErrorsListed: 1000 };
+// 0.6.0 (R2): 400 MB – unterhalb der Textgrenze von V8 (≈ 512 MB Zeichen), gilt für Datei und entpackten Inhalt
+export const IMPORT_LIMITS = { maxBytes: 400 * 1024 * 1024, maxLineChars: 200000, maxErrorsListed: 1000 };
 export const ALLOWED_ORIGINS = ['import', 'training', 'simulation'];
 
 async function sha256Bytes(bytes) {
@@ -39,7 +40,7 @@ export async function importHistory(memory, input, o = {}) {
   const fileSha256 = await sha256Bytes(bytes);
   const gz = isGzip(bytes);
   let text;
-  try { text = gz ? await gunzipText(bytes) : new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) { throw new Error(`Datei nicht lesbar (${gz ? 'gzip' : 'UTF-8'}): ${e.message}`); }
+  try { text = gz ? await gunzipText(bytes, L.maxBytes) : new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) { throw new Error(`Datei nicht lesbar (${gz ? 'gzip' : 'UTF-8'}): ${e.message}`); }
   const pseud = !!o.salt;
   const fileLabel = pseud ? null : (o.file ? String(o.file).split(/[\\/]/).pop() : null);
   const parsed = parseHandsJsonl(text, { file: fileLabel, importedAt: now, maxLineChars: L.maxLineChars });

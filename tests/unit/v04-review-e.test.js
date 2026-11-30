@@ -11,16 +11,16 @@ test('V4-E1 H-1: Nachbewertung einer nicht angebotenen Größe ändert die angez
   let found = 0;
   for (const d of fx.decisions.slice(0, 120)) {
     const ev = d.event;
-    let base; try { base = computeDecision(ev, { samples: 300, mode: 'robust' }); } catch { continue; }
+    let base; try { base = computeDecision(ev, { ns: 'pokertrainer', samples: 300, mode: 'robust' }); } catch { continue; }
     const L = base.view.legal; if (!L.canRaise) continue;
     const offered = new Set(base.result.options.map((o) => o.to));
     for (let k = 1; k < 8 && !found; k++) {
       const a = Math.round(L.minTo + (L.maxTo - L.minTo) * k / 8);
       if (offered.has(a)) continue;
-      const re = computeDecision(ev, { samples: 300, mode: 'robust', extraTo: [a] });
+      const re = computeDecision(ev, { ns: 'pokertrainer', samples: 300, mode: 'robust', extraTo: [a] });
       if (re.result.best.label === base.result.best.label) continue;
       const spoken = [];
-      const s = new CoachSession({ compute: async (e, o = {}) => computeDecision(e, { samples: 300, mode: 'robust', extraTo: o.extraTo }), speak: (t) => spoken.push(t) });
+      const s = new CoachSession({ compute: async (e, o = {}) => computeDecision(e, { ns: 'pokertrainer', samples: 300, mode: 'robust', extraTo: o.extraTo }), speak: (t) => spoken.push(t) });
       await s.onEvent(ev);
       const before = s.history[0].result.best.label, cfg = JSON.stringify(s.history[0].result.config);
       await s.onEvent({ v: 1, type: 'acted', decisionId: ev.decisionId, action: { t: L.type, a } });
@@ -46,7 +46,7 @@ test('V4-E2 M-1: Worker verarbeitet ein/aus/ein der ML-Schätzung nacheinander; 
   globalThis.fetch = async (u) => { try { const t = await readFile(fileURLToPath(u), 'utf8'); return { ok: true, text: async () => t }; } catch { return { ok: false, status: 404 }; } };
   try {
     await import('../../app/coach-worker.js');
-    const { bridgeHandToPai } = await import('../../src/coach/compute.js');
+    const { bridgeHandToPai } = await import('../../src/data/adapters/pokertrainer.js'); // 0.6.0: Live-Handformat im Adapter
     const hands = fx.hands.map((h) => bridgeHandToPai(h.record || h));
     let id = 0;
     const send = (m) => new Promise((res) => { const i = ++id; waiters.set(i, res); self.onmessage({ data: { id: i, ...m } }); });

@@ -40,6 +40,7 @@
       <label>Video <input type="file" id="fVideo" accept="video/*"></label>
     </div>
     <p id="recInfo" class="muted">Keine Aufzeichnung geladen.</p>
+    <div id="recList" class="muted" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-layout">
@@ -81,7 +82,7 @@
         <button id="bLearnCard" data-steps="learn">Karte lernen</button> <button id="bLearnNum" data-steps="numbers">Zahl lernen</button> <button id="bLearnName" data-steps="names">Namen lernen</button>
         <label data-steps="actions">Aktionstyp <select id="calActType"><option value="fold">Fold</option><option value="check">Check</option><option value="call">Call</option><option value="bet">Bet</option><option value="raise">Raise</option><option value="sb">Small Blind</option><option value="bb">Big Blind</option></select></label> <button id="bLearnAction" data-steps="actions">Aktion lernen</button> <button id="bLearnButton" data-steps="actions">Button lernen</button>
         <label data-steps="actions">Eigener Platz <select id="calHeroSeat"><option value="">–</option></select></label>
-        <label data-steps="actions">Grammatik des Textprotokolls <select id="calLogGrammar"><option value="">– kein Protokoll –</option><option value="pokerth-1.1">PokerTH 1.1</option></select></label>
+        <label data-steps="actions">Grammatik des Textprotokolls <select id="calLogGrammar"><option value="">– kein Protokoll –</option></select></label>
       </div>
       <div data-steps="checks cards face learn numbers names">
         <h4 id="h-regions">Bereiche in diesem Schritt</h4>
@@ -106,7 +107,7 @@
 
   <section class="card" aria-labelledby="h-ana">
     <h2 id="h-ana">4. Auswertung (nur abgeschlossene, geprüfte Aufzeichnungen)</h2>
-    <div class="row"><button id="bAnalyze">Auswerten</button> <button id="bExportHands" disabled>Hände exportieren</button> <button id="bExportMemory" disabled>Geprüfte Hände für das Gegnergedächtnis exportieren</button></div>
+    <div class="row"><button id="bAnalyze">Auswerten</button> <button id="bAnaStop" disabled>Auswertung abbrechen</button> <button id="bExportHands" disabled>Hände exportieren</button> <button id="bExportMemory" disabled>Geprüfte Hände für das Gegnergedächtnis exportieren</button></div>
     <p id="memInfo" class="muted" role="status"></p>
     <p id="anaInfo" class="muted" role="status" aria-live="polite"></p>
     <div class="tablewrap"><table id="anaTable"></table></div>

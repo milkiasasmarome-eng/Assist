@@ -2,7 +2,10 @@
 // Lücken, Platz-Zuordnung, Regelprüfung. Echte Daten: Machbarkeitsnachweis auf R5/R6 (docs/BILDERKENNUNG_URSACHEN_0.5.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeWindows, segmentHands, handFromTextlog, endStacks, parseLine } from '../../src/vision/textlog.js';
+import { mergeWindows, segmentHands, handFromTextlog, endStacks, parseLine, registerGrammar } from '../../src/vision/textlog.js';
+import { GRAMMAR } from '../../src/data/adapters/pokerth-textlog.js';
+// 0.6.0: die Grammatik kommt vom Adapter (kein trainerspezifischer Standard im Kern)
+const G = registerGrammar(GRAMMAR);
 import { validateHand } from '../../src/data/hand.js';
 
 // Eine Hand (6 Plätze, Button Platz 2 ⇒ SB Platz 3 = „Player 3“, BB „Player 4“), wie PokerTH sie protokolliert
@@ -25,22 +28,22 @@ const windows = (lines, size = 10, noise = () => (x) => x) => {
 const ocrNoise = (f) => (x, i) => (i === 0 && f % 2 ? x.slice(0, 6) + '~' + x.slice(9) : x).replace('big', f % 3 ? 'hig' : 'big').replace('--- Flop ---', f % 2 ? 'co Flop' : '--- Flop ---').replace(/[♦♣]/g, f % 2 ? 'e' : '4');
 
 test('V5-TL1 Fenster mit Lesefehlern ⇒ vollständige Zeilenfolge, beste Lesart je Zeile, Hände an den Köpfen getrennt', () => {
-  const m = mergeWindows(windows(LOG, 10, ocrNoise));
+  const m = mergeWindows(windows(LOG, 10, ocrNoise), { grammar: G });
   assert.equal(m.gaps.length, 0);
-  const segs = segmentHands(m);
+  const segs = segmentHands(m, { grammar: G });
   assert.deepEqual(segs.map((s) => s.hand), [7, 8]);
   const h7 = segs[0];
   assert.equal(h7.unparsed, 0);
   assert.equal(h7.rows.filter((r) => r.street === 0).length, 8);
   assert.deepEqual(h7.rows.filter((r) => r.action === 'posts big blind').map((r) => [r.name, r.amount]), [['Player 4', 40]]);
   assert.equal(h7.rows.find((r) => r.action === 'wins').amount, 320);
-  assert.equal(parseLine('Player 4 posts hig blind ($40)').action, 'posts big blind');
-  assert.equal(parseLine('Player 1 has [Jc 9h] - "Full House"').kind, 'info');
-  assert.equal(parseLine('Player 1 bets $1,240.').amount, 1240);
+  assert.equal(parseLine('Player 4 posts hig blind ($40)', G).action, 'posts big blind');
+  assert.equal(parseLine('Player 1 has [Jc 9h] - "Full House"', G).kind, 'info');
+  assert.equal(parseLine('Player 1 bets $1,240.', G).amount, 1240);
 });
 
 test('V5-TL2 Hand bilden: Plätze über Button/Blind-Reihenfolge, Stacks aus Bild bzw. Fortschreibung, Regelprüfung; Widersprüche abgelehnt', () => {
-  const [seg] = segmentHands(mergeWindows(windows(LOG)));
+  const [seg] = segmentHands(mergeWindows(windows(LOG), { grammar: G }), { grammar: G });
   const stacks = [5000, 4000, 3000, 2000, 6000, 7000];
   const img = { stacks, button: 2, board: ['Jd', 'Qd', '8c', '2s', '3h'] };
   const r = handFromTextlog(seg, img, { trainer: 'PokerTH 1.1.2', recording: 'abc' });
@@ -65,29 +68,29 @@ test('V5-TL2 Hand bilden: Plätze über Button/Blind-Reihenfolge, Stacks aus Bil
 test('V5-TL3 Lücke zwischen zwei Bildern und unlesbare Aktionszeile ⇒ Hand unvollständig', () => {
   const w = windows(LOG);
   const gap = [...w.slice(0, 2), ...w.slice(6)]; // dazwischen fehlen mehr Zeilen, als ein Fenster zeigt
-  const m = mergeWindows(gap);
+  const m = mergeWindows(gap, { grammar: G });
   assert.ok(m.gaps.length >= 1);
-  const [seg] = segmentHands(m);
+  const [seg] = segmentHands(m, { grammar: G });
   assert.equal(seg.gap, true);
   const r = handFromTextlog(seg, { stacks: [5000, 4000, 3000, 2000, 6000, 7000], button: 2, board: ['Jd', 'Qd', '8c', '2s', '3h'] }, { trainer: 'x', recording: 'abc' });
   assert.ok(!r.ok); assert.ok(r.reasons.includes('Lücke im Textprotokoll'));
-  const bad = segmentHands(mergeWindows(windows(LOG.map((l) => l.replace('Player 2 calls $40.', 'Player 2 calls $4O.')))));
+  const bad = segmentHands(mergeWindows(windows(LOG.map((l) => l.replace('Player 2 calls $40.', 'Player 2 calls $4O.'))), { grammar: G }), { grammar: G });
   assert.equal(bad[0].unparsed, 1);
 });
 
 test('V5-TL4 nach R7: verlesene Straßenzeile (Kartenklammer ohne Aktionswort) ⇒ nächste Straße; River nicht mit Turn verwechselt', () => {
   const L2 = LOG.map((l) => l.replace('--- Turn --- [J♦,Q♦,8♣,2s]', 'co Turm [J4,Q4 8& 2s]').replace('--- River --- [J♦,Q♦,8♣,2s,3h]', 'Rivero [J4 Q4 84 2s 3h)'));
-  const [seg] = segmentHands(mergeWindows(windows(L2)));
+  const [seg] = segmentHands(mergeWindows(windows(L2), { grammar: G }), { grammar: G });
   assert.deepEqual(seg.rows.filter((r) => r.name === 'Human Player').map((r) => r.street), [0, 1, 2, 3, 4, 4]); // shows und wins
-  assert.equal(parseLine('Player 1 has [Ke, 74] - "Two Pair"').kind, 'info');
-  assert.equal(parseLine('[Ke, 74] - "Two Pair'), null, 'Fortsetzungszeile mit Anführungszeichen ist keine Straße');
+  assert.equal(parseLine('Player 1 has [Ke, 74] - "Two Pair"', G).kind, 'info');
+  assert.equal(parseLine('[Ke, 74] - "Two Pair', G), null, 'Fortsetzungszeile mit Anführungszeichen ist keine Straße');
   const r = handFromTextlog(seg, { stacks: [5000, 4000, 3000, 2000, 6000, 7000], button: 2, board: ['Jd', 'Qd', '8c', '2s', '3h'] }, { trainer: 'x', recording: 'abc' });
   assert.ok(r.ok, JSON.stringify(r.reasons));
 });
 
 test('V5-TL5 nach R7: keine Fortschreibung aus einer Hand mit Regelverstoß', () => {
   const bad = LOG.filter((l) => l !== 'Player 2 calls $40.'); // fehlende Aktion ⇒ Regelverstoß
-  const [seg] = segmentHands(mergeWindows(windows(bad)));
+  const [seg] = segmentHands(mergeWindows(windows(bad), { grammar: G }), { grammar: G });
   const r = handFromTextlog(seg, { stacks: [5000, 4000, 3000, 2000, 6000, 7000], button: 2, board: ['Jd', 'Qd', '8c', '2s', '3h'] }, { trainer: 'x', recording: 'abc', carry: new Map([['Human Player', 5000], ['Player 1', 4000], ['Player 2', 3000], ['Player 3', 2000], ['Player 4', 6000], ['Player 5', 7000]]) });
   assert.ok(!r.ok); assert.equal(r.end, undefined);
 });

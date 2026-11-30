@@ -1,6 +1,6 @@
 # Modularchitektur (Auftrag 5.0)
 
-Stand 28.11.2026. Die logischen Module 01–12 des Auftrags werden auf die bestehenden, getesteten Module A–K abgebildet.
+Stand 30.11.2026 (Abschnitt Programmunabhängigkeit neu in 0.6.0). Die logischen Module 01–12 des Auftrags werden auf die bestehenden, getesteten Module A–K abgebildet.
 Der Code wird nicht umbenannt (unnötige Neuprogrammierung vermeiden). Ausführliche Modulbeschreibungen: `docs/module/*.md`,
 Abhängigkeiten aus dem Code: `node tools/deps.js` (keine Zyklen), Übersicht: `docs/ARCHITEKTUR.md`.
 
@@ -42,6 +42,38 @@ flowchart LR
 | 10 | Windows-Oberfläche | H | `app/*`, `desktop/main.cjs`, `tools/build-desktop.mjs`, `tools/package-check.mjs` | Electron, `app://pai/`, Trainer-Fenster `app://pai/trainer/` | E2E 61/61, a11y 0 Verstöße, Desktop-Rauchtest 15/15, Betriebsart B 5/5 (Linux-Build) | übernommen + Hülle | Windows-Start ungetestet |
 | 11 | Betriebsarten | – | `src/modes/modes.js`, `docs/BETRIEBSARTEN.md`, Durchsetzung in `app/main.js`, `app/offline.js`, `desktop/main.cjs`, `tools/deps.js` | `loadModeConfig`, `assertLiveRecommendation`, `assertOfflineAnalysis` | v05-modes (Gegenproben), E2E „Betriebsart B aus“, Desktop T11/T12 | neu | – |
 | 12 | Qualitätssicherung | K, J | `tests/*`, `tools/*` | `npm run check` | 297/298 (1 übersprungen) | übernehmen | – |
+
+## Programmunabhängigkeit, internes Datenformat und zulässige Abhängigkeiten (0.6.0, AP3)
+
+**Schichten.** *Kern* = `src/` ohne `src/data/adapters/` (Mathematik, Strategie, ML, Muster, Gedächtnis, Datenbank, Bilderkennung,
+Rekonstruktion, Betriebsarten). *Adapter* = `src/data/adapters/` (je Trainer: Importformate, Live-Handformat, Textprotokoll-Grammatik,
+Leser). *Oberfläche/Hülle* = `app/`, `desktop/`.
+
+**Zulässige Abhängigkeiten** (geprüft von `tools/deps.js` in `npm run check`):
+- Kern → Adapter: **verboten** (statisch und mit festem Pfad). Adapter → Kern: erlaubt.
+- Oberfläche → Adapter: nur über `src/data/adapters/registry.js` (dynamisches Laden; fehlt ein Adapter, meldet das Verzeichnis
+  „nicht verfügbar“ mit Grund und die Oberfläche kennzeichnet die Funktion so).
+- Betriebsart-A-Seiten (`app/offline.js`, `app/calibrate-ui.js`) → Coach/Strategie: verboten; Betriebsart-B-Seiten (`app/main.js`,
+  `app/coach-worker.js`) → Bildverarbeitung: verboten; 06 ↔ G/H im Kern: verboten.
+- Im Kern keine Trainernamen und keine trainerspezifischen Vorgaben im Code (Test V6-AD5): Namensraum der Live-Quelle, Grammatik und
+  Layout kommen vom Adapter bzw. Layoutprofil.
+
+**Internes Datenformat.** Eine Hand ist `pai.hand/1` (`src/data/hand.js`, Kopfkommentar): `id = ns:handId`, `source` mit `ns`
+(Namensraum der Quelle, trennt Spieler verschiedener Quellen), `origin`, `via`, `method` und ab 0.6.0 `time` (`kind`: `absolute` |
+`recording-relative` | `sequence` | `unknown`; dazu je nach Quelle `offsetMs`, `index`, `sessionStartLocal`, `game`, `hand`) und – bei
+Bildauswertung – `fields` (`observed`, `derived`, `unknown` je Feld). Spieler: `player` = stabile interne Kennung
+(`src/data/identity.js`, kollisionsfrei), `name` = Anzeigename unverändert. Eigener Spieler: `hero` (nur wenn sicher bekannt).
+Prüfung: `validateHand` mit Ergebnis `valid` | `invalid` | `undecidable`; nur `valid` geht ins Gedächtnis.
+
+**Neutraler Baustein.** `src/data/build-hand.js` bildet aus neutralen Angaben (Plätze mit Namen/Stacks, Button, Blinds, Aktionen
+`fold|check|call|put`, Board, aufgedeckte Hände, Auszahlungen) über die Regel-Engine eine geprüfte Hand. Adapter übersetzen nur ihr
+Format (PokerTH-Tabellen in `pokerth-log.js`, PokerTH-Textprotokoll in `pokerth-textlog.js`); die Bilderkennung (`src/vision/textlog.js`)
+bildet keine Tabellenzeilen eines Trainers mehr nach.
+
+**Nachweis der Entfernbarkeit.** `node tools/adapter-removal.mjs` löscht in einer isolierten Kopie die Adapterdateien (PokerTrainer,
+PokerTH, beide) und prüft Importauflösung, Architekturregeln, alle übrigen Unit-Tests, Referenzbenchmark, Start und Nutzung beider
+Oberflächen (Import einer unabhängigen Handhistorie, Gedächtnis, Integritätsprüfung), Kennzeichnung „nicht verfügbar“
+(Ergebnis: `tests/results/v06/adapter-entfernung.json`).
 
 ## Externe Komponenten (Recherche 28.11.2026, Lizenzen aus LICENSE-Dateien bzw. npm-Registry)
 

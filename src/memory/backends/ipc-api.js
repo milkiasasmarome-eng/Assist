@@ -8,7 +8,10 @@
 export const DB_CHANNEL = 'pai:db';
 export const DB_API_VERSION = 1;
 /** Größte Lieferung je Aufruf; der Proxy teilt größere Listen auf (innerhalb eines Schreibabschnitts, also atomar). */
-export const LIMITS = { hands: 1000, profiles: 500, hypotheses: 500, page: 1000, backupText: 8 * 1048576 };
+export const LIMITS = { hands: 1000, profiles: 500, hypotheses: 500, page: 1000, backupText: 8 * 1048576,
+  // 0.6.0 (S9): Größe je Wert begrenzt; Sicherung gesamt (Prüfung liest sie als Text); Schreibabschnitt mit Zeitgrenze
+  metaBytes: 4 * 1048576, logBytes: 65536, profileBytes: 2 * 1048576, hypothesisBytes: 262144, backupTotal: 400 * 1048576, lockMs: 120000 };
+const jsonSize = (x, max) => { try { const s = JSON.stringify(x); return typeof s === 'string' && s.length <= max; } catch { return false; } };
 
 const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const str = (max) => (x) => typeof x === 'string' && x.length <= max;
@@ -23,8 +26,8 @@ const list = (el, max) => (x) => Array.isArray(x) && x.length <= max && x.every(
 const jsonValue = (x) => x === null || typeof x === 'string' || typeof x === 'boolean' || (typeof x === 'number' && Number.isFinite(x)) || isObj(x) || Array.isArray(x);
 const handRec = (r) => isObj(r) && key(r.id) && r.id.length > 0 && typeof r.ts === 'number' && Number.isFinite(r.ts) && hex64(r.hash)
   && typeof r.json === 'string' && r.json.length <= 4 * 1048576 && list(key, 64)(r.players);
-const profile = (p) => isObj(p) && key(p.key) && p.key.length > 0;
-const hypothesis = (h) => isObj(h) && key(h.id) && h.id.length > 0 && key(h.player);
+const profile = (p) => isObj(p) && key(p.key) && p.key.length > 0 && jsonSize(p, LIMITS.profileBytes);
+const hypothesis = (h) => isObj(h) && key(h.id) && h.id.length > 0 && key(h.player) && jsonSize(h, LIMITS.hypothesisBytes);
 const handCursor = (x) => x === null || (Array.isArray(x) && x.length === 2 && typeof x[0] === 'number' && Number.isFinite(x[0]) && key(x[1]));
 const keyCursor = (x) => x === null || key(x);
 const commitInfo = (x) => isObj(x) && hex64(x.checksum) && int(0, 1e8)(x.hands);
@@ -38,17 +41,19 @@ const commitInfo = (x) => isObj(x) && hex64(x.checksum) && int(0, 1e8)(x.hands);
  */
 export const DB_METHODS = Object.freeze({
   info: [],
-  getMeta: [metaKey], setMeta: [metaKey, jsonValue],
+  getMeta: [metaKey], setMeta: [metaKey, (x) => jsonValue(x) && jsonSize(x, LIMITS.metaBytes)],
   putHands: [list(handRec, LIMITS.hands)], replaceHand: [handRec],
   hasHand: [key], getHand: [key], handIdsOf: [key], allHandIds: [], countHands: [], deleteHand: [key],
   handsPage: [handCursor, int(1, LIMITS.page)],
   putProfiles: [list(profile, LIMITS.profiles)], getProfile: [key], profileKeys: [], profilesPage: [keyCursor, int(1, LIMITS.page)], deleteProfile: [key],
   putHypotheses: [list(hypothesis, LIMITS.hypotheses)], hypothesesOf: [key], allHypotheses: [], deleteHypothesis: [key],
-  appendLog: [isObj], getLog: [int(1, 10000)],
+  appendLog: [(x) => isObj(x) && jsonSize(x, LIMITS.logBytes)], getLog: [int(1, 10000)],
   clear: [], forgetPlayer: [key], integrity: [], compact: [], backupFiles: [],
   lockBegin: [], lockEnd: [token, bool],
   backupBegin: [], backupWrite: [token, str(LIMITS.backupText)], backupCommit: [token, commitInfo], backupRemove: [],
   stateGet: [], stateSet: [(x) => isObj(x) && JSON.stringify(x).length <= 65536],
+  // 0.6.0 (D5): geprüfte Dateikopie der Datenbank vor einer Formatmigration (Name vom Hauptprozess, nur Kennwort von der Oberfläche)
+  snapshot: [(x) => typeof x === 'string' && /^[a-z0-9-]{1,32}$/.test(x)],
 });
 export const DB_METHOD_NAMES = Object.freeze(Object.keys(DB_METHODS));
 

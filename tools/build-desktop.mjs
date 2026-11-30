@@ -23,6 +23,8 @@ rmSync(stage, { recursive: true, force: true });
 mkdirSync(join(stage, 'web', 'tests', 'fixtures'), { recursive: true });
 cpSync(join(root, 'desktop', 'main.cjs'), join(stage, 'main.cjs'));
 cpSync(join(root, 'desktop', 'preload.cjs'), join(stage, 'preload.cjs')); // Brücke zum SQLite-Gedächtnis (0.5.0)
+// 0.6.0: Brücke des getrennten Trainerfensters und Lesethread für PokerTH-Protokolle
+for (const f of ['trainer-preload.cjs', 'pokerth-worker.cjs']) cpSync(join(root, 'desktop', f), join(stage, f));
 { // Paketversion = Programmversion (eine Quelle)
   const pkg = JSON.parse(readFileSync(join(root, 'desktop', 'package.json'), 'utf8'));
   if (pkg.version !== VERSION) throw new Error(`desktop/package.json ${pkg.version} ≠ VERSION ${VERSION}`);
@@ -79,6 +81,14 @@ const dir = join(out, `Poker-Trainingsanalyse-${platform}-${arch}`);
 if (!existsSync(dir)) throw new Error(`Build fehlt: ${dir}`);
 cpSync(join(stage, 'BUILD.json'), join(dir, 'BUILD.json'));
 cpSync(join(stage, 'Dokumentation'), join(dir, 'Dokumentation'), { recursive: true });
+// 0.6.0 (B2): Lizenztexte sichtbar im Paketverzeichnis (zusätzlich im Archiv); Vollständigkeit geprüft
+cpSync(join(stage, 'LIZENZEN'), join(dir, 'LIZENZEN'), { recursive: true });
+{
+  const need = readFileSync(join(root, 'desktop', 'licenses', 'README.md'), 'utf8').match(/[A-Za-z0-9_.-]+\.(?:txt|md)/g).filter((f) => f !== 'README.md' && !f.startsWith('.'));
+  const have = new Set(readdirSync(join(dir, 'LIZENZEN')));
+  const miss = need.filter((f) => !have.has(f));
+  if (miss.length || have.size < 20) throw new Error(`Lizenztexte unvollständig: ${miss.join(', ') || have.size}`);
+}
 // Prüfsummen aller ausgelieferten Dateien (sha256sum-Format) und der ZIP-Datei
 const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
 const files = [];

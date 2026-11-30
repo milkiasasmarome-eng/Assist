@@ -93,14 +93,16 @@ const bridge = await win.evaluate(async () => { const out = []; for (const [n, a
 // 0.5.1: PokerTH-Protokoll über die Brücke lesen (Fixture) und Ablehnung einer Nicht-SQLite-Datei
 const pth = await win.evaluate(async (b64) => { const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const ok = await window.paiDesktop.pokerth.read(bytes); const bad = await window.paiDesktop.pokerth.read(new Uint8Array(200)); return { ok: ok.ok, hands: ok.rows && ok.rows.hands.length, bad: bad.ok === false && /SQLite/.test(bad.error) }; }, readFileSync(new URL('../fixtures/pokerth/r6-lokale-botpartie.pdb', import.meta.url)).toString('base64'));
 check('T22 PokerTH-Handprotokoll über die Brücke gelesen (39 Hände), Nicht-SQLite abgelehnt', pth.ok && pth.hands === 39 && pth.bad, JSON.stringify(pth));
-check('T16 Brücke: nur db.call und pokerth.read, unzulässige Methoden und Argumente abgewiesen', bridge.keys.join() === 'db,pokerth' && bridge.dbKeys.join() === 'call' && bridge.out.every((x) => x.endsWith('abgelehnt')) && !bridge.node, bridge.out.join('; '));
+// 0.6.0: zusätzlich modes (Betriebsart über den Hauptprozess) und live (geprüfte Trainer-Ereignisse) – beide ohne Datenzugriff
+check('T16 Brücke: nur db.call, pokerth.read, modes, live; unzulässige Methoden und Argumente abgewiesen', bridge.keys.join() === 'db,pokerth,modes,live' && bridge.dbKeys.join() === 'call' && bridge.out.every((x) => x.endsWith('abgelehnt')) && !bridge.node, bridge.out.join('; '));
 await app.close();
 ({ app, win } = await launch());
 await waitMem(win);
 const again = await win.evaluate(async () => { const m = window.__pai.mem; const v = await m.verify(); return { n: await m.b.countHands(), p: JSON.stringify(await m.rawProfile('sim/d1')), ok: v.ok, storage: v.storage && v.storage.ok, kind: m.b.kind }; });
 check('T17 SQLite-Daten überdauern Neustart (Hände, Profil zeichengleich, Prüfung in Ordnung)', put.added === 300 && again.kind === 'sqlite-desktop' && again.n === put.n && again.p === put.p && again.ok && again.storage, `${again.n} Hände, verify ${again.ok}`);
-const offlineBridge = await (async () => { await win.goto('app://pai/app/offline.html'); await win.waitForLoadState('domcontentloaded'); return win.evaluate(() => typeof window.paiDesktop); })();
-check('T18 Offline-Seite ohne Datenbankbrücke', offlineBridge === 'undefined', offlineBridge);
+const offlineBridge = await (async () => { await win.goto('app://pai/app/offline.html'); await win.waitForLoadState('domcontentloaded'); return win.evaluate(() => (window.paiDesktop ? typeof window.paiDesktop.db + '/' + typeof window.paiDesktop.pokerth : 'undefined')); })();
+// 0.6.0: die Offline-Seite erhält nur Betriebsart/Aufnahme-Meldung (paiDesktop.modes/recording), weiterhin keine Datenbankbrücke
+check('T18 Offline-Seite ohne Datenbankbrücke', offlineBridge === 'undefined' || offlineBridge === 'undefined/undefined', offlineBridge);
 await app.close();
 check('T9 Daten im userData-Verzeichnis', existsSync(join(userData, 'IndexedDB')) && existsSync(join(userData, 'pai-gedaechtnis.sqlite')), 'IndexedDB und SQLite-Datei vorhanden');
 check('T9b keine Datenbank im Programmordner', !readdirSync(join(exe, '..')).some((f) => /\.sqlite|pai-sicherung/.test(f)));

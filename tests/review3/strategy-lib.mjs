@@ -11,7 +11,7 @@ export const { parseCards, cardsStr } = await imp('src/core/cards.js');
 // 6 Plätze, Button 0 ⇒ SB 1, BB 2, UTG 3, HJ 4, CO 5
 export const seats = (stack = 10000) => [0, 1, 2, 3, 4, 5].map((s) => ({ seat: s, id: `p${s}`, name: `P${s}`, start: Array.isArray(stack) ? stack[s] : stack }));
 export const ev = (o) => ({ v: 1, type: 'decision', heroSeat: o.hero, heroCards: o.cards, board: o.board || [], button: o.button ?? 0, sb: 50, bb: 100, seats: o.seats || seats(o.stack), actions: o.actions || [] });
-export const view = (o) => fromTrainerDecision(ev(o));
+export const view = (o) => fromTrainerDecision(ev(o), 'pokertrainer');
 export const run = (o, ctx = {}) => decide(view(o), { mode: 'base', samples: 1500, seed: 7, ...ctx });
 export const F = (s, st = 0) => ({ st, s, t: 'fold', a: 0 });
 export const C = (s, st = 0) => ({ st, s, t: 'call', a: 0 });

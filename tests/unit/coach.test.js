@@ -11,7 +11,7 @@ const decs = fx.decisions.map((d) => d.event);
 function mk(extra = {}) {
   const spoken = [], cancels = [], hands = [];
   const s = new CoachSession({
-    compute: async (ev) => computeDecision(ev, { samples: 600 }),
+    compute: async (ev) => computeDecision(ev, { ns: 'pokertrainer', samples: 600 }),
     speak: (t) => spoken.push(t), cancelSpeech: () => cancels.push(1), onHand: async (h) => hands.push(h), ...extra,
   });
   return { s, spoken, cancels, hands };
@@ -30,7 +30,7 @@ test('C1 Entscheidung ⇒ eigene Empfehlung angezeigt und gesprochen, Latenz gem
 test('C2 Aktion vor Ende der Berechnung ⇒ Empfehlung veraltet, nicht gesprochen, trotzdem nachbewertet', async () => {
   let release;
   const gate = new Promise((r) => { release = r; });
-  const { s, spoken } = mk({ compute: async (ev) => { await gate; return computeDecision(ev, { samples: 400 }); } });
+  const { s, spoken } = mk({ compute: async (ev) => { await gate; return computeDecision(ev, { ns: 'pokertrainer', samples: 400 }); } });
   const p = s.onEvent(decs[1]);
   await s.onEvent({ v: 1, type: 'acted', decisionId: decs[1].decisionId, handId: decs[1].handId, ts: 1, action: { t: 'fold', a: 0 } });
   release();
@@ -45,7 +45,7 @@ test('C3 Neue Entscheidung während der Berechnung ⇒ vorherige veraltet, Sprac
   let release;
   const gate = new Promise((r) => { release = r; });
   let first = true;
-  const { s, spoken, cancels } = mk({ compute: async (ev) => { if (first) { first = false; await gate; } return computeDecision(ev, { samples: 400 }); } });
+  const { s, spoken, cancels } = mk({ compute: async (ev) => { if (first) { first = false; await gate; } return computeDecision(ev, { ns: 'pokertrainer', samples: 400 }); } });
   const p1 = s.onEvent(decs[2]);
   await s.onEvent(decs[3]);
   release(); await p1;
@@ -56,7 +56,7 @@ test('C3 Neue Entscheidung während der Berechnung ⇒ vorherige veraltet, Sprac
 });
 
 test('C4 Nachbewertung: Empfohlene Aktion ⇒ kein Verlust; Zuordnung der Größe zur nächsten Option', async () => {
-  const out = computeDecision(decs[4], { samples: 600 });
+  const out = computeDecision(decs[4], { ns: 'pokertrainer', samples: 600 });
   const best = out.result.best;
   const g = gradeDecision(out.result, { t: best.type, a: best.to ?? 0 });
   assert.equal(g.lossBB, 0);
@@ -109,7 +109,7 @@ test('C8 Nachanalyse: Entscheidungspunkte aus gespeicherten Trainer-Händen werd
   let n = 0;
   for (const h of hands) {
     for (const { event, actual } of decisionEventsFromHand(h)) {
-      const out = computeDecision(event, { samples: 300 });
+      const out = computeDecision(event, { ns: 'pokertrainer', samples: 300 });
       assert.equal(out.view.hero, h.hero);
       assert.equal(event.board.length, [0, 3, 4, 5][out.view.street]);
       const g = gradeDecision(out.result, actual);

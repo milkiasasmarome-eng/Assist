@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { openSync, writeSync, fsyncSync, closeSync, renameSync, rmSync, readFileSync, statSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { SqliteBackend } from './sqlite.js';
-import { checkCall } from './ipc-api.js';
+import { checkCall, LIMITS } from './ipc-api.js';
 import { canonical, sha256 } from '../../core/hash.js';
 
 export const DB_FILE = 'pai-gedaechtnis.sqlite';
@@ -50,7 +50,10 @@ export function createDbService({ dir, file = DB_FILE } = {}) {
       b.lastCompact = null;
       acquired();
     }));
-    s.done.catch(() => {}).then(() => { if (sessions.get(s.token) === s) sessions.delete(s.token); });
+    s.done.catch(() => {}).then(() => { clearTimeout(s.timer); if (sessions.get(s.token) === s) sessions.delete(s.token); });
+    // 0.6.0 (S9): ein Schreibabschnitt ohne Abschluss blockiert andere Fenster nicht unbegrenzt – nach der Zeitgrenze verworfen
+    s.timer = setTimeout(() => { if (sessions.get(s.token) === s) { sessions.delete(s.token); s.aborted = true; if (s.fail) s.fail(new Error(`Schreibabschnitt nach ${LIMITS.lockMs / 1000} s ohne Abschluss verworfen`)); } }, LIMITS.lockMs);
+    if (s.timer.unref) s.timer.unref();
     try { await Promise.race([ready, s.done]); } catch (e) { sessions.delete(s.token); throw e; }
     return s.token;
   }
@@ -142,8 +145,10 @@ export function createDbService({ dir, file = DB_FILE } = {}) {
     try {
       checkCall(name, args);
       if (name === 'lockEnd') return { ok: true, value: await lockEnd(owner, args[0], args[1]) };
+      if (name === 'snapshot') { const b = await open(); const f = b._backupFile(args[0]); return { ok: true, value: f ? { file: f.split(/[\\/]/).pop(), bytes: size(f) } : null }; }
       if (name === 'backupWrite') {
         const u = upload(owner, args[0]), buf = Buffer.from(args[1], 'utf8');
+        if (u.bytes + buf.length > LIMITS.backupTotal) { dropUpload(args[0]); throw new Error(`Sicherung größer als ${LIMITS.backupTotal / 1048576} MB – nicht angenommen`); }
         for (let off = 0; off < buf.length;) off += writeSync(u.fd, buf, off, buf.length - off);
         u.bytes += buf.length;
         return { ok: true, value: u.bytes };

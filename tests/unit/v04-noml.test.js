@@ -23,7 +23,7 @@ function copyRegistry() {
   for (const e of reg.entries) if (e.file) try { copyFileSync(join(MODELS, e.file), join(d, e.file)); } catch { /* nicht jede Version hat eine Datei */ }
   return d;
 }
-const decide = (ml) => computeDecision(ev, { ml, samples: 300, seed: 'noml' }).result;
+const decide = (ml) => computeDecision(ev, { ns: 'pokertrainer', ml, samples: 300, seed: 'noml' }).result;
 const best = (r) => r.recommendation ? r.recommendation.label || r.recommendation.type : JSON.stringify(r.options.map((o) => o.label));
 
 test('V4-N1 Konfiguration: Rückfall ohne ML ist validiert, ohne ML-Modell und sonst gleich dem Standard', () => {

@@ -123,12 +123,29 @@ export function newProfile(key, ns, playerId) {
   };
 }
 
+/**
+ * Zeitart einer Hand (0.6.0, Befund D3): 'absolute' (tatsächlicher Zeitpunkt, z. B. eigener Trainer, Simulation), 'recording-relative'
+ * (nur Abstand zum Aufnahmebeginn), 'sequence' (nur Reihenfolge in der Partie), 'unknown'. Altdaten ohne Angabe: Bildauswertung relativ,
+ * Handprotokoll-Import nur Reihenfolge, alles andere wie bisher absolut.
+ */
+export function timeKindOf(hand) {
+  const k = hand && hand.source && hand.source.time && hand.source.time.kind;
+  if (['absolute', 'recording-relative', 'sequence', 'unknown'].includes(k)) return k;
+  // trainerneutral über den Eingangsweg: Bildauswertung ⇒ relative Aufnahmezeit, Handprotokoll-Import ⇒ nur Reihenfolge
+  const via = String(hand && hand.source && hand.source.via || '');
+  return via.startsWith('bildauswertung') ? 'recording-relative' : via === 'handprotokoll' ? 'sequence' : 'absolute';
+}
+
 /** Wendet eine Beobachtung (aus extractHand) auf ein Profil an. Hände müssen je Spieler zeitlich aufsteigend kommen. */
 export function applyObservation(p, obs, hand, cfg = DEFAULTS) {
   const ts = hand.ts;
+  // Ohne tatsächlichen Zeitpunkt keine zeitabhängige Auswertung (Pausen-Abschnitte, Sitzungen, Zerfall in Tagen): ts ist dann nur
+  // Ordnungsschlüssel. Die handzahlbasierten Sichten (recent, rel) bleiben unverändert.
+  const abs = timeKindOf(hand) === 'absolute';
+  if (!abs) p.timeKind = 'ordnung';
   if (!p.rel) { p.rel = {}; p.epochs = []; } // Profile aus 0.2.0 (Version 1) – werden per Migration neu berechnet
-  if (p.lastSeen !== null && ts - p.lastSeen >= cfg.epochMinGapMs) startEpoch(p, ts - p.lastSeen, ts, cfg);
-  if (p.lastSeen === null || ts - p.lastSeen > cfg.sessionGapMs) {
+  if (abs && p.lastSeen !== null && ts - p.lastSeen >= cfg.epochMinGapMs) startEpoch(p, ts - p.lastSeen, ts, cfg);
+  if (p.lastSeen === null || (abs && ts - p.lastSeen > cfg.sessionGapMs)) {
     p.sessions++;
     p.sessionStart = ts;
     p.session = {};
@@ -150,7 +167,7 @@ export function applyObservation(p, obs, hand, cfg = DEFAULTS) {
     const fR = Math.pow(lam, p.hands - R[2]);
     R[0] = R[0] * fR + x; R[1] = R[1] * fR + n; R[2] = p.hands;
     const T = p.timed[k] || (p.timed[k] = [0, 0, ts]);
-    const fT = Math.pow(0.5, (ts - T[2]) / tau);
+    const fT = abs ? Math.pow(0.5, (ts - T[2]) / tau) : 1;
     T[0] = T[0] * fT + x; T[1] = T[1] * fT + n; T[2] = ts;
     const S = p.session[k] || (p.session[k] = [0, 0]);
     S[0] += x; S[1] += n;

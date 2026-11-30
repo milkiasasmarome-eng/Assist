@@ -8,7 +8,7 @@ import { decide } from '../../src/strategy/engine.js';
 import { convertHand } from '../../src/data/adapters/pokertrainer.js';
 import { validateHand } from '../../src/data/hand.js';
 import { OpponentMemory } from '../../src/memory/memory.js';
-import { bridgeHandToPai } from '../../src/coach/compute.js';
+import { bridgeHandToPai } from '../../src/data/adapters/pokertrainer.js';
 import { MemoryBackend } from '../../src/memory/backends/memory.js';
 
 const fx = JSON.parse(readFileSync(new URL('../fixtures/pt-events.json', import.meta.url)));
@@ -16,7 +16,7 @@ const fx = JSON.parse(readFileSync(new URL('../fixtures/pt-events.json', import.
 test('H1 Alle Entscheidungsereignisse des Trainers werden unabhängig nachgespielt; Pot, Call-Betrag und Raise-Grenzen stimmen überein', () => {
   assert.ok(fx.decisions.length > 100);
   for (const { event, expect } of fx.decisions) {
-    const v = fromTrainerDecision(event);
+    const v = fromTrainerDecision(event, 'pokertrainer');
     assert.equal(v.hero, event.heroSeat);
     assert.equal(v.legal.pot, expect.pot, event.decisionId);
     assert.equal(v.legal.toCall, expect.toCall, event.decisionId);
@@ -28,7 +28,7 @@ test('H1 Alle Entscheidungsereignisse des Trainers werden unabhängig nachgespie
 test('H2 Empfehlungen für alle Ereignisse: legal und innerhalb von 2 s', () => {
   let worst = 0;
   for (const { event } of fx.decisions) {
-    const v = fromTrainerDecision(event);
+    const v = fromTrainerDecision(event, 'pokertrainer');
     const r = decide(v, { mode: 'robust', samples: 1500, seed: event.decisionId });
     worst = Math.max(worst, r.ms);
     if (r.action.to != null) assert.ok(r.action.to >= v.legal.minTo && r.action.to <= v.legal.maxTo);
@@ -41,14 +41,14 @@ test('H2 Empfehlungen für alle Ereignisse: legal und innerhalb von 2 s', () => 
 test('H3 Unzulässige Felder (z. B. Gegnerkarten, Coach-Empfehlung) werden abgelehnt', () => {
   const e = structuredClone(fx.decisions[0].event);
   for (const bad of ['oracle', 'holes', 'coach', 'recommendation', 'opps', 'seed']) {
-    assert.throws(() => fromTrainerDecision({ ...e, [bad]: 1 }), /Unzulässiges Feld/);
+    assert.throws(() => fromTrainerDecision({ ...e, [bad]: 1 }, 'pokertrainer'), /Unzulässiges Feld/);
   }
 });
 
 test('H4 Widersprüchliche Ereignisse werden abgelehnt (falscher Platz am Zug, falsche Boardlänge)', () => {
   const e = structuredClone(fx.decisions.find((d) => d.event.street >= 1).event);
-  assert.throws(() => fromTrainerDecision({ ...e, heroSeat: (e.heroSeat + 1) % e.seats.length }), /nicht am Zug/);
-  assert.throws(() => fromTrainerDecision({ ...e, board: e.board.slice(0, 2) }), /Boardlänge/);
+  assert.throws(() => fromTrainerDecision({ ...e, heroSeat: (e.heroSeat + 1) % e.seats.length }, 'pokertrainer'), /nicht am Zug/);
+  assert.throws(() => fromTrainerDecision({ ...e, board: e.board.slice(0, 2) }, 'pokertrainer'), /Boardlänge/);
 });
 
 test('H5 Abgeschlossene Hände: gültiges pai.hand/1, Übernahme ins Gedächtnis, Duplikate erkannt', async () => {
@@ -79,11 +79,11 @@ test('H6 Eigener Spieler wird als „self“ erkannt und nicht als Gegner gefüh
 test('H7 Widersprüchliche oder erweiterte Ereignisse werden abgelehnt (Prüfrunde 3, M-5/M-6/N-8)', () => {
   const e = structuredClone(fx.decisions.find((d) => d.event.street >= 1).event);
   const card = (c) => c;
-  assert.throws(() => fromTrainerDecision({ ...e, heroCards: card(e.board[0]) + e.heroCards.slice(2) }), /doppelt/);
-  assert.throws(() => fromTrainerDecision({ ...e, heroCards: e.heroCards.slice(0, 2) }), /zwei eigene Karten/);
-  assert.throws(() => fromTrainerDecision({ ...e, seats: e.seats.map((s, i) => (i === 0 ? { ...s, start: 2 ** 53 + 1 } : s)) }), /Platzangaben/);
-  assert.throws(() => fromTrainerDecision({ ...e, seats: e.seats.map((s, i) => (i === 1 ? { ...s, cards: 'AhAd' } : s)) }), /Unzulässiges Feld in seats/);
-  assert.throws(() => fromTrainerDecision({ ...e, actions: e.actions.map((a, i) => (i === 0 ? { ...a, coach: 'Fold' } : a)) }), /Unzulässiges Feld in actions/);
+  assert.throws(() => fromTrainerDecision({ ...e, heroCards: card(e.board[0]) + e.heroCards.slice(2) }, 'pokertrainer'), /doppelt/);
+  assert.throws(() => fromTrainerDecision({ ...e, heroCards: e.heroCards.slice(0, 2) }, 'pokertrainer'), /zwei eigene Karten/);
+  assert.throws(() => fromTrainerDecision({ ...e, seats: e.seats.map((s, i) => (i === 0 ? { ...s, start: 2 ** 53 + 1 } : s)) }, 'pokertrainer'), /Platzangaben/);
+  assert.throws(() => fromTrainerDecision({ ...e, seats: e.seats.map((s, i) => (i === 1 ? { ...s, cards: 'AhAd' } : s)) }, 'pokertrainer'), /Unzulässiges Feld in seats/);
+  assert.throws(() => fromTrainerDecision({ ...e, actions: e.actions.map((a, i) => (i === 0 ? { ...a, coach: 'Fold' } : a)) }, 'pokertrainer'), /Unzulässiges Feld in actions/);
   const rec = structuredClone(fx.hands[0].record);
   assert.throws(() => bridgeHandToPai({ ...rec, holes: {} }), /Unzulässiges Feld/);
   assert.throws(() => bridgeHandToPai({ ...rec, seats: rec.seats.map((s) => ({ ...s, typ: 'nit' })) }), /Unzulässiges Feld in seats/);

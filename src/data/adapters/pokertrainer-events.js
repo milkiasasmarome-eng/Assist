@@ -16,6 +16,7 @@
 // in src/coach/replay.js (Modul H), damit dieses Datenmodul nicht von der Strategie-Engine abhängt.
 
 import { hashString } from '../../core/rng.js';
+import { fromTrainerDecision } from '../../strategy/view.js';
 
 export const EVENTS_FORMAT = 'PokerTrainer-Ereignisse';
 export const EVENTS_SCHEMAS = Object.freeze([1]);
@@ -142,3 +143,33 @@ export function fromPokerTrainerEvents(json, { verifyHash = true } = {}) {
   const sw = json.software && typeof json.software === 'object' ? { name: String(json.software.name ?? '').slice(0, 40), version: String(json.software.version ?? '').slice(0, 20) } : null;
   return { decisions, errors, meta: { format: json.format, schemaVersion: json.schemaVersion, software: sw, hands: json.payload.length, incomplete, contentHash: json.contentHash, hashOk } };
 }
+
+// 0.6.0 aus src/coach/replay.js hierher verlegt (Befund A3)
+/**
+ * Entscheidungen aus einem Ereignisstrom des PokerTrainers (Schema 1). Jede Entscheidung wird mit der eigenen Regel-Engine
+ * nachgespielt; Pot, Call-Betrag und Raise-Grenzen müssen mit den Angaben des Trainers übereinstimmen, sonst wird sie mit Grund
+ * abgelehnt (nicht geraten). Die Empfehlungen des Trainer-Coaches werden weder gelesen noch zurückgegeben.
+ * @returns {{decisions:{event:object, actual:object|null}[], errors:object[], meta:object}}
+ */
+export function decisionEventsFromTrainerEvents(json, o = {}) {
+  const r = fromPokerTrainerEvents(json, o);
+  const ns = o.ns || 'pokertrainer';
+  const decisions = [], errors = r.errors.slice();
+  for (const d of r.decisions) {
+    try {
+      const v = fromTrainerDecision(d.event, ns);
+      const L = v.legal, T = d.trainerState;
+      const diff = [];
+      if (L.pot !== T.pot) diff.push(`Pot ${L.pot} ≠ ${T.pot}`);
+      if (L.toCall !== T.callAmount) diff.push(`Call-Betrag ${L.toCall} ≠ ${T.callAmount}`);
+      if (L.canRaise !== T.canRaise) diff.push('Raise-Recht');
+      else if (L.canRaise && (L.minTo !== T.minTo || L.maxTo !== T.maxTo)) diff.push(`Raise-Grenzen ${L.minTo}–${L.maxTo} ≠ ${T.minTo}–${T.maxTo}`);
+      if (diff.length) throw new Error(`Zustand widerspricht der eigenen Regel-Engine: ${diff.join(', ')}`);
+      decisions.push({ event: d.event, actual: d.actual });
+    } catch (e) {
+      errors.push({ hand: d.event.handId, decisionId: d.event.decisionId, error: e.message });
+    }
+  }
+  return { decisions, errors, meta: { ...r.meta, checked: r.decisions.length } };
+}
+

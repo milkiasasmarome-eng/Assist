@@ -65,8 +65,20 @@ export async function gzipText(text) {
   const stream = new Blob([text]).stream().pipeThrough(cs);
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
-export async function gunzipText(bytes) {
-  const ds = new DecompressionStream('gzip');
-  const stream = new Blob([bytes]).stream().pipeThrough(ds);
-  return new Response(stream).text();
+/**
+ * gzip entpacken mit Obergrenze der entpackten Größe (0.6.0, R2: früher unbegrenzt – eine kleine Datei konnte den Speicher füllen).
+ * Bricht beim Überschreiten sofort ab (der Rest wird nicht entpackt).
+ */
+export async function gunzipText(bytes, maxBytes = 400 * 1048576) {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const parts = []; let n = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > maxBytes) { await reader.cancel(); throw new Error(`entpackt größer als ${Math.round(maxBytes / 1048576)} MB – bitte aufteilen`); }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let off = 0; for (const p of parts) { all.set(p, off); off += p.length; }
+  return new TextDecoder('utf-8', { fatal: true }).decode(all);
 }

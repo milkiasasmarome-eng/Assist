@@ -5,10 +5,10 @@ import { IndexedDbBackend } from '../src/memory/backends/indexeddb.js';
 import { IpcProxyBackend } from '../src/memory/backends/ipc-proxy.js';
 import { migrateFromIndexedDb } from '../src/memory/idb-migration.js';
 import { MemoryBackend } from '../src/memory/backends/memory.js';
-import { fromPokerTrainerBackup } from '../src/data/adapters/pokertrainer.js';
-import { fromPokerThLog, POKERTH_NS } from '../src/data/adapters/pokerth-log.js';
+// 0.6.0 (AP3): Traineradapter nur dynamisch über das Adapterverzeichnis; fehlt ein Adapter, sind seine Funktionen „nicht verfügbar“
+import { loadAdapter } from '../src/data/adapters/registry.js';
 import { CoachSession, CHANNEL, TARGET_MS, situationKey } from '../src/coach/session.js';
-import { opponentKeys, bridgeHandToPai } from '../src/coach/compute.js';
+import { opponentKeys } from '../src/coach/compute.js';
 import { ENGINE_VERSION, MODEL_NOTE } from '../src/strategy/engine.js';
 import { VERSION, SCHEMA } from '../src/core/version.js';
 import { cardStr } from '../src/core/cards.js';
@@ -26,8 +26,15 @@ import { loadModeConfig, assertLiveRecommendation, MODE_B, MODES_FORMAT, LIVE_SO
 // beschädigt, werden Ereignisse nicht verarbeitet. Läuft auf der Offline-Seite eine Bildschirmaufzeichnung (Herzschlag in
 // localStorage), gibt es keine Echtzeitempfehlungen.
 const MODES_KEY = 'pai-modes', REC_KEY = 'pai-aufnahme-aktiv';
-const readModes = () => { try { return loadModeConfig(localStorage.getItem(MODES_KEY)); } catch { return loadModeConfig(null); } };
-const recordingActive = () => { try { const t = Number(localStorage.getItem(REC_KEY)); return Number.isFinite(t) && Date.now() - t < 10000; } catch { return false; } };
+// 0.6.0 (AP2): Desktop – verbindliche Betriebsart und Aufnahmezustand vom Hauptprozess (paiDesktop.modes); Trainer-Ereignisse nur
+// über paiDesktop.live (dort geprüft). Browser – nur Test-/Entwicklungsbetrieb über localStorage/BroadcastChannel (gleicher Ursprung,
+// keine Herkunftsprüfung möglich; so gekennzeichnet). Fehler ⇒ B aus bzw. Aufnahme „unklar“ (S7: geschlossenes Fehlerverhalten).
+const DESK = globalThis.paiDesktop && globalThis.paiDesktop.modes && globalThis.paiDesktop.live ? globalThis.paiDesktop : null;
+let deskStatus = { active: null, recording: 'keine', liveAllowed: false, drops: {} };
+const readModes = () => (DESK ? loadModeConfig({ format: MODES_FORMAT, active: deskStatus.active === 'B' ? MODE_B : deskStatus.active === 'A' ? 'offline-analyse' : null })
+  : (() => { try { return loadModeConfig(localStorage.getItem(MODES_KEY)); } catch { return loadModeConfig(null); } })());
+const recordingActive = () => (DESK ? deskStatus.recording !== 'keine'
+  : (() => { try { const t = Number(localStorage.getItem(REC_KEY)); return Number.isFinite(t) && Date.now() - t < 10000; } catch { return true; } })());
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,9 +48,15 @@ const onoff = (b) => (b ? 'an' : 'aus');
 /** Intervall in Alltagssprache: „wahrscheinlich zwischen a und b“ (95 %). */
 const between = (lo, hi, f) => (lo == null || hi == null || !Number.isFinite(lo) || !Number.isFinite(hi) ? '–' : `wahrscheinlich zwischen ${f(Math.min(lo, hi))} und ${f(Math.max(lo, hi))}`);
 const ciText = (c, d = 1) => (Array.isArray(c) ? `[${signed(c[0], d)}; ${signed(c[1], d)}]` : '–');
-const NS = 'pokertrainer';
-const SELF_KEY = `${NS}/hero`;
-const PT_URL = 'https://milkiasasmarome-eng.github.io/pokertrainer/';
+// Namensraum, eigener Schlüssel und Adresse der verbundenen eigenen Trainingsumgebung kommen vom Adapter (main → initAdapters)
+let NS = null, SELF_KEY = null, PT_URL = null;
+const ADP = { pt: { available: false, reason: 'noch nicht geladen' }, pth: { available: false, reason: 'noch nicht geladen' } };
+const NA = (r) => `<span class="muted">nicht verfügbar – ${esc(r.reason || 'Adapter fehlt')}</span>`;
+async function initAdapters() {
+  [ADP.pt, ADP.pth] = await Promise.all([loadAdapter('pokertrainer'), loadAdapter('pokerth-log')]);
+  if (ADP.pt.available) { NS = ADP.pt.descriptor.ns; SELF_KEY = `${NS}/hero`; PT_URL = ADP.pt.descriptor.url || null; }
+}
+const needAdapter = (r) => { if (!r.available) throw new Error(r.reason || 'Adapter nicht verfügbar'); return r.module; };
 const REPO_URL = 'https://github.com/milkiasasmarome-eng/Assist';
 /** Für welche Vorhersagearten der Fold-Kalibrator übernommen ist (src/strategy/data/fold-calibration.js): base, adaptive, adaptiveMl. */
 const CAL_MODELS = Object.keys((CALIBRATION_DATA && CALIBRATION_DATA.adopted && CALIBRATION_DATA.models) || {});
@@ -183,7 +196,12 @@ function cancelSpeech() { try { if (typeof speechSynthesis !== 'undefined') spee
 // ---------------------------------------------------------------- Gedächtnis und Coach
 async function openMemory() {
   // Sicherung vor einer Formatmigration bereithalten (Prüfbefund C-16): Download in der Ansicht „Daten“
-  const onBeforeMigration = (backup) => { S.preMigrationBackup = backup; };
+  // 0.6.0 (D5): Sicherung vor einer Formatumstellung – im Browser zum Herunterladen, in der Desktop-Anwendung zusätzlich dauerhaft als
+  // geprüfte Dateikopie im Nutzerdatenordner (Hauptprozess); misslingt die Dateikopie, wird nicht migriert
+  const onBeforeMigration = async (backup, ctx = {}) => {
+    S.preMigrationBackup = backup;
+    if (ctx.backend && ctx.backend.kind === 'sqlite-desktop' && typeof ctx.backend._backupFile === 'function') S.preMigrationFile = await ctx.backend._backupFile(`store-v${ctx.storeVersion}`);
+  };
   // Einzige Auswahlstelle des Speichers (0.5.0): Desktop-Anwendung (preload stellt paiDesktop.db bereit) ⇒ SQLite im Hauptprozess
   // mit Übernahme einer vorhandenen IndexedDB; Browser ⇒ IndexedDB wie bisher.
   const desktopDb = globalThis.paiDesktop && globalThis.paiDesktop.db;
@@ -244,6 +262,7 @@ function deleteDatabase() {
 async function targetedOf(key) { return targetedIncremental(S.mem, key, S.targetCache); }
 async function compute(ev, opts = {}) {
   const profiles = {}, hypotheses = {};
+  if (!NS) throw new Error('Keine Trainingsumgebung mit Schnittstelle verfügbar (Adapter fehlt)');
   for (const k of opponentKeys(ev, NS)) {
     const p = await S.mem.rawProfile(k);
     if (!p) continue;
@@ -251,7 +270,7 @@ async function compute(ev, opts = {}) {
     const t = await targetedOf(k, p.hands);
     if (Object.keys(t.conclusions).length) hypotheses[k] = t.conclusions;
   }
-  const r = await call('decide', { event: ev, profiles, hypotheses, mode: S.settings.mode, samples: S.settings.samples, useMl: S.settings.useMl, extraTo: opts.extraTo || null });
+  const r = await call('decide', { ns: NS, event: ev, profiles, hypotheses, mode: S.settings.mode, samples: S.settings.samples, useMl: S.settings.useMl, extraTo: opts.extraTo || null });
   S.mlInfo = r.ml;
   return r.out;
 }
@@ -274,11 +293,13 @@ async function primeMl() {
 /** Nach Löschen, Wiederherstellen oder Stapelimport: ML-Profile verwerfen und aus dem Gedächtnis neu aufbauen (abgeleitete Daten). */
 async function reprimeMl() { if (!S.settings.useMl) return; try { await call('ml', { on: false }); } catch { /* Worker neu */ } await primeMl(); }
 /** Nur tatsächlich übernommene Hände an die ML-Brücke (keine abgelehnten oder konfliktbehafteten; Dubletten zählt sie nicht doppelt). */
-const acceptedHands = (hands, r) => { const bad = new Set([...r.rejected, ...r.conflicts, ...(r.undecidable || [])].map((x) => x && x.id)); return hands.filter((h) => !bad.has(h.id)); };
+/** 0.6.0 (B6): quellenübergreifende Dubletten und zur Prüfung zurückgestellte Hände im Importbericht. */
+const xs = (r) => `${r.crossDuplicates?.length ? `, ${r.crossDuplicates.length} bereits aus anderer Quelle (nicht doppelt gezählt)` : ''}${r.review?.length ? `, ${r.review.length} zur Prüfung zurückgestellt (Datenverwaltung → Prüfliste)` : ''}`;
+const acceptedHands = (hands, r) => { const bad = new Set([...r.rejected, ...r.conflicts, ...(r.undecidable || []), ...(r.crossDuplicates || []), ...(r.review || [])].map((x) => x && x.id)); return hands.filter((h) => !bad.has(h.id)); };
 
 async function onHand(record) {
   let h;
-  try { h = bridgeHandToPai(record); } catch (e) { note(`Hand abgelehnt: ${e.message}`); return; }
+  try { h = needAdapter(ADP.pt).bridgeHandToPai(record); } catch (e) { note(`Hand abgelehnt: ${e.message}`); return; }
   const r = await S.mem.ingest([h]);
   if (r.rejected.length) note(`Hand abgelehnt: ${r.rejected[0].error}`);
   if (r.undecidable?.length) note(`Hand nicht übernommen (nicht abschließend validierbar): ${r.undecidable[0].error}`);
@@ -293,13 +314,21 @@ function initSession() {
 }
 
 function listen() {
-  if (typeof BroadcastChannel !== 'function') { $('bridgeStatus').textContent = 'Schnittstelle: vom Browser nicht unterstützt'; return; }
-  const ch = new BroadcastChannel(CHANNEL);
-  ch.onmessage = (e) => {
+  if (!ADP.pt.available) { $('bridgeStatus').textContent = `Schnittstelle: nicht verfügbar (${ADP.pt.reason})`; return; }
+  const accept = (data) => {
     try { assertLiveRecommendation({ config: readModes(), source: LIVE_SOURCE, recordingActive: recordingActive() }); }
     catch (err) { S.rejected = (S.rejected || 0) + 1; S.rejectReason = err.message; updateStatus(); return; }
-    S.lastEventAt = Date.now(); S.events++; updateStatus(); S.session.onEvent(e.data).catch((err) => note(`Ereignis: ${err.message}`));
+    S.lastEventAt = Date.now(); S.events++; updateStatus(); S.session.onEvent(data).catch((err) => note(`Ereignis: ${err.message}`));
   };
+  if (DESK) {
+    DESK.modes.onStatus((st) => { if (st) deskStatus = st; updateStatus(); });
+    DESK.modes.get().then((r) => { if (r && r.status) deskStatus = r.status; updateStatus(); }).catch(() => {});
+    DESK.live.onEvent(accept); // nur vom Hauptprozess, nach Absender-, Größen-, Raten-, Form- und Betriebsartprüfung
+  } else {
+    if (typeof BroadcastChannel !== 'function') { $('bridgeStatus').textContent = 'Schnittstelle: vom Browser nicht unterstützt'; return; }
+    S.browserLive = true; // Testbetrieb: gleicher Ursprung, ohne Herkunftsprüfung
+    new BroadcastChannel(CHANNEL).onmessage = (e) => accept(e.data);
+  }
   setInterval(updateStatus, 5000);
 }
 function updateStatus() {
@@ -307,6 +336,10 @@ function updateStatus() {
   const age = S.lastEventAt ? (Date.now() - S.lastEventAt) / 1000 : null;
   el.textContent = age == null ? 'Schnittstelle: wartet auf den PokerTrainer' : age < 120 ? `Schnittstelle: aktiv (${S.events} Ereignisse)` : `Schnittstelle: zuletzt vor ${Math.round(age / 60)} min`;
   if (S.rejected) el.textContent += ` · ${S.rejected} Ereignisse nicht verarbeitet (${S.rejectReason})`;
+  const dropped = Object.entries(deskStatus.drops || {});
+  if (DESK && dropped.length) el.textContent += ` · vom Hauptprozess verworfen: ${dropped.map(([k, v]) => `${v}× ${k}`).join(', ')}`;
+  if (DESK && deskStatus.recording !== 'keine') el.textContent += ` · Aufnahme ${deskStatus.recording} – Betriebsart B gesperrt`;
+  if (S.browserLive) el.textContent += ' · Browser-Testbetrieb (gleicher Ursprung, ohne Herkunftsprüfung)';
   const b = document.getElementById('bModeB');
   if (b) { const on = readModes().active === MODE_B; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Betriebsart B: an' : 'Betriebsart B: aus'; }
   el.classList.toggle('on', age != null && age < 120);
@@ -327,7 +360,7 @@ function renderSoon() {
   renderTimer = setTimeout(render, wait);
 }
 async function playersList() {
-  if (!S.playersCache) S.playersCache = (await S.mem.players({ ns: NS })).filter((p) => !p.self && p.key !== SELF_KEY);
+  if (!S.playersCache) S.playersCache = (await S.mem.players(NS ? { ns: NS } : {})).filter((p) => !p.self && p.key !== SELF_KEY);
   return S.playersCache;
 }
 const wrap = (table) => `<div class="tablewrap">${table}</div>`;
@@ -358,7 +391,7 @@ VIEWS.dashboard = async () => {
   ${S.migration && S.migration.state === 'failed' ? `<div class="card alert" role="alert"><h3>Übernahme nach SQLite fehlgeschlagen</h3><p>${esc(S.migration.stage)}: ${esc(S.migration.error)}</p><p>Das Gegnergedächtnis arbeitet weiter mit der unveränderten IndexedDB; beim nächsten Start wird die Übernahme wiederholt.</p></div>` : ''}
   ${S.storageError ? `<div class="card alert" role="alert"><h3>Speicher nicht verfügbar</h3><p>Das Gegnergedächtnis dieses Browsers ließ sich nicht öffnen: ${esc(S.storageError)}. PAI arbeitet nur im Arbeitsspeicher; neue Daten gehen beim Schließen verloren.</p><p>Abhilfe unter „Datenverwaltung“: Datenbank dieses Browsers löschen und neu beginnen (vorhandene Sicherungen danach wieder einspielen).</p></div>` : ''}
   ${empty ? `<div class="card"><h3>Erste Schritte</h3><ol>
-    <li>PokerTrainer öffnen: <a href="${PT_URL}" target="_blank" rel="noopener">${PT_URL}</a> (gleiche Website wie diese Seite).</li>
+    <li>${PT_URL ? `PokerTrainer öffnen: <a href="${PT_URL}" target="_blank" rel="noopener">${PT_URL}</a>.` : `Eigener Trainer: ${NA(ADP.pt)}`}</li>
     <li>Dort unter Einstellungen „PAI-Schnittstelle“ einschalten (nur im PokerTrainer-Zweig <code>pai-schnittstelle-2.1</code>; die veröffentlichten Versionen 2.1.0–2.3.0 enthalten die Schnittstelle nicht).</li>
     <li>Diese Seite offen lassen: PAI rechnet jede deiner Entscheidungen selbst und lernt die Gegner aus abgeschlossenen Händen.</li>
   </ol><p class="note">Ohne Trainer zum Ausprobieren: Ansicht „Coach“ → „Beispielsituation analysieren“.</p></div>` : ''}
@@ -464,7 +497,7 @@ VIEWS.analyse = async () => {
   return `<div class="grid"><div class="card"><h3>Bewertungen dieser Sitzung</h3>${Object.keys(dist).length ? Object.entries(dist).map(([g, n]) => `<div class="row"><span class="lbl">${esc(g)}</span><meter min="0" max="${H.length}" value="${n}" aria-label="${esc(g)}: ${n} von ${H.length}"></meter><span class="num">${n}</span></div>`).join('') : '<div class="empty">Noch keine Bewertungen.</div>'}</div>
     <div class="card"><h3>Persönliches Fehlerprofil</h3>${errorTable(prof)}</div></div>
     ${historyCard()}
-    <div class="card mt"><h3>Nachanalyse einer Trainings-Sicherung</h3><div class="row"><label>PokerTrainer-Sicherung (JSON) <input type="file" accept="application/json,.json" data-action="replay-file"></label></div>${rep}</div>`;
+    <div class="card mt"><h3>Nachanalyse einer Trainings-Sicherung</h3><div class="row"><label>PokerTrainer-Sicherung (JSON) ${ADP.pt.available ? '<input type="file" accept="application/json,.json" data-action="replay-file">' : NA(ADP.pt)}</label></div>${rep}</div>`;
 };
 
 /** Analysehistorie: diese Sitzung (alle Status) und gespeicherte Bewertungen früherer Sitzungen, je mit Strategie und ML-Modell. */
@@ -711,14 +744,19 @@ function versionOverview(D) {
 // ---------------------------------------------------------------- Datenverwaltung und Datenbankdiagnose
 VIEWS.data = async () => {
   const hands = await S.mem.b.countHands();
+  // 0.6.0 (B6/D2): Prüfliste zurückgestellter Hände und Bericht zur Formatumstellung 3→4 (nicht zerstörend)
+  const review = await S.mem.reviewList().catch(() => []);
+  const m4 = await S.mem.b.getMeta('migration4Report').catch(() => null);
+  const reviewCard = `<div class="card"><h3>Prüfliste (zurückgestellte Hände)</h3>${review.length ? `<p class="note">Diese Hände sind weder gespeichert noch in Profilen. Übernehmen nur, wenn es sich sicher um eine andere Hand handelt.</p><ul class="plain">${review.slice(0, 50).map((x) => `<li><code>${esc(x.id)}</code> – ${esc(x.reason)} (Regel ${esc(x.rule)}; Spieler: ${esc(x.players.join(', '))}) <button data-action="review-accept" data-id="${esc(x.id)}">als eigene Hand übernehmen</button> <button data-action="review-discard" data-id="${esc(x.id)}">verwerfen</button></li>`).join('')}</ul>${review.length > 50 ? `<p class="note">… ${review.length - 50} weitere</p>` : ''}` : '<p class="note">Keine zurückgestellten Hände.</p>'}
+    ${m4 ? `<p class="note">Formatumstellung 0.6.0 (${esc(dt(Date.parse(m4.at)))}): ${m4.hands} Hände geprüft; Zeitart: ${esc(Object.entries(m4.timeKinds || {}).map(([k, v]) => `${k} ${v}`).join(', '))}; Kennungen mit mehreren Anzeigenamen (frühere Namenskürzung): ${m4.nameCollisionCount}${m4.nameCollisionCount ? ` – z. B. ${esc(m4.nameCollisions.slice(0, 3).map((c) => `${c.key}: ${c.names.join(' / ')}`).join('; '))}` : ''}. Nichts wurde automatisch verändert.</p>` : ''}</div>`;
   let est = '';
   try {
     if (S.mem.b.kind === 'sqlite-desktop') { const i = await S.mem.b.stats(); est = `${num((i.bytes + i.walBytes) / 1048576, 1)} MB (SQLite-Datei)`; }
     else { const e = await navigator.storage.estimate(); est = `${num(e.usage / 1048576, 1)} MB von ${num(e.quota / 1048576, 0)} MB`; }
   } catch { est = 'unbekannt'; }
-  return `<div class="grid">
+  return `<div class="grid">${reviewCard}
     <div class="card"><h3>Speicher</h3>${S.storageError ? `<p class="g2" role="alert">Fehler beim Öffnen: ${esc(S.storageError)}</p>` : ''}<p>${esc(S.backend)}</p><p>${hands} Hände · belegt ${esc(est)}</p><p class="note">Speicherversion ${SCHEMA.store}, Handformat ${esc(SCHEMA.hand)}. Rohdaten sind unveränderlich; Profile werden daraus berechnet.</p></div>
-    <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung <input type="file" accept=".json" data-action="import-pt"></label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><div class="row"><label>PokerTH-Handprotokoll (*.pdb, nur Desktop) <input type="file" accept=".pdb" data-action="import-pokerth"></label></div><p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p>
+    <div class="card"><h3>Import</h3><div class="row"><label>PokerTrainer-Sicherung ${ADP.pt.available ? '<input type="file" accept=".json" data-action="import-pt">' : NA(ADP.pt)}</label></div><div class="row"><label>PAI-Sicherung (nur in leeren Speicher) <input type="file" accept=".json" data-action="import-pai"></label></div><div class="row"><label>PokerTH-Handprotokoll (*.pdb, nur Desktop) ${ADP.pth.available ? '<input type="file" accept=".pdb" data-action="import-pokerth">' : NA(ADP.pth)}</label></div>${ADP.pth.available ? `<div class="row"><label>Eigener Spielername in PokerTH-Protokollen <input type="text" maxlength="40" data-setting="selfPokerTh" value="${esc(S.settings.selfPokerTh || '')}" placeholder="z. B. Human Player"></label><label><input type="checkbox" data-setting="selfPokerThNone" ${S.settings.selfPokerThNone ? 'checked' : ''}> ich bin in diesen Protokollen kein Spieler</label></div>` : ''}<p class="note">Dubletten werden erkannt, ungültige Hände abgelehnt und gemeldet.</p>
       <h4>Handhistorie (JSON Lines <code>pai.hands.jsonl/1</code>, auch gzip)</h4>
       <div class="row"><label><input type="checkbox" id="impAuth"> Ich bestätige, dass ich diese Handdaten analysieren darf (eigene oder zur Analyse berechtigte Daten, keine fremden Plattformen)</label></div>
       <div class="row"><label><input type="checkbox" id="impPseud" checked> pseudonymisieren (Spieler-IDs, Namen, Dateiname)</label><label><input type="checkbox" id="impDry"> nur prüfen (nichts speichern)</label></div>
@@ -849,7 +887,10 @@ async function render() {
   if (key) { const el = main.querySelector(key); if (el) el.focus(); }
 }
 
-async function readFile(input) { const f = input.files && input.files[0]; if (!f) return null; return { name: f.name, json: JSON.parse(await f.text()) }; }
+// 0.6.0 (R3): Sicherungen und Trainer-Sicherungen vor dem Lesen begrenzen (400 MB, unterhalb der Textgrenze); größere Bestände über
+// Handhistorien (JSON Lines, in Teilen) übertragen
+const MAX_JSON_FILE = 400 * 1048576;
+async function readFile(input) { const f = input.files && input.files[0]; if (!f) return null; if (f.size > MAX_JSON_FILE) throw new Error(`Datei zu groß (${Math.round(f.size / 1048576)} MB; höchstens ${MAX_JSON_FILE / 1048576} MB)`); return { name: f.name, json: JSON.parse(await f.text()) }; }
 function download(name, obj) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' }));
@@ -860,11 +901,17 @@ async function onAction(el) {
   const act = el.dataset.action;
   try {
     if (act === 'demo') {
+      // S6: Beispielsituation aus dem Programmpaket (keine Live-Daten); während einer Aufnahme wie alle Empfehlungen gesperrt
+      if (recordingActive()) throw new Error('Während einer Bildschirmaufzeichnung keine Empfehlungen, auch nicht für Beispiele');
       const fx = await (await fetch('../tests/fixtures/pt-events.json')).json();
       const e = fx.decisions[Math.floor(Math.random() * fx.decisions.length)].event;
       await S.session.onEvent({ ...e, decisionId: `beispiel-${Date.now()}` });
     } else if (act === 'speak-test') { const old = S.settings.speech; S.settings.speech = true; speak('Raise auf zweieinhalb Big Blinds.'); S.settings.speech = old; }
     else if (act === 'mem-select') { S.memSel = el.dataset.key; render(); }
+    else if (act === 'review-accept' || act === 'review-discard') {
+      const r = await S.mem.resolveReview(el.dataset.id, act === 'review-accept' ? 'accept' : 'discard');
+      S.playersCache = null; note(`Prüfliste: ${r.id} ${r.action === 'accept' ? `übernommen (${r.added} neu)` : 'verworfen'}`); render();
+    }
     else if (act === 'mem-delete') {
       if (!confirm(`Spieler ${el.dataset.key} löschen? Profil und Hypothesen werden entfernt, in den Rohdaten wird er pseudonymisiert. Das lässt sich nicht rückgängig machen.`)) return;
       const r = await S.mem.deletePlayer(el.dataset.key); S.playersCache = null; S.targetCache.clear(); S.trendCache.clear(); S.changeCache.clear(); note(`Spieler gelöscht (${r.hands} Hände pseudonymisiert)${r.warning ? ` – ${r.warning}` : ''}`); S.memSel = null; await reprimeMl(); render();
@@ -919,14 +966,14 @@ async function onFile(el) {
   try {
     const f = await readFile(el); if (!f) return;
     if (act === 'import-pt') {
-      const { hands, errors, meta } = fromPokerTrainerBackup(f.json, { file: f.name });
+      const { hands, errors, meta } = needAdapter(ADP.pt).fromPokerTrainerBackup(f.json, { file: f.name });
       const r = await S.mem.ingest(hands);
       S.playersCache = null;
-      note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten, ${r.conflicts.length} Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), ${r.rejected.length + errors.length} abgelehnt${r.undecidable?.length ? `, ${r.undecidable.length} nicht abschließend validierbar (zurückgestellt)` : ''}${meta.trainingSkipped ? `, ${meta.trainingSkipped} Trainingshände nicht übernommen` : ''}`);
+      note(`Import ${f.name}: ${r.added} neu, ${r.duplicates} Dubletten${xs(r)}, ${r.conflicts.length} Konflikte (gleiche ID, anderer Inhalt – nicht übernommen), ${r.rejected.length + errors.length} abgelehnt${r.undecidable?.length ? `, ${r.undecidable.length} nicht abschließend validierbar (zurückgestellt)` : ''}${meta.trainingSkipped ? `, ${meta.trainingSkipped} Trainingshände nicht übernommen` : ''}`);
       if (S.settings.useMl && r.added) call('observe', { hands: acceptedHands(hands, r), selfKey: SELF_KEY }).catch(() => {});
     } else if (act === 'import-pai') { const r = await S.mem.importBackup(f.json); note(`PAI-Sicherung wiederhergestellt: ${r.hands} Hände`); await reprimeMl(); }
     else if (act === 'replay-file') {
-      const { hands } = fromPokerTrainerBackup(f.json, { file: f.name });
+      const { hands } = needAdapter(ADP.pt).fromPokerTrainerBackup(f.json, { file: f.name });
       S.replay = { running: true, progress: 0 }; render();
       const r = await call('replay', { hands: hands.filter((h) => h.hero != null && h.heroCards), samples: 600 }, (p) => { S.replay.progress = p; render(); });
       S.replay = { rows: r.rows }; note(`Nachanalyse: ${r.rows.length} Entscheidungen`);
@@ -943,11 +990,18 @@ async function onImportPokerTh(el) {
     if (!(globalThis.paiDesktop && globalThis.paiDesktop.pokerth)) throw new Error('PokerTH-Protokolle können nur in der Desktop-Anwendung gelesen werden');
     const r = await globalThis.paiDesktop.pokerth.read(new Uint8Array(await file.arrayBuffer()));
     if (!r || !r.ok) throw new Error(r && r.error || 'Lesefehler');
+    const { fromPokerThLog, POKERTH_NS } = needAdapter(ADP.pth);
+    // 0.6.0 (8.2): eigener Spieler muss feststehen (Name oder ausdrücklich „keiner“), sonst flössen eigene Daten als Gegnerverhalten ein
+    const selfName = (S.settings.selfPokerTh || '').trim();
+    if (!selfName && !S.settings.selfPokerThNone) throw new Error('Bitte zuerst den eigenen Spielernamen in PokerTH angeben oder „ich bin kein Spieler“ wählen');
+    const names = new Set(r.rows.players.map((p) => String(p.Player)));
+    if (selfName && !names.has(selfName)) throw new Error(`Eigener Name „${selfName}“ kommt in der Datei nicht vor (Namen: ${[...names].slice(0, 8).join(', ')})`);
+    // Zeit (D3): Sitzungsbeginn ist Ortszeit ohne Zone; ts dient nur der Reihenfolge, die Hände tragen source.time.kind = 'sequence'
     const t0 = Date.parse(`${r.rows.session[0]?.Date}T${r.rows.session[0]?.Time || '00:00:00'}`);
-    const { accepted, rejected } = fromPokerThLog(r.rows, { fileSha256: r.rows.fileSha256, baseTs: Number.isFinite(t0) ? t0 : 0 });
+    const { accepted, rejected } = fromPokerThLog(r.rows, { fileSha256: r.rows.fileSha256, baseTs: Number.isFinite(t0) ? t0 : 0, selfName: selfName || null });
     const m = await S.mem.ingest(accepted);
     S.playersCache = null;
-    note(`PokerTH-Protokoll ${file.name}: ${accepted.length} Hände regelgeprüft, ${m.added} neu, ${m.duplicates} Dubletten, ${rejected.length} abgelehnt${rejected.length ? ` (z. B. ${rejected[0].reasons[0]})` : ''}. Herkunft: ${POKERTH_NS}.`);
+    note(`PokerTH-Protokoll ${file.name}: ${accepted.length} Hände regelgeprüft, ${m.added} neu, ${m.duplicates} Dubletten${xs(m)}, ${rejected.length} abgelehnt${rejected.length ? ` (z. B. ${rejected[0].reasons[0]})` : ''}. Herkunft: ${POKERTH_NS}.`);
     if (S.settings.useMl && m.added) call('observe', { hands: acceptedHands(accepted, m), selfKey: SELF_KEY }).catch(() => {});
   } catch (e) { note(`Fehler: ${e.message}`); alert(`Fehler: ${e.message}`); }
   el.value = '';
@@ -981,6 +1035,7 @@ function onSetting(el) {
 async function main() {
   $('ver').textContent = `${VERSION}`;
   startWorker();
+  await initAdapters();
   // ML-Modell gleich beim Start laden, damit Strategie und Rückfall von Anfang an feststehen (nicht erst bei der ersten Entscheidung)
   const ov = loadOverlay();
   const mlReady = call('ml', { on: S.settings.useMl, overlay: ov ? ov.files : null }).catch((e) => { S.mlStatus = { state: 'nicht verfügbar', reason: e.message, version: null, source: null }; note(`ML-Modell: ${e.message}`); });
@@ -1015,8 +1070,15 @@ async function main() {
 main();
 
 // Umschalter Betriebsart B (Modul 11)
-document.getElementById('bModeB')?.addEventListener('click', () => {
+document.getElementById('bModeB')?.addEventListener('click', async () => {
   const on = readModes().active === MODE_B;
+  if (DESK) {
+    const r = await DESK.modes.set(on ? null : 'B').catch((e) => ({ ok: false, reason: e.message }));
+    if (r && r.status) deskStatus = r.status;
+    if (r && !r.ok) note(`Betriebsart nicht geändert: ${r.reason}`);
+    updateStatus();
+    return;
+  }
   try { if (on) localStorage.removeItem(MODES_KEY); else localStorage.setItem(MODES_KEY, JSON.stringify({ format: MODES_FORMAT, active: MODE_B })); } catch { /* ohne Speicher bleibt B aus */ }
   updateStatus();
 });

@@ -13,6 +13,12 @@ import { SqliteBackend } from '../../src/memory/backends/sqlite.js';
 import { MemoryBackend } from '../../src/memory/backends/memory.js';
 import { sourceNs } from '../../src/vision/to-memory.js';
 import { POKERTH_NS } from '../../src/data/adapters/pokerth-log.js';
+// 0.6.0: Grammatik aus dem Adapter, eigener Platz aus dem festen Profil, stabile Spielerkennungen – wie in der Anwendung
+import { GRAMMAR } from '../../src/data/adapters/pokerth-textlog.js';
+import { playerIdFor } from '../../src/data/identity.js';
+import { validateLayout } from '../../src/vision/layout.js';
+const PROFILE = process.env.PROFILE || new URL('../../tests/fixtures/pokerth/profil-pokerth-1.1.2.json', import.meta.url).pathname;
+const HERO = validateLayout(JSON.parse(readFileSync(PROFILE, 'utf8'))).heroSeat ?? null;
 
 const [dir, cacheFile, dumpFile, outFile] = process.argv.slice(2);
 const ocr = JSON.parse(readFileSync(cacheFile, 'utf8'));
@@ -21,7 +27,7 @@ const tOf = (f) => Number(f.slice(0, -4));
 const perFrame = ocr.map((x) => ({ frame: tOf(x.f), lines: x.lines }));
 const byT = new Map(dump.frames.map((f) => [f.t, f.res]));
 const frames = perFrame.map((p) => ({ t: p.frame, lines: p.lines, res: byT.get(p.frame) || null })).filter((f) => f.res);
-const run = handsFromTextlog(frames, { trainer: 'PokerTH 1.1.2', recording: 'r-machbarkeit', skipHand: (h) => h <= dump.calibratedThrough });
+const run = handsFromTextlog(frames, { trainer: 'PokerTH 1.1.2', recording: 'r-machbarkeit', grammar: GRAMMAR, heroSeat: HERO, skipHand: (h) => h <= dump.calibratedThrough });
 const { accepted, rejected } = run;
 const ref = (() => {
   const ld = join(dir, 'home/.pokerth/log-files'); const rows = readPokerThLog(new Uint8Array(readFileSync(join(ld, readdirSync(ld).find((x) => x.endsWith('.pdb'))))));
@@ -43,15 +49,21 @@ await refMem.ingest(accepted.map((h) => ref.byHand.get(h.source.hand)).filter(Bo
 const STATS = ['vpip', 'pfr', 'threeBet', 'cbetFlop', 'foldToCbetFlop', 'wtsd', 'af'];
 const profileCmp = [];
 for (const name of [...new Set(accepted.flatMap((h) => h.seats.map((x) => x.name)))]) {
-  const k = name.replace(/[^A-Za-z0-9_.-]+/g, '_');
+  const k = playerIdFor(name);
   const p = await m.profile(`${sourceNs('PokerTH 1.1.2')}/${k}`), q = await refMem.profile(`${POKERTH_NS}/${k}`);
   const same = !!p && !!q && p.hands === q.hands && STATS.every((st) => JSON.stringify([p.stats[st]?.x, p.stats[st]?.n]) === JSON.stringify([q.stats[st]?.x, q.stats[st]?.n]));
   profileCmp.push({ name, hands: p?.hands ?? 0, same, vpip: p ? [p.stats.vpip.x, p.stats.vpip.n] : null, pfr: p ? [p.stats.pfr.x, p.stats.pfr.n] : null });
 }
+// R8-DUP: reguläres Protokoll derselben Partie ins selbe Gedächtnis ⇒ Bildhände als Dubletten aus anderer Quelle, Profile unverändert
+const vis = async () => JSON.stringify((await m.players()).filter((p) => p.key.startsWith('visuell-')));
+const visBefore = await vis();
+const dupRun = await m.ingest([...ref.byHand.values()]);
+const overlap = accepted.filter((h) => ref.byHand.has(h.source.hand)).length;
+const dup = { refHands: ref.byHand.size, crossDuplicates: dupRun.crossDuplicates.length, overlap, review: dupRun.review.length, profilesUnchanged: (await vis()) === visBefore, passed: dupRun.crossDuplicates.length === overlap && (await vis()) === visBefore };
 const reasons = new Map(); for (const x of rejected) for (const q of x.reasons) reasons.set(q.replace(/\d+/g, '#'), (reasons.get(q.replace(/\d+/g, '#')) || 0) + 1);
 const out = {
   recording: dir, lines: merged.lines.length, gaps: merged.gaps.length, handsInLog: segs.length, evaluatedHands: evalHands,
-  accepted: accepted.length, correct, wrong, acceptRate: accepted.length / evalHands, profiles: profileCmp, profilesEqual: profileCmp.every((x) => x.same), ingest: { added: a1.added, reingestAdded: a2.added, duplicates: a2.duplicates },
+  accepted: accepted.length, correct, wrong, acceptRate: accepted.length / evalHands, profiles: profileCmp, profilesEqual: profileCmp.every((x) => x.same), ingest: { added: a1.added, reingestAdded: a2.added, duplicates: a2.duplicates }, dup,
   perHand: rejected.slice(0, 12).map((x) => `${x.hand}: ${x.reasons.join("; ")}`),
   topReasons: [...reasons].sort((x, y) => y[1] - x[1]).slice(0, 8), wrongEx,
 };

@@ -43,10 +43,10 @@ const ev = JSON.parse(readFileSync(new URL('../fixtures/pt-events.json', import.
 test('V4-B3 Coach: falsche ML-Version (z. B. bayes-v1 aktiv) oder Bayes-Rückfall ⇒ Rückfallkonfiguration ohne ML', () => {
   const fake = (version, source, checksum = CFG.STANDARD.mlChecksum) => ({ version, source, checksum, predictFold: () => 0.5 });
   const want = CFG.STANDARD.mlModel;
-  assert.equal(computeDecision(ev, { ml: fake(want, 'active'), samples: 200 }).result.config.fallback, false);
+  assert.equal(computeDecision(ev, { ns: 'pokertrainer', ml: fake(want, 'active'), samples: 200 }).result.config.fallback, false);
   // 0.4.0: gleichnamige Version mit anderer Prüfsumme (z. B. 'ensemble-v8' aus dem Register 0.3.0) gilt nicht als konfiguriertes Modell
   for (const [v, s, c] of [['bayes-v1', 'active'], [want, 'fallback'], ['bayes-fallback', 'fallback'], [want, undefined], [want, 'active', 'abc'], [want, 'active', null]]) {
-    const r = computeDecision(ev, { ml: fake(v, s, c === undefined ? CFG.STANDARD.mlChecksum : c), samples: 200 }).result;
+    const r = computeDecision(ev, { ns: 'pokertrainer', ml: fake(v, s, c === undefined ? CFG.STANDARD.mlChecksum : c), samples: 200 }).result;
     assert.equal(r.config.fallback, true, `${v}/${s}/${c}`);
     assert.equal(r.config.mlModel, null, `${v}/${s}/${c}`);
   }

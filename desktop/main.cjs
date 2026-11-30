@@ -8,12 +8,27 @@
 // preload.cjs (window.paiDesktop.db.call) und den Kanal 'pai:db' – nur von app://pai/app/index.html im Hauptrahmen, jeder Aufruf
 // geprüft (src/memory/backends/ipc-api.js). Offene Schreibabschnitte eines Fensters werden beim Neuladen, Absturz oder Schließen
 // zurückgerollt.
+// 0.6.0 (AP2, Prüfbefunde S1–S14): Der eigene Trainer läuft in einem getrennten Ursprung (trainer://local/) und einer eigenen,
+// flüchtigen Sitzung (Partition pai-trainer) ohne Zugriff auf Speicher, Datenbank, Einstellungen oder Betriebsartenzustand von PAI.
+// Seine Ereignisse erreichen den Coach nur über den Hauptprozess (trainer-preload.cjs → 'pai:trainer-event'), geprüft auf Absender,
+// Größe, Rate, Grundform und Betriebsart (src/modes/authority.js). Die Betriebsart verwaltet ausschließlich der Hauptprozess;
+// Aufnahme und Betriebsart B schließen sich aus; bei Absturz oder unklarem Zustand bleibt B gesperrt. Einzelinstanz-Sperre, CSP und
+// frame-ancestors 'none' für alle Seiten, WebRTC ohne direkte UDP-Verbindungen.
 'use strict';
-const { app, BrowserWindow, protocol, session, Menu, shell, desktopCapturer, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, protocol, session, Menu, shell, desktopCapturer, dialog, ipcMain, webContents: WC } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const { pathToFileURL } = require('node:url');
+const os = require('node:os');
+const { Worker } = require('node:worker_threads');
+
+// S12: nur eine Instanz je Nutzerdatenordner (eine Datenbank, ein Betriebsartenzustand)
+if (!app.requestSingleInstanceLock()) { app.quit(); }
+app.on('second-instance', () => { if (mainWin && !mainWin.isDestroyed()) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
+// S11: keine direkten UDP-Verbindungen über WebRTC (Netzsperre gilt sonst nicht für UDP)
+app.commandLine.appendSwitch('force-webrtc-ip-handling-policy', 'disable_non_proxied_udp');
+let mainWin = null, trainerWin = null;
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8' };
 
@@ -24,6 +39,21 @@ const CAPTURE_PAGE = 'app://pai/app/offline.html';
 const fromCapturePage = (url) => typeof url === 'string' && url.split('#')[0].split('?')[0] === CAPTURE_PAGE;
 const DB_PAGE = 'app://pai/app/index.html';
 const DB_CHANNEL = 'pai:db';
+const pageOf = (f) => (f && typeof f.url === 'string' ? f.url.split('#')[0].split('?')[0] : '');
+const mainFrameOf = (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame;
+// Inhaltssicherheit für alle PAI-Seiten (S5/S11): keine Einbettung, keine fremden Quellen, kein Plugin, keine Formularziele
+const APP_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const TRAINER_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+// Betriebsartenverwaltung (vertrauenswürdige Instanz); bis sie geladen ist, gilt alles als gesperrt
+let authority = null;
+const modeStatus = () => (authority ? authority.status() : { active: null, recording: 'keine', liveAllowed: false, trainer: false, drops: {} });
+let statusTimer = null;
+function pushStatus() {
+  if (statusTimer) return;
+  statusTimer = setTimeout(() => { statusTimer = null; for (const w of BrowserWindow.getAllWindows()) if (w !== trainerWin && !w.isDestroyed()) w.webContents.send('pai:modes-status', modeStatus()); }, 300);
+}
+function ownerGone(id) { closeRecordingsOf(id); if (authority) { authority.ownerGone(id); pushStatus(); } }
 
 // Datenbankdienst: erst beim ersten Aufruf geladen (ES-Modul aus dem Paket); Fehler (z. B. node:sqlite fehlt) gehen als Meldung an
 // die Oberfläche, die dann bei IndexedDB bleibt.
@@ -50,21 +80,33 @@ const POKERTH_CHANNEL = 'pai:pokerth';
 ipcMain.handle(POKERTH_CHANNEL, async (e, bytes) => {
   if (!trustedDbSender(e)) return { ok: false, error: 'Absender nicht zugelassen' };
   if (!(bytes instanceof Uint8Array)) return { ok: false, error: 'Dateiinhalt erwartet' };
-  try {
-    const m = await import(pathToFileURL(path.join(ROOT, 'src', 'data', 'adapters', 'pokerth-reader.js')).href);
-    return { ok: true, rows: m.readPokerThLog(bytes) };
-  } catch (err) { return { ok: false, error: String(err && err.message || err).slice(0, 300) }; }
+  if (bytes.byteLength > 64 * 1024 * 1024) return { ok: false, error: 'Datei zu groß (höchstens 64 MB)' }; // R4: Grenze auch im Handler
+  // S10: Lesen in einem eigenen Thread mit Speicher- und Zeitgrenze (der Hauptprozess bleibt bedienbar)
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (r) => { if (!done) { done = true; clearTimeout(t); w.terminate().catch(() => {}); resolve(r); } };
+    const w = new Worker(path.join(__dirname, 'pokerth-worker.cjs'), { workerData: { reader: pathToFileURL(path.join(ROOT, 'src', 'data', 'adapters', 'pokerth-reader.js')).href, bytes }, resourceLimits: { maxOldGenerationSizeMb: 768 } });
+    const t = setTimeout(() => finish({ ok: false, error: 'Zeitgrenze (60 s) überschritten' }), 60000);
+    w.once('message', (m) => finish(m && m.ok ? { ok: true, rows: m.rows } : { ok: false, error: String(m && m.error || 'Lesefehler').slice(0, 300) }));
+    w.once('error', (err) => finish({ ok: false, error: String(err && err.message || err).slice(0, 300) }));
+    w.once('exit', (code) => finish({ ok: false, error: `Lesevorgang beendet (${code})` }));
+  });
 });
+/** R4: nach einem Absturz liegengebliebene temporäre Kopien von Protokolldateien (enthalten Spielernamen) entfernen. */
+function cleanStaleTemp() {
+  try { for (const d of fsSync.readdirSync(os.tmpdir())) if (d.startsWith('pai-pokerth-')) fsSync.rmSync(path.join(os.tmpdir(), d), { recursive: true, force: true }); } catch { /* nichts zu tun */ }
+}
 function abortDbOwner(id) { if (dbService) dbService.then((s) => s.abortOwner(id)).catch(() => {}); }
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false, stream: true } },
 ]);
 
-// Betriebsart B (Modul 11): Der Nutzer wählt seine eigene PokerTrainer-Datei; sie wird nach userData/trainer/trainer.html kopiert
-// und unter app://pai/trainer/trainer.html geöffnet (gleiche Herkunft ⇒ BroadcastChannel pai-events-v1 zum Coach). Nur diese
-// eine Datei wird ausgeliefert. Der Trainer ist keine Laufzeitabhängigkeit; ohne ihn funktioniert alles andere.
-const TRAINER_URL = 'app://pai/trainer/trainer.html';
+// Betriebsart B (Modul 11): Der Nutzer wählt seine eigene Trainer-Datei; sie wird nach userData/trainer/trainer.html kopiert und unter
+// trainer://local/trainer.html in der Partition pai-trainer geöffnet (eigener Ursprung, eigener Speicher, keine PAI-Dateien,
+// kein Netz, keine Berechtigungen). Nur diese eine Datei wird ausgeliefert. Der Trainer ist keine Laufzeitabhängigkeit.
+const TRAINER_URL = 'trainer://local/trainer.html';
+const TRAINER_PARTITION = 'persist:pai-trainer'; // eigener, dauerhafter Speicher nur für den Trainer (getrennt von PAI)
 const trainerFile = () => path.join(app.getPath('userData'), 'trainer', 'trainer.html');
 const MAX_TRAINER_BYTES = 30 * 1024 * 1024;
 
@@ -79,20 +121,109 @@ function installTrainer(src) {
   return { ok: true, bridge: text.includes('pai-events-v1') };
 }
 
+let trainerSessionReady = false;
+function trainerSession() {
+  const ses = session.fromPartition(TRAINER_PARTITION);
+  if (trainerSessionReady) return ses;
+  trainerSessionReady = true;
+  ses.protocol.handle('trainer', async (req) => {
+    const u = new URL(req.url);
+    if (u.host !== 'local' || u.pathname !== '/trainer.html' || !fsSync.existsSync(trainerFile())) return new Response('Nicht gefunden', { status: 404 });
+    return new Response(await fs.readFile(trainerFile()), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': TRAINER_CSP, 'x-frame-options': 'DENY' } });
+  });
+  ses.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !(d.url.startsWith('trainer://local/') || d.url.startsWith('devtools://') || d.url.startsWith('blob:') || d.url.startsWith('data:')) }));
+  ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  ses.setPermissionCheckHandler(() => false);
+  ses.setDisplayMediaRequestHandler((_req, cb) => cb({}));
+  return ses;
+}
+
 function openTrainerWindow() {
-  const win = new BrowserWindow({ width: 1300, height: 900, title: 'Eigener PokerTrainer (Betriebsart B)',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ALLOWED_PREFIX)) e.preventDefault(); });
+  if (trainerWin && !trainerWin.isDestroyed()) trainerWin.close();
+  const win = new BrowserWindow({ width: 1300, height: 900, title: 'Eigener Trainer (Betriebsart B, getrennter Kontext)',
+    webPreferences: { session: trainerSession(), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, webviewTag: false,
+      preload: path.join(__dirname, 'trainer-preload.cjs') } });
+  trainerWin = win;
+  const id = win.webContents.id;
+  win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+  win.webContents.on('will-navigate', (e, url) => { if (url !== TRAINER_URL) e.preventDefault(); });
+  win.webContents.on('will-frame-navigate', (e) => { if (!e.isMainFrame) e.preventDefault(); }); // keine eingebetteten Seiten
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  const gone = () => { ownerGone(id); if (trainerWin === win) trainerWin = null; };
+  win.webContents.on('render-process-gone', gone);
+  win.webContents.on('destroyed', gone);
+  win.webContents.on('did-start-navigation', (ev) => { if (ev && ev.isMainFrame && !ev.isSameDocument && ev.url !== TRAINER_URL) gone(); });
+  if (authority) authority.setTrainer(id);
+  pushStatus();
   win.loadURL(TRAINER_URL);
   return win;
 }
 
-/** Menü „Eigenen PokerTrainer öffnen…“ (auch für den Rauchtest über app.paiOpenTrainer(pfad) erreichbar). */
+// Ereignisse des Trainers (S2–S4): nur vom autorisierten Trainerfenster (Hauptrahmen, genau diese Adresse), geprüft und begrenzt
+ipcMain.on('pai:trainer-event', (e, msg) => {
+  if (!authority || !trainerWin || trainerWin.isDestroyed() || e.sender.id !== trainerWin.webContents.id || !mainFrameOf(e) || pageOf(e.senderFrame) !== TRAINER_URL) {
+    if (authority) authority.admitLive(-1, null); // als „Absender nicht autorisiert“ gezählt
+    pushStatus();
+    return;
+  }
+  const r = authority.admitLive(e.sender.id, msg);
+  if (r.ok && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('pai:live-event', r.event);
+  if (!r.ok) pushStatus();
+});
+
+// Betriebsart abfragen/setzen: nur PAI-Seiten (Haupt- und Offline-Seite, Hauptrahmen); Aufnahme melden: nur die Offline-Seite
+ipcMain.handle('pai:modes', (e, op, mode) => {
+  const page = pageOf(e.senderFrame);
+  if (!mainFrameOf(e) || (page !== DB_PAGE && page !== CAPTURE_PAGE) || !authority) return { ok: false, reason: 'nicht zugelassen', status: modeStatus() };
+  if (op === 'get') return { ok: true, status: modeStatus() };
+  if (op === 'set') { const r = authority.setMode(mode === 'A' || mode === 'B' ? mode : null); pushStatus(); return r; }
+  return { ok: false, reason: 'unbekannter Auftrag', status: modeStatus() };
+});
+// Aufzeichnungsdateien (0.6.0, AP5): eigene SQLite-Datei je Aufnahme in userData/aufzeichnungen, nur für die Offline-Seite; Bilder werden
+// fortlaufend geschrieben (kein Sammeln im Arbeitsspeicher); gelesen wird nur eine nicht mehr offene Aufzeichnung, Bild für Bild.
+let recStore = null;
+const recOwner = new Map();
+async function recordings() {
+  if (!recStore) { const m = await import(pathToFileURL(path.join(ROOT, 'src', 'capture', 'rec-store.js')).href); recStore = new m.RecordingStore(path.join(app.getPath('userData'), 'aufzeichnungen')); }
+  return recStore;
+}
+function closeRecordingsOf(owner) { if (!recStore) return; for (const [id, o] of recOwner) if (o === owner) { const r = recStore.open.get(id); if (r) { try { r.db.close(); } catch { /* zu */ } recStore.open.delete(id); } recOwner.delete(id); } }
+ipcMain.handle('pai:rec', async (e, op, a = {}) => {
+  if (!mainFrameOf(e) || pageOf(e.senderFrame) !== CAPTURE_PAGE) return { ok: false, reason: 'nicht zugelassen' };
+  try {
+    const st = await recordings(), me = e.sender.id;
+    const own = (id) => { if (recOwner.get(id) !== me) throw new Error('nicht die eigene Aufzeichnung'); };
+    if (op === 'create') {
+      if (!authority || authority.status().active !== 'A') return { ok: false, reason: 'Aufzeichnen nur in Betriebsart A' };
+      const r = st.create({ trainer: String(a.trainer || ''), source: ['bildschirm', 'bilddateien', 'video'].includes(a.source) ? a.source : 'bildschirm', region: a.region || null, fps: Number(a.fps) || null });
+      recOwner.set(r.id, me); return { ok: true, ...r };
+    }
+    if (op === 'append') { own(a.id); if (!(a.png instanceof Uint8Array)) return { ok: false, reason: 'Bilddaten fehlen' }; return st.append(a.id, { t: a.t, png: a.png, w: a.w, h: a.h }); }
+    if (op === 'finish') { own(a.id); recOwner.delete(a.id); return { ok: true, info: st.finish(a.id) }; }
+    if (op === 'list') return { ok: true, list: st.list() };
+    if (op === 'times') return { ok: true, times: st.times(String(a.id)) };
+    if (op === 'frame') return { ok: true, frame: st.frame(String(a.id), Number(a.seq)) };
+    if (op === 'verify') return { ok: true, ...st.verify(String(a.id)) };
+    if (op === 'info') return { ok: true, info: st.info(String(a.id)) };
+    if (op === 'recover') return st.recover(String(a.id));
+    if (op === 'remove') { st.remove(String(a.id)); return { ok: true }; }
+    return { ok: false, reason: 'unbekannter Auftrag' };
+  } catch (err) { return { ok: false, reason: String(err && err.message || err).slice(0, 300) }; }
+});
+
+ipcMain.handle('pai:recording', (e, op) => {
+  if (!mainFrameOf(e) || pageOf(e.senderFrame) !== CAPTURE_PAGE || !authority) return { ok: false, reason: 'nicht zugelassen', status: modeStatus() };
+  const id = e.sender.id;
+  const r = op === 'start' ? authority.recordingStart(id) : op === 'beat' ? authority.recordingBeat(id) : op === 'stop' ? authority.recordingStop(id) : { ok: false, reason: 'unbekannter Auftrag' };
+  pushStatus();
+  return { ...r, status: modeStatus() };
+});
+
+/** Menü „Eigenen Trainer öffnen…“ (auch für den Rauchtest über app.paiOpenTrainer(pfad) erreichbar). */
 async function chooseTrainer(givenPath) {
   let src = givenPath;
   if (!src) {
-    const r = await dialog.showOpenDialog({ title: 'Eigenen PokerTrainer wählen (HTML-Datei)', properties: ['openFile'], filters: [{ name: 'PokerTrainer', extensions: ['html', 'htm'] }] });
+    const r = await dialog.showOpenDialog({ title: 'Eigenen Trainer wählen (HTML-Datei mit Schnittstelle pai-events-v1)', properties: ['openFile'], filters: [{ name: 'Trainer', extensions: ['html', 'htm'] }] });
     if (r.canceled || !r.filePaths.length) return { ok: false, reason: 'abgebrochen' };
     src = r.filePaths[0];
   }
@@ -110,7 +241,6 @@ app.paiOpenTrainer = (p) => chooseTrainer(p);
 function resolveInside(urlStr) {
   const u = new URL(urlStr);
   if (u.host !== 'pai') return null;
-  if (u.pathname === '/trainer/trainer.html') return fsSync.existsSync(trainerFile()) ? trainerFile() : null;
   const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
   const full = path.normalize(path.join(ROOT, rel));
   if (full !== ROOT && !full.startsWith(ROOT + path.sep)) return null; // kein Ausbruch aus dem Programmverzeichnis
@@ -120,44 +250,57 @@ function resolveInside(urlStr) {
 function createWindow() {
   const win = new BrowserWindow({
     width: 1400, height: 900, title: 'Poker-Trainingsanalyse',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.cjs') },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, webviewTag: false, preload: path.join(__dirname, 'preload.cjs') },
   });
+  mainWin = win;
+  win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
   // Offene Schreibabschnitte dieses Fensters zurückrollen, sobald seine Seite wechselt, neu lädt, abstürzt oder geschlossen wird
   const wcId = win.webContents.id;
   win.webContents.on('did-start-navigation', (ev, _url, isInPlace, isMainFrame) => {
     const main = ev && typeof ev.isMainFrame === 'boolean' ? ev.isMainFrame : isMainFrame;
     const same = ev && typeof ev.isSameDocument === 'boolean' ? ev.isSameDocument : isInPlace;
-    if (main && !same) abortDbOwner(wcId);
+    if (main && !same) { abortDbOwner(wcId); ownerGone(wcId); } // mit der Seite enden Schreibabschnitt und Aufnahme
   });
-  win.webContents.on('render-process-gone', () => abortDbOwner(wcId));
-  win.webContents.on('destroyed', () => abortDbOwner(wcId));
+  win.webContents.on('render-process-gone', () => { abortDbOwner(wcId); ownerGone(wcId); });
+  win.webContents.on('destroyed', () => { abortDbOwner(wcId); ownerGone(wcId); if (mainWin === win) mainWin = null; });
+  win.webContents.on('will-frame-navigate', (e) => { if (!e.isMainFrame) e.preventDefault(); });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ALLOWED_PREFIX)) e.preventDefault(); });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadURL(`${ALLOWED_PREFIX}app/index.html`);
   return win;
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  // Betriebsartenverwaltung laden (ES-Modul aus dem Paket); ohne sie bleibt alles gesperrt
+  try { const m = await import(pathToFileURL(path.join(ROOT, 'src', 'modes', 'authority.js')).href); authority = m.createModeAuthority(); }
+  catch (e) { console.error('Betriebsartenverwaltung nicht verfügbar:', e && e.message); }
+  cleanStaleTemp();
   protocol.handle('app', async (req) => {
     const file = resolveInside(req.url);
     if (!file) return new Response('Nicht gefunden', { status: 404 });
     // direkt lesen (kein net.fetch: das liefe durch die Netzsperre unten)
     try {
       const body = await fs.readFile(file);
-      return new Response(body, { status: 200, headers: { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' } });
+      const ext = path.extname(file).toLowerCase();
+      const headers = { 'content-type': MIME[ext] || 'application/octet-stream', 'x-content-type-options': 'nosniff' };
+      if (ext === '.html') Object.assign(headers, { 'content-security-policy': APP_CSP, 'x-frame-options': 'DENY' });
+      return new Response(body, { status: 200, headers });
     } catch { return new Response('Nicht gefunden', { status: 404 }); }
   });
   const ses = session.defaultSession;
   // Offline-Garantie: nur app:// (und Entwicklerwerkzeuge); alles andere wird abgewiesen
   // blob:/data: sind lokale Inhalte (Speichern/Laden von Aufzeichnungen und Profilen), keine Netzanfragen
   ses.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !(d.url.startsWith(ALLOWED_PREFIX) || d.url.startsWith('devtools://') || d.url.startsWith('blob:') || d.url.startsWith('data:')) }));
-  ses.setPermissionRequestHandler((_wc, perm, cb, details) => cb(perm === 'display-capture' && fromCapturePage(details && details.requestingUrl)));
-  ses.setPermissionCheckHandler((_wc, perm, _origin, details) => perm === 'display-capture' && fromCapturePage(details && details.requestingUrl));
+  // S5: Bildschirmfreigabe nur für den Hauptrahmen der Offline-Seite, nur in Betriebsart A und nur bei angemeldeter Aufnahme
+  const captureOk = (wc, details) => !!wc && fromCapturePage(details && details.requestingUrl) && (details.isMainFrame !== false) && !!authority && authority.captureAllowed(wc.id);
+  ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'display-capture' && captureOk(wc, details)));
+  ses.setPermissionCheckHandler((wc, perm, _origin, details) => perm === 'display-capture' && captureOk(wc, details));
   // Bildschirmfreigabe (Modul 06): nur von der Offline-Seite, Quelle wählt der Nutzer in einem sichtbaren Dialog; sonst abgelehnt
   ses.setDisplayMediaRequestHandler(async (req, cb) => {
     try {
       const url = req.frame && req.frame.url;
-      if (!fromCapturePage(url)) return cb({});
+      const wc = req.frame && WC.fromFrame(req.frame);
+      if (!fromCapturePage(url) || !wc || req.frame !== wc.mainFrame || !authority || !authority.captureAllowed(wc.id)) return cb({});
       const sources = (await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } })).slice(0, 8);
       if (!sources.length) return cb({});
       const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
@@ -172,7 +315,7 @@ app.whenReady().then(() => {
     } catch { cb({}); }
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'Datei', submenu: [{ label: 'Eigenen PokerTrainer öffnen … (Betriebsart B)', click: () => chooseTrainer() }, { label: 'Zuletzt gewählten PokerTrainer öffnen', click: () => { if (fsSync.existsSync(trainerFile())) openTrainerWindow(); } }, { type: 'separator' }, { role: 'reload', label: 'Neu laden' }, { type: 'separator' }, { role: 'quit', label: 'Beenden' }] },
+    { label: 'Datei', submenu: [{ label: 'Eigenen Trainer öffnen … (Betriebsart B)', click: () => chooseTrainer() }, { label: 'Zuletzt gewählten Trainer öffnen', click: () => { if (fsSync.existsSync(trainerFile())) openTrainerWindow(); } }, { type: 'separator' }, { role: 'reload', label: 'Neu laden' }, { type: 'separator' }, { role: 'quit', label: 'Beenden' }] },
     { label: 'Ansicht', submenu: [{ role: 'zoomIn', label: 'Vergrößern' }, { role: 'zoomOut', label: 'Verkleinern' }, { role: 'resetZoom', label: 'Originalgröße' }, { role: 'togglefullscreen', label: 'Vollbild' }, { role: 'toggleDevTools', label: 'Diagnose (Entwicklerwerkzeuge)' }] },
     { label: 'Hilfe', submenu: [{ label: `Datenordner: ${app.getPath('userData')}`, click: () => shell.openPath(app.getPath('userData')) }] },
   ]));
@@ -182,4 +325,4 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 // Datenbank beim Beenden synchron schließen: offene Schreibabschnitte rollt SQLite beim Schließen der Verbindung zurück
-app.on('will-quit', () => { if (dbReady) dbReady.closeSync(); });
+app.on('will-quit', () => { if (dbReady) dbReady.closeSync(); if (recStore) recStore.closeAll(); });

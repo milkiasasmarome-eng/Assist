@@ -43,13 +43,13 @@ test('S-H3 Spieler hinter dem Helden: Call mit QQ am BTN gegen UTG-Open ist nich
 });
 
 test('C-M1 Fold, obwohl Check möglich war, wird bewertet (nicht null)', () => {
-  const out = computeDecision(evOf({ hero: 2, cards: 'AsAd', actions: [F(3), F(4), F(5), F(0), C(1)] }, 'x1'), { samples: 600 });
+  const out = computeDecision(evOf({ hero: 2, cards: 'AsAd', actions: [F(3), F(4), F(5), F(0), C(1)] }, 'x1'), { ns: 'pokertrainer', samples: 600 });
   const g = gradeDecision(out.result, { t: 'fold', a: 0 });
   assert.ok(g && g.level >= 2, JSON.stringify(g));
 });
 
 test('C-M2 Nicht angebotene Größe weit weg von jeder Option wird nicht als "Gut" bewertet', () => {
-  const out = computeDecision(evOf({ hero: 0, cards: 'AhJd', actions: [R(3, 250), F(4), F(5)] }, 'x2'), { samples: 600 });
+  const out = computeDecision(evOf({ hero: 0, cards: 'AhJd', actions: [R(3, 250), F(4), F(5)] }, 'x2'), { ns: 'pokertrainer', samples: 600 });
   const g = gradeDecision(out.result, { t: 'raise', a: 10000 });
   assert.ok(!g || g.grade !== 'Gut', JSON.stringify(g));
 });

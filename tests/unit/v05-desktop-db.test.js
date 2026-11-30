@@ -55,13 +55,16 @@ test('V5-D2 Preload: gleiche Liste wie ipc-api, nur db.call, nur auf der Hauptse
   assert.deepEqual(list, [...DB_METHOD_NAMES]);
   const run = (href) => {
     const exposed = {}, sent = [];
-    const electron = { contextBridge: { exposeInMainWorld: (k, v) => { exposed[k] = v; } }, ipcRenderer: { invoke: (...a) => { sent.push(a); return Promise.resolve({ ok: true, value: null }); } } };
+    const electron = { contextBridge: { exposeInMainWorld: (k, v) => { exposed[k] = v; } }, ipcRenderer: { invoke: (...a) => { sent.push(a); return Promise.resolve({ ok: true, value: null }); }, on: () => {} } };
     vm.runInNewContext(src, { require: (m) => { assert.equal(m, 'electron'); return electron; }, location: { href }, globalThis: { location: { href } }, String, Set, Object, Array, Promise, Error });
     return { exposed, sent };
   };
   const main = run('app://pai/app/index.html');
   assert.deepEqual(Object.keys(main.exposed), ['paiDesktop']);
-  assert.deepEqual(Object.keys(main.exposed.paiDesktop), ['db', 'pokerth']); // 0.5.1: PokerTH-Handprotokoll lesen
+  // 0.5.1: PokerTH-Handprotokoll lesen; 0.6.0: Betriebsart über den Hauptprozess (modes) und geprüfte Trainer-Ereignisse (live)
+  assert.deepEqual(Object.keys(main.exposed.paiDesktop), ['db', 'pokerth', 'modes', 'live']);
+  assert.deepEqual(Object.keys(main.exposed.paiDesktop.modes), ['get', 'set', 'onStatus']);
+  assert.deepEqual(Object.keys(main.exposed.paiDesktop.live), ['onEvent']);
   assert.deepEqual(Object.keys(main.exposed.paiDesktop.pokerth), ['read']);
   await assert.rejects(main.exposed.paiDesktop.pokerth.read('kein Uint8Array'), /Datei fehlt/);
   await assert.rejects(main.exposed.paiDesktop.pokerth.read(new Uint8Array(64 * 1024 * 1024 + 1)), /zu groß/);
@@ -70,7 +73,11 @@ test('V5-D2 Preload: gleiche Liste wie ipc-api, nur db.call, nur auf der Hauptse
   await assert.rejects(main.exposed.paiDesktop.db.call('getMeta', 'kein Array'), /Liste/);
   await main.exposed.paiDesktop.db.call('getMeta', ['storeVersion']);
   assert.deepEqual(main.sent, [['pai:db', 'getMeta', ['storeVersion']]]);
-  assert.deepEqual(run('app://pai/app/offline.html').exposed, {}); // Offline-Seite (Betriebsart A) ohne Brücke
+  // Offline-Seite (Betriebsart A): keine Datenbank-, PokerTH- oder Live-Brücke, nur Betriebsart und Aufnahme-Meldung (0.6.0)
+  const off = run('app://pai/app/offline.html').exposed;
+  assert.deepEqual(Object.keys(off.paiDesktop), ['modes', 'recording', 'rec']);
+  assert.deepEqual(Object.keys(off.paiDesktop.recording), ['start', 'beat', 'stop']);
+  assert.deepEqual(run('app://pai/trainer/trainer.html').exposed, {}, 'andere Seiten ohne Brücke');
 });
 
 test('V5-D3 Proxy über simulierte Übertragung = SqliteBackend direkt (Profile zeichengleich), Prüfungen, Löschen, Sicherung', async () => {

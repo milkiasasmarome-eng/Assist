@@ -1,0 +1,128 @@
+// PAI 0.6.0 – Datenintegrität (AP4): quellenübergreifender Dublettenschutz mit Prüfliste, eigener Spieler nicht in der Population,
+// keine künstliche Chronologie, Migration 3→4 mit Sicherung und nicht zerstörendem Bericht. Echte Daten: eigene PokerTH-Bot-Partie (R6).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { readPokerThLog } from '../../src/data/adapters/pokerth-reader.js';
+import { fromPokerThLog } from '../../src/data/adapters/pokerth-log.js';
+import { validateHand } from '../../src/data/hand.js';
+import { OpponentMemory } from '../../src/memory/memory.js';
+import { MemoryBackend } from '../../src/memory/backends/memory.js';
+import { familyOf } from '../../src/memory/dedup.js';
+import { timeKindOf } from '../../src/memory/profile.js';
+import { SCHEMA } from '../../src/core/version.js';
+
+const rows = readPokerThLog(new Uint8Array(readFileSync(new URL('../fixtures/pokerth/r6-lokale-botpartie.pdb', import.meta.url))));
+const pdb = (o = {}) => fromPokerThLog(rows, { fileSha256: rows.fileSha256, baseTs: Date.UTC(2026, 10, 28), ...o }).accepted;
+/** Dieselben Hände so, wie die Bildauswertung des Textprotokolls sie liefert (anderer Namensraum, Aufnahme-ID, keine Karten). */
+const visual = (hands, rec = 'aufnahme0001') => hands.map((h) => {
+  const v = structuredClone(h);
+  v.source = { ns: 'visuell-pokerth-1.1.2', handId: `${rec}-g${h.source.game}-h${h.source.hand}`, origin: 'import', via: 'bildauswertung-textprotokoll', method: 'model', recording: rec, game: h.source.game, hand: h.source.hand, time: { kind: 'recording-relative', offsetMs: 1000 } };
+  v.id = `${v.source.ns}:${v.source.handId}`; v.shown = [];
+  return v;
+}).filter((v) => validateHand(v).ok);
+
+test('V6-IN1 Handprotokoll und Bildauswertung derselben Partie: keine doppelte Zählung; zweite Aufzeichnung ebenso', async () => {
+  const m = await OpponentMemory.open(new MemoryBackend());
+  const a = pdb();
+  assert.equal((await m.ingest(a)).added, a.length);
+  const before = JSON.stringify(await m.players());
+  const v = visual(a);
+  assert.ok(v.length >= 30);
+  const r = await m.ingest(v);
+  assert.equal(r.added, 0); assert.equal(r.crossDuplicates.length, v.length); assert.ok(r.crossDuplicates.every((x) => x.rule === 'R1'));
+  assert.equal(JSON.stringify(await m.players()), before, 'Profile unverändert');
+  // gleiche Partie, zweite Aufzeichnung (andere Aufnahme-ID, gleicher Namensraum) – erst ohne Protokoll in einem neuen Speicher
+  const m2 = await OpponentMemory.open(new MemoryBackend());
+  assert.equal((await m2.ingest(v)).added, v.length);
+  const r2 = await m2.ingest(visual(a, 'aufnahme0002'));
+  assert.equal(r2.added, 0); assert.ok(r2.crossDuplicates.length === v.length && r2.crossDuplicates.every((x) => x.rule === 'R3'));
+  // gleiche Hand in einer Lieferung doppelt (Protokoll + Bild) ⇒ nur einmal
+  const m3 = await OpponentMemory.open(new MemoryBackend());
+  const r3 = await m3.ingest([...a.slice(0, 5), ...visual(a.slice(0, 5))]);
+  assert.equal(r3.added, 5); assert.equal(r3.crossDuplicates.length, 5);
+  assert.equal((await m3.verify()).ok, true);
+});
+
+test('V6-IN2 Widersprüchliche oder unklare Übereinstimmung ⇒ Prüfliste, nicht gespeichert; Entscheidung durch den Nutzer', async () => {
+  const m = await OpponentMemory.open(new MemoryBackend());
+  const a = pdb();
+  await m.ingest(a);
+  // gleiche Partie und Ausgangslage, anderes Board (Lesefehler) ⇒ R2
+  const sd = visual(a).find((h) => h.board.length === 5);
+  const used = new Set([...sd.board, ...a.find((x) => x.source.hand === sd.source.hand).shown.flatMap((s) => [s.cards.slice(0, 2), s.cards.slice(2)])]);
+  sd.board[4] = ['2c', '3d', '4h', '5s', '6c', '7d'].find((c) => !used.has(c));
+  assert.ok(validateHand(sd).ok);
+  const r = await m.ingest([sd]);
+  assert.equal(r.added, 0); assert.equal(r.review.length, 1); assert.equal(r.review[0].rule, 'R2');
+  // gleiche vollständige Hand aus einer anderen Familie ⇒ R4
+  const other = structuredClone(a[3]); other.source = { ...other.source, ns: 'tischlein', handId: 'x1', game: undefined, hand: undefined }; other.id = 'tischlein:x1';
+  delete other.source.game; delete other.source.hand;
+  const r4 = await m.ingest([other]);
+  assert.equal(r4.review.length, 1); assert.equal(r4.review[0].rule, 'R4');
+  const list = await m.reviewList();
+  assert.deepEqual(list.map((x) => x.rule).sort(), ['R2', 'R4']);
+  assert.equal((await m.verify()).hands, a.length, 'Prüfliste nicht im Bestand');
+  assert.equal((await m.resolveReview(other.id, 'discard')).action, 'discard');
+  assert.equal((await m.resolveReview(sd.id, 'accept')).added, 1, 'ausdrückliche Übernahme als eigene Hand');
+  assert.deepEqual(await m.reviewList(), []);
+  assert.equal((await m.verify()).ok, true);
+});
+
+test('V6-IN3 Eigener Spieler: als self gekennzeichnet, nie in den Populationswerten; ohne Angabe kein eigener Spieler', async () => {
+  const self = 'Human Player';
+  assert.ok(rows.players.some((p) => p.Player === self));
+  const withSelf = pdb({ selfName: self });
+  assert.ok(withSelf.every((h) => h.hero === null || h.seats.find((s) => s.seat === h.hero).name === self));
+  const m = await OpponentMemory.open(new MemoryBackend());
+  await m.ingest(withSelf);
+  const ps = await m.players();
+  const me = ps.find((p) => p.names && Object.keys(p.names).includes(self));
+  assert.ok(me && me.self, 'eigenes Profil gekennzeichnet');
+  const popN = m.population.vpip ? m.population.vpip[1] : null;
+  const sumOthers = (await Promise.all(ps.filter((p) => !p.self).map((p) => m.rawProfile(p.key)))).reduce((s, p) => s + (p.stats.vpip ? p.stats.vpip[1] : 0), 0);
+  assert.equal(popN, sumOthers, 'Population nur aus Gegnern');
+  assert.equal((await m.verify()).ok, true, 'Prüfung rechnet dieselbe Regel nach');
+  assert.ok(pdb().every((h) => h.hero === null));
+});
+
+test('V6-IN4 Zeitachse: keine erfundenen Zeitpunkte; ohne tatsächlichen Zeitpunkt keine Sitzungen/Abschnitte aus Abständen', async () => {
+  const a = pdb();
+  assert.ok(a.every((h) => h.source.time.kind === 'sequence' && h.source.time.sessionStartLocal));
+  assert.equal(timeKindOf(a[0]), 'sequence');
+  assert.equal(timeKindOf({ source: { ns: 'visuell-x', via: 'bildauswertung' } }), 'recording-relative', 'Altdaten der Bildauswertung');
+  assert.equal(timeKindOf({ source: { ns: 'x', via: 'handprotokoll' } }), 'sequence');
+  assert.equal(timeKindOf({ source: { ns: 'pokertrainer' } }), 'absolute');
+  assert.notEqual(familyOf('visuell-trainer-a'), familyOf('visuell-trainer-b'));
+  // künstliche große Abstände (Stunden) dürfen keine neuen Sitzungen oder Abschnitte erzeugen
+  const spread = visual(a).map((h, i) => ({ ...h, ts: i * 6 * 3600 * 1000 }));
+  const m = await OpponentMemory.open(new MemoryBackend());
+  await m.ingest(spread);
+  for (const p of await m.players()) {
+    const raw = await m.rawProfile(p.key);
+    assert.equal(raw.sessions, 1, p.key); assert.equal(raw.epochs.length, 0); assert.equal(raw.timeKind, 'ordnung');
+  }
+  assert.equal(familyOf('visuell-pokerth-1.1.2'), familyOf('pokerth-log'));
+});
+
+test('V6-IN5 Migration 3→4: Sicherung vorher, Rohdaten unverändert, Profile neu, Bericht zu Namenskollisionen und Zeitart', async () => {
+  const b = new MemoryBackend();
+  let m = await OpponentMemory.open(b);
+  const a = pdb().slice(0, 10);
+  // Altdaten wie bis 0.5.1: Kennung durch Ersetzen gebildet – „Player 3“ und „Player_3“ wären derselbe Spieler
+  const legacy = a.map((h) => ({ ...structuredClone(h), seats: h.seats.map((s) => ({ ...s, player: s.name.replace(/[^A-Za-z0-9_.-]+/g, '_') })) }));
+  legacy[1].seats[0] = { ...legacy[1].seats[0], name: legacy[1].seats[0].player }; // gleicher Schlüssel, anderer Anzeigename
+  for (const h of legacy) { delete h.source.time; }
+  assert.equal((await m.ingest(legacy)).added, 10);
+  const raw = (await b.allHandIds()).sort();
+  const hashes = await Promise.all(raw.map(async (id) => (await b.getHand(id)).hash));
+  await b.setMeta('storeVersion', SCHEMA.store - 1);
+  let backup = null;
+  m = await OpponentMemory.open(b, { onBeforeMigration: (bk) => { backup = bk; } });
+  assert.ok(backup && backup.payload && backup.payload.hands.length === 10, 'Sicherung vor der Umstellung');
+  assert.equal(await b.getMeta('storeVersion'), SCHEMA.store);
+  const rep = await b.getMeta('migration4Report');
+  assert.equal(rep.hands, 10); assert.ok(rep.nameCollisionCount >= 1); assert.equal(rep.timeKinds.sequence, 10);
+  assert.deepEqual(await Promise.all(raw.map(async (id) => (await b.getHand(id)).hash)), hashes, 'Rohdaten unverändert');
+  assert.equal((await m.verify()).ok, true);
+});

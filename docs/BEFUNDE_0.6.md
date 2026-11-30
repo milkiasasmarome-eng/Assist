@@ -2,54 +2,55 @@
 
 Ausgangsstand 0f87a70 (Paket 1be60a8), gesichert als `Sicherung_PAI_2026-11-29_Bestand-0.5.1`
 (`docs/sicherungen/`, Prüfung: 1599/1599 Dateien, 454/454 test6-Blöcke). Status: **offen** · **behoben** (mit Test) ·
-**nicht anwendbar** (mit Begründung) · **teilweise**. Jede Zeile nennt den Nachweis; ohne Nachweis gilt ein Befund als offen.
+**nicht anwendbar** (mit Begründung) · **teilweise**. Ohne Nachweis gilt ein Befund als offen. Desktop-Nachweise: Linux-Build
+desselben Codes (Windows nur durch den Nutzer, FAT_0.6).
 
 ## Sicherheit (S)
 
 | Nr. | Befund (0.5.1) | Status | Nachweis |
 |---|---|---|---|
-| S1 | Trainer-HTML im selben Ursprung wie PAI: Betriebsarten, Herzschlag, Speicher, Locks, Salz zugänglich | offen | |
-| S2 | Quellprüfung der Ereignisse gegen eine Konstante statt gegen die Herkunft | offen | |
-| S3 | `acted` und decisionId ungeprüft bzw. unbegrenzt | offen | |
-| S4 | keine Ratenbegrenzung der Ereignisse | offen | |
-| S5 | Bildschirmfreigabe nur über Frame-URL; Einbettung per iframe möglich | offen | |
-| S6 | Demo umgeht die Betriebsartenprüfung | offen | |
-| S7 | Aufnahme-Herzschlag schlägt offen fehl | offen | |
-| S8 | Namensraum `pokertrainer` fest im Coach | offen | |
-| S9 | IPC: setMeta/appendLog/putProfiles ohne Grenze, Sicherung gesamt unbegrenzt, kein Schreibabschnitt-Timeout | offen | |
-| S10 | PokerTH-Datei synchron im Hauptprozess gelesen | offen | |
-| S11 | keine CSP auf der Trainerseite | offen | |
-| S12 | keine Einzelinstanz-Sperre | offen | |
-| S13 | Architekturprüfung nur über `src/` | offen | |
-| S14 | Web-Fassung: Trainer und PAI im selben Ursprung | offen | |
+| S1 | Trainer-HTML im selben Ursprung wie PAI | behoben | eigener Ursprung `trainer://local/`, Sitzung `persist:pai-trainer`; `tests/desktop/security.mjs` SE1–SE9, SE11 (feindlicher Trainer) |
+| S2 | Quellprüfung gegen eine Konstante | behoben | Hauptprozess prüft Fenster, Hauptrahmen, Adresse (`desktop/main.cjs`, `pai:trainer-event`); V6-S2, SE10 |
+| S3 | `acted`/decisionId ungeprüft | behoben | `src/modes/authority.js` (Form, Kennung ≤ 120), `src/coach/session.js` (Handlungsform); V6-S2, V6-S4 |
+| S4 | keine Ratenbegrenzung | behoben | Hauptprozess 20/s (Spitze 40), Entscheidungen 8/s; Coach ≤ 50 Entscheidungen/s; V6-S2, V6-S4, SE14 |
+| S5 | Bildschirmfreigabe nur über Frame-URL; iframe | behoben | nur Hauptrahmen der Offline-Seite, Betriebsart A, angemeldete Aufnahme; CSP `frame-ancestors 'none'`, `X-Frame-Options: DENY`; SE6, SE8, SE15 |
+| S6 | Demo umgeht Betriebsartenprüfung | behoben | Beispiel nur ohne laufende Aufnahme, gekennzeichnet (`app/main.js`, Aktion `demo`) |
+| S7 | Herzschlag „fail open“ | behoben | Hauptprozess: unklarer Aufnahmezustand sperrt B; Browser: Lesefehler ⇒ „Aufnahme läuft“; V6-S1, SE16–SE17 |
+| S8 | Namensraum `pokertrainer` fest im Coach | behoben | Namensraum vom Adapter, ohne ihn keine Berechnung (`compute.js`, `view.js`); V6-AD5 |
+| S9 | IPC ohne Grenzen, kein Schreibabschnitt-Timeout | behoben | `ipc-api.js` LIMITS (meta 4 MiB, log 64 KiB, Profil 2 MiB, Sicherung 400 MiB, Abschnitt 120 s); V6-S3 |
+| S10 | PokerTH synchron im Hauptprozess | behoben | eigener Thread mit 768 MiB / 60 s (`desktop/pokerth-worker.cjs`); Rauchtest T22 |
+| S11 | keine CSP auf der Trainerseite; WebRTC | behoben | Trainer-CSP `connect-src 'none'`, WebRTC ohne direkte UDP-Verbindungen; SE4 |
+| S12 | keine Einzelinstanz-Sperre | behoben | `app.requestSingleInstanceLock()` je Nutzerdatenordner [OFFEN: zweiter Start unter Windows nur im FAT prüfbar] |
+| S13 | Architekturprüfung nur `src/` | behoben | `tools/deps.js` über src/, app/, desktop/ mit Regeln Kern→Adapter, A/B-Seiten |
+| S14 | Web-Fassung gleicher Ursprung | nicht anwendbar (Auslieferung) | ausgeliefert wird nur die Desktop-Anwendung; Browser-Fassung als Testbetrieb gekennzeichnet (`BETRIEBSARTEN.md` Regel 10) |
 
 ## Blocker (B)
 
 | Nr. | Befund | Status | Nachweis |
 |---|---|---|---|
-| B1 | Windows-FAT nicht durchgeführt | offen (nur Nutzer) | |
-| B2 | Lizenzhinweise der gebündelten tesseract-Dateien fehlen im Paket | offen | |
-| B3 | Messwerkzeug liest anders als das Produkt | offen | |
-| B4 | Aufzeichnung über ≈ 650 Bilder nicht speicherbar, Fehler verschluckt | offen | |
-| B5 | Trainer-Ursprung (S1, S2, S7) | offen | |
-| B6 | Dubletten über Quellen, fehlende Ich-Kennung | offen | |
+| B1 | Windows-FAT nicht durchgeführt | offen (nur Nutzer) | `docs/FAT_0.6.md` |
+| B2 | Lizenzhinweise der gebündelten Dateien | behoben | `desktop/licenses/`, Paketordner `LIZENZEN/`, Build bricht bei fehlendem Text ab |
+| B3 | Messwerkzeug liest anders als das Produkt | behoben | `tools/ocr/machbarkeit-log.mjs` nutzt `textlog.js` + Adaptergrammatik + Profilbereich; Diagnose R7 (verbraucht) `tests/results/v06/diagnose-r7-produktlogik.json` |
+| B4 | Aufzeichnung > ≈ 650 Bilder, Fehler verschluckt | behoben | `src/capture/rec-store.js` (SQLite je Aufnahme), Recorder ohne stilles Verwerfen; V6-RF1–RF4; 10/30/60 min `tests/results/v06/aufzeichnung-leistung.json` |
+| B5 | Trainer-Ursprung (S1, S2, S7) | behoben | siehe S1, S2, S7 |
+| B6 | Dubletten über Quellen, Ich-Kennung | behoben | `src/memory/dedup.js` (R1–R4, Prüfliste), `hero` nicht in der Population; V6-IN1–IN3 |
 
-## Daten, Ressourcen, Architektur, Doku (D, R, A, Q)
+## Daten, Ressourcen, Architektur, Doku (D, R, A, Q, L)
 
 | Nr. | Befund | Status | Nachweis |
 |---|---|---|---|
-| D1 | `validateHand` nimmt unentscheidbare Seitentopf-Verteilung an (`hand.js:190`) | offen | |
-| D2 | Spielerschlüssel durch Ersetzen/Kürzen kollisionsanfällig (`pokerth-log.js:64`) | offen | |
-| D3 | Zeit: relative Aufnahmezeit bzw. Index als `ts` | offen | |
-| D4 | keine Kennzeichnung beobachtet/abgeleitet/unbekannt je Feld | offen | |
-| D5 | Sicherung vor Migration in der Browser-Oberfläche nur als Download | offen | |
-| R1 | Offline-Import ohne Größenprüfung, doppelte Kopie | offen | |
-| R2 | JSONL 512 MiB über der String-Grenze; gzip-Entpackgröße unbegrenzt | offen | |
-| R3 | Sicherungs-Importe ohne Größengrenze | offen | |
-| R4 | PokerTH-Grenze nicht im Handler; Temp-Datei bleibt nach Absturz | offen | |
-| A1 | Bilderkennung baut PokerTH-Tabellenzeilen nach (`textlog.js:166-183`) | offen | |
-| A2 | Trainerspezifische Vorgaben im Kern (Grammatik, Namensraum, Kartencode) | offen | |
-| A3 | Coach importiert den PokerTrainer-Adapter statisch | offen | |
-| Q1 | QUALITAET.md mit veralteten Werten (Spitzen-RSS 5,1 GB) | offen | |
-| Q2 | Qualitätsnoten ohne Pflichtkriterien, Sicherheitsbefunde nicht eingepreist | offen | |
-| L1 | LIZENZEN.md: falsche Aussage zu npm-Laufzeit, veraltete Version, fehlende Versionen | offen | |
+| D1 | `validateHand` nimmt Unentscheidbares an | behoben | dreiwertig; Gedächtnis weist `undecidable` getrennt aus; V6-HV1–HV3 |
+| D2 | Spielerschlüssel kollisionsanfällig | behoben | `src/data/identity.js`; Altdaten-Bericht in Migration 3→4; V6-AD4, V6-IN5 |
+| D3 | Zeit: relative Aufnahmezeit/Index als `ts` | behoben | `source.time.kind`, keine zeitabhängige Auswertung ohne absoluten Zeitpunkt (`profile.js`); V6-IN4 |
+| D4 | keine Kennzeichnung beobachtet/abgeleitet | teilweise | Textprotokoll-Hände tragen `source.fields`; übrige Quellen ohne Feldkennzeichnung (dort alle Felder beobachtet) |
+| D5 | Sicherung vor Migration nur als Download | behoben | Desktop: Dateikopie über `snapshot` im Hauptprozess (`app/main.js` onBeforeMigration); V4-M1–M3 unverändert grün |
+| R1 | Offline-Import ohne Größenprüfung | behoben | Altformat ≤ 400 MB vor dem Lesen; Bild-/Videoimport Bild für Bild in SQLite (Desktop) bzw. ≤ 300 MB (Browser) |
+| R2 | JSONL 512 MiB, gzip unbegrenzt | behoben | 400 MB, gzip-Entpackgröße begrenzt; V6-S5 |
+| R3 | Sicherungs-Importe ohne Grenze | behoben | 400 MB vor `JSON.parse` (`app/main.js` readFile), IPC-Sicherung 400 MiB |
+| R4 | PokerTH-Grenze nicht im Handler; Temp-Datei | behoben | Handler 64 MB, Zeilengrenzen, Thread-Grenzen, Bereinigung beim Start |
+| A1 | Bilderkennung baut PokerTH-Zeilen nach | behoben | `src/data/build-hand.js`; `textlog.js` ohne Adapterimport; V6-AD1 |
+| A2 | Trainerspezifische Vorgaben im Kern | behoben | Grammatik `src/data/adapters/pokerth-textlog.js`, keine Vorgaben; V6-AD2, V6-AD5 |
+| A3 | Coach importiert Adapter statisch | behoben | Adapterverzeichnis `registry.js`; Entfernungsnachweis `tests/results/v06/adapter-entfernung.json` |
+| Q1 | QUALITAET.md veraltete Werte | offen bis AP10 | |
+| Q2 | Noten ohne Pflichtkriterien | offen bis AP10 | |
+| L1 | LIZENZEN.md fehlerhaft | behoben | neu nach Laufzeit/Build/Test getrennt |

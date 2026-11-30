@@ -33,7 +33,7 @@ import { readFileSync } from 'node:fs';
 async function sampleRecord() {
   const fx = JSON.parse(readFileSync(new URL('../fixtures/pt-events.json', import.meta.url)));
   const ev = fx.decisions.find((d) => d.event.street === 1).event;
-  const view = fromTrainerDecision(ev);
+  const view = fromTrainerDecision(ev, 'pokertrainer');
   const res = decide(view, { mode: 'base', samples: 400, seed: 1 });
   return { rec: await sealDecision({ session: 's1', hand: ev.handId, decision: ev.decisionId, ts: 1 }, decisionTimeFrom(view, res)), view };
 }

@@ -7,8 +7,13 @@ import { newProfile, applyObservation, viewProfile, DEFAULTS, PROFILE_VERSION } 
 import { canonical, sha256 } from '../core/hash.js';
 import { SCHEMA, VERSION } from '../core/version.js';
 import { MIGRATIONS } from './migrate.js';
+import { dedupKeys, indexKeysOf, classify } from './dedup.js';
+
+/** Eigener Spieler (hand.hero) geht nie in die Populationswerte ein (0.6.0, Befund B6); sein Profil ist als self gekennzeichnet. */
+const popCounts = (h, o) => h.hero == null || h.hero !== o.seat;
 
 export const TOMBSTONE = 'deleted-';
+const REVIEW_MAX = 2000, REVIEW_BYTES = 3.5 * 1048576; // Grenzen der Prüfliste (setMeta ≤ 4 MiB über IPC)
 /**
  * Größe des Profil-Zwischenspeichers (Anzahl Profile). Bis 0.4.0 unbegrenzt: Bei 1 Mio. Händen und 4.800 Spielern hielt er alle
  * Profile (≈ 1 GB Heap) zusätzlich zu den Arbeitskopien einer Lieferung (Ursache des Spitzen-RSS, DATENBANK_BERICHT_0.5.md).
@@ -135,8 +140,9 @@ export class OpponentMemory {
     if (v >= target) return;
     // AGENTS.md Punkt 6 / Prüfbericht D, M-3: Sicherung vor jeder Formatmigration ist Pflicht – Rückruf (Browser: Download) oder,
     // ohne Rückruf, geprüfte Dateikopie des Backends (SQLite); ohne beides wird nicht migriert
-    if (onBefore) await onBefore(await this._exportBackup({ raw: true }));
-    else if (typeof this.b._backupFile === 'function') this.lastMigrationBackup = this.b._backupFile(`store-v${v}`);
+    // (0.6.0, D5: die Desktop-Oberfläche legt im Rückruf zusätzlich eine dauerhafte Dateikopie im Nutzerdatenordner an)
+    if (onBefore) await onBefore(await this._exportBackup({ raw: true }), { storeVersion: v, backend: this.b });
+    else if (typeof this.b._backupFile === 'function') this.lastMigrationBackup = await this.b._backupFile(`store-v${v}`);
     else if (!this.b.volatile) throw new Error(`Migration von Speicherversion ${v} ohne Sicherung verweigert (onBeforeMigration fehlt)`);
     while (v < target) {
       const step = migrations.find((x) => x.from === v);
@@ -155,23 +161,53 @@ export class OpponentMemory {
    * @returns {Promise<{added:number, duplicates:number, conflicts:{id:string}[], rejected:{id:any,error:string}[], rebuilt:string[]}>}
    */
   async ingest(hands, o = {}) {
+    const r = await this._ingestParts(hands, o);
+    if (r.review.length) await this._write(() => this._queueReview(r.review));
+    for (const x of r.review) delete x.hand; // die Rückgabe nennt nur Kennung und Grund
+    return r;
+  }
+
+  /** Prüfliste (0.6.0, B6): zurückgestellte Hände – weder gespeichert noch in Profilen; Entscheidung durch den Nutzer. */
+  async _queueReview(items) {
+    const q = (await this.b.getMeta('reviewQueue')) || [];
+    for (const x of items) if (!q.some((y) => y.id === x.id)) q.push({ id: x.id, of: x.of, rule: x.rule, reason: x.reason, at: Date.now(), hand: x.hand });
+    while (q.length > REVIEW_MAX || JSON.stringify(q).length > REVIEW_BYTES) q.shift(); // älteste zuerst verworfen (gemeldet über count)
+    await this.b.setMeta('reviewQueue', q);
+  }
+  async reviewList() { return ((await this.b.getMeta('reviewQueue')) || []).map(({ hand, ...x }) => ({ ...x, players: hand.seats.map((s) => s.name) })); }
+  /** action: 'discard' (verwerfen) oder 'accept' (als eigene Hand übernehmen – ausdrückliche Nutzerentscheidung). */
+  async resolveReview(id, action) {
+    const q = (await this.b.getMeta('reviewQueue')) || [];
+    const i = q.findIndex((x) => x.id === id);
+    if (i < 0) throw new Error('Nicht in der Prüfliste');
+    const [x] = q.splice(i, 1);
+    let r = null;
+    if (action === 'accept') r = await this._write(() => this._ingest([x.hand], { dedup: false }));
+    else if (action !== 'discard') throw new Error('Entscheidung: accept oder discard');
+    await this._write(() => this.b.setMeta('reviewQueue', q));
+    return { id, action, added: r ? r.added : 0 };
+  }
+
+  async _ingestParts(hands, o = {}) {
     // große Lieferungen in Teilen à 5.000 Hände, damit die Sperre andere Prozesse nicht zu lange blockiert
     const B = 5000;
     if (hands.length <= B) return this._write(() => this._ingest(hands, o));
     const sorted = [...hands].sort(byTsId);
-    const tot = { added: 0, duplicates: 0, conflicts: [], rejected: [], undecidable: [], rebuilt: [] };
+    const tot = { added: 0, duplicates: 0, conflicts: [], rejected: [], undecidable: [], crossDuplicates: [], review: [], rebuilt: [] };
     for (let i = 0; i < sorted.length; i += B) {
       const r = await this._write(() => this._ingest(sorted.slice(i, i + B), o));
-      tot.added += r.added; tot.duplicates += r.duplicates; tot.conflicts.push(...r.conflicts); tot.rejected.push(...r.rejected); tot.undecidable.push(...r.undecidable); tot.rebuilt.push(...r.rebuilt);
+      tot.added += r.added; tot.duplicates += r.duplicates; tot.conflicts.push(...r.conflicts); tot.rejected.push(...r.rejected); tot.undecidable.push(...r.undecidable); tot.crossDuplicates.push(...r.crossDuplicates); tot.review.push(...r.review); tot.rebuilt.push(...r.rebuilt);
     }
     return tot;
   }
 
-  async _ingest(hands, { validate = true, allowTombstones = false, payoutBudget } = {}) {
+  async _ingest(hands, { validate = true, allowTombstones = false, payoutBudget, dedup = true } = {}) {
     // Nach einem Schreibfehler in diesem Prozess zuerst aus Rohdaten heilen (Prüfbefund M-4)
     if (this.dirty) { await this._rebuild(); await this.b.setMeta('needsRebuild', false); this.dirty = false; }
-    const res = { added: 0, duplicates: 0, conflicts: [], rejected: [], undecidable: [], rebuilt: [] };
+    const res = { added: 0, duplicates: 0, conflicts: [], rejected: [], undecidable: [], crossDuplicates: [], review: [], rebuilt: [] };
     const sorted = [...hands].sort(byTsId);
+    const batch = new Map(); // Hände dieser Lieferung (noch nicht gespeichert) für den Dublettenvergleich
+    const batchIdx = new Map();
     const recs = [];
     const touched = new Map();
     const needRebuild = new Set();
@@ -193,6 +229,19 @@ export class OpponentMemory {
         else res.conflicts.push({ id: h.id });
         continue;
       }
+      // 0.6.0 (B6): dieselbe Hand aus einer anderen Quelle nicht doppelt zählen; Unklares zur Prüfung zurückstellen
+      const keys = await dedupKeys(h);
+      const ik = indexKeysOf(keys);
+      if (dedup) {
+        const lookup = async (k) => [...(batchIdx.get(k) || []), ...(await this.b.handIdsOf(k))];
+        const cand = { byFull: await lookup(ik[0]), byState: ik[1] ? await lookup(ik[1]) : [] };
+        const load = async (id) => batch.get(id) || (await this.b.getHand(id).then((r) => (r ? JSON.parse(r.json) : null)));
+        const d = await classify(h, keys, cand, load);
+        if (d.kind === 'duplicate') { res.crossDuplicates.push({ id: h.id, of: d.of, rule: d.rule }); continue; }
+        if (d.kind === 'review') { res.review.push({ id: h.id, of: d.of, rule: d.rule, reason: d.reason, hand: h }); continue; }
+      }
+      batch.set(h.id, h);
+      for (const k of ik) (batchIdx.get(k) || batchIdx.set(k, []).get(k)).push(h.id);
       seen.set(h.id, hash);
       const obs = extractHand(h);
       const players = [];
@@ -210,11 +259,11 @@ export class OpponentMemory {
           if (!p) p = newProfile(o.key, h.source.ns, o.key.slice(h.source.ns.length + 1));
           touched.set(o.key, p);
         }
-        addPopulation(pop, o.stats);
+        if (popCounts(h, o)) addPopulation(pop, o.stats);
         if (p.lastSeen !== null && byTsId(h, { ts: p.lastSeen, id: p.lastHand ?? '' }) < 0) { needRebuild.add(o.key); continue; }
         applyObservation(p, o, h, this.cfg);
       }
-      recs.push({ id: h.id, ts: h.ts, hash, json, players });
+      recs.push({ id: h.id, ts: h.ts, hash, json, players: [...players, ...ik] });
       res.added++;
     }
     // Absturzsicherheit: Kennzeichen vor dem Schreiben; bleibt es stehen, rechnet open() alles aus den Rohdaten neu.
@@ -314,7 +363,7 @@ export class OpponentMemory {
         let p = profiles.get(o.key);
         if (!p) profiles.set(o.key, (p = newProfile(o.key, h.source.ns, o.key.slice(h.source.ns.length + 1))));
         applyObservation(p, o, h, this.cfg);
-        addPopulation(pop, o.stats);
+        if (popCounts(h, o)) addPopulation(pop, o.stats);
       }
     }
     const old = await this.b.allProfiles();
@@ -357,7 +406,7 @@ export class OpponentMemory {
         let p = rebuilt.get(o.key);
         if (!p) rebuilt.set(o.key, (p = newProfile(o.key, h.source.ns, o.key.slice(h.source.ns.length + 1))));
         applyObservation(p, o, h, this.cfg);
-        addPopulation(pop, o.stats);
+        if (popCounts(h, o)) addPopulation(pop, o.stats);
         (handsOfKey.get(o.key) || handsOfKey.set(o.key, []).get(o.key)).push(id);
       }
     }
@@ -448,7 +497,7 @@ export class OpponentMemory {
       const tomb = TOMBSTONE + randomId();
       for (const s of h.seats) if (s.player === playerId) { s.player = tomb; s.name = ''; }
       const json = canonical(h);
-      const players = h.seats.filter((s) => !s.player.startsWith(TOMBSTONE)).map((s) => `${h.source.ns}/${s.player}`);
+      const players = [...h.seats.filter((s) => !s.player.startsWith(TOMBSTONE)).map((s) => `${h.source.ns}/${s.player}`), ...indexKeysOf(await dedupKeys(h))];
       await this.b.replaceHand({ id, ts: h.ts, hash: await contentHash(h), json, players });
     }
     if (this.b.forgetPlayer) await this.b.forgetPlayer(key); // Spieler-Tabelle (SQLite-Layout 2): Schlüssel physisch entfernen
@@ -536,8 +585,9 @@ export class OpponentMemory {
       const rawMode = prepared.some((p) => p.raw);
       if (rawMode) {
         const hashById = new Map(prepared.map((p, i) => [p.hand.id, entries[i].hash])); // linear (Prüfbefund P2-M3)
-        const recs = prepared.map(({ hand }) => ({ id: hand.id, ts: hand.ts, hash: hashById.get(hand.id), json: canonical(hand),
-          players: hand.seats.filter((s) => !s.player.startsWith(TOMBSTONE)).map((s) => `${hand.source.ns}/${s.player}`) }));
+        const recs = [];
+        for (const { hand } of prepared) recs.push({ id: hand.id, ts: hand.ts, hash: hashById.get(hand.id), json: canonical(hand),
+          players: [...hand.seats.filter((s) => !s.player.startsWith(TOMBSTONE)).map((s) => `${hand.source.ns}/${s.player}`), ...indexKeysOf(await dedupKeys(hand))] });
         await this.b.putHands(recs);
         await this.b.setMeta('storeVersion', json.payload.storeVersion);
         await this.b.setMeta('needsRebuild', true);
@@ -546,7 +596,8 @@ export class OpponentMemory {
         await this.b.putHypotheses(json.payload.hypotheses || []);
         return { hands: recs.length, reopenRequired };
       }
-      const r = await this._ingest(prepared.map((p) => p.hand), { allowTombstones: true });
+      // Wiederherstellung gibt den gesicherten Stand unverändert wieder (keine Dublettenprüfung; Altdaten prüft die Migration 3→4)
+      const r = await this._ingest(prepared.map((p) => p.hand), { allowTombstones: true, dedup: false });
       if (r.rejected.length || r.conflicts.length) throw new Error(`Wiederherstellung unvollständig: ${r.rejected.length} abgelehnt, ${r.conflicts.length} Konflikte`);
       await this.b.putHypotheses(json.payload.hypotheses || []);
       return { hands: r.added, reopenRequired: false };

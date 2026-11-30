@@ -20,13 +20,32 @@ PAI ist für eigene Trainings- und Forschungsumgebungen gebaut. Es enthält kein
 
 ## Abhängigkeiten
 
-Keine Laufzeitabhängigkeiten. Testabhängigkeiten: `fake-indexeddb` (npm), `eval7`, `phevaluator`, `treys`, `scipy`, `numpy` (pip, nur Referenzabgleich).
+Laufzeit: Electron und tesseract.js (Texterkennung) mit den gebündelten Bestandteilen laut `docs/LIZENZEN.md`. Testabhängigkeiten:
+`fake-indexeddb`, `playwright-core`, `axe-core` (npm), `eval7`, `phevaluator`, `treys`, `scipy`, `numpy` (pip, nur Referenzabgleich).
+
+## Desktop-Anwendung ab 0.6.0 (Prüfbefunde S1–S14)
+
+- **Trainer getrennt:** eigener Ursprung `trainer://local/`, eigene Sitzung, Inhaltssicherheit (`connect-src 'none'`,
+  `frame-ancestors 'none'`), kein Netz, keine Berechtigungen, keine neuen Fenster, keine eingebetteten Seiten, WebRTC ohne direkte
+  UDP-Verbindungen. Er erreicht weder Speicher noch Datenbank noch Betriebsart von PAI (`tests/desktop/security.mjs`, 17 Prüfungen mit
+  einem feindlichen Test-Trainer).
+- **Herkunft statt Konstante:** Ereignisse gelten nur, wenn sie aus dem autorisierten Trainerfenster (Hauptrahmen, genaue Adresse) über
+  den Hauptprozess kommen; Größe, Rate, Grundform, Kennungen und Betriebsart werden dort geprüft, im Coach zusätzlich Form und Rate.
+- **Betriebsart im Hauptprozess**, geschlossenes Fehlerverhalten (unklarer Aufnahmezustand ⇒ B gesperrt), Einzelinstanz-Sperre je
+  Nutzerdatenordner, Inhaltssicherheit und `X-Frame-Options: DENY` für alle PAI-Seiten, Bildschirmfreigabe nur für den Hauptrahmen der
+  Offline-Seite bei angemeldeter Aufnahme in Betriebsart A.
+- **Grenzen:** IPC-Werte (Einstellungen 4 MiB, Protokolleintrag 64 KiB, Profil 2 MiB), Sicherung gesamt 400 MiB, Schreibabschnitt 120 s,
+  PokerTH-Datei 64 MiB und Zeilengrenzen, Lesen in eigenem Thread mit Speicher- (768 MiB) und Zeitgrenze (60 s); liegengebliebene
+  temporäre Kopien werden beim Start entfernt.
+- **Architekturprüfung** (`tools/deps.js`) über `src/`, `app/` und `desktop/`: Kern importiert keinen Traineradapter, Oberfläche nur
+  über `src/data/adapters/registry.js`, Betriebsart-A-Seite ohne Coach/Strategie, Betriebsart-B-Seite ohne Bildverarbeitung.
+- **Nicht signiert:** Das Paket ist nicht code-signiert; Windows warnt beim ersten Start (siehe `ANLEITUNG_DESKTOP.md`).
 
 ## Meldung von Problemen
 
 Bitte als Issue im Repository melden.
 
-## PAI-App und Schnittstelle (0.2.0)
+## PAI-App und Schnittstelle (0.2.0; im Browser weiterhin so – nur Test- und Entwicklungsbetrieb)
 
 - Die App läuft ohne Server; Daten liegen im Browserprofil (IndexedDB `pai-memory`, Einstellungen `pai-settings`).
 - Die Ereignis-Schnittstelle `pai-events-v1` nutzt `BroadcastChannel` derselben Herkunft. Auf GitHub Pages teilen sich alle

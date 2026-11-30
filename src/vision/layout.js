@@ -78,7 +78,8 @@ export function validateLayout(x) {
     L.actionWords = {};
     for (const [w, t] of Object.entries(x.actionWords)) { if (!/^[A-Za-z0-9_.-]{1,16}$/.test(w) || !TYPES.includes(t)) throw new Error(`actionWords: ${w}`); L.actionWords[w] = t; }
   }
-  if (x.logGrammar != null) { if (!['pokerth-1.1'].includes(x.logGrammar)) throw new Error('logGrammar unbekannt'); L.logGrammar = x.logGrammar; }
+  // 0.6.0: nur die Form der Kennung wird hier geprüft; ob die Grammatik verfügbar ist, entscheidet das Adapterverzeichnis beim Auswerten
+  if (x.logGrammar != null) { if (typeof x.logGrammar !== 'string' || !/^[a-z0-9.-]{1,40}$/.test(x.logGrammar)) throw new Error('logGrammar ungültig'); L.logGrammar = x.logGrammar; }
   if (x.heroSeat != null) { if (!Number.isInteger(x.heroSeat) || x.heroSeat < 0 || x.heroSeat >= L.regions.seats.length) throw new Error('heroSeat ungültig'); L.heroSeat = x.heroSeat; }
   if (x.buttonColor != null) { if (!Array.isArray(x.buttonColor) || x.buttonColor.length !== 3 || !x.buttonColor.every((v) => typeof v === 'number' && v >= 0 && v <= 255)) throw new Error('buttonColor ungültig'); L.buttonColor = x.buttonColor.slice(); }
   const C = x.card || {};

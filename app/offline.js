@@ -11,6 +11,13 @@ import { memoryCandidates } from '../src/vision/to-memory.js';
 import { prepLog, OCR_PARAMS, readLogLines } from '../src/vision/ocr-log.js';
 import { handsFromTextlog } from '../src/vision/textlog-run.js';
 import { handsToJsonl } from '../src/data/jsonl.js';
+// 0.6.0 (AP3): Protokollgrammatiken kommen von Adaptern; fehlt einer, ist seine Grammatik nicht wählbar
+import { loadTextlogGrammars } from '../src/data/adapters/registry.js';
+const grammarsReady = loadTextlogGrammars().then((gs) => {
+  const sel = document.getElementById('calLogGrammar');
+  if (sel) for (const g of gs) { const o = document.createElement('option'); o.value = g.id; o.textContent = g.label; sel.append(o); }
+  return gs;
+}).catch(() => []);
 
 const $ = (id) => document.getElementById(id);
 const MODES_KEY = 'pai-modes', LAYOUT_KEY = 'pai-layout-aktuell';
@@ -18,14 +25,67 @@ const S = { rec: null, verified: false, layout: null, recorder: null, pending: n
 $('ver').textContent = VERSION;
 
 // ---------------------------------------------------------------- Betriebsart
-const modes = () => { try { return loadModeConfig(localStorage.getItem(MODES_KEY)); } catch { return loadModeConfig(null); } };
+// 0.6.0 (AP2): In der Desktop-Anwendung verwaltet der Hauptprozess die Betriebsart verbindlich (paiDesktop.modes); die Seite zeigt nur
+// dessen Zustand. Im Browser (Test-/Entwicklungsbetrieb) wie bisher über localStorage. Fehler ⇒ keine Betriebsart.
+const DESK = globalThis.paiDesktop && globalThis.paiDesktop.modes ? globalThis.paiDesktop : null;
+// 0.6.0 (AP5): Desktop – Aufzeichnungen als SQLite-Datei im Nutzerdatenordner (Hauptprozess), Bild für Bild geschrieben und gelesen
+const RECF = DESK && DESK.rec ? DESK.rec : null;
+const LEGACY_MAX_BYTES = 400 * 1048576; // Altformat (JSON mit Base64-Bildern): darüber nicht sicher lesbar (Textgrenze)
+async function recCall(op, a) { const r = await RECF.call(op, a); if (!r || !r.ok) throw new Error((r && r.reason) || 'Aufzeichnungsdatei: Fehler'); return r; }
+function sqliteSink() {
+  let id = null;
+  return {
+    open: async (meta) => { id = (await recCall('create', meta)).id; },
+    append: (t, png, w, h) => RECF.call('append', { id, t, png, w, h }),
+    finish: async () => ({ kind: 'sqlite', id, info: (await recCall('finish', { id })).info }),
+  };
+}
+async function useSqliteRecording(id) {
+  const v = await recCall('verify', { id }), info = (await recCall('info', { id })).info, times = (await recCall('times', { id })).times;
+  const closed = ['abgeschlossen', 'wiederhergestellt'].includes(info.status);
+  S.rec = { kind: 'sqlite', id, trainer: info.trainer, frames: times.map((t) => ({ t })), status: v.ok && closed ? 'abgeschlossen' : info.status, checksum: v.chain, recovered: info.status === 'wiederhergestellt', bytes: info.bytes };
+  S.verified = v.ok && closed; S.frameCache.clear(); S.result = null; S.pending = S.rec;
+  $('recInfo').textContent = S.verified ? `Aufzeichnung „${info.trainer}“: ${times.length} Bilder, ${Math.round(info.bytes / 1048576)} MB, ${info.status}, Prüfkette bestätigt (${v.chain.slice(0, 12)}…). Gespeichert im Nutzerdatenordner (aufzeichnungen).` : `Aufzeichnung nicht auswertbar: ${v.reason || info.status}`;
+  $('bRecSave').disabled = false; $('bRecDiscard').disabled = false;
+  frameUi(); listRecordings();
+}
+async function listRecordings() {
+  if (!RECF) return;
+  const el = $('recList'); el.textContent = '';
+  const r = await RECF.call('list').catch(() => null);
+  if (!r || !r.ok || !r.list.length) return;
+  const h = document.createElement('p'); h.textContent = 'Gespeicherte Aufzeichnungen:'; el.append(h);
+  for (const x of r.list.slice(-20)) {
+    const row = document.createElement('div');
+    const lbl = document.createElement('span');
+    lbl.textContent = `${x.created ? x.created.slice(0, 16).replace('T', ' ') : '?'} · ${x.trainer || '?'} · ${x.frames ?? '?'} Bilder · ${x.status}${x.status === 'läuft' && !x.open ? ' (unvollständig – nach Abbruch)' : ''} `;
+    row.append(lbl);
+    const btn = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = fn; row.append(b, ' '); };
+    if (x.status === 'läuft' && !x.open) btn('wiederherstellen', async () => { const rr = await RECF.call('recover', { id: x.id }); $('recInfo').textContent = rr.ok ? `Wiederhergestellt: ${rr.frames} vollständige Bilder.` : `Wiederherstellung fehlgeschlagen: ${rr.reason}`; listRecordings(); });
+    if (['abgeschlossen', 'wiederhergestellt'].includes(x.status)) btn('laden', () => useSqliteRecording(x.id).catch((e) => { $('recInfo').textContent = e.message; }));
+    if (!x.open) btn('löschen', async () => { if (!confirm('Aufzeichnung endgültig löschen?')) return; await RECF.call('remove', { id: x.id }); if (S.rec && S.rec.id === x.id) { S.rec = null; S.verified = false; frameUi(); } listRecordings(); });
+    el.append(row);
+  }
+}
+listRecordings();
+let deskStatus = { active: null, recording: 'keine' };
+const modes = () => (DESK ? loadModeConfig({ format: MODES_FORMAT, active: deskStatus.active === 'A' ? MODE_A : deskStatus.active === 'B' ? 'echtzeit-eigener-trainer' : null })
+  : (() => { try { return loadModeConfig(localStorage.getItem(MODES_KEY)); } catch { return loadModeConfig(null); } })());
+if (DESK) { DESK.modes.onStatus((st) => { deskStatus = st || deskStatus; showMode(); }); DESK.modes.get().then((r) => { if (r && r.status) deskStatus = r.status; showMode(); }).catch(() => {}); }
 function showMode() {
   const m = modes();
   $('modeStatus').textContent = m.active === MODE_A ? 'Betriebsart A aktiv (Offline-Analyse)' : m.active ? `Betriebsart ${m.active} aktiv – Auswertung gesperrt` : 'Keine Betriebsart aktiv – Auswertung gesperrt';
   $('bModeA').setAttribute('aria-pressed', String(m.active === MODE_A));
   $('bModeA').textContent = m.active === MODE_A ? 'Betriebsart A: an' : 'Betriebsart A einschalten';
 }
-$('bModeA').onclick = () => {
+$('bModeA').onclick = async () => {
+  if (DESK) {
+    const r = await DESK.modes.set(modes().active === MODE_A ? null : 'A').catch((e) => ({ ok: false, reason: e.message }));
+    if (r && r.status) deskStatus = r.status;
+    if (r && !r.ok) $('modeStatus').textContent = `Betriebsart nicht geändert: ${r.reason}`;
+    else showMode();
+    return;
+  }
   try { if (modes().active === MODE_A) localStorage.removeItem(MODES_KEY); else localStorage.setItem(MODES_KEY, JSON.stringify({ format: MODES_FORMAT, active: MODE_A })); } catch { /* ohne Speicher keine Betriebsart */ }
   showMode();
 };
@@ -42,7 +102,8 @@ function recUi(st) {
   const on = st.state !== 'inaktiv';
   const ind = $('recIndicator');
   ind.hidden = !on;
-  ind.textContent = on ? `● Aufnahme ${st.state === 'pausiert' ? 'pausiert' : 'läuft'} – ${st.frames} Bilder, ${st.seconds} s. Keine Auswertung und keine Empfehlungen während der Aufnahme.` : '';
+  ind.textContent = on ? `● Aufnahme ${st.state === 'pausiert' ? 'pausiert' : 'läuft'} – ${st.frames} Bilder, ${st.seconds} s, ${st.megabytes || 0} MB${st.skipped ? `, ${st.skipped} Bilder übersprungen (Schreiben zu langsam)` : ''}. Keine Auswertung und keine Empfehlungen während der Aufnahme.` : '';
+  if (!on && st.result) finishRecordingUi(st.result); // durch eine Grenze beendet: Ergebnis wie beim Beenden übernehmen
   $('bRecStart').disabled = on; $('bRecStop').disabled = !on;
   $('bRecPause').disabled = st.state !== 'läuft'; $('bRecResume').disabled = st.state !== 'pausiert';
   $('bAnalyze').disabled = on;
@@ -53,18 +114,32 @@ $('bRecStart').onclick = async () => {
   try {
     const trainer = $('recTrainer').value.trim();
     if (!trainer) throw new Error('Bitte den Trainer bzw. die Quelle angeben');
-    S.recorder = new ScreenRecorder({ fps: Number($('recFps').value), region: parseRegion($('recRegion').value), onState: recUi });
-    await S.recorder.start(trainer);
+    if (modes().active !== MODE_A) throw new Error('Aufnahme nur in Betriebsart A');
+    // Desktop: Aufnahme beim Hauptprozess anmelden (sperrt Betriebsart B; nur dann erteilt er die Bildschirmfreigabe)
+    const hooks = DESK ? { beat: () => DESK.recording.beat().catch(() => {}), stop: () => DESK.recording.stop().catch(() => {}) } : {};
+    if (DESK) { const r = await DESK.recording.start(); if (!r || !r.ok) throw new Error((r && r.reason) || 'vom Hauptprozess abgelehnt'); }
+    S.recorder = new ScreenRecorder({ fps: Number($('recFps').value), region: parseRegion($('recRegion').value), onState: recUi, hooks, sink: RECF ? sqliteSink() : null });
+    try { await S.recorder.start(trainer); } catch (e) { if (DESK) await DESK.recording.stop().catch(() => {}); throw e; }
   } catch (e) { $('recInfo').textContent = `Aufnahme nicht gestartet: ${e.message}`; S.recorder = null; }
 };
 $('bRecPause').onclick = () => S.recorder && S.recorder.pause();
 $('bRecResume').onclick = () => S.recorder && S.recorder.resume();
+async function finishRecordingUi(rec) {
+  if (!rec || S.finished === rec) return;
+  S.finished = rec;
+  if (rec.kind === 'sqlite') { await useSqliteRecording(rec.id); return; }
+  S.pending = rec; $('bRecSave').disabled = false; $('bRecDiscard').disabled = false; await useRecording(rec);
+}
 $('bRecStop').onclick = async () => {
-  const rec = S.recorder && await S.recorder.stop('vom Nutzer beendet');
-  if (rec) { S.pending = rec; $('bRecSave').disabled = false; $('bRecDiscard').disabled = false; await useRecording(rec); }
+  try { await finishRecordingUi(S.recorder && await S.recorder.stop('vom Nutzer beendet')); }
+  catch (e) { $('recInfo').textContent = `Beenden fehlgeschlagen: ${e.message} – die Aufzeichnung bleibt als unvollständig erhalten und lässt sich wiederherstellen.`; listRecordings(); }
 };
-$('bRecSave').onclick = () => { if (S.pending) download(`aufzeichnung-${S.pending.started.slice(0, 19).replace(/[:T]/g, '-')}.json`, S.pending); };
-$('bRecDiscard').onclick = () => { S.pending = null; S.rec = null; S.verified = false; S.frameCache.clear(); $('bRecSave').disabled = true; $('bRecDiscard').disabled = true; $('recInfo').textContent = 'Aufzeichnung verworfen.'; frameUi(); };
+$('bRecSave').onclick = () => {
+  if (!S.pending) return;
+  if (S.pending.kind === 'sqlite') { $('recInfo').textContent = 'Die Aufzeichnung liegt bereits als Datei im Nutzerdatenordner (aufzeichnungen) und bleibt erhalten.'; return; }
+  download(`aufzeichnung-${S.pending.started.slice(0, 19).replace(/[:T]/g, '-')}.json`, S.pending);
+};
+$('bRecDiscard').onclick = () => { if (S.pending && S.pending.kind === 'sqlite' && confirm('Aufzeichnung endgültig löschen?')) RECF.call('remove', { id: S.pending.id }).then(listRecordings); S.pending = null; S.rec = null; S.verified = false; S.frameCache.clear(); $('bRecSave').disabled = true; $('bRecDiscard').disabled = true; $('recInfo').textContent = 'Aufzeichnung verworfen.'; frameUi(); };
 window.addEventListener('beforeunload', () => { try { localStorage.removeItem(HEARTBEAT_KEY); } catch { /* egal */ } });
 
 function download(name, obj) {
@@ -81,32 +156,53 @@ async function useRecording(rec) {
   $('recInfo').textContent = v.ok ? `Aufzeichnung „${S.rec.trainer}“: ${S.rec.frames.length} Bilder, abgeschlossen, Prüfsumme bestätigt (${S.rec.checksum.slice(0, 12)}…).` : `Aufzeichnung abgelehnt: ${v.error}`;
   frameUi();
 }
-$('fRec').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { await useRecording(JSON.parse(await f.text())); } catch (err) { $('recInfo').textContent = `Datei nicht lesbar: ${err.message}`; } };
+$('fRec').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > LEGACY_MAX_BYTES) { $('recInfo').textContent = `Aufzeichnung im Altformat zu groß (${Math.round(f.size / 1048576)} MB; höchstens ${LEGACY_MAX_BYTES / 1048576} MB) – bitte als Bilddateien importieren`; return; } try { await useRecording(JSON.parse(await f.text())); } catch (err) { $('recInfo').textContent = `Datei nicht lesbar: ${err.message}`; } };
 const toDataUrl = (src, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0); return c.toDataURL('image/png'); };
+// 0.6.0 (AP5/R1): Bild- und Videoimport ohne Sammeln im Arbeitsspeicher (Desktop: Bild für Bild in eine Aufzeichnungsdatei; Browser-
+// Testbetrieb: höchstens 300 MB) – jede Grenze wird gemeldet
+const toPng = (src, w, h) => new Promise((res, rej) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0); c.toBlob((b) => (b ? b.arrayBuffer().then((x) => res(new Uint8Array(x)), rej) : rej(new Error('PNG nicht erzeugt'))), 'image/png'); });
+async function importFrames(meta, frames) {
+  if (modes().active !== MODE_A) throw new Error('Import nur in Betriebsart A');
+  if (RECF) {
+    const sink = sqliteSink(); await sink.open(meta);
+    let n = 0;
+    for await (const { t, src, w, h } of frames) {
+      const r = await sink.append(t, await toPng(src, w, h), w, h);
+      if (!r.ok) { if (r.stop) { $('recInfo').textContent = `Import beendet: ${r.reason}`; break; } continue; }
+      if (++n % 20 === 0) $('recInfo').textContent = `Import: ${n} Bilder, ${Math.round(r.bytes / 1048576)} MB`;
+    }
+    const done = await sink.finish(); await useSqliteRecording(done.id); return;
+  }
+  const rec = newRecording(meta); let bytes = 0;
+  for await (const { t, src, w, h } of frames) { const u = toDataUrl(src, w, h); bytes += u.length; if (bytes > 300 * 1048576) { $('recInfo').textContent = 'Import beendet: Speichergrenze im Browser-Testbetrieb (300 MB)'; break; } addFrame(rec, t, u); }
+  await useRecording(await finishRecording(rec));
+}
 $('fImgs').onchange = async (e) => {
   const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); // Zahlen numerisch (L-89: „1000.png“ nach „999.png“)
-  const rec = newRecording({ trainer: $('recTrainer').value.trim() || 'Bildimport', source: 'bilddateien' });
-  let t = 0;
-  for (const f of files) { const bmp = await createImageBitmap(f); addFrame(rec, t += 500, toDataUrl(bmp, bmp.width, bmp.height)); }
-  await useRecording(await finishRecording(rec));
+  async function* gen() { let t = 0; for (const f of files) { const bmp = await createImageBitmap(f); yield { t: t += 500, src: bmp, w: bmp.width, h: bmp.height }; } }
+  try { await importFrames({ trainer: $('recTrainer').value.trim() || 'Bildimport', source: 'bilddateien' }, gen()); } catch (err) { $('recInfo').textContent = `Import fehlgeschlagen: ${err.message}`; }
 };
 $('fVideo').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(f);
   await new Promise((r, j) => { v.onloadedmetadata = r; v.onerror = () => j(new Error('Video nicht lesbar')); });
-  const rec = newRecording({ trainer: $('recTrainer').value.trim() || 'Videoimport', source: 'video' });
-  for (let s = 0, n = 0; s < v.duration && n < 3600; s += 0.5, n++) {
-    v.currentTime = s; await new Promise((r) => { v.onseeked = r; });
-    addFrame(rec, Math.round(s * 1000) + 1, toDataUrl(v, v.videoWidth, v.videoHeight));
-    $('recInfo').textContent = `Video wird eingelesen: ${n + 1} Bilder`;
+  async function* gen() {
+    for (let s = 0, n = 0; s < v.duration && n < 3600; s += 0.5, n++) {
+      v.currentTime = s; await new Promise((r) => { v.onseeked = r; });
+      $('recInfo').textContent = `Video wird eingelesen: ${n + 1} Bilder`;
+      yield { t: Math.round(s * 1000) + 1, src: v, w: v.videoWidth, h: v.videoHeight };
+    }
   }
-  URL.revokeObjectURL(v.src);
-  await useRecording(await finishRecording(rec));
+  try { await importFrames({ trainer: $('recTrainer').value.trim() || 'Videoimport', source: 'video' }, gen()); }
+  catch (err) { $('recInfo').textContent = `Import fehlgeschlagen: ${err.message}`; }
+  finally { URL.revokeObjectURL(v.src); }
 };
 
 async function frameImage(i) {
   if (S.frameCache.has(i)) return S.frameCache.get(i);
-  const img = new Image(); img.src = S.rec.frames[i].image; await img.decode();
+  let img;
+  if (S.rec.kind === 'sqlite') { const r = await recCall('frame', { id: S.rec.id, seq: i }); img = await createImageBitmap(new Blob([r.frame.png], { type: 'image/png' })); img.naturalWidth = img.width; img.naturalHeight = img.height; }
+  else { img = new Image(); img.src = S.rec.frames[i].image; await img.decode(); }
   const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
   const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
   const data = ctx.getImageData(0, 0, c.width, c.height);
@@ -181,13 +277,16 @@ async function frameUi() {
 $('frameIdx').oninput = () => frameUi();
 
 // ---------------------------------------------------------------- Auswertung
+$('bAnaStop').onclick = () => { S.abort = true; $('anaInfo').textContent = 'Auswertung wird abgebrochen …'; };
 $('bAnalyze').onclick = async () => {
+  S.abort = false; $('bAnaStop').disabled = false; $('bAnalyze').disabled = true;
   try {
     if (S.recorder && S.recorder.state !== 'inaktiv') throw new Error('Während einer Aufnahme ist keine Auswertung möglich');
     assertOfflineAnalysis({ config: modes(), recording: S.rec, verified: S.verified });
     if (!S.layout || !layoutStatus(S.layout).calibrated) throw new Error('Layoutprofil nicht vollständig kalibriert');
     const frames = [];
     for (let i = 0; i < S.rec.frames.length; i++) {
+      if (S.abort) throw new Error('Auswertung vom Nutzer abgebrochen');
       frames.push({ t: S.rec.frames[i].t, res: recognizeFrame(await frameImage(i), S.layout) });
       if (i % 10 === 0) { $('anaInfo').textContent = `Bild ${i + 1} von ${S.rec.frames.length} …`; await new Promise((r) => setTimeout(r)); }
     }
@@ -195,15 +294,18 @@ $('bAnalyze').onclick = async () => {
     // Zeile (R7: jedes 2. Bild verlor Straßenzeilen)
     let textlog = null;
     if (S.layout.regions.log && S.layout.logGrammar) {
+      const gs = await grammarsReady;
+      if (!gs.some((g) => g.id === S.layout.logGrammar)) throw new Error(`Protokollgrammatik „${S.layout.logGrammar}“ nicht verfügbar (Adapter fehlt) – Profil ohne Textprotokoll auswerten oder Adapter installieren`);
       const reader = await logReader();
       try {
         for (let i = 0; i < frames.length; i++) {
+          if (S.abort) throw new Error('Auswertung vom Nutzer abgebrochen');
           if (frames[i].res.layout !== 'passend') continue;
           frames[i].lines = await reader.read(await frameImage(i), S.layout.regions.log);
           if (i % 20 === 0) { $('anaInfo').textContent = `Textprotokoll: Bild ${i + 1} von ${frames.length} …`; await new Promise((r) => setTimeout(r)); }
         }
       } finally { await reader.close(); }
-      textlog = handsFromTextlog(frames, { trainer: S.rec.trainer, recording: S.rec.checksum, grammar: S.layout.logGrammar });
+      textlog = handsFromTextlog(frames, { trainer: S.rec.trainer, recording: S.rec.checksum, grammar: S.layout.logGrammar, heroSeat: S.layout.heroSeat ?? null });
     }
     const out = reconstruct(frames, { heroSeat: S.layout.heroSeat });
     S.result = { format: 'pai.visuell-haende/1', method: 'model', created: new Date().toISOString(), trainer: S.rec.trainer, layout: S.layout.id, recording: S.rec.checksum, software: VERSION, ...out };
@@ -224,6 +326,7 @@ $('bAnalyze').onclick = async () => {
     $('bExportMemory').disabled = !S.memory.accepted.length;
     $('bExportHands').disabled = false;
   } catch (e) { $('anaInfo').textContent = `Auswertung nicht möglich: ${e.message}`; }
+  finally { $('bAnaStop').disabled = true; $('bAnalyze').disabled = !!(S.recorder && S.recorder.state !== 'inaktiv'); }
 };
 // OCR des Protokollbereichs: tesseract.js aus dem Paket (vendor/tesseract), sonst aus node_modules (Browser-Entwicklung); nie aus dem Netz
 async function logReader() {

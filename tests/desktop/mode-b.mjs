@@ -1,4 +1,5 @@
-// Betriebsart B in der Desktop-Anwendung: eigener PokerTrainer (Build mit pai-events-v1) im eigenen Fenster unter app://pai/trainer/,
+// Betriebsart B in der Desktop-Anwendung: eigener PokerTrainer (Build mit pai-events-v1) im eigenen Fenster, ab 0.6.0 im getrennten
+// Ursprung trainer://local/ mit eigener Sitzung; Ereignisse nur über den Hauptprozess,
 // Coach erhält Ereignisse nur bei eingeschalteter Betriebsart B. Der Test spielt als Tester einige Hände im eigenen Trainer
 // (lokale Simulation, kein Echtgeld) – die Anwendung selbst führt keine Spielhandlungen aus.
 // Aufruf: node tests/desktop/mode-b.mjs <programm> <trainer.html>
@@ -17,7 +18,7 @@ const res = await app.evaluate(({ app: a }, p) => a.paiOpenTrainer(p), trainer);
 check('B1 Trainer-Datei übernommen, Schnittstelle erkannt', res.ok && res.bridge, JSON.stringify(res));
 const pt = await app.waitForEvent('window', { timeout: 20000 });
 await pt.waitForFunction(() => window.PTUI && window.PTUI.S && window.PTUI.S.ready, null, { timeout: 30000 });
-check('B2 Trainer läuft unter app://pai/trainer/', pt.url() === 'app://pai/trainer/trainer.html', pt.url());
+check('B2 Trainer läuft im getrennten Ursprung trainer://local/ (0.6.0)', pt.url() === 'trainer://local/trainer.html', pt.url());
 await pt.evaluate(() => window.PTUI.setSetting('paiBridge', true));
 const click = (page, id) => page.evaluate((x) => document.getElementById(x).click(), id);
 async function playHands(n) {
@@ -35,7 +36,7 @@ async function playHands(n) {
 await playHands(2);
 await coach.waitForTimeout(800);
 const off = await coach.evaluate(() => ({ dec: window.__pai.session.stats.decisions, status: document.getElementById('bridgeStatus').textContent }));
-check('B3 ohne Betriebsart B: Ereignisse nicht verarbeitet', off.dec === 0 && /nicht verarbeitet/.test(off.status), JSON.stringify(off));
+check('B3 ohne Betriebsart B: Ereignisse nicht verarbeitet (0.6.0: schon im Hauptprozess verworfen)', off.dec === 0 && /nicht verarbeitet|verworfen/.test(off.status), JSON.stringify(off));
 // 2) Betriebsart B an ⇒ Empfehlungen
 await coach.evaluate(() => document.getElementById('bModeB').click());
 await playHands(6);

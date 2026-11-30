@@ -20,12 +20,14 @@ export function fromSimView(v, ns = 'sim') {
 const PT_TYPES = new Set(['sb', 'bb', 'fold', 'check', 'call', 'bet', 'raise']);
 
 /**
- * Aus einem Entscheidungsereignis des PokerTrainers (Brücke "pai-events-v1").
+ * Aus einem Entscheidungsereignis der Schnittstelle "pai-events-v1" (eigene, autorisierte Trainingsumgebung).
  * Die Aktionen werden mit der eigenen Regel-Engine nachgespielt; daraus entstehen Stacks, Pot und legale
  * Aktionen unabhängig vom PokerTrainer. Wirft, wenn das Ereignis unvollständig oder widersprüchlich ist.
  * @param {object} e  {heroSeat, heroCards:"AhKd", board:["Qs",...], button, sb, bb, seats:[{seat,id,name,start}], actions:[{st,s,t,a,add?}]}
  */
-export function fromTrainerDecision(e, ns = 'pokertrainer') {
+export function fromTrainerDecision(e, ns) {
+  // 0.6.0 (S8/A2): Namensraum kommt von der Ereignisquelle (Adapter), kein trainerspezifischer Standard im Kern
+  if (typeof ns !== 'string' || !/^[A-Za-z0-9_.-]{1,64}$/.test(ns)) throw new Error('Namensraum der Ereignisquelle fehlt');
   const allowed = new Set(['v', 'type', 'decisionId', 'handId', 'ts', 'heroSeat', 'heroCards', 'board', 'button', 'sb', 'bb', 'seats', 'actions', 'street']);
   for (const k of Object.keys(e)) if (!allowed.has(k)) throw new Error(`Unzulässiges Feld im Ereignis: ${k}`);
   // Prüfung auch der verschachtelten Felder und der Werte (Prüfrunde 3, M-6/N-8): nichts wird geraten oder ergänzt

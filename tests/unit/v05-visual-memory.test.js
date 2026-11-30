@@ -46,8 +46,12 @@ test('V5-VM3 Rekonstruktion ohne sichtbare Aktionen ⇒ nichts ins Gedächtnis; 
   assert.equal(c.accepted.length, 0); assert.ok(c.rejected[0].reasons.length > 0);
   const m = await OpponentMemory.open(new MemoryBackend());
   const a = toPaiHand(observedFrom(hands[0]), { trainer: 'Trainer A', recording: 'a', index: 0 }).hand;
-  const b = toPaiHand(observedFrom(hands[0]), { trainer: 'Trainer B', recording: 'b', index: 0 }).hand;
-  await m.ingest([a, b]);
+  // 0.6.0: eine inhaltsgleiche Hand aus einem anderen Trainer wird nicht zusammengeführt, sondern zur Prüfung zurückgestellt (R4);
+  // für die Trennung gleichnamiger Spieler dient daher eine andere Hand derselben Spieler
+  const same = toPaiHand(observedFrom(hands[0]), { trainer: 'Trainer B', recording: 'b', index: 0 }).hand;
+  const b = toPaiHand(observedFrom(hands[1]), { trainer: 'Trainer B', recording: 'b', index: 1 }).hand;
+  const r = await m.ingest([a, same, b]);
+  assert.equal(r.review.length, 1); assert.equal(r.review[0].rule, 'R4');
   const keys = (await m.players()).map((p) => p.key);
   assert.ok(keys.includes(`${sourceNs('Trainer A')}/Anna`) && keys.includes(`${sourceNs('Trainer B')}/Anna`), keys.join(','));
 });
