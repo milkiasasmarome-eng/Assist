@@ -24,7 +24,8 @@ const os = require('node:os');
 const { Worker } = require('node:worker_threads');
 
 // S12: nur eine Instanz je Nutzerdatenordner (eine Datenbank, ein Betriebsartenzustand)
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+const singleInstance = app.requestSingleInstanceLock();
+if (!singleInstance) app.exit(0); // Prüfbefund M6: zweite Instanz endet sofort, bevor irgendetwas läuft
 app.on('second-instance', () => { if (mainWin && !mainWin.isDestroyed()) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
 // S11: keine direkten UDP-Verbindungen über WebRTC (Netzsperre gilt sonst nicht für UDP)
 app.commandLine.appendSwitch('force-webrtc-ip-handling-policy', 'disable_non_proxied_udp');
@@ -271,6 +272,7 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  if (!singleInstance) return;
   // Betriebsartenverwaltung laden (ES-Modul aus dem Paket); ohne sie bleibt alles gesperrt
   try { const m = await import(pathToFileURL(path.join(ROOT, 'src', 'modes', 'authority.js')).href); authority = m.createModeAuthority(); }
   catch (e) { console.error('Betriebsartenverwaltung nicht verfügbar:', e && e.message); }

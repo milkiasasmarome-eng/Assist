@@ -3,6 +3,7 @@
 // Identitäten erhalten den Namensraum der Quelle (visuell-<trainer>): gleichnamige Spieler verschiedener Trainer werden nie
 // zusammengeführt. Abgeleitete Angaben (Stack-Abnahmen ohne sichtbaren Aktionstyp) werden nie als Aktion übernommen.
 import { validateHand } from '../data/hand.js';
+import { playerIdFor } from '../data/identity.js';
 
 const REQUIRED = [
   ['seats', 'Spieleridentität und Startstack je Sitz'],
@@ -32,7 +33,7 @@ export function toPaiHand(h, { trainer, recording, index }) {
     schema: 'pai.hand/1', id: `${ns}:${recording.slice(0, 12)}-${index}`,
     source: { ns, handId: `${recording.slice(0, 12)}-${index}`, origin: 'import', via: 'bildauswertung', method: 'model' },
     ts: Math.round(h.start), game: { sb: o.blinds.sb, bb: o.blinds.bb, ante: o.blinds.ante || 0 }, button: o.button,
-    seats: o.seats.map((s) => ({ seat: s.seat, player: s.name, name: s.name, stack: s.stack })),
+    seats: o.seats.map((s) => ({ seat: s.seat, player: playerIdFor(s.name), name: s.name, stack: s.stack })), // Prüfbefund G5: gleiche Kennungen wie das Textprotokoll
     hero: o.heroSeat ?? null, heroCards: o.heroSeat != null && h.hero ? h.hero : null,
     actions: o.actions.map(({ st, seat, type, amount, to, allIn }) => ({ st, seat, type, amount, to, allIn })),
     board: o.board || h.board || [], shown: o.shown || [], result: o.result,

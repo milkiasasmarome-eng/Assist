@@ -22,6 +22,8 @@ const RECT = validateLayout(JSON.parse(readFileSync(PROFILE, 'utf8'))).regions.l
 const G = registerGrammar(GRAMMAR);
 
 const files = readdirSync(join(dir, 'frames')).filter((f) => f.endsWith('.png')).sort((a, b) => Number(a.slice(0, -4)) - Number(b.slice(0, -4))).filter((_, i) => i % step === 0).slice(0, maxN);
+// Prüfbefund M7: wie das Produkt nur Bilder mit passendem Layout lesen (Ergebnis der Bilderkennung aus FRAMES_DUMP)
+if (process.env.FRAMES_DUMP) { const ok = new Set(JSON.parse(readFileSync(process.env.FRAMES_DUMP, 'utf8')).frames.filter((x) => x.res && x.res.layout === 'passend').map((x) => x.t)); for (let i = files.length - 1; i >= 0; i--) if (!ok.has(Number(files[i].slice(0, -4)))) files.splice(i, 1); }
 const CACHE = process.env.OCR_CACHE;
 let perFrame = [], t0 = Date.now();
 if (CACHE && existsSync(CACHE)) perFrame = JSON.parse(readFileSync(CACHE, 'utf8')).filter((x) => files.includes(x.f));
@@ -43,6 +45,9 @@ const segs = segmentHands(merged, { grammar: G });
 const seq = merged.lines.map((l) => l.text), gaps = merged.gaps.length;
 // Referenz: Protokoll (.pdb), Aktionen je Hand in Reihenfolge
 const ld = join(dir, 'home/.pokerth/log-files'), db = new DatabaseSync(join(ld, readdirSync(ld).find((x) => x.endsWith('.pdb'))), { readOnly: true });
+// Prüfbefund M7: Zuordnung über die Handnummer nur bei genau einer Partie in der Referenz (sonst Abbruch statt Vermischung)
+const games = db.prepare('select count(distinct UniqueGameID) as n from Hand').get().n;
+if (games !== 1) { console.error(`Referenz enthält ${games} Partien – Zuordnung über die Handnummer nicht eindeutig`); process.exit(4); }
 const names = Object.fromEntries(db.prepare('select Seat, Player from Player').all().map((r) => [r.Seat, r.Player]));
 // Referenz in die neutralen Aktionsarten des Produkts übersetzt (put = gesetzte Chips bei Bet/Raise/All-in)
 const MAP = { folds: 'fold', checks: 'check', calls: 'call', bets: 'put', 'is all in with': 'put', 'posts small blind': 'sb', 'posts big blind': 'bb' };

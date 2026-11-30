@@ -43,7 +43,7 @@ function sqliteSink() {
 async function useSqliteRecording(id) {
   const v = await recCall('verify', { id }), info = (await recCall('info', { id })).info, times = (await recCall('times', { id })).times;
   const closed = ['abgeschlossen', 'wiederhergestellt'].includes(info.status);
-  S.rec = { kind: 'sqlite', id, trainer: info.trainer, frames: times.map((t) => ({ t })), status: v.ok && closed ? 'abgeschlossen' : info.status, checksum: v.chain, recovered: info.status === 'wiederhergestellt', bytes: info.bytes };
+  S.rec = { kind: 'sqlite', id, trainer: info.trainer, created: info.created, frames: times.map((t) => ({ t })), status: v.ok && closed ? 'abgeschlossen' : info.status, checksum: v.chain, recovered: info.status === 'wiederhergestellt', bytes: info.bytes };
   S.verified = v.ok && closed; S.frameCache.clear(); S.result = null; S.pending = S.rec;
   $('recInfo').textContent = S.verified ? `Aufzeichnung „${info.trainer}“: ${times.length} Bilder, ${Math.round(info.bytes / 1048576)} MB, ${info.status}, Prüfkette bestätigt (${v.chain.slice(0, 12)}…). Gespeichert im Nutzerdatenordner (aufzeichnungen).` : `Aufzeichnung nicht auswertbar: ${v.reason || info.status}`;
   $('bRecSave').disabled = false; $('bRecDiscard').disabled = false;
@@ -63,7 +63,7 @@ async function listRecordings() {
     const btn = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = fn; row.append(b, ' '); };
     if (x.status === 'läuft' && !x.open) btn('wiederherstellen', async () => { const rr = await RECF.call('recover', { id: x.id }); $('recInfo').textContent = rr.ok ? `Wiederhergestellt: ${rr.frames} vollständige Bilder.` : `Wiederherstellung fehlgeschlagen: ${rr.reason}`; listRecordings(); });
     if (['abgeschlossen', 'wiederhergestellt'].includes(x.status)) btn('laden', () => useSqliteRecording(x.id).catch((e) => { $('recInfo').textContent = e.message; }));
-    if (!x.open) btn('löschen', async () => { if (!confirm('Aufzeichnung endgültig löschen?')) return; await RECF.call('remove', { id: x.id }); if (S.rec && S.rec.id === x.id) { S.rec = null; S.verified = false; frameUi(); } listRecordings(); });
+    if (!x.open) btn('löschen', async () => { if (!confirm('Aufzeichnung endgültig löschen?')) return; const rr = await RECF.call('remove', { id: x.id }); if (!rr.ok) { $('recInfo').textContent = `Löschen fehlgeschlagen: ${rr.reason}`; return; } if (S.rec && S.rec.id === x.id) { S.rec = null; S.verified = false; frameUi(); } listRecordings(); });
     el.append(row);
   }
 }
@@ -139,7 +139,7 @@ $('bRecSave').onclick = () => {
   if (S.pending.kind === 'sqlite') { $('recInfo').textContent = 'Die Aufzeichnung liegt bereits als Datei im Nutzerdatenordner (aufzeichnungen) und bleibt erhalten.'; return; }
   download(`aufzeichnung-${S.pending.started.slice(0, 19).replace(/[:T]/g, '-')}.json`, S.pending);
 };
-$('bRecDiscard').onclick = () => { if (S.pending && S.pending.kind === 'sqlite' && confirm('Aufzeichnung endgültig löschen?')) RECF.call('remove', { id: S.pending.id }).then(listRecordings); S.pending = null; S.rec = null; S.verified = false; S.frameCache.clear(); $('bRecSave').disabled = true; $('bRecDiscard').disabled = true; $('recInfo').textContent = 'Aufzeichnung verworfen.'; frameUi(); };
+$('bRecDiscard').onclick = () => { if (S.pending && S.pending.kind === 'sqlite' && confirm('Aufzeichnung endgültig löschen?')) RECF.call('remove', { id: S.pending.id }).then((r) => { if (!r.ok) $('recInfo').textContent = `Löschen fehlgeschlagen: ${r.reason}`; listRecordings(); }); S.pending = null; S.rec = null; S.verified = false; S.frameCache.clear(); $('bRecSave').disabled = true; $('bRecDiscard').disabled = true; $('recInfo').textContent = 'Aufzeichnung verworfen.'; frameUi(); };
 window.addEventListener('beforeunload', () => { try { localStorage.removeItem(HEARTBEAT_KEY); } catch { /* egal */ } });
 
 function download(name, obj) {
@@ -165,13 +165,13 @@ async function importFrames(meta, frames) {
   if (modes().active !== MODE_A) throw new Error('Import nur in Betriebsart A');
   if (RECF) {
     const sink = sqliteSink(); await sink.open(meta);
-    let n = 0;
+    let n = 0, skipped = 0;
     for await (const { t, src, w, h } of frames) {
       const r = await sink.append(t, await toPng(src, w, h), w, h);
-      if (!r.ok) { if (r.stop) { $('recInfo').textContent = `Import beendet: ${r.reason}`; break; } continue; }
+      if (!r.ok) { if (r.stop) { $('recInfo').textContent = `Import beendet: ${r.reason}`; break; } skipped++; continue; }
       if (++n % 20 === 0) $('recInfo').textContent = `Import: ${n} Bilder, ${Math.round(r.bytes / 1048576)} MB`;
     }
-    const done = await sink.finish(); await useSqliteRecording(done.id); return;
+    const done = await sink.finish(); await useSqliteRecording(done.id); if (skipped) $('recInfo').textContent += ` · ${skipped} Bilder nicht übernommen (kein PNG/ungültig)`; return;
   }
   const rec = newRecording(meta); let bytes = 0;
   for await (const { t, src, w, h } of frames) { const u = toDataUrl(src, w, h); bytes += u.length; if (bytes > 300 * 1048576) { $('recInfo').textContent = 'Import beendet: Speichergrenze im Browser-Testbetrieb (300 MB)'; break; } addFrame(rec, t, u); }
@@ -305,7 +305,7 @@ $('bAnalyze').onclick = async () => {
           if (i % 20 === 0) { $('anaInfo').textContent = `Textprotokoll: Bild ${i + 1} von ${frames.length} …`; await new Promise((r) => setTimeout(r)); }
         }
       } finally { await reader.close(); }
-      textlog = handsFromTextlog(frames, { trainer: S.rec.trainer, recording: S.rec.checksum, grammar: S.layout.logGrammar, heroSeat: S.layout.heroSeat ?? null });
+      textlog = handsFromTextlog(frames, { trainer: S.rec.trainer, recording: S.rec.checksum, grammar: S.layout.logGrammar, heroSeat: S.layout.heroSeat ?? null, recordingStart: Date.parse(S.rec.created || S.rec.started || '') || 0 });
     }
     const out = reconstruct(frames, { heroSeat: S.layout.heroSeat });
     S.result = { format: 'pai.visuell-haende/1', method: 'model', created: new Date().toISOString(), trainer: S.rec.trainer, layout: S.layout.id, recording: S.rec.checksum, software: VERSION, ...out };

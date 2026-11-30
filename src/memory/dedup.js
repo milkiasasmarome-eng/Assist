@@ -48,6 +48,9 @@ export async function classify(h, k, cand, load) {
     if (!c) continue;
     const ck = await dedupKeys(c);
     if (ck.full !== k.full) continue;
+    // Prüfbefund M1: tragen beide Hände Partie-Koordinaten und weichen diese ab, ist es nicht dieselbe Hand (z. B. Fold zum Big Blind
+    // mit gleichen Stacks in zwei Partien)
+    if (k.coord && ck.coord && k.coord !== ck.coord) continue;
     if (c.source.ns !== h.source.ns && ck.family === k.family) return { kind: 'duplicate', of: id, rule: 'R1' };
     if (c.source.ns === h.source.ns && k.coord && ck.coord === k.coord) return { kind: 'duplicate', of: id, rule: 'R3' };
     if (ck.family !== k.family) return { kind: 'review', of: id, rule: 'R4', reason: `gleiche Hand bereits aus anderer Quelle (${c.source.ns})` };

@@ -22,7 +22,10 @@ export class ScreenRecorder {
 
   async start(trainer) {
     if (this.state !== 'inaktiv') throw new Error('Aufnahme läuft bereits');
-    this.stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: this.fps }, audio: false });
+    // Prüfbefund G1: Aufzeichnungsdatei vor der Freigabe öffnen – scheitert sie, wird gar nicht erst aufgenommen
+    if (this.sink) await this.sink.open({ trainer, source: 'bildschirm', region: this.region, fps: this.fps });
+    try { this.stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: this.fps }, audio: false }); }
+    catch (e) { if (this.sink) await this.sink.finish().catch(() => {}); throw e; }
     const track = this.stream.getVideoTracks()[0];
     track.addEventListener('ended', () => { if (this.state !== 'inaktiv') this.stop('Freigabe beendet').catch(() => {}); });
     this.video = document.createElement('video');
@@ -30,7 +33,6 @@ export class ScreenRecorder {
     await this.video.play();
     this.canvas = document.createElement('canvas');
     this.rec = this.sink ? { frames: { length: 0 } } : newRecording({ trainer, source: 'bildschirm', region: this.region });
-    if (this.sink) await this.sink.open({ trainer, source: 'bildschirm', region: this.region, fps: this.fps });
     this.t0 = performance.now();
     this.state = 'läuft';
     this.timer = setInterval(() => this.grab(), 1000 / this.fps);

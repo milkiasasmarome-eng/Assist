@@ -62,7 +62,7 @@ const jsonl = await win.evaluate(() => new Promise((resolve) => {
   document.getElementById('bExportMemory').click();
 }));
 const lines = jsonl.trim().split('\n').map((l) => JSON.parse(l)).filter((x) => x.schema === 'pai.hand/1');
-const ref = (() => { const rows = readPokerThLog(new Uint8Array(readFileSync(pdbFile))); return new Map(fromPokerThLog(rows, { fileSha256: rows.fileSha256 }).accepted.map((h) => [h.source.hand, h])); })();
+const ref = (() => { const rows = readPokerThLog(new Uint8Array(readFileSync(pdbFile))); if (new Set(rows.hands.map((h) => h.UniqueGameID)).size !== 1) throw new Error('Referenz mit mehreren Partien – Zuordnung nicht eindeutig'); return new Map(fromPokerThLog(rows, { fileSha256: rows.fileSha256 }).accepted.map((h) => [h.source.hand, h])); })();
 const sig = (h) => JSON.stringify({ seats: h.seats.map((s) => [s.seat, s.name, s.stack]), button: h.button, actions: h.actions, board: h.board, collected: h.result.collected });
 const correct = lines.filter((h) => ref.has(h.source.hand) && sig(ref.get(h.source.hand)) === sig(h)).length;
 check('X3 übernommene Hände gleich dem Protokoll (keine falsche Übernahme)', lines.length > 0 && correct === lines.length, `${correct}/${lines.length} richtig`);

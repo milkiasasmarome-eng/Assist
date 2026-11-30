@@ -45,12 +45,13 @@ export function createModeAuthority({ now = () => Date.now(), limits = LIVE_LIMI
     /** Prüft ein Ereignis des Trainerfensters; Ergebnis { ok, event } oder { ok:false, reason }. */
     admitLive(owner, msg) {
       if (!trainer || trainer.owner !== owner) return drop('Absender nicht das autorisierte Trainerfenster');
+      // Prüfbefund M5: Rate vor jeder teuren Verarbeitung (Serialisierung) prüfen
+      if (!take(bucket.all, limits.ratePerSec, limits.burst)) return drop('Rate überschritten');
       let json;
       try { json = JSON.stringify(msg); } catch { return drop('nicht serialisierbar'); }
       if (typeof json !== 'string' || json.length > limits.maxBytes) return drop('zu groß');
       if (!msg || typeof msg !== 'object' || Array.isArray(msg) || msg.v !== 1 || !LIVE_TYPES.has(msg.type)) return drop('unbekanntes Format');
       if (msg.type !== 'hand' && !(typeof msg.decisionId === 'string' && ID_RE.test(msg.decisionId))) return drop('ungültige decisionId');
-      if (!take(bucket.all, limits.ratePerSec, limits.burst)) return drop('Rate überschritten');
       if (msg.type === 'decision' && !take(bucket.decision, limits.decisionsPerSec, limits.decisionsPerSec)) return drop('Rate überschritten');
       if (active !== 'B') return drop('Betriebsart B nicht aktiv');
       if (rec) return drop(`Aufnahme ${recState()}`);

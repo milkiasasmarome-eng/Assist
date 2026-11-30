@@ -31,6 +31,7 @@ const run = handsFromTextlog(frames, { trainer: 'PokerTH 1.1.2', recording: 'r-m
 const { accepted, rejected } = run;
 const ref = (() => {
   const ld = join(dir, 'home/.pokerth/log-files'); const rows = readPokerThLog(new Uint8Array(readFileSync(join(ld, readdirSync(ld).find((x) => x.endsWith('.pdb'))))));
+  if (new Set(rows.hands.map((h) => h.UniqueGameID)).size !== 1) { console.error('Referenz enthält mehrere Partien – Zuordnung über die Handnummer nicht eindeutig'); process.exit(4); }
   const r = fromPokerThLog(rows, { fileSha256: rows.fileSha256 });
   return { rows, byHand: new Map(r.accepted.map((h) => [h.source.hand, h])) };
 })();

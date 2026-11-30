@@ -71,7 +71,7 @@ synthetische Gegner nur eingeschränkt aussagekräftig.
 | Visuelle Analyse | 10 % | 8,0 | 8,5 | JS-Erkennung im Paket, Assistent, Namen; synthetisch V1–V9/N1–N6; unabhängiger Trainer PokerTH: Karten 1,000, Stacks 1,000/0,975, fremdes Profil 100 % abgelehnt. Dagegen: Handrekonstruktion am echten Trainer nicht belegt (R4 P1 0/11, L-80), R2 durch Testgerüstfehler verbraucht (L-79). |
 | Coach und Oberfläche | 10 % | 8,0 | 8,5 | Desktop-Anwendung, Betriebsart B mit eigenem Trainer (5/5), Betriebsarten sichtbar, a11y 0 Verstöße, Assistent 15/15. Windows ungetestet. |
 | Datenbank und Sicherheit | 5 % | 8,5 | 9,0 | 1 Mio. Hände bestanden; Betriebsarten technisch durchgesetzt (Gegenproben), Netzsperre, Bildschirmfreigabe nur Offline-Seite. |
-| Performance | 5 % | 8,0 | 8,5 | Profilabruf 1,66 ms (100k) / 2,07 ms (1 Mio.). Dagegen: Spitzen-RSS 5,1 GB bei 1 Mio., Abschlusstest langsamer als geplant. |
+| Performance | 5 % | 8,0 | 8,5 | Profilabruf 1,66 ms (100k) / 2,07 ms (1 Mio.). Dagegen: Spitzen-RSS 5,1 GB bei 1 Mio. (Stand 0.5.0; nach dem begrenzten Profil-Zwischenspeicher 1,45 GB, DATENBANK_BERICHT_0.5.md – Korrektur 0.6.0, Befund Q1), Abschlusstest langsamer als geplant. |
 | Qualitätssicherung und Doku | 5 % | 9,5 | 9,5 | Kriterien vor jeder Auswertung committet, Fehlschläge append-only, vier unabhängige Prüfagenten; Prüfung vor test6 fand W1–W4 rechtzeitig (L-54 wirksam). |
 | **Gewichtet** | 100 % | **≈ 8,3** | **≈ 8,6** | 0,15·9,5 + 0,20·7,5 + 0,10·9 + 0,10·8,5 + 0,10·8,5 + 0,10·8,5 + 0,10·8,5 + 0,05·9 + 0,05·8,5 + 0,05·9,5 = 8,58 |
 

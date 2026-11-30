@@ -53,7 +53,8 @@ export async function pseudonymizeHand(h, salt, { dropHeroCards = false, dropSho
   for (const s of h.seats) map.set(s.player, `p${(await sha256(`${salt}|${h.source.ns}|${s.player}`)).slice(0, 16)}`);
   const out = knownFieldsOnly(h); // Prüfbericht D, M-1: freie Zusatzfelder können Klarnamen enthalten
   out.seats = out.seats.map((s) => ({ ...s, player: map.get(s.player), name: '' }));
-  out.source = { ns: h.source.ns, handId: h.source.handId, origin: h.source.origin };
+  // 0.6.0 (Prüfbefund G4): Eingangsweg und Zeitart bleiben erhalten (keine Klarnamen); nur Datei, Aufnahme-ID u. Ä. entfallen
+  out.source = { ns: h.source.ns, handId: h.source.handId, origin: h.source.origin, ...(h.source.via ? { via: h.source.via } : {}), ...(h.source.time ? { time: { kind: h.source.time.kind } } : {}) };
   if (dropHeroCards) { out.heroCards = null; }
   if (dropShown) out.shown = [];
   return out;

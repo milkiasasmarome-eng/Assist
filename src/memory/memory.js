@@ -167,12 +167,20 @@ export class OpponentMemory {
     return r;
   }
 
+  async _sameExceptProvenance(h, id, inBatch) {
+    const strip = (x) => { const { time, fields, ...src } = x.source || {}; return canonical({ ...x, source: src }); };
+    const old = inBatch || await this.b.getHand(id).then((r) => (r ? JSON.parse(r.json) : null), () => null);
+    return !!old && strip(old) === strip(h);
+  }
+
   /** Prüfliste (0.6.0, B6): zurückgestellte Hände – weder gespeichert noch in Profilen; Entscheidung durch den Nutzer. */
   async _queueReview(items) {
     const q = (await this.b.getMeta('reviewQueue')) || [];
     for (const x of items) if (!q.some((y) => y.id === x.id)) q.push({ id: x.id, of: x.of, rule: x.rule, reason: x.reason, at: Date.now(), hand: x.hand });
-    while (q.length > REVIEW_MAX || JSON.stringify(q).length > REVIEW_BYTES) q.shift(); // älteste zuerst verworfen (gemeldet über count)
+    let dropped = 0;
+    while (q.length > REVIEW_MAX || JSON.stringify(q).length > REVIEW_BYTES) { q.shift(); dropped++; } // älteste zuerst, gezählt und gemeldet
     await this.b.setMeta('reviewQueue', q);
+    if (dropped) await this.b.setMeta('reviewDropped', ((await this.b.getMeta('reviewDropped')) || 0) + dropped);
   }
   async reviewList() { return ((await this.b.getMeta('reviewQueue')) || []).map(({ hand, ...x }) => ({ ...x, players: hand.seats.map((s) => s.name) })); }
   /** action: 'discard' (verwerfen) oder 'accept' (als eigene Hand übernehmen – ausdrückliche Nutzerentscheidung). */
@@ -226,6 +234,8 @@ export class OpponentMemory {
       if (seen.has(h.id) || (await this.b.hasHand(h.id))) {
         const oldHash = seen.has(h.id) ? seen.get(h.id) : (await this.b.getHand(h.id)).hash;
         if (oldHash === hash) res.duplicates++;
+        // 0.6.0 (Prüfbefund H3): Unterschied nur in später ergänzten Herkunftsangaben (Zeitart, Feldkennzeichnung) ⇒ dieselbe Hand
+        else if (await this._sameExceptProvenance(h, h.id, seen.has(h.id) ? batch.get(h.id) : null)) res.duplicates++;
         else res.conflicts.push({ id: h.id });
         continue;
       }
@@ -383,7 +393,7 @@ export class OpponentMemory {
   async verify(o = {}) { return this._read(() => this._verify(o)); }
 
   async _verify({ profiles = true, storage = true } = {}) {
-    const report = { hands: 0, hashErrors: [], invalid: [], profileMismatches: [], missingProfiles: [], indexErrors: [], populationMismatch: false };
+    const report = { hands: 0, hashErrors: [], invalid: [], profileMismatches: [], missingProfiles: [], indexErrors: [], dedupIndexErrors: [], dedupIndexChecked: 0, populationMismatch: false };
     // Physische Integrität des Speichers (SQLite: quick_check, verwaiste Zuordnungen und Spieler; 0.4.0)
     if (storage && this.b.integrity) report.storage = await this.b.integrity();
     const rebuilt = new Map();
@@ -401,6 +411,11 @@ export class OpponentMemory {
       const v = validateHand(h, { allowTombstones: true });
       if (!v.ok) { report.invalid.push({ id, error: v.errors[0] }); continue; }
       if (Object.prototype.hasOwnProperty.call(h, 'oracle')) { report.invalid.push({ id, error: 'enthält verdeckte Karten (oracle)' }); continue; }
+      // 0.6.0 (Prüfbefund H2): Dublettenindex – die ersten 2.000 Hände vollständig, danach eine feste Stichprobe von ≈ 2 %
+      if (report.hands <= 2000 || parseInt(r.hash.slice(0, 4), 16) % 50 === 0) {
+        report.dedupIndexChecked++;
+        for (const k of indexKeysOf(await dedupKeys(h))) if (!(await this.b.handIdsOf(k)).includes(id)) { report.dedupIndexErrors.push(id); break; }
+      }
       if (profiles) for (const o of extractHand(h).values()) {
         if (isTombstone(o.key)) continue;
         let p = rebuilt.get(o.key);
@@ -423,7 +438,7 @@ export class OpponentMemory {
       }
       report.populationMismatch = canonical(pop) !== canonical((await this.b.getMeta('population')) || {});
     }
-    report.ok = !report.hashErrors.length && !report.invalid.length && !report.profileMismatches.length && !report.missingProfiles.length && !report.indexErrors.length && !report.populationMismatch && (!report.storage || report.storage.ok);
+    report.ok = !report.hashErrors.length && !report.invalid.length && !report.profileMismatches.length && !report.missingProfiles.length && !report.indexErrors.length && !report.dedupIndexErrors.length && !report.populationMismatch && (!report.storage || report.storage.ok);
     return report;
   }
 
@@ -482,6 +497,8 @@ export class OpponentMemory {
   }
 
   async _deletePlayer(key, { mode = 'pseudonymize' } = {}) {
+    // 0.6.0 (Prüfbefund M4): zurückgestellte Hände mit diesem Spieler (Klarnamen) ebenfalls entfernen
+    { const q = (await this.b.getMeta('reviewQueue')) || []; const keep = q.filter((x) => !(x.hand && x.hand.seats.some((st) => `${x.hand.source.ns}/${st.player}` === key))); if (keep.length !== q.length) await this.b.setMeta('reviewQueue', keep); }
     if (!['pseudonymize', 'remove-hands'].includes(mode)) throw new Error(`Unbekannter Löschmodus ${mode}`);
     // Absturzsicher (P2-N4): erst Auftrag vermerken und Profil mit Klarnamen sowie Hypothesen entfernen, dann Rohdaten
     await this.b.setMeta('pendingDelete', { key, mode });
@@ -541,7 +558,7 @@ export class OpponentMemory {
       try { hand = JSON.parse(r.json); } catch { skipped.push(id); continue; } // beschädigt: nicht sicherbar, gemeldet (C-9)
       hands.push({ hash: r.hash, hand });
     }
-    const payload = { storeVersion: (await this.b.getMeta('storeVersion')) ?? 0, profileVersion: PROFILE_VERSION, raw, hands, hypotheses: await this.b.allHypotheses() };
+    const payload = { reviewQueue: (await this.b.getMeta('reviewQueue')) || [], storeVersion: (await this.b.getMeta('storeVersion')) ?? 0, profileVersion: PROFILE_VERSION, raw, hands, hypotheses: await this.b.allHypotheses() };
     const out = { format: 'PAI-Backup', version: 1, app: VERSION, exported: new Date().toISOString(), checksum: await sha256(canonical(payload)), payload };
     if (skipped.length) out.skippedCorrupt = skipped; // außerhalb der Prüfsumme: Hinweis für den Nutzer
     return out;
@@ -598,8 +615,9 @@ export class OpponentMemory {
       }
       // Wiederherstellung gibt den gesicherten Stand unverändert wieder (keine Dublettenprüfung; Altdaten prüft die Migration 3→4)
       const r = await this._ingest(prepared.map((p) => p.hand), { allowTombstones: true, dedup: false });
-      if (r.rejected.length || r.conflicts.length) throw new Error(`Wiederherstellung unvollständig: ${r.rejected.length} abgelehnt, ${r.conflicts.length} Konflikte`);
+      if (r.rejected.length || r.conflicts.length || r.undecidable.length) throw new Error(`Wiederherstellung unvollständig: ${r.rejected.length} abgelehnt, ${r.conflicts.length} Konflikte, ${r.undecidable.length} nicht abschließend validierbar`);
       await this.b.putHypotheses(json.payload.hypotheses || []);
+      if (Array.isArray(json.payload.reviewQueue) && json.payload.reviewQueue.length) await this.b.setMeta('reviewQueue', json.payload.reviewQueue);
       return { hands: r.added, reopenRequired: false };
     } catch (e) {
       const sv = await this.b.getMeta('storeVersion');

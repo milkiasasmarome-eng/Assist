@@ -8,7 +8,8 @@ import { mergeWindows, segmentHands, handFromTextlog, endStacks, resolveGrammar 
 const stackOf = (x) => (x && x.state === 'erkannt' ? x.value : x && x.state === 'leer' ? 0 : -1);
 const cardOf = (b) => (b && b.state === 'erkannt' ? b.card : b && b.state === 'leer' ? null : '?');
 
-export function imageFactsFor(seg, next, frames, timing = { stackWindowMs: 3000, dealerFrames: 6 }) {
+export function imageFactsFor(seg, next, frames, timing) {
+  if (!timing) throw new Error('Zeitfenster der Grammatik fehlen');
   const before = frames.filter((f) => f.t < seg.startFrame && f.t >= seg.startFrame - timing.stackWindowMs && f.res && f.res.layout === 'passend');
   const at = before.length ? before[before.length - 1] : null;
   const during = frames.filter((f) => f.t >= seg.startFrame && (!next || f.t < next.startFrame) && f.res && f.res.layout === 'passend');
@@ -27,20 +28,24 @@ export function imageFactsFor(seg, next, frames, timing = { stackWindowMs: 3000,
 
 /**
  * @param {{t:number, res:object, lines:string[]}[]} frames zeitlich geordnet
- * @param {{trainer:string, recording:string, grammar:object|string, heroSeat?:number|null, skipHand?:(h:number)=>boolean}} o grammar: vom Adapter
- *        (Objekt oder registrierte Kennung, Pflicht); skipHand: Hände nur lernen, nicht werten
+ * @param {{trainer:string, recording:string, grammar:object|string, heroSeat?:number|null, recordingStart?:number, skipHand?:(h:number)=>boolean}} o
+ *        grammar: vom Adapter (Pflicht); recordingStart: Beginn der Aufnahme (ms seit 1970, sofern bekannt) – Ordnungsschlüssel über mehrere
+ *        Aufnahmen (Prüfbefund M3); skipHand: Hände nur lernen, nicht werten
  */
-export function handsFromTextlog(frames, { trainer, recording, grammar, heroSeat = null, skipHand = () => false }) {
+export function handsFromTextlog(frames, { trainer, recording, grammar, heroSeat = null, recordingStart = 0, skipHand = () => false }) {
   grammar = resolveGrammar(grammar);
   const ordered = [...frames].sort((a, b) => a.t - b.t);
   const merged = mergeWindows(ordered.map((f) => ({ frame: f.t, lines: f.lines || [] })), { grammar });
   const segs = segmentHands(merged, { grammar });
   const accepted = [], rejected = [], seatMap = new Map();
   let carry = null, carryFor = null;
+  let game = null;
   segs.forEach((seg, i) => {
+    // Prüfbefund M8: neue Partie ⇒ neue Sitzordnung, keine Fortschreibung über die Partiegrenze
+    if (seg.game !== game) { seatMap.clear(); carry = null; carryFor = null; game = seg.game; }
     const learnOnly = skipHand(seg.hand);
     const img = imageFactsFor(seg, segs[i + 1], ordered, grammar.timing);
-    const r = handFromTextlog(seg, img, { trainer, recording, carry: carryFor === seg.hand ? carry : null, seatMap, heroSeat });
+    const r = handFromTextlog(seg, img, { trainer, recording, carry: carryFor === seg.hand ? carry : null, seatMap, heroSeat, recordingStart });
     if (r.seatMap) for (const [k, v] of r.seatMap) seatMap.set(k, v);
     if (!r.ok) { if (!learnOnly) rejected.push({ game: seg.game, hand: seg.hand, reasons: r.reasons }); carry = r.end || null; carryFor = r.end ? seg.hand + 1 : null; return; }
     carry = endStacks(r.hand); carryFor = seg.hand + 1;

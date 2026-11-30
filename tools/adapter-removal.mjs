@@ -22,10 +22,12 @@ SCENARIOS.beide = [...SCENARIOS.pokertrainer, ...SCENARIOS.pokerth];
 const IMPORT_RX = /(?:import|export)[^'"]*?from\s+['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|require\(\s*['"](\.[^'"]+)['"]\s*\)/g;
 const walk = (d, out = []) => { if (!existsSync(d)) return out; for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p, out); else out.push(p); } return out; };
 
+// Prüfbefund H4: genau der committete Stand (git archive HEAD), nicht der laufende Arbeitsbaum; Commit und Tree im Bericht
+const COMMIT = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+const TREE = spawnSync('git', ['rev-parse', 'HEAD^{tree}'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 function copyTree(dst) {
-  // vollständige Arbeitskopie der versionierten Bereiche (Tests lesen Referenzdaten aus tests/results und docs)
-  for (const d of ['src', 'app', 'desktop', 'models', 'tests', 'docs', 'tools']) cpSync(join(ROOT, d), join(dst, d), { recursive: true, filter: (f) => !f.includes('/tests/results/tmp') });
-  cpSync(join(ROOT, 'package.json'), join(dst, 'package.json'));
+  const a = spawnSync('bash', ['-c', `git archive HEAD src app desktop models tests docs tools package.json | tar -x -C ${JSON.stringify(dst)}`], { cwd: ROOT, encoding: 'utf8' });
+  if (a.status !== 0) throw new Error(`git archive: ${a.stderr}`);
   symlinkSync(join(ROOT, 'node_modules'), join(dst, 'node_modules'));
 }
 
@@ -105,7 +107,7 @@ async function browserChecks(dst, scenario) {
   return checks;
 }
 
-const report = { tool: 'tools/adapter-removal.mjs', date: new Date().toISOString(), scenarios: {} };
+const report = { tool: 'tools/adapter-removal.mjs', date: new Date().toISOString(), commit: COMMIT, tree: TREE, source: 'git archive HEAD', scenarios: {} };
 for (const [name, removed] of Object.entries(SCENARIOS).filter(([k]) => !process.env.NUR || process.env.NUR === k)) {
   const dst = mkdtempSync(join(tmpdir(), `pai-ohne-${name}-`));
   try {

@@ -167,7 +167,11 @@ export class RecordingStore {
     } finally { db.close(); }
   }
 
-  remove(id) { if (this.open.has(id)) throw new Error('Aufzeichnung ist offen'); for (const s of ['', '-wal', '-shm']) rmSync(this.path(id) + s, { force: true }); }
+  remove(id) {
+    if (this.open.has(id)) throw new Error('Aufzeichnung ist offen');
+    const rd = this.readers && this.readers.get(id); if (rd) { rd.close(); this.readers.delete(id); } // Prüfbefund G2 (Windows: geöffnete Datei)
+    for (const s of ['', '-wal', '-shm']) rmSync(this.path(id) + s, { force: true });
+  }
   /** Beim Beenden: offene Aufzeichnungen als abgebrochen schließen (status bleibt 'läuft' ⇒ beim nächsten Start wiederherstellbar). */
   closeAll() { for (const r of this.open.values()) { try { r.db.close(); } catch { /* schon zu */ } } this.open.clear(); this.closeReaders(); }
 }

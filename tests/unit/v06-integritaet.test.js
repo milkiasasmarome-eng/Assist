@@ -105,24 +105,45 @@ test('V6-IN4 Zeitachse: keine erfundenen Zeitpunkte; ohne tatsächlichen Zeitpun
   assert.equal(familyOf('visuell-pokerth-1.1.2'), familyOf('pokerth-log'));
 });
 
-test('V6-IN5 Migration 3→4: Sicherung vorher, Rohdaten unverändert, Profile neu, Bericht zu Namenskollisionen und Zeitart', async () => {
+test('V6-IN5 Migration 3→4 mit echten Altdatensätzen (0.5.1-Form): Sicherung, Umschlüsselung, Dublettenindex, Bericht; danach keine Doppelzählung', async () => {
+  const { canonical } = await import('../../src/core/hash.js');
+  const { contentHash } = await import('../../src/memory/memory.js');
   const b = new MemoryBackend();
-  let m = await OpponentMemory.open(b);
+  await OpponentMemory.open(b); // leeres Format 4 anlegen
   const a = pdb().slice(0, 10);
-  // Altdaten wie bis 0.5.1: Kennung durch Ersetzen gebildet – „Player 3“ und „Player_3“ wären derselbe Spieler
-  const legacy = a.map((h) => ({ ...structuredClone(h), seats: h.seats.map((s) => ({ ...s, player: s.name.replace(/[^A-Za-z0-9_.-]+/g, '_') })) }));
-  legacy[1].seats[0] = { ...legacy[1].seats[0], name: legacy[1].seats[0].player }; // gleicher Schlüssel, anderer Anzeigename
-  for (const h of legacy) { delete h.source.time; }
-  assert.equal((await m.ingest(legacy)).added, 10);
-  const raw = (await b.allHandIds()).sort();
-  const hashes = await Promise.all(raw.map(async (id) => (await b.getHand(id)).hash));
-  await b.setMeta('storeVersion', SCHEMA.store - 1);
+  // wie 0.5.1 gespeichert: Kennung durch Ersetzen gebildet, keine Zeitart, Index nur mit Spielerschlüsseln (keine #-Schlüssel)
+  const legacy = a.map((h) => { const x = structuredClone(h); delete x.source.time; x.seats = x.seats.map((st) => ({ ...st, player: st.name.replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 40) })); return x; });
+  legacy[1].seats[0] = { ...legacy[1].seats[0], name: legacy[1].seats[0].player }; // „Player_X“ und „Player X“ ⇒ früher ein Schlüssel
+  await b.putHands(await Promise.all(legacy.map(async (h) => ({ id: h.id, ts: h.ts, hash: await contentHash(h), json: canonical(h), players: h.seats.map((st) => `${h.source.ns}/${st.player}`) }))));
+  await b.setMeta('storeVersion', SCHEMA.store - 1); await b.setMeta('needsRebuild', true);
   let backup = null;
-  m = await OpponentMemory.open(b, { onBeforeMigration: (bk) => { backup = bk; } });
-  assert.ok(backup && backup.payload && backup.payload.hands.length === 10, 'Sicherung vor der Umstellung');
-  assert.equal(await b.getMeta('storeVersion'), SCHEMA.store);
+  const m = await OpponentMemory.open(b, { onBeforeMigration: (bk) => { backup = bk; } });
+  assert.ok(backup && backup.payload.hands.length === 10, 'Sicherung vor der Umstellung');
   const rep = await b.getMeta('migration4Report');
-  assert.equal(rep.hands, 10); assert.ok(rep.nameCollisionCount >= 1); assert.equal(rep.timeKinds.sequence, 10);
-  assert.deepEqual(await Promise.all(raw.map(async (id) => (await b.getHand(id)).hash)), hashes, 'Rohdaten unverändert');
-  assert.equal((await m.verify()).ok, true);
+  assert.equal(rep.hands, 10); assert.equal(rep.indexed, 10); assert.ok(rep.renamedKeys >= 1 && rep.rewrittenHands === 10); assert.ok(rep.nameCollisionCount >= 1); assert.equal(rep.timeKinds.sequence, 10);
+  const v = await m.verify();
+  assert.ok(v.ok, JSON.stringify({ d: v.dedupIndexErrors.length, i: v.indexErrors.length })); assert.equal(v.dedupIndexChecked, 10);
+  // derselbe Import nach dem Update: Dubletten statt Konflikte; Bildhände derselben Partie: Dubletten aus anderer Quelle
+  // (Hand 1 trägt absichtlich einen anderen Anzeigenamen als das Protokoll ⇒ dort bleibt es ein Konflikt, nicht still gleichgesetzt)
+  const same = a.filter((_, i) => i !== 1);
+  const again = await m.ingest(same);
+  assert.equal(again.duplicates, 9); assert.equal(again.conflicts.length, 0);
+  assert.equal((await m.ingest([a[1]])).conflicts.length, 1);
+  const vis = await m.ingest(visual(same));
+  assert.equal(vis.added, 0); assert.equal(vis.crossDuplicates.length, visual(same).length);
+  assert.ok((await m.players()).every((p) => !/\/(Player_\d|Human_Player)$/.test(p.key)), 'keine Schlüssel nach altem Schema');
+});
+
+test('V6-IN6 Prüfbefunde M1/G4: abweichende Partie-Koordinaten ⇒ keine Dublette; Pseudonymisierung behält Eingangsweg und Zeitart', async () => {
+  const m = await OpponentMemory.open(new MemoryBackend());
+  const h = pdb()[0];
+  const other = structuredClone(h); other.source = { ...other.source, game: 7, handId: 'x-g7' }; other.id = `${other.source.ns}:x-g7`;
+  const vis = visual([other])[0];
+  vis.source.game = 7; vis.id = `${vis.source.ns}:other-g7`; vis.source.handId = 'other-g7';
+  await m.ingest([h]);
+  const r = await m.ingest([visual([h])[0], vis]);
+  assert.equal(r.crossDuplicates.length, 1, 'gleiche Koordinaten ⇒ Dublette'); assert.equal(r.added, 1, 'andere Partie ⇒ eigene Hand');
+  const { pseudonymizeHand } = await import('../../src/data/jsonl.js');
+  const p = await pseudonymizeHand(visual([h])[0], 'salz-mit-sechzehn-zeichen');
+  assert.equal(p.source.via, 'bildauswertung-textprotokoll'); assert.equal(p.source.time.kind, 'recording-relative'); assert.equal(p.source.recording, undefined);
 });

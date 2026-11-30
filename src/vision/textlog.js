@@ -125,8 +125,8 @@ const winnings = (seg, nm) => seg.rows.filter((x) => x.name === nm && x.act === 
  *        jede Hand wird dagegen geprüft); heroSeat: Platz des eigenen Spielers laut Layoutprofil
  * @returns {{ok:true, hand}|{ok:false, reasons:string[]}}
  */
-export function handFromTextlog(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null }) {
-  const out = handFromTextlogInner(seg, img, { trainer, recording, carry, seatMap, heroSeat });
+export function handFromTextlog(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null, recordingStart = 0 }) {
+  const out = handFromTextlogInner(seg, img, { trainer, recording, carry, seatMap, heroSeat, recordingStart });
   // Fortschreibung auch für abgelehnte Hände: Endstack je Name = Start (Bild oder Vorhand) − Einsätze + Auszahlung, sofern das
   // Protokoll der Hand vollständig ist (keine Lücke, keine unlesbare Aktionszeile) und alle Startwerte bekannt sind –
   // nur wenn allein Bildangaben fehlten (Dealer-Marke, Button-Platz, Board), nicht bei Regelverstoß oder Widerspruch (Lesefehler, R7)
@@ -143,7 +143,7 @@ export function handFromTextlog(seg, img, { trainer, recording, carry = null, se
   return out;
 }
 
-function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null }) {
+function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null, recordingStart = 0 }) {
   const reasons = [];
   if (seg.gap) reasons.push('Lücke im Textprotokoll');
   if (seg.unparsed) reasons.push(`${seg.unparsed} Protokollzeile(n) nicht lesbar`);
@@ -190,9 +190,10 @@ function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seat
   };
   const ns = sourceNs(trainer), seatsUsed = new Map(seatOf), handId = `${String(recording).slice(0, 12)}-g${seg.game}-h${seg.hand}`;
   // Zeit (0.6.0, D3): nur relative Aufnahmezeit und Reihenfolge in der Partie sind bekannt – kein erfundener absoluter Zeitpunkt
-  const time = { kind: 'recording-relative', offsetMs: seg.startFrame, game: seg.game, hand: seg.hand };
+  // ts = Aufnahmebeginn + Abstand dient nur als Ordnungsschlüssel (Zeitart bleibt relativ; ohne bekannten Beginn 0)
+  const time = { kind: 'recording-relative', offsetMs: seg.startFrame, game: seg.game, hand: seg.hand, ...(recordingStart ? { recordingStart: new Date(recordingStart).toISOString() } : {}) };
   const derived = seats.filter((s) => s.stackFrom === 'abgeleitet').map((s) => `seats.${s.seat}.stack`);
-  const r = buildHand(neutral, { ns, handId, via: 'bildauswertung-textprotokoll', method: 'model', ts: seg.startFrame,
+  const r = buildHand(neutral, { ns, handId, via: 'bildauswertung-textprotokoll', method: 'model', ts: (Number.isFinite(recordingStart) ? recordingStart : 0) + seg.startFrame,
     extra: { recording, game: seg.game, hand: seg.hand, time, fields: { observed: ['actions', 'blinds', 'result'], derived: ['button', ...derived], unknown: ['heroCards', 'shownCards'] } } });
   // Endstacks aus der Bilanz des vollständigen Protokolls (unabhängig vom Board), für die Fortschreibung in die Folgehand
   const end = new Map();

@@ -91,3 +91,23 @@ test('V6-S5 Ressourcen (R2/R3/R4): gzip-Entpackgröße begrenzt, Importgrenze un
   assert.ok(IMPORT_LIMITS.maxBytes <= 400 * 1048576);
   assert.ok(MAX_ROWS.actions > 0 && MAX_ROWS.hands > 0);
 });
+
+test('V6-S6 Prüfbefund H1: Schreibabschnitt nach Leerlaufgrenze verworfen; danach keine Schreibaufrufe dieses Fensters bis zum Abschluss', async () => {
+  const { mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { createDbService } = await import('../../src/memory/backends/ipc-server.js');
+  const svc = createDbService({ dir: mkdtempSync(join(tmpdir(), 'pai-lock-')), lockMs: 60 });
+  const tok = await svc.handle(1, 'lockBegin', []);
+  assert.ok(tok.ok);
+  assert.ok((await svc.handle(1, 'setMeta', ['a', 1])).ok, 'Schreiben im Abschnitt');
+  await new Promise((r) => setTimeout(r, 150));
+  const late = await svc.handle(1, 'setMeta', ['b', 2]);
+  assert.equal(late.ok, false); assert.match(late.error.message, /Zeitgrenze/);
+  const end = await svc.handle(1, 'lockEnd', [tok.value, true]);
+  assert.equal(end.ok, false); assert.match(end.error.message, /Zeitgrenze/);
+  assert.equal((await svc.handle(1, 'getMeta', ['b'])).value, null, 'nichts nach Ablauf gespeichert');
+  assert.equal((await svc.handle(2, 'getMeta', ['a'])).value, null, 'Inhalt des verworfenen Abschnitts zurückgerollt');
+  assert.ok((await svc.handle(1, 'setMeta', ['c', 3])).ok, 'nach Abschluss wieder möglich');
+  await svc.close();
+});

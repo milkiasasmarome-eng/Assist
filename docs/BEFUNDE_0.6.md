@@ -54,3 +54,29 @@ desselben Codes (Windows nur durch den Nutzer, FAT_0.6).
 | Q1 | QUALITAET.md veraltete Werte | offen bis AP10 | |
 | Q2 | Noten ohne Pflichtkriterien | offen bis AP10 | |
 | L1 | LIZENZEN.md fehlerhaft | behoben | neu nach Laufzeit/Build/Test getrennt |
+
+## Unabhängige Vorprüfung vor R8 (Prüfagent, Stand 7ae46e2; Befunde V-…)
+
+| Nr. | Befund | Status | Nachweis |
+|---|---|---|---|
+| V-H1 | Zeitgrenze des Schreibabschnitts hob die Atomarität auf | behoben | Leerlaufgrenze, danach Schreibaufrufe abgewiesen bis Abschluss (`ipc-server.js`); V6-S6 |
+| V-H2 | Migration 3→4 baute keinen Dublettenindex; `verify` prüfte ihn nicht | behoben | Migration schreibt Index je Hand; `verify` prüft ihn (erste 2.000 Hände, dann ≈ 2 %); V6-IN5 mit Datensätzen in 0.5.1-Form |
+| V-H3 | neue Spielerkennung ohne Umschlüsselung des Bestands | behoben | Migration stellt namensbasierte Quellen um (Bericht `renamedKeys`); erneuter Import ⇒ Dubletten statt Konflikte (Herkunftsangaben `time`/`fields` zählen nicht als Inhalt); V6-IN5 |
+| V-H4 | Entfernungsnachweis lief auf veränderlichem Arbeitsbaum | behoben | Kopie per `git archive HEAD`, Commit und Tree im Bericht |
+| V-M1 | R1 trotz abweichender Partie-Koordinaten | behoben | `dedup.js`; V6-IN6 |
+| V-M2 | Koordinate ohne Sitzung (Spielnummern je Datei neu) | offen (bewusst konservativ) | Folge höchstens Prüfliste (R2) statt Zusammenführung; verpasste Dublette bei abweichend gelesenem Stack möglich – Grenze dokumentiert |
+| V-M3 | relative `ts` mischt Aufnahmen | behoben | Ordnungsschlüssel = Aufnahmebeginn + Abstand (`textlog.js`, `offline.js`), Zeitart bleibt relativ |
+| V-M4 | Prüfliste: Löschung, Sicherung, stilles Verwerfen | behoben | Löschung entfernt Einträge, Sicherung enthält die Liste, Überlauf gezählt (`reviewDropped`) |
+| V-M5 | Ereignisflut vor der Ratenprüfung serialisiert | behoben | Rate vor Serialisierung (`authority.js`), Grobgrenze 60/s im Trainer-Preload |
+| V-M6 | Einzelinstanz: zweite Instanz lief weiter | behoben | `app.exit(0)`, `whenReady` bricht ab [OFFEN: Windows im FAT W3] |
+| V-M7 | Werkzeug ≠ Produkt (Bildfilter, Partie, Einfrieren, Cache, Exit) | behoben | `FRAMES_DUMP`-Filter, genau eine Partie, Baumprüfung inkl. tools/tests/desktop, Cache gelöscht, Exit-Status (`r8-auswertung.sh`) |
+| V-M8 | Platzzuordnung über Partien | behoben | `textlog-run.js` setzt sie je Partie zurück |
+| V-G1 | Freigabe bleibt offen, wenn die Aufzeichnungsdatei scheitert | behoben | Datei vor der Freigabe öffnen (`recorder.js`) |
+| V-G2 | Entfernen bei offenem Leser; Fehler unbeachtet | behoben | Leser schließen, Ergebnis gemeldet, übersprungene Bilder gezählt |
+| V-G3 | Wiederherstellung ignorierte `undecidable` | behoben | Abbruch mit Grund (`memory.js`) |
+| V-G4 | Pseudonymisierung verwarf Eingangsweg/Zeitart | behoben | V6-IN6 |
+| V-G5 | `to-memory.js` mit Rohnamen als Kennung | behoben | `playerIdFor` |
+| V-G6 | bei Dubletten gewinnt die zuerst gespeicherte Fassung | offen (dokumentiert) | keine Doppelzählung; welche Fassung bleibt, ist Reihenfolge |
+| V-G7 | Seiteneffekt-Importe in `deps.js`; PokerTH-Zeitwerte als Vorgabe | behoben | Regex erweitert; Zeitfenster nur aus der Grammatik |
+| V-G8 | Desktop-Ergebnisse nicht als Datei | behoben | `tests/results/v06/desktop-*.json` |
+| V-G9 | Regression deckte den Live-Pfad nicht ab | behoben | `tools/regression-live.mjs`: 0.5.1 und 0.6.0 je Entscheidung bitgleich (40 Entscheidungen mit Gegnerprofilen) |

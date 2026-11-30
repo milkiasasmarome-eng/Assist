@@ -16,6 +16,7 @@ import { newRecording, addFrame, finishRecording } from '../../src/vision/record
 import { exportLayout } from '../../src/vision/layout.js';
 import { generate } from '../../src/sim/generate.js';
 import { publicView } from '../../src/data/hand.js';
+import { SCHEMA } from '../../src/core/version.js'; // 0.6.0: Speicherformat aus dem Programm statt fest 3
 
 const exe = process.argv[2];
 const userData = mkdtempSync(join(tmpdir(), 'pai-desktop-'));
@@ -136,7 +137,7 @@ const idbAfter = await win.evaluate(async () => { const { OpponentMemory } = awa
 const bakFile = join(migDir, 'pai-sicherung-indexeddb-vor-sqlite.json');
 const bak = existsSync(bakFile) ? JSON.parse(readFileSync(bakFile, 'utf8')) : null;
 check('T19 Übernahme IndexedDB → SQLite beim ersten Start: Sicherung in userData, beide Seiten geprüft, Profile gleich, IndexedDB unverändert',
-  before.sv === 3 && mig.kind === 'sqlite-desktop' && mig.state === 'done' && mig.n === before.n && mig.hyp === 1 && mig.ok && mig.p === before.p && idbAfter === before.n && bak && bak.payload.hands.length === before.n,
+  before.sv === SCHEMA.store && mig.kind === 'sqlite-desktop' && mig.state === 'done' && mig.n === before.n && mig.hyp === 1 && mig.ok && mig.p === before.p && idbAfter === before.n && bak && bak.payload.hands.length === before.n,
   `${mig.state}${mig.error ? `: ${mig.error}` : ''} · ${mig.n}/${before.n} Hände · Sicherung ${bak ? bak.payload.hands.length : 'fehlt'} · IndexedDB danach ${idbAfter} · größte rel. Abweichung ${mig.report && mig.report.maxRelDiff}`);
 await app.close();
 ({ app, win } = await launch(migDir));

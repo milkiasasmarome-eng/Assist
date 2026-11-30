@@ -6,7 +6,10 @@
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 const MAX = 256 * 1024;
+// Prüfbefund M5: grobe Ratenbegrenzung schon hier (höchstens 60 Nachrichten je Sekunde), die verbindliche Prüfung macht der Hauptprozess
+let win = 0, n = 0;
 function forward(msg) {
+  const t = Date.now(); if (t - win >= 1000) { win = t; n = 0; } if (++n > 60) return;
   let s;
   try { s = JSON.stringify(msg); } catch { return; }
   if (typeof s !== 'string' || s.length > MAX) return;

@@ -20,7 +20,7 @@ export const DB_FILE = 'pai-gedaechtnis.sqlite';
 export const MIGRATION_BACKUP = 'pai-sicherung-indexeddb-vor-sqlite.json';
 export const MIGRATION_STATE = 'pai-gedaechtnis.uebernahme.json';
 
-export function createDbService({ dir, file = DB_FILE } = {}) {
+export function createDbService({ dir, file = DB_FILE, lockMs = LIMITS.lockMs } = {}) {
   if (!dir) throw new Error('createDbService: Verzeichnis fehlt');
   mkdirSync(dir, { recursive: true });
   const path = join(dir, file);
@@ -38,6 +38,9 @@ export function createDbService({ dir, file = DB_FILE } = {}) {
   const size = (f) => (existsSync(f) ? statSync(f).size : 0);
   const migrationBackups = () => { try { return readdirSync(dir).filter((f) => f === MIGRATION_BACKUP || (f.startsWith(`${MIGRATION_BACKUP}.`) && f.endsWith('.tmp'))).sort().map((f) => join(dir, f)); } catch { return []; } };
 
+  // Fenster, deren Schreibabschnitt wegen der Zeitgrenze verworfen wurde (bis lockEnd/lockBegin keine Schreibaufrufe)
+  const expired = new Set();
+  const WRITES = new Set(['setMeta', 'putHands', 'replaceHand', 'deleteHand', 'putProfiles', 'deleteProfile', 'putHypotheses', 'deleteHypothesis', 'appendLog', 'clear', 'forgetPlayer', 'compact']);
   async function lockBegin(owner) {
     const b = await open();
     const s = { owner, token: randomBytes(16).toString('hex'), aborted: false };
@@ -51,14 +54,21 @@ export function createDbService({ dir, file = DB_FILE } = {}) {
       acquired();
     }));
     s.done.catch(() => {}).then(() => { clearTimeout(s.timer); if (sessions.get(s.token) === s) sessions.delete(s.token); });
-    // 0.6.0 (S9): ein Schreibabschnitt ohne Abschluss blockiert andere Fenster nicht unbegrenzt – nach der Zeitgrenze verworfen
-    s.timer = setTimeout(() => { if (sessions.get(s.token) === s) { sessions.delete(s.token); s.aborted = true; if (s.fail) s.fail(new Error(`Schreibabschnitt nach ${LIMITS.lockMs / 1000} s ohne Abschluss verworfen`)); } }, LIMITS.lockMs);
-    if (s.timer.unref) s.timer.unref();
+    // 0.6.0 (S9, Prüfbefund H1): ein Schreibabschnitt ohne Aktivität blockiert andere Fenster nicht unbegrenzt – nach der Leerlaufgrenze
+    // verworfen; danach weist der Dienst weitere Schreibaufrufe dieses Fensters ab, bis es den Abschnitt beendet (keine Teilzustände)
+    s.arm = () => {
+      clearTimeout(s.timer);
+      s.timer = setTimeout(() => { if (sessions.get(s.token) === s) { sessions.delete(s.token); s.aborted = true; expired.add(owner); if (s.fail) s.fail(new Error(`Schreibabschnitt nach ${lockMs / 1000} s ohne Aktivität verworfen`)); } }, lockMs);
+      if (s.timer.unref) s.timer.unref();
+    };
+    s.arm();
+    expired.delete(owner);
     try { await Promise.race([ready, s.done]); } catch (e) { sessions.delete(s.token); throw e; }
     return s.token;
   }
   async function lockEnd(owner, token, ok) {
     const s = sessions.get(token);
+    if ((!s || s.owner !== owner) && expired.has(owner)) { expired.delete(owner); throw new Error('Schreibabschnitt wegen Zeitgrenze verworfen – nichts gespeichert, bitte wiederholen'); }
     if (!s || s.owner !== owner) throw new Error('Unbekannter Schreibabschnitt');
     sessions.delete(token);
     if (ok) s.release(); else s.fail(new Error('Schreibabschnitt verworfen'));
@@ -144,6 +154,8 @@ export function createDbService({ dir, file = DB_FILE } = {}) {
   async function handle(owner, name, args) {
     try {
       checkCall(name, args);
+      for (const s of sessions.values()) if (s.owner === owner && s.arm) s.arm(); // Aktivität verlängert die Leerlaufgrenze
+      if (expired.has(owner) && WRITES.has(name)) throw new Error('Schreibabschnitt wegen Zeitgrenze verworfen – Schreibaufruf abgewiesen');
       if (name === 'lockEnd') return { ok: true, value: await lockEnd(owner, args[0], args[1]) };
       if (name === 'snapshot') { const b = await open(); const f = b._backupFile(args[0]); return { ok: true, value: f ? { file: f.split(/[\\/]/).pop(), bytes: size(f) } : null }; }
       if (name === 'backupWrite') {
@@ -171,6 +183,7 @@ export function createDbService({ dir, file = DB_FILE } = {}) {
   /** Offene Abschnitte und Sicherungen eines Absenders verwerfen (Renderer beendet, abgestürzt oder neu geladen). */
   function abortOwner(owner) {
     let n = 0;
+    expired.delete(owner); // neue Seite im selben Fenster beginnt ohne Altlast
     for (const s of [...sessions.values()]) {
       if (s.owner !== owner) continue;
       s.aborted = true; n++;

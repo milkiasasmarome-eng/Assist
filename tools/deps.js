@@ -11,12 +11,13 @@ const files = [];
 const walk = (d, out = files) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p, out); else if (/\.(m?js|cjs)$/.test(p)) out.push(p); } return out; };
 walk(join(ROOT, 'src'));
 const modOf = (p) => { const rel = relative(join(ROOT, 'src'), p); if (rel.startsWith('data/adapters/')) return 'ADP'; const r = rel.split('/')[0]; return MOD[r] || r; };
-const IMPORT_RX = /(?:import|export)[^'"]*?from\s+['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|require\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+// Prüfbefund G7: auch reine Seiteneffekt-Importe (import './x.js')
+const IMPORT_RX = /(?:import|export)[^'"]*?from\s+['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|require\(\s*['"](\.[^'"]+)['"]\s*\)|import\s+['"](\.[^'"]+)['"]/g;
 const edges = new Map();
 for (const f of files) {
   const src = readFileSync(f, 'utf8');
   for (const m of src.matchAll(IMPORT_RX)) {
-    const target = resolve(dirname(f), m[1] || m[2] || m[3]);
+    const target = resolve(dirname(f), m[1] || m[2] || m[3] || m[4]);
     const a = modOf(f), b = modOf(target);
     if (a === b) continue;
     const k = `${a}→${b}`;
@@ -36,7 +37,7 @@ export function appViolations() {
   for (const f of appFiles) {
     const rel = relative(ROOT, f), src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(IMPORT_RX)) {
-      const t = relative(ROOT, resolve(dirname(f), m[1] || m[2] || m[3]));
+      const t = relative(ROOT, resolve(dirname(f), m[1] || m[2] || m[3] || m[4]));
       if (t.startsWith('src/data/adapters/') && t !== 'src/data/adapters/registry.js') out.push(`${rel} → ${t} (Adapter nur über registry.js)`);
       const mod = t.startsWith('src/') ? modOf(join(ROOT, t)) : null;
       if (/^app\/(offline|calibrate-ui)/.test(rel) && ['G', 'H'].includes(mod)) out.push(`${rel} → ${t} (Betriebsart A ohne Coach/Strategie)`);

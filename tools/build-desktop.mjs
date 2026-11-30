@@ -72,7 +72,7 @@ const build = { product: 'Poker-Trainingsanalyse', version: VERSION, engine: ENG
   packageCheck: { modules: check.modules, models: check.models.length, missing: 0 } };
 writeFileSync(join(stage, 'BUILD.json'), JSON.stringify(build, null, 2));
 mkdirSync(join(stage, 'Dokumentation'), { recursive: true });
-for (const d of ['ANLEITUNG_DESKTOP.md', 'BETRIEBSARTEN.md', 'LIZENZEN.md', 'VERSIONEN.md', 'ANFORDERUNGSABWEICHUNGEN.md', 'FAT_0.5.md']) cpSync(join(root, 'docs', d), join(stage, 'Dokumentation', d));
+for (const d of ['ANLEITUNG_DESKTOP.md', 'BETRIEBSARTEN.md', 'LIZENZEN.md', 'VERSIONEN.md', 'ANFORDERUNGSABWEICHUNGEN.md', 'FAT_0.6.md', 'BEFUNDE_0.6.md']) cpSync(join(root, 'docs', d), join(stage, 'Dokumentation', d));
 
 execFileSync('npx', ['-y', `@electron/packager@${PACKAGER}`, stage, 'Poker-Trainingsanalyse',
   `--platform=${platform}`, `--arch=${arch}`, `--electron-version=${ELECTRON}`, `--out=${out}`, '--overwrite', '--asar'], { stdio: 'inherit' });

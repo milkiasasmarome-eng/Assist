@@ -1,6 +1,7 @@
 # PokerTH – unabhängige Offline-Prüfung R8: vorab festgelegte Kriterien (0.6.0)
 
-Festgelegt am 30.11.2026 **vor** der Aufnahme von R8. R2–R7 sind verbraucht (R7 nur noch Diagnose). Zweck: unabhängiger Abschlusstest
+Festgelegt am 30.11.2026 **vor** der Aufnahme von R8 (Ergänzungen aus der unabhängigen Vorprüfung ebenfalls vor der Aufnahme;
+ein erster Aufnahmeversuch unter Last wurde unausgewertet verworfen, L-98). R2–R7 sind verbraucht (R7 nur noch Diagnose). Zweck: unabhängiger Abschlusstest
 der Offline-Kette 0.6.0 (Korrekturen nach R7, neutraler Handbaustein, Dublettenschutz, Aufzeichnungsformat) am unabhängig entwickelten
 Trainer PokerTH.
 
@@ -9,8 +10,10 @@ Trainer PokerTH.
 - PokerTH 1.1.2 (Debian 1.1.2-3build4), lokale Bot-Partie, 6 Spieler, Spielgeld, Aufnahme 40 min mit `tools/pokerth/record.sh`
   (externes Testgerüst, Fenster 1024×600, ≈ 1 Bild/s). PokerTHs Protokoll (*.pdb) ist **nur Referenz**, nie Eingabe der Analyse.
 - **Eingefrorener Produktstand:** der Commit, in dem diese Datei eingecheckt wird; bis zum Abschluss der Bewertung keine Änderung an
-  `src/`, `app/`, `desktop/`, `models/` (Nachweis: `git diff --stat <commit> -- src app desktop models` leer). Gebaut wird der
-  Linux-Build genau dieses Commits.
+  `src/`, `app/`, `desktop/`, `models/`, `tools/`, `tests/desktop/` (Ergänzung nach der unabhängigen Vorprüfung, vor der Aufnahme:
+  das Auswertungsskript bricht bei geändertem Baum ab und schreibt Commit und Tree-Kennung nach `stand.json`). Gebaut wird der
+  Linux-Build genau dieses Commits. OCR-Zwischenstände werden vor dem Lauf gelöscht; gelesen werden wie im Produkt nur Bilder mit
+  passendem Layout; die Referenz muss genau eine Partie enthalten.
 - **Profil fest:** `tests/fixtures/pokerth/profil-pokerth-1.1.2.json` (SHA-256 40cfcb11…dd8391, aus R6). Keine Kalibrierung an R8.
 - **Einheitliche Produkt- und Messlogik:** Textprotokoll über `tools/ocr/machbarkeit-log.mjs` (seit 0.6.0 mit `src/vision/ocr-log.js`,
   `src/vision/textlog.js` und der Adaptergrammatik), Kette über `tools/ocr/machbarkeit-kette.mjs` (Produktmodule), Bilderkennung über
