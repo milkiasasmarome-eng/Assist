@@ -25,10 +25,10 @@ Bildschirmfreigabe mit Quellwahl-Dialog. Status: **B** bestanden (hier ausgefüh
 | A5 | Abbruch | während einer Aufnahme das Programm im Taskmanager beenden, neu starten | Aufzeichnung „unvollständig – nach Abbruch“, „wiederherstellen“ liefert alle vollständigen Bilder | N (Linux: SIGKILL V6-RF3 und 60-min-Lauf B) |
 | A6 | Speicherplatz | Aufnahme auf einem fast vollen Laufwerk | Aufnahme endet kontrolliert mit „Speicherplatz knapp“, Daten bis dahin erhalten | N (Unit V6-RF2 B) |
 | A7 | Offline-Auswertung | Aufzeichnung laden, Profil laden, Auswerten; Abbrechen ausprobieren | Hände mit Status; Abbruch beendet ohne Fehler | B (Rauchtest T13; R8-D) |
-| A8 | Zweiter Trainer | PokerTH-Aufzeichnung mit Profil `profil-pokerth-1.1.2.json` auswerten | Kriterien R8 | siehe R8 |
+| A8 | Zweiter Trainer | PokerTH-Aufzeichnung mit Profil `profil-pokerth-1.1.2.json` auswerten | Kriterien R8 | teilweise B: K/S/P/H/H0/M bestanden, DUP/D (X7) **F** (1 von 47); korrigiert, neue Aufnahme nötig |
 | D1 | Historische Daten | Datenverwaltung → Handhistorie (JSONL) importieren | „n gültig, n neu“ | B (E2E, Adapterentfernung) |
 | D2 | PokerTH-Protokoll | eigenen Spielernamen eintragen (oder „kein Spieler“), `*.pdb` importieren | regelgeprüft übernommen; ohne Angabe Hinweis statt Import | B (T22, V6-IN3) / N |
-| D3 | Dubletten | dieselbe Partie als Aufzeichnung und als `*.pdb` importieren | „… bereits aus anderer Quelle (nicht doppelt gezählt)“; Profile unverändert | B (V6-IN1, R8-DUP) |
+| D3 | Dubletten | dieselbe Partie als Aufzeichnung und als `*.pdb` importieren | „… bereits aus anderer Quelle (nicht doppelt gezählt)“; Profile unverändert | B (V6-IN1, V6-IN7); R8 **F** 46/47 vor der Korrektur |
 | D4 | Prüfliste | widersprüchliche Hand importieren (z. B. R8-Diagnose) | erscheint unter „Prüfliste“, nicht in Profilen; übernehmen/verwerfen | B (V6-IN2) |
 | D5 | Spieleridentität | Spieler „A B“ und „A_B“ importieren | zwei verschiedene Profile | B (V6-AD4) |
 | D6 | Formatumstellung | Datenordner von 0.5.1 (Speicherformat 3) mit 0.6.0 öffnen | Dateikopie `…store-v3.bak` im Datenordner, Bericht in der Prüfliste-Karte, Integritätsprüfung „In Ordnung“ | B (V6-IN5, V4-M1) / N |

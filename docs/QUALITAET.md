@@ -130,3 +130,22 @@ Linux-Build desselben Codes nachgewiesen, ersetzt keinen Windows-Nachweis):
 - *Datenbank/Sicherheit:* 6,5 = bekannte Lücken in Trennung/Herkunft; 9 = Lücken geschlossen und am Build nachgewiesen.
 - *Performance:* 7,5 = harte Grenze bei Aufnahmen; 8,5 = 60 min stabil, 8-GB-Windows offen.
 - *Qualitätssicherung/Doku:* 8 = Werkzeug ≠ Produkt, Lizenzlücken; 9 = einheitlich, unabhängige Vorprüfung umgesetzt.
+
+**Bewertung nach diesen Regeln** (0.5.1 rückwirkend mit denselben Regeln; Belege in `BEFUNDE_0.6.md`, `VISION_KRITERIEN_POKERTH_R8.md`):
+
+| Kategorie | Gewicht | 0.5.1 (gleiche Regeln) | 0.6.0 | Begründung 0.6.0 |
+|---|---|---|---|---|
+| Mathematik | 15 % | 9,0 | 9,5 | dreiwertige Handprüfung, keine Annahme unentschiedener Fälle (D1) |
+| Strategie | 20 % | 7,5 | 7,5 | unverändert; Regression je Hand und im Live-Pfad identisch; Mehrwert weiter nicht belegt |
+| Gegnergedächtnis | 10 % | 7,5 | 8,5 | Dubletten über Quellen, Identität, eigener Spieler, Zeitart umgesetzt; R8-DUP 46/47 verfehlt (nach R8 korrigiert, nicht unabhängig bestätigt) |
+| Mustererkennung | 10 % | 9,0 | 9,0 | unverändert |
+| Machine Learning | 10 % | 8,5 | 8,5 | unverändert |
+| Visuelle Analyse | 10 % | 8,0 | 8,5 | R8: K/S/P/H/H0/M bestanden, Anwendung volle Länge 47/47 richtig; DUP/D (X7) nicht |
+| Coach und Oberfläche | 10 % | 8,5 | 8,5 | getrennter Trainer, Betriebsart über Hauptprozess, echter Trainer 5/5; Windows offen |
+| Datenbank und Sicherheit | 5 % | 6,5 | 9,0 | S1–S14 behoben bzw. begründet, feindlicher Trainer 17/17, Vorprüfung H1 behoben |
+| Performance | 5 % | 7,5 | 8,5 | Aufnahme 60 min stabil (RSS ≤ 225 MB), Grenzen; 8-GB-Windows offen |
+| Qualitätssicherung und Doku | 5 % | 8,0 | 9,0 | Werkzeug = Produkt, unabhängige Vorprüfung umgesetzt, Lizenzen vollständig |
+| **Gewichtet** | 100 % | **≈ 8,1** | **≈ 8,6** (8,55) | |
+
+Zwischenziel 9,0 **nicht erreicht** (Strategie 7,5 begrenzt). Pflichtkriterien: P7 nicht erfüllt (R8-DUP), P8 offen (Windows) ⇒
+**keine Freigabe**, unabhängig von der Note. Die frühere Angabe ≈ 8,7 für 0.5.1 war eine Selbsteinschätzung ohne Pflichtkriterien.

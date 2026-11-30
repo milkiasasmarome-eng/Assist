@@ -80,3 +80,9 @@ desselben Codes (Windows nur durch den Nutzer, FAT_0.6).
 | V-G7 | Seiteneffekt-Importe in `deps.js`; PokerTH-Zeitwerte als Vorgabe | behoben | Regex erweitert; Zeitfenster nur aus der Grammatik |
 | V-G8 | Desktop-Ergebnisse nicht als Datei | behoben | `tests/results/v06/desktop-*.json` |
 | V-G9 | Regression deckte den Live-Pfad nicht ab | behoben | `tools/regression-live.mjs`: 0.5.1 und 0.6.0 je Entscheidung bitgleich (40 Entscheidungen mit Gegnerprofilen) |
+
+## R8 (unabhängige Offline-Prüfung, Ergebnis `VISION_KRITERIEN_POKERTH_R8.md`)
+
+| Nr. | Befund | Status | Nachweis |
+|---|---|---|---|
+| R8-1 | Blindstufe bei All-in-Small-Blind falsch übernommen ⇒ 1 von 47 Händen doppelt gezählt (R8-DUP, X7) | behoben, **nicht unabhängig bestätigt** | Korrektur 223d24e (L-100), Test V6-IN7, Diagnose an R8 46/46 |
