@@ -1,0 +1,2265 @@
+{
+ "criteria": "docs/VISION_KRITERIEN_POKERTH_R5.md",
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR8",
+ "frames": 2402,
+ "calibration": {
+  "hands": 0,
+  "through": 0,
+  "complete": false,
+  "missing": [
+   "Rang 2",
+   "Rang 3",
+   "Rang 4",
+   "Rang 5",
+   "Rang 6",
+   "Rang 7",
+   "Rang 8",
+   "Rang 9",
+   "Rang T",
+   "Rang J",
+   "Rang Q",
+   "Rang K",
+   "Rang A",
+   "Farbe c",
+   "Farbe d",
+   "Farbe h",
+   "Farbe s",
+   "Ziffer 0",
+   "Ziffer 1",
+   "Ziffer 2",
+   "Ziffer 3",
+   "Ziffer 4",
+   "Ziffer 5",
+   "Ziffer 6",
+   "Ziffer 7",
+   "Ziffer 8",
+   "Ziffer 9",
+   "Kartenfarbe (Vorderseite)",
+   "Layout-Prüfpunkte",
+   "Namenszeichen"
+  ],
+  "errors": []
+ },
+ "evaluatedHands": 68,
+ "heroTruthHands": 1,
+ "P1": {
+  "value": 0.16176470588235295,
+  "right": 11,
+  "of": 68,
+  "limit": 0.8
+ },
+ "P2": {
+  "value": 3,
+  "limit": 0,
+  "hands": [
+   {
+    "hand": 26,
+    "h": {
+     "start": 996866,
+     "end": 1066245,
+     "hero": null,
+     "observer": true,
+     "board": [
+      "7d",
+      "7c",
+      "Ad"
+     ],
+     "potPath": [
+      {
+       "t": 1003578,
+       "street": 0,
+       "pot": 480
+      },
+      {
+       "t": 1020432,
+       "street": 0,
+       "pot": 1120
+      },
+      {
+       "t": 1034491,
+       "street": null,
+       "pot": 2400
+      },
+      {
+       "t": 1040148,
+       "street": null,
+       "pot": 4960
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1010446,
+       "seat": 2,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1010446,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1014587,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1016259,
+       "seat": 2,
+       "street": 0,
+       "amount": 400,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1017922,
+       "seat": 3,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1030408,
+       "seat": 2,
+       "street": null,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1032045,
+       "seat": 3,
+       "street": null,
+       "amount": 640,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1033673,
+       "seat": 2,
+       "street": null,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1037718,
+       "seat": 2,
+       "street": null,
+       "amount": 1280,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1039337,
+       "seat": 3,
+       "street": null,
+       "amount": 1280,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1048558,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1048558,
+       "seat": 4,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1050247,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1051941,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1053620,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1061202,
+       "seat": 3,
+       "street": 1,
+       "amount": 1120,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1063735,
+       "seat": 1,
+       "street": 1,
+       "amount": 1120,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [
+      {
+       "t": 1004426,
+       "seat": 2,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      },
+      {
+       "t": 1004426,
+       "seat": 3,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      },
+      {
+       "t": 1004426,
+       "seat": 4,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      },
+      {
+       "t": 1061202,
+       "seat": 3,
+       "street": 1,
+       "type": "bet",
+       "source": "sichtbare Beschriftung"
+      },
+      {
+       "t": 1062036,
+       "seat": 4,
+       "street": 1,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      }
+     ],
+     "stacks": {
+      "1": 15180,
+      "2": 5510,
+      "3": 4080,
+      "4": 2350
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1001887,
+        "v": 16140
+       },
+       {
+        "t": 1008723,
+        "v": 16620
+       },
+       {
+        "t": 1014587,
+        "v": 16460
+       },
+       {
+        "t": 1050247,
+        "v": 16300
+       },
+       {
+        "t": 1063735,
+        "v": 15180
+       }
+      ],
+      "2": [
+       {
+        "t": 996866,
+        "v": 3110
+       },
+       {
+        "t": 1010446,
+        "v": 3030
+       },
+       {
+        "t": 1016259,
+        "v": 2630
+       },
+       {
+        "t": 1030408,
+        "v": 2310
+       },
+       {
+        "t": 1033673,
+        "v": 1990
+       },
+       {
+        "t": 1037718,
+        "v": 710
+       },
+       {
+        "t": 1046029,
+        "v": 5670
+       },
+       {
+        "t": 1051941,
+        "v": 5510
+       }
+      ],
+      "3": [
+       {
+        "t": 969960,
+        "v": 7760
+       },
+       {
+        "t": 1010446,
+        "v": 7600
+       },
+       {
+        "t": 1017922,
+        "v": 7280
+       },
+       {
+        "t": 1032045,
+        "v": 6640
+       },
+       {
+        "t": 1039337,
+        "v": 5360
+       },
+       {
+        "t": 1048558,
+        "v": 5280
+       },
+       {
+        "t": 1053620,
+        "v": 5200
+       },
+       {
+        "t": 1061202,
+        "v": 4080
+       }
+      ],
+      "4": [
+       {
+        "t": 954407,
+        "v": 2510
+       },
+       {
+        "t": 1048558,
+        "v": 2350
+       }
+      ]
+     },
+     "names": {
+      "4": "Player 4"
+     },
+     "button": 2,
+     "issues": [],
+     "frames": 75,
+     "blindTokens": {
+      "1": "sb",
+      "2": "sb",
+      "3": "sb",
+      "4": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [
+       "7d",
+       "7c",
+       "Ad"
+      ],
+      "potPath": [
+       {
+        "t": 1003578,
+        "street": 0,
+        "pot": 480
+       },
+       {
+        "t": 1020432,
+        "street": 0,
+        "pot": 1120
+       },
+       {
+        "t": 1034491,
+        "street": null,
+        "pot": 2400
+       },
+       {
+        "t": 1040148,
+        "street": null,
+        "pot": 4960
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 16460
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 3270
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 7760
+       },
+       {
+        "seat": 4,
+        "name": "Player 4",
+        "stack": 2510
+       }
+      ],
+      "button": 2,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [
+       {
+        "st": 0,
+        "seat": 2,
+        "type": "sb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 1,
+        "type": "sb",
+        "amount": 320,
+        "to": 320,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 2,
+        "type": "fold",
+        "amount": 0,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       },
+       {
+        "st": 0,
+        "seat": 3,
+        "type": "fold",
+        "amount": 0,
+        "to": 0,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       },
+       {
+        "st": 0,
+        "seat": 4,
+        "type": "fold",
+        "amount": 0,
+        "to": 0,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       },
+       {
+        "st": 1,
+        "seat": 3,
+        "type": "bet",
+        "amount": 1120,
+        "to": 1120,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 1,
+        "seat": 4,
+        "type": "fold",
+        "amount": 0,
+        "to": 0,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       }
+      ],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 4, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 5, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1010446,
+        "seat": 2,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1010446,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1014587,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1016259,
+        "seat": 2,
+        "street": 0,
+        "amount": 400,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1017922,
+        "seat": 3,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1030408,
+        "seat": 2,
+        "street": null,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1032045,
+        "seat": 3,
+        "street": null,
+        "amount": 640,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1033673,
+        "seat": 2,
+        "street": null,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1037718,
+        "seat": 2,
+        "street": null,
+        "amount": 1280,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1039337,
+        "seat": 3,
+        "street": null,
+        "amount": 1280,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1048558,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1048558,
+        "seat": 4,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1050247,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1051941,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1053620,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1061202,
+        "seat": 3,
+        "street": 1,
+        "amount": 1120,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1063735,
+        "seat": 1,
+        "street": 1,
+        "amount": 1120,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "7d 7c Ad",
+    "boardTruth": "2s 7c As Js 8h",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 30,
+    "h": {
+     "start": 1130643,
+     "end": 1177737,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1138030,
+       "street": 0,
+       "pot": 480
+      },
+      {
+       "t": 1155293,
+       "street": null,
+       "pot": 2080
+      },
+      {
+       "t": 1161802,
+       "street": null,
+       "pot": 4700
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1149533,
+       "seat": 2,
+       "street": null,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1152817,
+       "seat": 4,
+       "street": null,
+       "amount": 800,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1154468,
+       "seat": 2,
+       "street": null,
+       "amount": 640,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1158532,
+       "seat": 2,
+       "street": null,
+       "amount": 800,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1160161,
+       "seat": 4,
+       "street": null,
+       "amount": 1310,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1161802,
+       "seat": 2,
+       "street": null,
+       "amount": 510,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1170136,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1170136,
+       "seat": 4,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1175220,
+       "seat": 3,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [
+      {
+       "t": 1171802,
+       "seat": 1,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      },
+      {
+       "t": 1173529,
+       "seat": 2,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      },
+      {
+       "t": 1176895,
+       "seat": 4,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      }
+     ],
+     "stacks": {
+      "1": 11020,
+      "2": 3560,
+      "3": 10400,
+      "4": 4540
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1103720,
+        "v": 11020
+       }
+      ],
+      "2": [
+       {
+        "t": 1135571,
+        "v": 5670
+       },
+       {
+        "t": 1149533,
+        "v": 5510
+       },
+       {
+        "t": 1154468,
+        "v": 4870
+       },
+       {
+        "t": 1158532,
+        "v": 4070
+       },
+       {
+        "t": 1161802,
+        "v": 3560
+       }
+      ],
+      "3": [
+       {
+        "t": 1130643,
+        "v": 10720
+       },
+       {
+        "t": 1170136,
+        "v": 10640
+       },
+       {
+        "t": 1175220,
+        "v": 10400
+       }
+      ],
+      "4": [
+       {
+        "t": 1132290,
+        "v": 2110
+       },
+       {
+        "t": 1152817,
+        "v": 1310
+       },
+       {
+        "t": 1160161,
+        "v": 0
+       },
+       {
+        "t": 1167604,
+        "v": 4700
+       },
+       {
+        "t": 1170136,
+        "v": 4540
+       }
+      ]
+     },
+     "names": {
+      "4": "Player 4"
+     },
+     "button": 2,
+     "issues": [],
+     "frames": 48,
+     "blindTokens": {
+      "2": "sb",
+      "3": "sb",
+      "4": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1138030,
+        "street": 0,
+        "pot": 480
+       },
+       {
+        "t": 1155293,
+        "street": null,
+        "pot": 2080
+       },
+       {
+        "t": 1161802,
+        "street": null,
+        "pot": 4700
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 11020
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 5830
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 10880
+       },
+       {
+        "seat": 4,
+        "name": "Player 4",
+        "stack": 2270
+       }
+      ],
+      "button": 2,
+      "blinds": {
+       "sb": 160,
+       "bb": 160
+      },
+      "heroSeat": 0,
+      "actions": [
+       {
+        "st": 0,
+        "seat": 3,
+        "type": "sb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 2,
+        "type": "sb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 4,
+        "type": "bb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 1,
+        "type": "fold",
+        "amount": 0,
+        "to": 0,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       },
+       {
+        "st": 0,
+        "seat": 2,
+        "type": "fold",
+        "amount": 0,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       },
+       {
+        "st": 0,
+        "seat": 4,
+        "type": "fold",
+        "amount": 0,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       }
+      ],
+      "result": null
+     },
+     "factIssues": [
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1149533,
+        "seat": 2,
+        "street": null,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1152817,
+        "seat": 4,
+        "street": null,
+        "amount": 800,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1154468,
+        "seat": 2,
+        "street": null,
+        "amount": 640,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1158532,
+        "seat": 2,
+        "street": null,
+        "amount": 800,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1160161,
+        "seat": 4,
+        "street": null,
+        "amount": 1310,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1161802,
+        "seat": 2,
+        "street": null,
+        "amount": 510,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1170136,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1170136,
+        "seat": 4,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1175220,
+        "seat": 3,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "Th 2d As 7c Ts",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 35,
+    "h": {
+     "start": 1252747,
+     "end": 1274687,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1260394,
+       "street": 0,
+       "pot": 1760
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1267123,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1267123,
+       "seat": 4,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1272125,
+       "seat": 3,
+       "street": 0,
+       "amount": 480,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1273833,
+       "seat": 4,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [
+      {
+       "t": 1261206,
+       "seat": 1,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      },
+      {
+       "t": 1261206,
+       "seat": 2,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      },
+      {
+       "t": 1261206,
+       "seat": 3,
+       "street": 0,
+       "type": "fold",
+       "source": "sichtbare Beschriftung"
+      }
+     ],
+     "stacks": {
+      "1": 10540,
+      "2": 3080,
+      "3": 9760,
+      "4": 5340
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1224350,
+        "v": 10540
+       }
+      ],
+      "2": [
+       {
+        "t": 1252747,
+        "v": 3080
+       }
+      ],
+      "3": [
+       {
+        "t": 1252747,
+        "v": 10400
+       },
+       {
+        "t": 1267123,
+        "v": 10240
+       },
+       {
+        "t": 1272125,
+        "v": 9760
+       }
+      ],
+      "4": [
+       {
+        "t": 1254424,
+        "v": 4220
+       },
+       {
+        "t": 1264535,
+        "v": 5980
+       },
+       {
+        "t": 1267123,
+        "v": 5660
+       },
+       {
+        "t": 1273833,
+        "v": 5340
+       }
+      ]
+     },
+     "names": {
+      "4": "Player 4"
+     },
+     "button": 2,
+     "issues": [],
+     "frames": 17,
+     "blindTokens": {
+      "2": "sb",
+      "3": "sb",
+      "4": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1260394,
+        "street": 0,
+        "pot": 1760
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 10540
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 3240
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 10720
+       },
+       {
+        "seat": 4,
+        "name": "Player 4",
+        "stack": 5500
+       }
+      ],
+      "button": 2,
+      "blinds": {
+       "sb": 320,
+       "bb": 1280
+      },
+      "heroSeat": 0,
+      "actions": [
+       {
+        "st": 0,
+        "seat": 3,
+        "type": "sb",
+        "amount": 320,
+        "to": 320,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 2,
+        "type": "sb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 4,
+        "type": "bb",
+        "amount": 1280,
+        "to": 1280,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 1,
+        "type": "fold",
+        "amount": 0,
+        "to": 0,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       },
+       {
+        "st": 0,
+        "seat": 2,
+        "type": "fold",
+        "amount": 0,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       },
+       {
+        "st": 0,
+        "seat": 3,
+        "type": "fold",
+        "amount": 0,
+        "to": 320,
+        "allIn": false,
+        "source": "sichtbare Beschriftung",
+        "amountSource": null
+       }
+      ],
+      "result": null
+     },
+     "factIssues": [
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1267123,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1267123,
+        "seat": 4,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1272125,
+        "seat": 3,
+        "street": 0,
+        "amount": 480,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1273833,
+        "seat": 4,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "5c 3d 9d Kh",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   }
+  ]
+ },
+ "P3": {
+  "value": 1,
+  "recognized": 3840,
+  "wrong": [],
+  "limit": 0.995
+ },
+ "P4missed": [],
+ "P4": {
+  "accuracy": 1,
+  "coverage": 1,
+  "n": 83,
+  "wrong": [],
+  "limits": [
+   0.99,
+   0.9
+  ]
+ },
+ "P5": {
+  "unpassend": 241,
+  "of": 241
+ },
+ "R5-N": {
+  "accuracy": 1,
+  "coverage": 0.24105529454282618,
+  "n": 8301,
+  "wrong": [],
+  "limits": [
+   0.99,
+   0.9
+  ]
+ },
+ "R5-A": {
+  "wrong": [
+   [
+    17,
+    6,
+    0,
+    "call",
+    "11:58",
+    "0:fold"
+   ],
+   [
+    21,
+    5,
+    0,
+    "fold",
+    "15:03",
+    "0:call 1:check 2:fold"
+   ],
+   [
+    21,
+    3,
+    0,
+    "fold",
+    "15:06",
+    "0:check 1:check 2:bet 3:call"
+   ],
+   [
+    24,
+    3,
+    0,
+    "fold",
+    "15:48",
+    "0:bet 1:bet 2:check 3:bet"
+   ],
+   [
+    24,
+    4,
+    0,
+    "fold",
+    "15:48",
+    "0:call 1:call 2:check 3:fold"
+   ],
+   [
+    26,
+    3,
+    0,
+    "fold",
+    "16:44",
+    "0:bet 1:check 2:bet 2:call 3:bet"
+   ],
+   [
+    26,
+    4,
+    0,
+    "fold",
+    "16:44",
+    "0:call 1:check 2:bet 3:call"
+   ],
+   [
+    26,
+    4,
+    1,
+    "bet",
+    "17:41",
+    "0:call 1:check 2:bet 3:call"
+   ],
+   [
+    26,
+    5,
+    1,
+    "fold",
+    "17:42",
+    "0:fold"
+   ],
+   [
+    29,
+    3,
+    0,
+    "fold",
+    "18:11",
+    "0:check 1:check 2:bet"
+   ],
+   [
+    29,
+    4,
+    0,
+    "fold",
+    "18:11",
+    "0:call 1:check 2:fold"
+   ],
+   [
+    30,
+    3,
+    0,
+    "fold",
+    "19:33",
+    "0:call 1:check 2:bet 2:call 3:bet 3:call"
+   ],
+   [
+    30,
+    5,
+    0,
+    "fold",
+    "19:36",
+    "0:call 1:check 2:bet 3:call"
+   ],
+   [
+    32,
+    2,
+    0,
+    "fold",
+    "19:31",
+    "0:check 1:fold"
+   ],
+   [
+    32,
+    5,
+    0,
+    "fold",
+    "19:36",
+    "0:call 1:bet 2:bet 3:bet"
+   ],
+   [
+    35,
+    4,
+    0,
+    "fold",
+    "21:01",
+    "0:bet 1:bet 2:bet 2:fold"
+   ],
+   [
+    40,
+    2,
+    0,
+    "fold",
+    "23:33",
+    ""
+   ],
+   [
+    41,
+    3,
+    0,
+    "fold",
+    "23:40",
+    "0:check 1:check 1:fold"
+   ],
+   [
+    41,
+    4,
+    0,
+    "fold",
+    "23:42",
+    "0:call 1:bet"
+   ],
+   [
+    49,
+    3,
+    0,
+    "fold",
+    "26:13",
+    "0:check 1:check 1:fold"
+   ],
+   [
+    49,
+    4,
+    0,
+    "fold",
+    "26:13",
+    "0:call 1:call"
+   ],
+   [
+    54,
+    4,
+    0,
+    "fold",
+    "27:23",
+    "0:check 1:check 2:check 3:check"
+   ],
+   [
+    54,
+    5,
+    0,
+    "fold",
+    "27:34",
+    "0:call 1:check 2:check 3:check"
+   ],
+   [
+    56,
+    2,
+    0,
+    "fold",
+    "28:35",
+    "0:check 1:check 2:check 3:check"
+   ],
+   [
+    56,
+    5,
+    0,
+    "fold",
+    "29:20",
+    "0:call 1:check 2:check 3:check"
+   ],
+   [
+    63,
+    3,
+    0,
+    "fold",
+    "29:55",
+    "0:call 0:call"
+   ],
+   [
+    63,
+    4,
+    0,
+    "fold",
+    "30:06",
+    "0:call"
+   ],
+   [
+    63,
+    2,
+    1,
+    "fold",
+    "30:56",
+    "0:fold"
+   ],
+   [
+    63,
+    5,
+    1,
+    "fold",
+    "31:01",
+    "0:fold"
+   ],
+   [
+    63,
+    2,
+    2,
+    "fold",
+    "30:56",
+    "0:fold"
+   ]
+  ],
+  "precision": 0.8495934959349594,
+  "coverage": 0.3875685557586837,
+  "observed": 246,
+  "logged": 547,
+  "limits": [
+   0.99,
+   0.5
+  ]
+ },
+ "R5-M": {
+  "accepted": 0,
+  "of": 68,
+  "rate": 0,
+  "wrong": 0,
+  "wrongIds": [],
+  "topReasons": [
+   [
+    "Sitz ohne sicheren Namen oder Stack",
+    45
+   ],
+   [
+    "Aktionsfolge nicht vollständig belegt",
+    45
+   ],
+   [
+    "Kartenverlauf unvollständig",
+    25
+   ],
+   [
+    "fehlt: Ergebnis (Auszahlung)",
+    19
+   ]
+  ],
+  "limits": [
+   0,
+   0.3
+  ]
+ },
+ "R5-Z": {
+  "wrongNames": 0,
+  "limit": 0
+ },
+ "reconstruction": {
+  "unmatchedFrames": 0,
+  "uncertainFrames": 521
+ },
+ "hands": [
+  {
+   "hand": 2,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "3h 9s 2d 4d 8d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 2,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "3h 9s 2d 4d 8d",
+   "boardTruth": "3h 9s 2d 4d 8d",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 4,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Qs 6c 6s",
+   "boardTruth": "Qs 6c 6s",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 5,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Ad 4c 2d 5d 5s",
+   "boardTruth": "Ad 4c 2d 5d 5s",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 6,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Td Qd 4s 4d 2c",
+   "boardTruth": "Td Qd 4s 4d 2c",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 7,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "4h Td 2s 4d 2d",
+   "boardTruth": "4h Td 2s 4d 2d",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 8,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Qc 8d 7c",
+   "boardTruth": "Qc 8d 7c",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 9,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Ah 5s 4d 9c Js",
+   "boardTruth": "Ah 5s 4d 9c Js",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 10,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Ac 8h Qd Js 2d",
+   "boardTruth": "Ac 8h Qd Js 2d",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 11,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "6s 9s 9h Ad 5d",
+   "boardTruth": "6s 9s 9h Ad 5d",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 12,
+   "status": "unsicher",
+   "hero": null,
+   "heroTruth": null,
+   "board": "5h Jc Qh 2c 3s",
+   "boardTruth": "5h Jc Qh 2c 3s",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Widerspruch: Board"
+   ]
+  },
+  {
+   "hand": 13,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "8c Qh Ah",
+   "boardTruth": "8c Qh Ah",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 14,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "8s 7c Qs",
+   "boardTruth": "8s 7c Qs As 3h",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt",
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 15,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "8h 8s Td",
+   "boardTruth": "8h 8s Td",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 16,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9c 6s 6h 2d 2h",
+   "boardTruth": "9c 6s 6h 2d 2h",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 17,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "As Kh 4s 2d 5d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 18,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9s Ah 7h Kh 9c",
+   "boardTruth": "9s Ah 7h Kh 9c",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 20,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Th Ah 6d 7s Kc",
+   "boardTruth": "Th Ah 6d 7s Kc",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 21,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "As 6h 9s Jh Kd",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 22,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "8h 5d 4s 6s 2c",
+   "boardTruth": "8h 5d 4s 6s 2c",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 24,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "7d 5s 2s Ts Jc",
+   "boardTruth": "7d 5s 2s Ts Jc",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 26,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "7d 7c Ad",
+   "boardTruth": "2s 7c As Js 8h",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 27,
+   "status": "unsicher",
+   "hero": null,
+   "heroTruth": null,
+   "board": "7d 7c Ad 7s 8d",
+   "boardTruth": "7d 7c Ad 7s 8d",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Widerspruch: Board"
+   ]
+  },
+  {
+   "hand": 29,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "2d 4s 8h 8d",
+   "boardTruth": "2d 4s 8h 8d",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 30,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Th 2d As 7c Ts",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 32,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "8s 8h Td Js 8d",
+   "boardTruth": "8s 8h Td Js 8d",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 33,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9c 2s 2c 6h",
+   "boardTruth": "9c 2s 2c 6h",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 35,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "5c 3d 9d Kh",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 35,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "5c 3d 9d Kh",
+   "boardTruth": "5c 3d 9d Kh",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 36,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "4c 7s 3d Th 9s",
+   "boardTruth": "4c 7s 3d Th 9s",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 37,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "2h 6c 9h 6d Tc",
+   "boardTruth": "2h 6c 9h 6d Tc",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 38,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9d 6s 4s Jc Kd",
+   "boardTruth": "9d 6s 4s Jc Kd",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 40,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 41,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Ah 7h Ad",
+   "boardTruth": "Ah 7h Ad",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 45,
+   "status": "unsicher",
+   "hero": null,
+   "heroTruth": null,
+   "board": "6d 7c 3s 3d 4h",
+   "boardTruth": "6d 7c 3s 3d 4h",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Widerspruch: Board"
+   ]
+  },
+  {
+   "hand": 46,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Ad 9h 8h",
+   "boardTruth": "Ad 9h 8h",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Handende vor dem River nicht belegt"
+   ]
+  },
+  {
+   "hand": 49,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Td Kc Tc",
+   "boardTruth": "Td Kc Tc",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 50,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9h Ts 6h 2s Ac",
+   "boardTruth": "9h Ts 6h 2s Ac",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 54,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Kd 4h Jh 5h Ah",
+   "boardTruth": "Kd 4h Jh 5h Ah",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 56,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9s 5s 8c Kh 6h",
+   "boardTruth": "6h Ks Qc 7s 3d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 63,
+   "status": "unsicher",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Qs Kd Qc 3d 4s",
+   "boardTruth": "Qs Kd Qc 3d 4s",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Widerspruch: Board"
+   ]
+  },
+  {
+   "hand": 64,
+   "status": "unsicher",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Kh Ts Td 3h 6s",
+   "boardTruth": "Kh Ts Td 3h 6s",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Widerspruch: Board"
+   ]
+  },
+  {
+   "hand": 65,
+   "status": "unsicher",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9c Qs Kh 8h 2d",
+   "boardTruth": "9c Qs Kh 8h 2d",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Widerspruch: Board"
+   ]
+  },
+  {
+   "hand": 67,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9s 4c 6s 3s 6c",
+   "boardTruth": "9s 4c 6s 3s 6c",
+   "boardOk": true,
+   "heroOk": null,
+   "issues": [
+    "Karten unsicher: Board"
+   ]
+  },
+  {
+   "hand": 68,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "4c 8s Ts 5s",
+   "boardTruth": "4c 8s Ts 5s 5c",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Ende nicht beobachtet"
+   ]
+  }
+ ]
+}

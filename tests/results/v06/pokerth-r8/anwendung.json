@@ -1,0 +1,48 @@
+{
+  "total": 8,
+  "passed": 7,
+  "results": [
+    {
+      "name": "X1 Auswertung mit Textprotokoll abgeschlossen (OCR im Paket, offline)",
+      "ok": true,
+      "detail": "Textprotokoll: 62 Hände, 1121 Zeilen, 1 Lücken. Gegnergedächtnis: 47 Hände vollständig und regelkonform (Namensraum visuell-pokerth-1.1.2); 15 nicht übernehmbar – häufigster Grund: Regelprüfung: ungültiges Board. · 835 s"
+    },
+    {
+      "name": "X2 keine Anfragen außerhalb app:// (Netzsperre, OCR lokal)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "X3 übernommene Hände gleich dem Protokoll (keine falsche Übernahme)",
+      "ok": true,
+      "detail": "47/47 richtig"
+    },
+    {
+      "name": "X4 Import ins Gegnergedächtnis (SQLite): alle neu",
+      "ok": true,
+      "detail": "Import gedaechtnis.jsonl: 47 Zeilen, 47 gültig, 0 abgelehnt, 47 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 40ca01efbd4f"
+    },
+    {
+      "name": "X5 erneuter Import: 0 neu (keine Dubletten im Gedächtnis)",
+      "ok": true,
+      "detail": "Import gedaechtnis-erneut.jsonl: 47 Zeilen, 47 gültig, 0 abgelehnt, 0 neu, 47 Dubletten, 0 Konflikte · Prüfsumme 40ca01efbd4f"
+    },
+    {
+      "name": "X7 Protokoll derselben Partie: übernommene Bildhände als Dubletten aus anderer Quelle erkannt",
+      "ok": false,
+      "detail": "02:23:28 PokerTH-Protokoll pokerth-log-2026-11-30_010015.pdb: 66 Hände regelgeprüft, 20 neu, 0 Dubletten, 46 bereits aus anderer Quelle (nicht doppelt gezählt), 2 abgelehnt (z. B. Button-Platz ist nicht besetzt). Herkunft: pokerth-log."
+    },
+    {
+      "name": "X8 Profile der Bildhände unverändert (keine doppelte Zählung)",
+      "ok": true,
+      "detail": "6 Profile"
+    },
+    {
+      "name": "X6 keine Skriptfehler",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "hands": 47,
+  "correct": 47
+}
