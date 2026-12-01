@@ -323,3 +323,13 @@ Windows, Ergebnis in `docs/FAT_0.6.md` eintragen.
 - Neues Paket nötig (enthält auch die Beschriftung der Bildschirmquelle).
 
 **Nächster Schritt:** Nutzer wählt den Datenordner auf D:, danach 60-min-Aufnahme (W7); W8; R9.
+
+## Nachtrag 01.12.2026 (3) – Neues Paket und wählbarer Datenordner unter Windows bestätigt
+
+- Paket aus 1710755 (ZIP-SHA-256 `77bc62c95df1493e567ce8199c68db4545007b5f0f10501b88963d1f25e64970`) auf dem Rechner des Nutzers:
+  Selbsttest 65 von 65 bestanden.
+- **W-4 unter Windows:** Verweis auf `D:\PAI-Daten` gesetzt ⇒ Programm startet, Gedächtnis und Profil liegen in `D:\PAI-Daten`,
+  Dateien im Standardordner unverändert; zweiter Start: weiterhin ein Fenster. Gegenprobe (Ordner umbenannt): Meldung „Datenordner
+  nicht erreichbar“ mit Grund und Rückweg, kein normaler Start, Standardordner unverändert. Ausgeführt über die Laptop-Sitzung; der
+  Verweis wurde als Datei geschrieben, der Menüpunkt selbst ist nicht geklickt worden.
+- **Offen:** W7 60-min-Aufnahme, W8, A6, Menüpunkt „Datenordner wählen …“ von Hand, P7 (R9). Keine Freigabe.
