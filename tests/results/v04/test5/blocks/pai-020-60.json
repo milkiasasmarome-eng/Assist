@@ -1,0 +1,105 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test5",
+ "variant": "pai-020",
+ "handsPerTable": 2000,
+ "tables": 10,
+ "firstTable": 60,
+ "samples": 600,
+ "date": "2026-11-28T11:51:03.615Z",
+ "info": {
+  "engine": "pai-g-0.2.1",
+  "ml": "ensemble-v8",
+  "root": "/home/claude/pai-0.2.0"
+ },
+ "hands": 20000,
+ "bb100": 114.01215000000025,
+ "technical": {
+  "decisions": 29738,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 1996,
+  "decisionMs": {
+   "median": 13.72,
+   "p95": 33.36,
+   "max": 325.5
+  }
+ },
+ "riverCallFold": {
+  "decisions": 432,
+  "errors": 100,
+  "errorRate": 0.2315
+ },
+ "foldAll": {
+  "n": 12165,
+  "meanPredicted": 0.4257,
+  "observed": 0.3443,
+  "brier": 0.2237,
+  "raisePredicted": null,
+  "raiseObserved": 0.1206
+ },
+ "perTable": [
+  {
+   "table": 60,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": 106.39149999999988
+  },
+  {
+   "table": 61,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": 206.53849999999983
+  },
+  {
+   "table": 62,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": 31.476499999999984
+  },
+  {
+   "table": 63,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 241.26999999999978
+  },
+  {
+   "table": 64,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": -23.542999999999996
+  },
+  {
+   "table": 65,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 136.69499999999988
+  },
+  {
+   "table": 66,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": 121.56450000000001
+  },
+  {
+   "table": 67,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 117.93199999999999
+  },
+  {
+   "table": 68,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 145.58299999999997
+  },
+  {
+   "table": 69,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 56.213500000000025
+  }
+ ],
+ "seconds": 502
+}

@@ -1,0 +1,1085 @@
+{
+ "note": "Manuell abgelesen (Entwickler in der Rolle des Nutzers) vor jeder Erkennung; Aktionen/Marken nur aus Kalibrierungshänden 1–5, Stacks aus Kalibrierungsbildern; Ziffer 1 erst in Hand 11 sichtbar (573381). P4: 20 Bilder (Startwert p4-R5, Pool nach der Kalibrierung bis Hand 11), leere Plätze = null.",
+ "calibration": [
+  {
+   "file": "023091.png",
+   "seat": 1,
+   "value": 4980
+  },
+  {
+   "file": "023091.png",
+   "seat": 2,
+   "value": 4980
+  },
+  {
+   "file": "023091.png",
+   "seat": 3,
+   "value": 4980
+  },
+  {
+   "file": "023091.png",
+   "seat": 4,
+   "value": 4980
+  },
+  {
+   "file": "023091.png",
+   "seat": 5,
+   "value": 4980
+  },
+  {
+   "file": "023091.png",
+   "seat": 6,
+   "value": 4980
+  },
+  {
+   "file": "079086.png",
+   "seat": 1,
+   "value": 4660
+  },
+  {
+   "file": "079086.png",
+   "seat": 2,
+   "value": 4860
+  },
+  {
+   "file": "079086.png",
+   "seat": 3,
+   "value": 4860
+  },
+  {
+   "file": "079086.png",
+   "seat": 4,
+   "value": 4900
+  },
+  {
+   "file": "079086.png",
+   "seat": 5,
+   "value": 4940
+  },
+  {
+   "file": "079086.png",
+   "seat": 6,
+   "value": 5340
+  },
+  {
+   "file": "134514.png",
+   "seat": 1,
+   "value": 4260
+  },
+  {
+   "file": "134514.png",
+   "seat": 2,
+   "value": 5660
+  },
+  {
+   "file": "134514.png",
+   "seat": 3,
+   "value": 4840
+  },
+  {
+   "file": "134514.png",
+   "seat": 4,
+   "value": 4880
+  },
+  {
+   "file": "134514.png",
+   "seat": 5,
+   "value": 4920
+  },
+  {
+   "file": "134514.png",
+   "seat": 6,
+   "value": 5320
+  },
+  {
+   "file": "194926.png",
+   "seat": 1,
+   "value": 4700
+  },
+  {
+   "file": "194926.png",
+   "seat": 2,
+   "value": 5640
+  },
+  {
+   "file": "194926.png",
+   "seat": 3,
+   "value": 4660
+  },
+  {
+   "file": "194926.png",
+   "seat": 4,
+   "value": 4700
+  },
+  {
+   "file": "194926.png",
+   "seat": 5,
+   "value": 4900
+  },
+  {
+   "file": "194926.png",
+   "seat": 6,
+   "value": 5280
+  },
+  {
+   "file": "254173.png",
+   "seat": 1,
+   "value": 4600
+  },
+  {
+   "file": "254173.png",
+   "seat": 2,
+   "value": 5580
+  },
+  {
+   "file": "254173.png",
+   "seat": 3,
+   "value": 4520
+  },
+  {
+   "file": "254173.png",
+   "seat": 4,
+   "value": 4600
+  },
+  {
+   "file": "254173.png",
+   "seat": 5,
+   "value": 4880
+  },
+  {
+   "file": "254173.png",
+   "seat": 6,
+   "value": 5480
+  },
+  {
+   "file": "306626.png",
+   "seat": 1,
+   "value": 4260
+  },
+  {
+   "file": "306626.png",
+   "seat": 2,
+   "value": 5560
+  },
+  {
+   "file": "306626.png",
+   "seat": 3,
+   "value": 4240
+  },
+  {
+   "file": "306626.png",
+   "seat": 4,
+   "value": 5500
+  },
+  {
+   "file": "306626.png",
+   "seat": 5,
+   "value": 4860
+  },
+  {
+   "file": "306626.png",
+   "seat": 6,
+   "value": 5420
+  },
+  {
+   "file": "360440.png",
+   "seat": 1,
+   "value": 4000
+  },
+  {
+   "file": "360440.png",
+   "seat": 2,
+   "value": 5540
+  },
+  {
+   "file": "360440.png",
+   "seat": 3,
+   "value": 4200
+  },
+  {
+   "file": "360440.png",
+   "seat": 4,
+   "value": 5480
+  },
+  {
+   "file": "360440.png",
+   "seat": 5,
+   "value": 4840
+  },
+  {
+   "file": "360440.png",
+   "seat": 6,
+   "value": 5400
+  },
+  {
+   "file": "421009.png",
+   "seat": 1,
+   "value": 3760
+  },
+  {
+   "file": "421009.png",
+   "seat": 2,
+   "value": 5520
+  },
+  {
+   "file": "421009.png",
+   "seat": 3,
+   "value": 3800
+  },
+  {
+   "file": "421009.png",
+   "seat": 4,
+   "value": 6580
+  },
+  {
+   "file": "421009.png",
+   "seat": 5,
+   "value": 4800
+  },
+  {
+   "file": "421009.png",
+   "seat": 6,
+   "value": 5380
+  },
+  {
+   "file": "478057.png",
+   "seat": 1,
+   "value": 3540
+  },
+  {
+   "file": "478057.png",
+   "seat": 2,
+   "value": 5480
+  },
+  {
+   "file": "478057.png",
+   "seat": 3,
+   "value": 3800
+  },
+  {
+   "file": "478057.png",
+   "seat": 4,
+   "value": 6920
+  },
+  {
+   "file": "478057.png",
+   "seat": 5,
+   "value": 4720
+  },
+  {
+   "file": "478057.png",
+   "seat": 6,
+   "value": 5340
+  },
+  {
+   "file": "573381.png",
+   "seat": 1,
+   "value": 2300
+  },
+  {
+   "file": "573381.png",
+   "seat": 2,
+   "value": 5440
+  },
+  {
+   "file": "573381.png",
+   "seat": 3,
+   "value": 3420
+  },
+  {
+   "file": "573381.png",
+   "seat": 4,
+   "value": 10120
+  },
+  {
+   "file": "573381.png",
+   "seat": 5,
+   "value": 4080
+  },
+  {
+   "file": "573381.png",
+   "seat": 6,
+   "value": 4500
+  }
+ ],
+ "actions": [
+  {
+   "file": "008259.png",
+   "seat": 1,
+   "word": "Call",
+   "type": "call"
+  },
+  {
+   "file": "008259.png",
+   "seat": 2,
+   "word": "Call",
+   "type": "call"
+  },
+  {
+   "file": "008259.png",
+   "seat": 4,
+   "word": "Call",
+   "type": "call"
+  },
+  {
+   "file": "011044.png",
+   "seat": 5,
+   "word": "Call",
+   "type": "call"
+  },
+  {
+   "file": "011044.png",
+   "seat": 6,
+   "word": "Check",
+   "type": "check"
+  },
+  {
+   "file": "022211.png",
+   "seat": 1,
+   "word": "Check",
+   "type": "check"
+  },
+  {
+   "file": "022211.png",
+   "seat": 2,
+   "word": "Check",
+   "type": "check"
+  },
+  {
+   "file": "024869.png",
+   "seat": 3,
+   "word": "Check",
+   "type": "check"
+  },
+  {
+   "file": "024869.png",
+   "seat": 4,
+   "word": "Check",
+   "type": "check"
+  },
+  {
+   "file": "030732.png",
+   "seat": 6,
+   "word": "Bet",
+   "type": "bet"
+  },
+  {
+   "file": "033801.png",
+   "seat": 2,
+   "word": "Fold",
+   "type": "fold"
+  },
+  {
+   "file": "036710.png",
+   "seat": 3,
+   "word": "Fold",
+   "type": "fold"
+  },
+  {
+   "file": "057919.png",
+   "seat": 3,
+   "word": "Raise",
+   "type": "raise"
+  },
+  {
+   "file": "060964.png",
+   "seat": 4,
+   "word": "Fold",
+   "type": "fold"
+  },
+  {
+   "file": "060964.png",
+   "seat": 5,
+   "word": "Call",
+   "type": "call"
+  },
+  {
+   "file": "066738.png",
+   "seat": 1,
+   "word": "Call",
+   "type": "call"
+  },
+  {
+   "file": "066738.png",
+   "seat": 2,
+   "word": "Raise",
+   "type": "raise"
+  },
+  {
+   "file": "069357.png",
+   "seat": 5,
+   "word": "Fold",
+   "type": "fold"
+  },
+  {
+   "file": "069357.png",
+   "seat": 6,
+   "word": "Call",
+   "type": "call"
+  },
+  {
+   "file": "072189.png",
+   "seat": 6,
+   "word": "Fold",
+   "type": "fold"
+  },
+  {
+   "file": "124093.png",
+   "seat": 1,
+   "word": "Check",
+   "type": "check"
+  },
+  {
+   "file": "138415.png",
+   "seat": 3,
+   "word": "Bet",
+   "type": "bet"
+  },
+  {
+   "file": "156232.png",
+   "seat": 4,
+   "word": "Raise",
+   "type": "raise"
+  },
+  {
+   "file": "156232.png",
+   "seat": 6,
+   "word": "Fold",
+   "type": "fold"
+  }
+ ],
+ "tokens": [
+  {
+   "file": "023091.png",
+   "seat": 4,
+   "kind": "dealer"
+  },
+  {
+   "file": "023091.png",
+   "seat": 5,
+   "kind": "sb"
+  },
+  {
+   "file": "023091.png",
+   "seat": 6,
+   "kind": "bb"
+  },
+  {
+   "file": "079086.png",
+   "seat": 5,
+   "kind": "dealer"
+  },
+  {
+   "file": "079086.png",
+   "seat": 6,
+   "kind": "sb"
+  },
+  {
+   "file": "079086.png",
+   "seat": 1,
+   "kind": "bb"
+  }
+ ],
+ "p4": [
+  {
+   "file": "1023717.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1023717.png",
+   "seat": 2,
+   "value": 8430
+  },
+  {
+   "file": "1023717.png",
+   "seat": 3,
+   "value": 1640
+  },
+  {
+   "file": "1023717.png",
+   "seat": 4,
+   "value": 0
+  },
+  {
+   "file": "1023717.png",
+   "seat": 5,
+   "value": 3600
+  },
+  {
+   "file": "1023717.png",
+   "seat": 6,
+   "value": 0
+  },
+  {
+   "file": "1069525.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1069525.png",
+   "seat": 2,
+   "value": 8110
+  },
+  {
+   "file": "1069525.png",
+   "seat": 3,
+   "value": 1520
+  },
+  {
+   "file": "1069525.png",
+   "seat": 4,
+   "value": 16330
+  },
+  {
+   "file": "1069525.png",
+   "seat": 5,
+   "value": 3600
+  },
+  {
+   "file": "1069525.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1115216.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1115216.png",
+   "seat": 2,
+   "value": 9270
+  },
+  {
+   "file": "1115216.png",
+   "seat": 3,
+   "value": 1520
+  },
+  {
+   "file": "1115216.png",
+   "seat": 4,
+   "value": 15370
+  },
+  {
+   "file": "1115216.png",
+   "seat": 5,
+   "value": 3440
+  },
+  {
+   "file": "1115216.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1140690.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1140690.png",
+   "seat": 2,
+   "value": 12950
+  },
+  {
+   "file": "1140690.png",
+   "seat": 3,
+   "value": 1360
+  },
+  {
+   "file": "1140690.png",
+   "seat": 4,
+   "value": 15210
+  },
+  {
+   "file": "1140690.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1140690.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1176801.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1176801.png",
+   "seat": 2,
+   "value": 12550
+  },
+  {
+   "file": "1176801.png",
+   "seat": 3,
+   "value": 0
+  },
+  {
+   "file": "1176801.png",
+   "seat": 4,
+   "value": 16010
+  },
+  {
+   "file": "1176801.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1176801.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1279560.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1279560.png",
+   "seat": 2,
+   "value": 12870
+  },
+  {
+   "file": "1279560.png",
+   "seat": 3,
+   "value": 1280
+  },
+  {
+   "file": "1279560.png",
+   "seat": 4,
+   "value": 15530
+  },
+  {
+   "file": "1279560.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1279560.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1317815.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1317815.png",
+   "seat": 2,
+   "value": 14150
+  },
+  {
+   "file": "1317815.png",
+   "seat": 3,
+   "value": 480
+  },
+  {
+   "file": "1317815.png",
+   "seat": 4,
+   "value": 13290
+  },
+  {
+   "file": "1317815.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1317815.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1382125.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1382125.png",
+   "seat": 2,
+   "value": 13030
+  },
+  {
+   "file": "1382125.png",
+   "seat": 3,
+   "value": 2720
+  },
+  {
+   "file": "1382125.png",
+   "seat": 4,
+   "value": 13130
+  },
+  {
+   "file": "1382125.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1382125.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1388197.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1388197.png",
+   "seat": 2,
+   "value": 13030
+  },
+  {
+   "file": "1388197.png",
+   "seat": 3,
+   "value": 2560
+  },
+  {
+   "file": "1388197.png",
+   "seat": 4,
+   "value": 13930
+  },
+  {
+   "file": "1388197.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1388197.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1391445.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1391445.png",
+   "seat": 2,
+   "value": 12710
+  },
+  {
+   "file": "1391445.png",
+   "seat": 3,
+   "value": 2560
+  },
+  {
+   "file": "1391445.png",
+   "seat": 4,
+   "value": 13930
+  },
+  {
+   "file": "1391445.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1391445.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1394445.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1394445.png",
+   "seat": 2,
+   "value": 12710
+  },
+  {
+   "file": "1394445.png",
+   "seat": 3,
+   "value": 2560
+  },
+  {
+   "file": "1394445.png",
+   "seat": 4,
+   "value": 13930
+  },
+  {
+   "file": "1394445.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1394445.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1433357.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1433357.png",
+   "seat": 2,
+   "value": 13030
+  },
+  {
+   "file": "1433357.png",
+   "seat": 3,
+   "value": 2240
+  },
+  {
+   "file": "1433357.png",
+   "seat": 4,
+   "value": 13130
+  },
+  {
+   "file": "1433357.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1433357.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1452474.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1452474.png",
+   "seat": 2,
+   "value": 14630
+  },
+  {
+   "file": "1452474.png",
+   "seat": 3,
+   "value": 1920
+  },
+  {
+   "file": "1452474.png",
+   "seat": 4,
+   "value": 12810
+  },
+  {
+   "file": "1452474.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1452474.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1485034.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1485034.png",
+   "seat": 2,
+   "value": 14310
+  },
+  {
+   "file": "1485034.png",
+   "seat": 3,
+   "value": 1600
+  },
+  {
+   "file": "1485034.png",
+   "seat": 4,
+   "value": 13130
+  },
+  {
+   "file": "1485034.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1485034.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1486445.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1486445.png",
+   "seat": 2,
+   "value": 14310
+  },
+  {
+   "file": "1486445.png",
+   "seat": 3,
+   "value": 1600
+  },
+  {
+   "file": "1486445.png",
+   "seat": 4,
+   "value": 13130
+  },
+  {
+   "file": "1486445.png",
+   "seat": 5,
+   "value": null
+  },
+  {
+   "file": "1486445.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "855981.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "855981.png",
+   "seat": 2,
+   "value": 7710
+  },
+  {
+   "file": "855981.png",
+   "seat": 3,
+   "value": 3160
+  },
+  {
+   "file": "855981.png",
+   "seat": 4,
+   "value": 10510
+  },
+  {
+   "file": "855981.png",
+   "seat": 5,
+   "value": 3880
+  },
+  {
+   "file": "855981.png",
+   "seat": 6,
+   "value": 4540
+  },
+  {
+   "file": "860300.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "860300.png",
+   "seat": 2,
+   "value": 7710
+  },
+  {
+   "file": "860300.png",
+   "seat": 3,
+   "value": 3160
+  },
+  {
+   "file": "860300.png",
+   "seat": 4,
+   "value": 10390
+  },
+  {
+   "file": "860300.png",
+   "seat": 5,
+   "value": 3880
+  },
+  {
+   "file": "860300.png",
+   "seat": 6,
+   "value": 4540
+  },
+  {
+   "file": "956273.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "956273.png",
+   "seat": 2,
+   "value": 8750
+  },
+  {
+   "file": "956273.png",
+   "seat": 3,
+   "value": 1920
+  },
+  {
+   "file": "956273.png",
+   "seat": 4,
+   "value": 10750
+  },
+  {
+   "file": "956273.png",
+   "seat": 5,
+   "value": 3600
+  },
+  {
+   "file": "956273.png",
+   "seat": 6,
+   "value": 4460
+  },
+  {
+   "file": "957412.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "957412.png",
+   "seat": 2,
+   "value": 8750
+  },
+  {
+   "file": "957412.png",
+   "seat": 3,
+   "value": 1920
+  },
+  {
+   "file": "957412.png",
+   "seat": 4,
+   "value": 10750
+  },
+  {
+   "file": "957412.png",
+   "seat": 5,
+   "value": 3600
+  },
+  {
+   "file": "957412.png",
+   "seat": 6,
+   "value": 4460
+  },
+  {
+   "file": "961421.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "961421.png",
+   "seat": 2,
+   "value": 8670
+  },
+  {
+   "file": "961421.png",
+   "seat": 3,
+   "value": 1920
+  },
+  {
+   "file": "961421.png",
+   "seat": 4,
+   "value": 10750
+  },
+  {
+   "file": "961421.png",
+   "seat": 5,
+   "value": 3600
+  },
+  {
+   "file": "961421.png",
+   "seat": 6,
+   "value": 4380
+  }
+ ]
+}

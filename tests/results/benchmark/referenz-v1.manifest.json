@@ -1,0 +1,54 @@
+{
+ "dataset": "pai-referenz-v1",
+ "format": "pai.benchmark/2 (JSON Lines, gzip)",
+ "created": "2026-11-27T13:17:02.473Z",
+ "software": "0.3.0-dev",
+ "engine": "pai-g-0.3.0",
+ "sources": [
+  {
+   "pool": "dev",
+   "table": 0,
+   "seed": "ref-v1-dev-0",
+   "hands": 150
+  },
+  {
+   "pool": "dev03",
+   "table": 0,
+   "seed": "ref-v1-dev03-0",
+   "hands": 150
+  },
+  {
+   "pool": "dev03",
+   "table": 1,
+   "seed": "ref-v1-dev03-1",
+   "hands": 150
+  },
+  {
+   "pool": "dev03",
+   "table": 2,
+   "seed": "ref-v1-dev03-2",
+   "hands": 150
+  }
+ ],
+ "records": 948,
+ "invalid": 0,
+ "byStreet": [
+  633,
+  151,
+  102,
+  62
+ ],
+ "contentListHash": "f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7",
+ "file": "tests/results/benchmark/referenz-v1.jsonl.gz",
+ "fields": {
+  "decisionTime.state": "öffentlicher Zustand zur Entscheidungszeit (Board, Pot, offener Betrag, Stacks, Aktionen)",
+  "decisionTime.hero": "eigener Platz und eigene Karten",
+  "decisionTime.result": "PAI-Ergebnis: Empfehlung, Alternativen mit EV (Basis/adaptiv), Standardfehler, Fold-Wahrscheinlichkeit, Equity gegen die Gegner-Ranges (Monte Carlo), Pot Odds, Anpassung, Rechenzeit",
+  "decisionTime.math.equityVsRandom": "modellfreie Equity gegen eine zufällige Hand: exakt (Turn/River) bzw. Monte Carlo mit 20.000 Durchgängen und festem Seed (Preflop/Flop)",
+  "decisionTime.versions": "Software-, Engine-, Kalibrierungs- und Formatversionen",
+  "seal": "SHA-256 des Entscheidungsteils (pai.benchmark/2)",
+  "contentHash": "SHA-256 des Entscheidungsteils ohne Rechenzeit (Reproduzierbarkeit)",
+  "laterKnown": "nach der Entscheidung bekannt: Aktion, Board, aufgedeckte Karten, Ergebnis, verdeckte Karten der Simulation"
+ },
+ "usage": "System C rechnet je Datensatz eigene Werte aus decisionTime (ohne laterKnown) und vergleicht mit result/math; laterKnown nur zur nachträglichen Bewertung."
+}

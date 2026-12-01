@@ -19,6 +19,7 @@ export const STAT_DEFS = [
   { key: 'limpRaise', label: 'Limp-Raise', group: 'preflop', kind: 'rate', def: 'Nach eigenem Limp gegen einen Raise re-raist.' },
   { key: 'threeBet', label: '3-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen genau einen Raise. Gelegenheit: erste Entscheidung gegen den ersten Raise (nicht der Raiser selbst), nur wenn ein Raise erlaubt ist. Ein Limp-Reraise zählt bewusst mit (Zählung nach Raise-Nummer).' },
   { key: 'fourBet', label: '4-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen eine 3-Bet (nicht der 3-Bettor selbst), nur wenn ein Raise erlaubt ist.' },
+  { key: 'fourBetOpener', label: '4-Bet (Eröffner)', group: 'preflop', kind: 'rate', def: 'Eröffner re-raist gegen eine 3-Bet, nur wenn ein Raise erlaubt ist (0.3.0, Re-Raise-Modell; anders als 4-Bet ohne kalte Spieler).' },
   { key: 'fiveBet', label: '5-Bet', group: 'preflop', kind: 'rate', def: 'Re-Raise gegen eine 4-Bet (nicht der 4-Bettor selbst), nur wenn ein Raise erlaubt ist.' },
   { key: 'foldTo3Bet', label: 'Fold to 3-Bet', group: 'preflop', kind: 'rate', def: 'Eröffner foldet gegen eine 3-Bet.' },
   { key: 'foldTo4Bet', label: 'Fold to 4-Bet', group: 'preflop', kind: 'rate', def: '3-Bettor foldet gegen eine 4-Bet.' },
@@ -36,6 +37,7 @@ export const STAT_DEFS = [
   { key: 'foldToCbetTurn', label: 'Fold to Turn C-Bet', group: 'postflop', kind: 'rate', def: 'Fold gegen die Turn-C-Bet.' },
   { key: 'foldToCbetRiver', label: 'Fold to River C-Bet', group: 'postflop', kind: 'rate', def: 'Fold gegen die River-C-Bet.' },
   { key: 'checkRaise', label: 'Check-Raise', group: 'postflop', kind: 'rate', def: 'Raise nach eigenem Check auf derselben Straße. Gelegenheit: Bet nach eigenem Check (einmal je Straße), nur wenn ein Raise erlaubt ist.' },
+  { key: 'raiseVsBet', label: 'Raise gegen Bet', group: 'postflop', kind: 'rate', def: 'Postflop Raise als erste Reaktion auf die erste Bet einer Straße (ohne vorherigen eigenen Check auf dieser Straße), nur wenn ein Raise erlaubt ist (0.3.0, Re-Raise-Modell).' },
   { key: 'checkRaiseFlop', label: 'Check-Raise Flop', group: 'postflop', kind: 'rate', def: 'Wie Check-Raise, nur Flop.' },
   { key: 'donkFlop', label: 'Donk Bet Flop', group: 'postflop', kind: 'rate', def: 'Bet auf dem Flop vor dem Preflop-Aggressor, der noch im Pot ist und noch nicht gehandelt hat.' },
   { key: 'doubleBarrel', label: 'Double Barrel', group: 'postflop', kind: 'rate', def: 'Letzter Aggressor des Flops setzt am Turn erneut (unabhängig von Preflop-Aggression).' },
@@ -135,6 +137,7 @@ export function extractHand(h) {
         f.faced3 = true;
         if (L.canRaise) inc(p, 'fourBet', t === 'raise');
         if (p === P.opener) inc(p, 'foldTo3Bet', t === 'fold');
+        if (p === P.opener && L.canRaise) inc(p, 'fourBetOpener', t === 'raise');
       }
       if (P.raises >= 3 && p !== P.fourBettor && !f.faced4) {
         f.faced4 = true;
@@ -174,6 +177,7 @@ export function extractHand(h) {
         SS.facedCbet.add(p);
         inc(p, ['', 'foldToCbetFlop', 'foldToCbetTurn', 'foldToCbetRiver'][s], t === 'fold');
       }
+      if (!SS.checked.has(p) && facing && SS.bets === 1 && first && L.canRaise) inc(p, 'raiseVsBet', t === 'raise');
       if (SS.checked.has(p) && facing && !SS.crOpp.has(p) && L.canRaise) {
         SS.crOpp.add(p);
         inc(p, 'checkRaise', t === 'raise');

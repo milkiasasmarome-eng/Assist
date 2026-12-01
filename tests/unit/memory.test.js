@@ -1,3 +1,4 @@
+import { SCHEMA } from '../../src/core/version.js';
 // Module D und I – Kennzahlen, Gegnergedächtnis, Speicher.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ import { scriptHand } from '../helpers.js';
 import { extractHand } from '../../src/memory/extract.js';
 import { OpponentMemory } from '../../src/memory/memory.js';
 import { MemoryBackend } from '../../src/memory/backends/memory.js';
-import { SqliteBackend } from '../../src/memory/backends/sqlite.js';
+import { SqliteBackend, encodeBody } from '../../src/memory/backends/sqlite.js';
 import { IndexedDbBackend } from '../../src/memory/backends/indexeddb.js';
 import { generate } from '../../src/sim/generate.js';
 import { canonical } from '../../src/core/hash.js';
@@ -188,10 +189,16 @@ test('D6: Manipulierte Rohdaten werden erkannt', async () => {
     assert.equal((await m.verify()).ok, true);
     const victim = hands.find((h) => h.result.showdown).id;
     const row = await b.getHand(victim);
-    b.db.prepare('UPDATE hands SET json = ? WHERE id = ?').run(row.json.replace('"showdown":true', '"showdown":false'), victim);
+    // 0.3.0: physisches Layout 2 (komprimierte Spalte body); Manipulation über den Kodierer des Speichers
+    b.db.prepare('UPDATE hands SET body = ? WHERE id = ?').run(encodeBody(row.json.replace('"showdown":true', '"showdown":false')), victim);
     const v = await m.verify();
     assert.deepEqual(v.hashErrors, [victim]);
     assert.equal(v.ok, false);
+    // beschädigte komprimierte Bytes werden ebenfalls als Prüfsummenfehler gemeldet (kein Absturz)
+    const other = hands.find((h) => h.id !== victim).id;
+    b.db.prepare('UPDATE hands SET body = ? WHERE id = ?').run(Buffer.from([1, 7, 7, 7, 7]), other);
+    const v2 = await m.verify();
+    assert.ok(v2.hashErrors.includes(other) && v2.hashErrors.includes(victim));
     await m.close();
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -224,15 +231,16 @@ test('D8: Migration – unversionierter Speicher und neue Formatversion mit Sich
   let backup = null;
   const m2 = await OpponentMemory.open(b, { onBeforeMigration: (x) => { backup = x; } });
   assert.ok(backup && backup.payload.hands.length === 120);
-  assert.equal(await b.getMeta('storeVersion'), 1);
+  // 0.3.0: Speicherformat 2 (Migrationen 0 → 1 → 2); Erwartung aus SCHEMA statt fester Zahl (Formatwechsel dokumentiert)
+  assert.equal(await b.getMeta('storeVersion'), SCHEMA.store);
   assert.equal(canonical(await m2.profile('sim/s3')), expected);
-  // Zusätzliche (Test-)Migration 1 → 2 läuft genau einmal
+  // Zusätzliche (Test-)Migration store → store+1 läuft genau einmal
   let ran = 0;
-  const mig = [{ from: 1, to: 2, up: async () => { ran++; } }];
+  const mig = [{ from: SCHEMA.store, to: SCHEMA.store + 1, up: async () => { ran++; } }];
   await OpponentMemory.open(b, { migrations: mig, onBeforeMigration: () => {} });
   await OpponentMemory.open(b, { migrations: mig });
   assert.equal(ran, 1);
-  assert.equal(await b.getMeta('storeVersion'), 2);
+  assert.equal(await b.getMeta('storeVersion'), SCHEMA.store + 1);
 });
 
 test('D9: Gezielte Löschung – keine Spur des Spielers in Profilen, Rohdaten und Hypothesen', async () => {

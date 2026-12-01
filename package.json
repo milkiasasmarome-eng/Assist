@@ -1,6 +1,6 @@
 {
   "name": "poker-adaptive-intelligence",
-  "version": "0.1.0",
+  "version": "0.6.0-dev",
   "description": "Adaptive Poker Intelligence: unabhängige Mathe-Engine, permanentes Gegnergedächtnis und statistische Mustererkennung für Trainings- und Forschungsumgebungen",
   "type": "module",
   "private": true,
@@ -9,12 +9,30 @@
   },
   "scripts": {
     "test": "node --no-warnings --test --test-reporter=spec tests/unit/*.test.js",
-    "test:reference": "python3 tests/reference/cross_check.py",
+    "test:reference": "python3 tests/reference/cross_check.py && python3 tests/reference/sir_check.py",
     "test:long": "node tests/long.js",
-    "precompute": "node tools/precompute-preflop.js"
+    "precompute": "node tools/precompute-preflop.js",
+    "test:strategy": "node tools/strategy-eval.js dev 2000 4 tag,pai-base,pai-robust",
+    "ml:prior": "node tools/ml/build-prior.js",
+    "ml:compare": "nice -n 10 node tools/ml/compare.js --mode final",
+    "ml:report": "node tools/ml/report.js",
+    "precompute:eq169": "node tools/precompute-eq169.js 3000",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:a11y": "node tests/a11y.mjs",
+    "ui:vergleich": "node tools/ui-vergleich.js",
+    "check": "node tools/deps.js && npm test && node tools/benchmark-reference.js --verify",
+    "test:integration": "node tests/e2e-integration.mjs",
+    "scenarios": "node tools/memory-scenarios.js",
+    "build:windows": "node tools/build-desktop.mjs win32 x64",
+    "build:linux": "node tools/build-desktop.mjs linux x64",
+    "test:desktop": "node tools/build-desktop.mjs linux x64 && node tests/desktop/smoke.mjs dist/desktop/Poker-Trainingsanalyse-linux-x64/Poker-Trainingsanalyse"
   },
   "license": "UNLICENSED",
   "devDependencies": {
-    "fake-indexeddb": "^6.2.8"
+    "@tesseract.js-data/eng": "1.0.0",
+    "axe-core": "^4.14.1",
+    "fake-indexeddb": "^6.2.8",
+    "playwright-core": "^1.65.1",
+    "tesseract.js": "7.0.0"
   }
 }

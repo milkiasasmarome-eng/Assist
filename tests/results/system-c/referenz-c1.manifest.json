@@ -1,0 +1,43 @@
+{
+ "dataset": "systemc-referenz-c1",
+ "format": "pai.benchmark/3 (JSON Lines, kind \"reference-case\")",
+ "created": "2026-11-27T22:38:44.570Z",
+ "generator": {
+  "name": "systemc-gen",
+  "version": "1"
+ },
+ "validator": {
+  "name": "systemc-validator",
+  "version": "0.1.0-prototyp"
+ },
+ "seed": "systemc-c1",
+ "counts": {
+  "showdown": 600,
+  "sidepotHands": 300,
+  "equityRiver": 40,
+  "equityTurn": 40,
+  "equityFlop": 30,
+  "equityRange": 12,
+  "equityPreflop": 4,
+  "potOdds": 60,
+  "decision": 40
+ },
+ "cases": 1470,
+ "byCategory": {
+  "hand-ranking": 21,
+  "showdown": 600,
+  "side-pot": 309,
+  "legality": 311,
+  "equity": 127,
+  "pot-odds": 32,
+  "mdf": 30,
+  "decision": 40
+ },
+ "byLevel": {
+  "P1": 104,
+  "P2": 1366
+ },
+ "sealListHash": "933cef1154014a80f356dc46589724a04933260bf61738add564130453e6abc7",
+ "file": "tests/results/system-c/referenz-c1.jsonl",
+ "usage": "Jeder Fall: input (Eingabe), expected (Referenzwert), proof (Nachweisverfahren und -stufe P1/P2), seal (SHA-256 über das kanonische JSON von caseId, category, generator, input, expected, proof). Reproduzierbar mit node tools/system-c-prototype.js --verify."
+}

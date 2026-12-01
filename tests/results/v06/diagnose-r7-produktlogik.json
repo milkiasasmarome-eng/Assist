@@ -1,0 +1,63 @@
+{
+ "frames": 2466,
+ "gaps": 1,
+ "msPerFrame": 0,
+ "lines": 756,
+ "parsed": 718,
+ "unparsed": 38,
+ "hands": 40,
+ "handsSeen": 39,
+ "exactHands": 38,
+ "actionPrecision": 0.9916317991631799,
+ "actionCoverage": 0.983402489626556,
+ "actOk": 474,
+ "actGot": 478,
+ "actTruth": 482,
+ "bad": [
+  [
+   18,
+   "Player 2|check||1"
+  ],
+  [
+   18,
+   "Player 3|put|200|1"
+  ],
+  [
+   18,
+   "Player 2|put|400|1"
+  ],
+  [
+   18,
+   "Player 3|fold||1"
+  ]
+ ],
+ "unparsedExamples": [
+  "Kings and Queens”",
+  "Nines”",
+  "third card Jack”",
+  "Tens”",
+  "Deuces”",
+  "Deuces”",
+  "and Deuces\"",
+  "Fours”",
+  "Eights\"",
+  "fifth card Eight”",
+  "fifth card Ten\"",
+  "and Fives\"",
+  "Fours”",
+  "and Deuces\"",
+  "Sevens\""
+ ],
+ "productModules": [
+  "src/vision/ocr-log.js",
+  "src/vision/textlog.js",
+  "src/data/adapters/pokerth-textlog.js"
+ ],
+ "klasse": "Diagnose auf verbrauchten Entwicklungsdaten (R7) – kein unabhängiger Abschlusstest",
+ "vergleich": {
+  "altesWerkzeug": {
+   "praezision": 0.97,
+   "abdeckung": 0.932
+  }
+ }
+}

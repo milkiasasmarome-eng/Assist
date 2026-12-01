@@ -1,0 +1,7631 @@
+{
+ "tool": "tools/memory-power-04.js --zusammenfassen",
+ "date": "2026-11-28T00:47:47.937Z",
+ "node": "v22.23.5",
+ "settings": {
+  "hands": 20000,
+  "checkpoints": [
+   1000,
+   3000,
+   6000,
+   12000,
+   20000
+  ],
+  "effects": [
+   0.15,
+   0.3,
+   0.5,
+   0.7,
+   0.85
+  ],
+  "seeds": {
+   "raster": 40,
+   "grenze": 14,
+   "null": 10,
+   "beginn": 16,
+   "ende": 16
+  },
+  "policies": [
+   "gewinner",
+   "alle",
+   "keine"
+  ],
+  "lineupT": [
+   "tag",
+   "tag",
+   "lag",
+   "fish",
+   "nit"
+  ],
+  "lineupC": [
+   "lag",
+   "calling",
+   "nit",
+   "maniac",
+   "tag"
+  ],
+  "onsetAt": 10000,
+  "offsetAt": 8000,
+  "pauseDays": 365
+ },
+ "parts": {
+  "beginn-0.5": {
+   "files": [
+    "beginn-0.5.json"
+   ],
+   "runs": 16,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 22.8
+  },
+  "beginn-0.85": {
+   "files": [
+    "beginn-0.85_0-15.json"
+   ],
+   "runs": 16,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 23.2
+  },
+  "ende": {
+   "files": [
+    "ende_0-15.json"
+   ],
+   "runs": 16,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 42.1
+  },
+  "grenze": {
+   "files": [
+    "grenze.json",
+    "grenze_6-41.json"
+   ],
+   "runs": 42,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 60
+  },
+  "null": {
+   "files": [
+    "null_0-1.json",
+    "null_2-29.json",
+    "null_30-31.json",
+    "null_32-59.json"
+   ],
+   "runs": 60,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 95.7
+  },
+  "raster-0.15": {
+   "files": [
+    "raster-0.15.json",
+    "raster-0.15_10-39.json",
+    "raster-0.15_17-39.json"
+   ],
+   "runs": 40,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 63.1
+  },
+  "raster-0.3": {
+   "files": [
+    "raster-0.3.json"
+   ],
+   "runs": 40,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 55.1
+  },
+  "raster-0.5": {
+   "files": [
+    "raster-0.5.json"
+   ],
+   "runs": 40,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 69
+  },
+  "raster-0.7": {
+   "files": [
+    "raster-0.7.json",
+    "raster-0.7_15-39.json"
+   ],
+   "runs": 40,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 76.9
+  },
+  "raster-0.85": {
+   "files": [
+    "raster-0.85_0-39.json"
+   ],
+   "runs": 40,
+   "complete": true,
+   "missing": [],
+   "duplicates": 0,
+   "cpuSeconds": 72.8
+  }
+ },
+ "notRun": [],
+ "plannedRuns": 350,
+ "executedRuns": 350,
+ "cpuSecondsTotal": 580.7,
+ "criteria": {
+  "P1": "Unverändertes Verhalten: In allen Läufen der Studie (alle Teile, alle Aufdeckregeln) stimmen nach jeder Hand Status, ln E von Formation, Bestätigung und Überwachung, Zeitpunkte, Zähler und conclusions() sowie an jedem Prüfpunkt die vollständige Sicht 0.3.0 (Zustandsfelder, conclusions(), report() ohne evidence) mit der eingefrorenen Kopie 0.3.0 überein: 0 Abweichungen",
+  "P2": "Exakte Fehlergrenzen (dynamische Programmierung, Horizont 4.000 bekannte Fälle): P(belastbar) bei s = π0′ ≤ 1/400 (zwei Stufen), Bestätigungsstufe allein ≤ 1/40; P(jemals ausgeschlossen) bei s = π0″ ≤ 1/40",
+  "P3": "Fehler 1. Art an der Nullgrenze (Regel „gewinner“): Läufe mit nomineller Rate 0,15 (Raster tag 0,15: 40 Läufe; Grenztypen tag/nit/lag mit 0,15: 42 Läufe) ⇒ falsche belastbare Schlüsse bis Hand 20.000 ≤ 1/82",
+  "P4": "Nulltypen ohne Muster (tag, nit, lag, fish, calling, maniac × 10 Seeds, neue Tischbesetzung): falsche belastbare Schlüsse ≤ 1/60 je Aufdeckregel „gewinner“ und „alle“, 0 bei „keine“",
+  "P5": "Falscher Ausschluss: Läufe mit nomineller Rate ≥ π0 = 0,15 (Raster 0,15–0,85: 200 Läufe; Grenztypen: 42 Läufe) ⇒ jemals „ausgeschlossen“ (bis Hand 20.000) in ≤ 2,5 % (≤ 6/242) je Aufdeckregel „gewinner“ und „alle“",
+  "P6": "Keine Information ⇒ kein Ausschluss: Regel „keine“ ⇒ in allen Läufen an allen Prüfpunkten Status „beobachtet“ und Angabe „unzureichende Daten“",
+  "P7": "Simulation und exakte Rechnung stimmen überein (Regel „gewinner“, Raster 5 Effekte × 5 Handzahlen): vorhergesagte Teststärke (exakte Rechnung mit der Fallzahl jedes Laufs und dem gepoolten Anteil s der Zelle) liegt in ≥ 22 von 25 Zellen im Wilson-95-%-Intervall der beobachteten Rate"
+ },
+ "grid": {
+  "gewinner": [
+   {
+    "effect": 0.15,
+    "runs": 40,
+    "trueRate": {
+     "x": 2179,
+     "n": 14278,
+     "rate": 0.1526,
+     "lo": 0.1468,
+     "hi": 0.1586
+    },
+    "rho": {
+     "passive": [
+      903,
+      2179
+     ],
+     "aggressive": [
+      2618,
+      12099
+     ],
+     "rho": 1.9152,
+     "lo": 1.803,
+     "hi": 2.0343
+    },
+    "observedShare": 0.2565,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0,
+      "predictedInCi": true,
+      "knownMean": 4.53,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0,
+      "predictedInCi": true,
+      "knownMean": 13.4,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0001,
+      "predictedInCi": true,
+      "knownMean": 26.98,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0001,
+      "predictedInCi": true,
+      "knownMean": 53.77,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0001,
+      "predictedInCi": true,
+      "knownMean": 88.03,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.3,
+    "runs": 40,
+    "trueRate": {
+     "x": 4264,
+     "n": 14417,
+     "rate": 0.2958,
+     "lo": 0.2884,
+     "hi": 0.3033
+    },
+    "rho": {
+     "passive": [
+      1785,
+      4264
+     ],
+     "aggressive": [
+      2225,
+      10153
+     ],
+     "rho": 1.9102,
+     "lo": 1.8153,
+     "hi": 2.0101
+    },
+    "observedShare": 0.4451,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0004,
+      "predictedInCi": true,
+      "knownMean": 5,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0059,
+      "predictedInCi": true,
+      "knownMean": 14.45,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 1,
+       "n": 40,
+       "rate": 0.025,
+       "lo": 0.0044,
+       "hi": 0.1288
+      },
+      "predicted": 0.0248,
+      "predictedInCi": true,
+      "knownMean": 29.52,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 39,
+       "n": 40,
+       "rate": 0.975,
+       "lo": 0.8712,
+       "hi": 0.9956
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 2,
+       "n": 40,
+       "rate": 0.05,
+       "lo": 0.0138,
+       "hi": 0.165
+      },
+      "predicted": 0.0772,
+      "predictedInCi": true,
+      "knownMean": 59.2,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 38,
+       "n": 40,
+       "rate": 0.95,
+       "lo": 0.835,
+       "hi": 0.9862
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 5,
+       "n": 40,
+       "rate": 0.125,
+       "lo": 0.0546,
+       "hi": 0.2611
+      },
+      "predicted": 0.182,
+      "predictedInCi": true,
+      "knownMean": 100.25,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 35,
+       "n": 40,
+       "rate": 0.875,
+       "lo": 0.7389,
+       "hi": 0.9454
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": 14425,
+      "q1": 3918,
+      "q3": null,
+      "ci95": [
+       9013,
+       null
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.5,
+    "runs": 40,
+    "trueRate": {
+     "x": 7116,
+     "n": 14192,
+     "rate": 0.5014,
+     "lo": 0.4932,
+     "hi": 0.5096
+    },
+    "rho": {
+     "passive": [
+      2966,
+      7116
+     ],
+     "aggressive": [
+      1620,
+      7076
+     ],
+     "rho": 1.8206,
+     "lo": 1.7303,
+     "hi": 1.9155
+    },
+    "observedShare": 0.6468,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0055,
+      "predictedInCi": true,
+      "knownMean": 5.55,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 8,
+       "n": 40,
+       "rate": 0.2,
+       "lo": 0.105,
+       "hi": 0.3476
+      },
+      "predicted": 0.2025,
+      "predictedInCi": true,
+      "knownMean": 16.9,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 32,
+       "n": 40,
+       "rate": 0.8,
+       "lo": 0.6524,
+       "hi": 0.895
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 26,
+       "n": 40,
+       "rate": 0.65,
+       "lo": 0.4951,
+       "hi": 0.7787
+      },
+      "predicted": 0.6294,
+      "predictedInCi": true,
+      "knownMean": 33.95,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 14,
+       "n": 40,
+       "rate": 0.35,
+       "lo": 0.2213,
+       "hi": 0.5049
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 0.9614,
+      "predictedInCi": true,
+      "knownMean": 67.75,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 0.9993,
+      "predictedInCi": true,
+      "knownMean": 114.65,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": 4799,
+      "q1": 3500,
+      "q3": 6828,
+      "ci95": [
+       4427,
+       6473
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": 26,
+      "q1": 22,
+      "q3": 38,
+      "ci95": [
+       23,
+       34
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": 1324,
+      "q1": 650,
+      "q3": 2685,
+      "ci95": [
+       864,
+       2149
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.7,
+    "runs": 40,
+    "trueRate": {
+     "x": 10117,
+     "n": 14374,
+     "rate": 0.7038,
+     "lo": 0.6963,
+     "hi": 0.7112
+    },
+    "rho": {
+     "passive": [
+      4259,
+      10117
+     ],
+     "aggressive": [
+      934,
+      4257
+     ],
+     "rho": 1.9187,
+     "lo": 1.805,
+     "hi": 2.0396
+    },
+    "observedShare": 0.8201,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 3,
+       "n": 40,
+       "rate": 0.075,
+       "lo": 0.0258,
+       "hi": 0.1986
+      },
+      "predicted": 0.0814,
+      "predictedInCi": true,
+      "knownMean": 6.78,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 37,
+       "n": 40,
+       "rate": 0.925,
+       "lo": 0.8014,
+       "hi": 0.9742
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 32,
+       "n": 40,
+       "rate": 0.8,
+       "lo": 0.6524,
+       "hi": 0.895
+      },
+      "predicted": 0.8254,
+      "predictedInCi": true,
+      "knownMean": 19.95,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 8,
+       "n": 40,
+       "rate": 0.2,
+       "lo": 0.105,
+       "hi": 0.3476
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 0.9971,
+      "predictedInCi": true,
+      "knownMean": 39.52,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 77.28,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 129.82,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": 2006,
+      "q1": 1491,
+      "q3": 2557,
+      "ci95": [
+       1609,
+       2273
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": 13,
+      "q1": 11,
+      "q3": 16,
+      "ci95": [
+       11,
+       15
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": 569,
+      "q1": 405,
+      "q3": 936,
+      "ci95": [
+       497,
+       756
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.85,
+    "runs": 40,
+    "trueRate": {
+     "x": 11854,
+     "n": 14017,
+     "rate": 0.8457,
+     "lo": 0.8396,
+     "hi": 0.8516
+    },
+    "rho": {
+     "passive": [
+      5012,
+      11854
+     ],
+     "aggressive": [
+      487,
+      2163
+     ],
+     "rho": 1.8779,
+     "lo": 1.7319,
+     "hi": 2.0363
+    },
+    "observedShare": 0.9114,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 7,
+       "n": 40,
+       "rate": 0.175,
+       "lo": 0.0875,
+       "hi": 0.3195
+      },
+      "predicted": 0.1737,
+      "predictedInCi": true,
+      "knownMean": 6.8,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 33,
+       "n": 40,
+       "rate": 0.825,
+       "lo": 0.6805,
+       "hi": 0.9125
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 38,
+       "n": 40,
+       "rate": 0.95,
+       "lo": 0.835,
+       "hi": 0.9862
+      },
+      "predicted": 0.9714,
+      "predictedInCi": true,
+      "knownMean": 20.05,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 2,
+       "n": 40,
+       "rate": 0.05,
+       "lo": 0.0138,
+       "hi": 0.165
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 42.98,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 83.9,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 137.47,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": 1377,
+      "q1": 1109,
+      "q3": 1741,
+      "ci95": [
+       1170,
+       1599
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": 11,
+      "q1": 8,
+      "q3": 11,
+      "ci95": [
+       8,
+       11
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": 451,
+      "q1": 298,
+      "q3": 625,
+      "ci95": [
+       335,
+       581
+      ]
+     }
+    }
+   }
+  ],
+  "alle": [
+   {
+    "effect": 0.15,
+    "runs": 40,
+    "trueRate": {
+     "x": 2179,
+     "n": 14278,
+     "rate": 0.1526,
+     "lo": 0.1468,
+     "hi": 0.1586
+    },
+    "rho": {
+     "passive": [
+      1214,
+      2179
+     ],
+     "aggressive": [
+      3476,
+      12099
+     ],
+     "rho": 1.9392,
+     "lo": 1.8506,
+     "hi": 2.0321
+    },
+    "observedShare": 0.2588,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0,
+      "predictedInCi": true,
+      "knownMean": 5.85,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0,
+      "predictedInCi": true,
+      "knownMean": 17.5,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0001,
+      "predictedInCi": true,
+      "knownMean": 35.55,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0001,
+      "predictedInCi": true,
+      "knownMean": 72.05,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0001,
+      "predictedInCi": true,
+      "knownMean": 117.25,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.3,
+    "runs": 40,
+    "trueRate": {
+     "x": 4264,
+     "n": 14417,
+     "rate": 0.2958,
+     "lo": 0.2884,
+     "hi": 0.3033
+    },
+    "rho": {
+     "passive": [
+      2405,
+      4264
+     ],
+     "aggressive": [
+      2985,
+      10153
+     ],
+     "rho": 1.9184,
+     "lo": 1.8431,
+     "hi": 1.9969
+    },
+    "observedShare": 0.4462,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0008,
+      "predictedInCi": true,
+      "knownMean": 6.4,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": 0.0116,
+      "predictedInCi": true,
+      "knownMean": 19.35,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 2,
+       "n": 40,
+       "rate": 0.05,
+       "lo": 0.0138,
+       "hi": 0.165
+      },
+      "predicted": 0.0417,
+      "predictedInCi": true,
+      "knownMean": 39.92,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 38,
+       "n": 40,
+       "rate": 0.95,
+       "lo": 0.835,
+       "hi": 0.9862
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 6,
+       "n": 40,
+       "rate": 0.15,
+       "lo": 0.0706,
+       "hi": 0.2907
+      },
+      "predicted": 0.1279,
+      "predictedInCi": true,
+      "knownMean": 79.4,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 34,
+       "n": 40,
+       "rate": 0.85,
+       "lo": 0.7093,
+       "hi": 0.9294
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 10,
+       "n": 40,
+       "rate": 0.25,
+       "lo": 0.1419,
+       "hi": 0.4019
+      },
+      "predicted": 0.298,
+      "predictedInCi": true,
+      "knownMean": 134.75,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 30,
+       "n": 40,
+       "rate": 0.75,
+       "lo": 0.5981,
+       "hi": 0.8581
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": 19728,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": 132,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": 8947,
+      "q1": 2959,
+      "q3": 18198,
+      "ci95": [
+       5236,
+       15594
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.5,
+    "runs": 40,
+    "trueRate": {
+     "x": 7116,
+     "n": 14192,
+     "rate": 0.5014,
+     "lo": 0.4932,
+     "hi": 0.5096
+    },
+    "rho": {
+     "passive": [
+      3923,
+      7116
+     ],
+     "aggressive": [
+      2154,
+      7076
+     ],
+     "rho": 1.811,
+     "lo": 1.7383,
+     "hi": 1.8868
+    },
+    "observedShare": 0.6455,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 1,
+       "n": 40,
+       "rate": 0.025,
+       "lo": 0.0044,
+       "hi": 0.1288
+      },
+      "predicted": 0.0212,
+      "predictedInCi": true,
+      "knownMean": 7.53,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 39,
+       "n": 40,
+       "rate": 0.975,
+       "lo": 0.8712,
+       "hi": 0.9956
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 11,
+       "n": 40,
+       "rate": 0.275,
+       "lo": 0.1611,
+       "hi": 0.4283
+      },
+      "predicted": 0.343,
+      "predictedInCi": true,
+      "knownMean": 22.1,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 29,
+       "n": 40,
+       "rate": 0.725,
+       "lo": 0.5717,
+       "hi": 0.8389
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 32,
+       "n": 40,
+       "rate": 0.8,
+       "lo": 0.6524,
+       "hi": 0.895
+      },
+      "predicted": 0.796,
+      "predictedInCi": true,
+      "knownMean": 44.38,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 8,
+       "n": 40,
+       "rate": 0.2,
+       "lo": 0.105,
+       "hi": 0.3476
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 0.9938,
+      "predictedInCi": true,
+      "knownMean": 89.13,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 151.93,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": 4158,
+      "q1": 2624,
+      "q3": 5514,
+      "ci95": [
+       3551,
+       4971
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": 32,
+      "q1": 19,
+      "q3": 42,
+      "ci95": [
+       24,
+       40
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": 1064,
+      "q1": 475,
+      "q3": 2600,
+      "ci95": [
+       796,
+       2108
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.7,
+    "runs": 40,
+    "trueRate": {
+     "x": 10117,
+     "n": 14374,
+     "rate": 0.7038,
+     "lo": 0.6963,
+     "hi": 0.7112
+    },
+    "rho": {
+     "passive": [
+      5724,
+      10117
+     ],
+     "aggressive": [
+      1286,
+      4257
+     ],
+     "rho": 1.8729,
+     "lo": 1.7838,
+     "hi": 1.9664
+    },
+    "observedShare": 0.8165,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 15,
+       "n": 40,
+       "rate": 0.375,
+       "lo": 0.2422,
+       "hi": 0.5297
+      },
+      "predicted": 0.2464,
+      "predictedInCi": true,
+      "knownMean": 9.35,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 25,
+       "n": 40,
+       "rate": 0.625,
+       "lo": 0.4703,
+       "hi": 0.7578
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 39,
+       "n": 40,
+       "rate": 0.975,
+       "lo": 0.8712,
+       "hi": 0.9956
+      },
+      "predicted": 0.9475,
+      "predictedInCi": true,
+      "knownMean": 27.25,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 1,
+       "n": 40,
+       "rate": 0.025,
+       "lo": 0.0044,
+       "hi": 0.1288
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 0.9998,
+      "predictedInCi": true,
+      "knownMean": 53.8,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 104.55,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 175.25,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": 1552,
+      "q1": 804,
+      "q3": 1911,
+      "ci95": [
+       920,
+       1835
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": 13,
+      "q1": 11,
+      "q3": 17,
+      "ci95": [
+       11,
+       16
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": 439,
+      "q1": 215,
+      "q3": 799,
+      "ci95": [
+       282,
+       684
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.85,
+    "runs": 40,
+    "trueRate": {
+     "x": 11854,
+     "n": 14017,
+     "rate": 0.8457,
+     "lo": 0.8396,
+     "hi": 0.8516
+    },
+    "rho": {
+     "passive": [
+      6616,
+      11854
+     ],
+     "aggressive": [
+      651,
+      2163
+     ],
+     "rho": 1.8544,
+     "lo": 1.7356,
+     "hi": 1.9813
+    },
+    "observedShare": 0.9104,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 12,
+       "n": 40,
+       "rate": 0.3,
+       "lo": 0.1807,
+       "hi": 0.4543
+      },
+      "predicted": 0.3688,
+      "predictedInCi": true,
+      "knownMean": 8.63,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 28,
+       "n": 40,
+       "rate": 0.7,
+       "lo": 0.5457,
+       "hi": 0.8193
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 0.9975,
+      "predictedInCi": true,
+      "knownMean": 25.55,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 55.2,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 109.9,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      },
+      "predicted": 1,
+      "predictedInCi": true,
+      "knownMean": 181.68,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": 1121,
+      "q1": 929,
+      "q3": 1352,
+      "ci95": [
+       1050,
+       1289
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": 11,
+      "q1": 8,
+      "q3": 13,
+      "ci95": [
+       8,
+       11
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": 408,
+      "q1": 250,
+      "q3": 492,
+      "ci95": [
+       316,
+       457
+      ]
+     }
+    }
+   }
+  ],
+  "keine": [
+   {
+    "effect": 0.15,
+    "runs": 40,
+    "trueRate": {
+     "x": 2179,
+     "n": 14278,
+     "rate": 0.1526,
+     "lo": 0.1468,
+     "hi": 0.1586
+    },
+    "rho": {
+     "passive": [
+      0,
+      2179
+     ],
+     "aggressive": [
+      0,
+      12099
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.3,
+    "runs": 40,
+    "trueRate": {
+     "x": 4264,
+     "n": 14417,
+     "rate": 0.2958,
+     "lo": 0.2884,
+     "hi": 0.3033
+    },
+    "rho": {
+     "passive": [
+      0,
+      4264
+     ],
+     "aggressive": [
+      0,
+      10153
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.5,
+    "runs": 40,
+    "trueRate": {
+     "x": 7116,
+     "n": 14192,
+     "rate": 0.5014,
+     "lo": 0.4932,
+     "hi": 0.5096
+    },
+    "rho": {
+     "passive": [
+      0,
+      7116
+     ],
+     "aggressive": [
+      0,
+      7076
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.7,
+    "runs": 40,
+    "trueRate": {
+     "x": 10117,
+     "n": 14374,
+     "rate": 0.7038,
+     "lo": 0.6963,
+     "hi": 0.7112
+    },
+    "rho": {
+     "passive": [
+      0,
+      10117
+     ],
+     "aggressive": [
+      0,
+      4257
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   {
+    "effect": 0.85,
+    "runs": 40,
+    "trueRate": {
+     "x": 11854,
+     "n": 14017,
+     "rate": 0.8457,
+     "lo": 0.8396,
+     "hi": 0.8516
+    },
+    "rho": {
+     "passive": [
+      0,
+      11854
+     ],
+     "aggressive": [
+      0,
+      2163
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "byHands": [
+     {
+      "hands": 1000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 3000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 6000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 12000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     },
+     {
+      "hands": 20000,
+      "power": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "predicted": null,
+      "predictedInCi": null,
+      "knownMean": 0,
+      "excludedNow": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "everExcluded": {
+       "x": 0,
+       "n": 40,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.0876
+      },
+      "insufficient": {
+       "x": 40,
+       "n": 40,
+       "rate": 1,
+       "lo": 0.9124,
+       "hi": 1
+      }
+     }
+    ],
+    "timeToBelastbar": {
+     "hands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "knownCases": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     },
+     "hypothesisHands": {
+      "n": 40,
+      "median": null,
+      "q1": null,
+      "q3": null,
+      "ci95": [
+       null,
+       null
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "knownPer1000": {
+  "gewinner": 5.702,
+  "alle": 7.609,
+  "keine": 0
+ },
+ "opportunitiesPer1000": 157.41,
+ "boundary": {
+  "gewinner": [
+   {
+    "type": "tag",
+    "runs": 14,
+    "trueRate": {
+     "x": 566,
+     "n": 3956,
+     "rate": 0.1431,
+     "lo": 0.1325,
+     "hi": 0.1543
+    },
+    "rho": {
+     "passive": [
+      237,
+      566
+     ],
+     "aggressive": [
+      776,
+      3390
+     ],
+     "rho": 1.8292,
+     "lo": 1.6304,
+     "hi": 2.0523
+    },
+    "observedShare": 0.234,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 3.64
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 11.57
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 21.71
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 43.5
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 72.36
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "nit",
+    "runs": 14,
+    "trueRate": {
+     "x": 594,
+     "n": 3933,
+     "rate": 0.151,
+     "lo": 0.1402,
+     "hi": 0.1626
+    },
+    "rho": {
+     "passive": [
+      242,
+      594
+     ],
+     "aggressive": [
+      790,
+      3339
+     ],
+     "rho": 1.7219,
+     "lo": 1.5356,
+     "hi": 1.9309
+    },
+    "observedShare": 0.2345,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 3.71
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 11.57
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 23.36
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 44.93
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 73.71
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "lag",
+    "runs": 14,
+    "trueRate": {
+     "x": 609,
+     "n": 4047,
+     "rate": 0.1505,
+     "lo": 0.1398,
+     "hi": 0.1618
+    },
+    "rho": {
+     "passive": [
+      263,
+      609
+     ],
+     "aggressive": [
+      798,
+      3438
+     ],
+     "rho": 1.8606,
+     "lo": 1.6675,
+     "hi": 2.0759
+    },
+    "observedShare": 0.2479,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 2.93
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 11
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 21.79
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 43.86
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 75.79
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   }
+  ],
+  "alle": [
+   {
+    "type": "tag",
+    "runs": 14,
+    "trueRate": {
+     "x": 566,
+     "n": 3956,
+     "rate": 0.1431,
+     "lo": 0.1325,
+     "hi": 0.1543
+    },
+    "rho": {
+     "passive": [
+      319,
+      566
+     ],
+     "aggressive": [
+      1007,
+      3390
+     ],
+     "rho": 1.8973,
+     "lo": 1.7356,
+     "hi": 2.0741
+    },
+    "observedShare": 0.2406,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 5.07
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 15.43
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 29.07
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 57.5
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 94.71
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "nit",
+    "runs": 14,
+    "trueRate": {
+     "x": 594,
+     "n": 3933,
+     "rate": 0.151,
+     "lo": 0.1402,
+     "hi": 0.1626
+    },
+    "rho": {
+     "passive": [
+      306,
+      594
+     ],
+     "aggressive": [
+      1000,
+      3339
+     ],
+     "rho": 1.7201,
+     "lo": 1.5663,
+     "hi": 1.889
+    },
+    "observedShare": 0.2343,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 5.07
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 15.43
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 29.71
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 56.79
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 93.29
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "lag",
+    "runs": 14,
+    "trueRate": {
+     "x": 609,
+     "n": 4047,
+     "rate": 0.1505,
+     "lo": 0.1398,
+     "hi": 0.1618
+    },
+    "rho": {
+     "passive": [
+      330,
+      609
+     ],
+     "aggressive": [
+      1037,
+      3438
+     ],
+     "rho": 1.7965,
+     "lo": 1.6435,
+     "hi": 1.9637
+    },
+    "observedShare": 0.2414,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 3.79
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 14.57
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 29.07
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 56.64
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 97.64
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   }
+  ],
+  "keine": [
+   {
+    "type": "tag",
+    "runs": 14,
+    "trueRate": {
+     "x": 566,
+     "n": 3956,
+     "rate": 0.1431,
+     "lo": 0.1325,
+     "hi": 0.1543
+    },
+    "rho": {
+     "passive": [
+      0,
+      566
+     ],
+     "aggressive": [
+      0,
+      3390
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "nit",
+    "runs": 14,
+    "trueRate": {
+     "x": 594,
+     "n": 3933,
+     "rate": 0.151,
+     "lo": 0.1402,
+     "hi": 0.1626
+    },
+    "rho": {
+     "passive": [
+      0,
+      594
+     ],
+     "aggressive": [
+      0,
+      3339
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "lag",
+    "runs": 14,
+    "trueRate": {
+     "x": 609,
+     "n": 4047,
+     "rate": 0.1505,
+     "lo": 0.1398,
+     "hi": 0.1618
+    },
+    "rho": {
+     "passive": [
+      0,
+      609
+     ],
+     "aggressive": [
+      0,
+      3438
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 14,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2153
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 14,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2153
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 14,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   }
+  ]
+ },
+ "nullTypes": {
+  "gewinner": [
+   {
+    "type": "tag",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2810,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      704,
+      2810
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 4.1
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 10.7
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 22.1
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 9,
+       "n": 10,
+       "rate": 0.9,
+       "lo": 0.5958,
+       "hi": 0.9821
+      },
+      "knownMean": 41.7
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 70.4
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 9556,
+     "q1": 9257,
+     "q3": 10346,
+     "ci95": [
+      7728,
+      10532
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "nit",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2781,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      650,
+      2781
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 3.9
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 10.1
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 19.9
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 41.5
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 65
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 9287,
+     "q1": 8590,
+     "q3": 10342,
+     "ci95": [
+      7590,
+      11581
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "lag",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2857,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0013
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      690,
+      2857
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 3
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 9.4
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 1,
+       "n": 10,
+       "rate": 0.1,
+       "lo": 0.0179,
+       "hi": 0.4042
+      },
+      "knownMean": 19.2
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 8,
+       "n": 10,
+       "rate": 0.8,
+       "lo": 0.4902,
+       "hi": 0.9433
+      },
+      "knownMean": 41
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 69
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 9322,
+     "q1": 8668,
+     "q3": 10742,
+     "ci95": [
+      6841,
+      12107
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "fish",
+    "runs": 10,
+    "trueRate": {
+     "x": 51,
+     "n": 2825,
+     "rate": 0.0181,
+     "lo": 0.0138,
+     "hi": 0.0237
+    },
+    "rho": {
+     "passive": [
+      24,
+      51
+     ],
+     "aggressive": [
+      737,
+      2774
+     ],
+     "rho": 1.7713,
+     "lo": 1.3153,
+     "hi": 2.3852
+    },
+    "observedShare": 0.0315,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 8,
+     "n": 10,
+     "rate": 0.8,
+     "lo": 0.4902,
+     "hi": 0.9433
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 3.3
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 11.1
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 21.8
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 2,
+       "n": 10,
+       "rate": 0.2,
+       "lo": 0.0567,
+       "hi": 0.5098
+      },
+      "knownMean": 45.4
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 8,
+       "n": 10,
+       "rate": 0.8,
+       "lo": 0.4902,
+       "hi": 0.9433
+      },
+      "knownMean": 76.1
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 10455,
+     "q1": 9468,
+     "q3": 14311,
+     "ci95": [
+      8448,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "calling",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2881,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0013
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      794,
+      2881
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 3.9
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 13.6
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 1,
+       "n": 10,
+       "rate": 0.1,
+       "lo": 0.0179,
+       "hi": 0.4042
+      },
+      "knownMean": 24.8
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 9,
+       "n": 10,
+       "rate": 0.9,
+       "lo": 0.5958,
+       "hi": 0.9821
+      },
+      "knownMean": 46.3
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 79.4
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 8230,
+     "q1": 6971,
+     "q3": 9630,
+     "ci95": [
+      6794,
+      10879
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "maniac",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2821,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      615,
+      2821
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 3.7
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 8
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 18.7
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 7,
+       "n": 10,
+       "rate": 0.7,
+       "lo": 0.3968,
+       "hi": 0.8922
+      },
+      "knownMean": 36.8
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 61.5
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 10784,
+     "q1": 8450,
+     "q3": 12654,
+     "ci95": [
+      7657,
+      12764
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   }
+  ],
+  "alle": [
+   {
+    "type": "tag",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2810,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      918,
+      2810
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 4.8
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 14.1
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 3,
+       "n": 10,
+       "rate": 0.3,
+       "lo": 0.1078,
+       "hi": 0.6032
+      },
+      "knownMean": 28.8
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 54
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 91.8
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 6579,
+     "q1": 5834,
+     "q3": 7750,
+     "ci95": [
+      5712,
+      8790
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "nit",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2781,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      844,
+      2781
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 4.8
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 13.6
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 2,
+       "n": 10,
+       "rate": 0.2,
+       "lo": 0.0567,
+       "hi": 0.5098
+      },
+      "knownMean": 27.1
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 53.6
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 84.4
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 6887,
+     "q1": 6154,
+     "q3": 8052,
+     "ci95": [
+      5944,
+      8304
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "lag",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2857,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0013
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      887,
+      2857
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 4.5
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 12.4
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 2,
+       "n": 10,
+       "rate": 0.2,
+       "lo": 0.0567,
+       "hi": 0.5098
+      },
+      "knownMean": 24.4
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 52.2
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 88.7
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 7469,
+     "q1": 6581,
+     "q3": 8768,
+     "ci95": [
+      5832,
+      9172
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "fish",
+    "runs": 10,
+    "trueRate": {
+     "x": 51,
+     "n": 2825,
+     "rate": 0.0181,
+     "lo": 0.0138,
+     "hi": 0.0237
+    },
+    "rho": {
+     "passive": [
+      37,
+      51
+     ],
+     "aggressive": [
+      999,
+      2774
+     ],
+     "rho": 2.0145,
+     "lo": 1.6895,
+     "hi": 2.4021
+    },
+    "observedShare": 0.0357,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 8,
+     "n": 10,
+     "rate": 0.8,
+     "lo": 0.4902,
+     "hi": 0.9433
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 4.3
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 13.8
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 28.7
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 4,
+       "n": 10,
+       "rate": 0.4,
+       "lo": 0.1682,
+       "hi": 0.6873
+      },
+      "knownMean": 60.3
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 7,
+       "n": 10,
+       "rate": 0.7,
+       "lo": 0.3968,
+       "hi": 0.8922
+      },
+      "knownMean": 103.6
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 9608,
+     "q1": 9141,
+     "q3": 16502,
+     "ci95": [
+      8122,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "calling",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2881,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0013
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      1119,
+      2881
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 5.8
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 18.5
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 7,
+       "n": 10,
+       "rate": 0.7,
+       "lo": 0.3968,
+       "hi": 0.8922
+      },
+      "knownMean": 34
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 65.4
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 111.9
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 5419,
+     "q1": 5183,
+     "q3": 7871,
+     "ci95": [
+      4460,
+      7916
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "maniac",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2821,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      831,
+      2821
+     ],
+     "rho": null
+    },
+    "observedShare": 0,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 10,
+     "n": 10,
+     "rate": 1,
+     "lo": 0.7225,
+     "hi": 1
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 4.4
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 11.2
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 1,
+       "n": 10,
+       "rate": 0.1,
+       "lo": 0.0179,
+       "hi": 0.4042
+      },
+      "knownMean": 24.8
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 50.2
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 10,
+       "n": 10,
+       "rate": 1,
+       "lo": 0.7225,
+       "hi": 1
+      },
+      "knownMean": 83.1
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": 7663,
+     "q1": 6835,
+     "q3": 9061,
+     "ci95": [
+      6128,
+      9759
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   }
+  ],
+  "keine": [
+   {
+    "type": "tag",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2810,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      0,
+      2810
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "nit",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2781,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      0,
+      2781
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "lag",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2857,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0013
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      0,
+      2857
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "fish",
+    "runs": 10,
+    "trueRate": {
+     "x": 51,
+     "n": 2825,
+     "rate": 0.0181,
+     "lo": 0.0138,
+     "hi": 0.0237
+    },
+    "rho": {
+     "passive": [
+      0,
+      51
+     ],
+     "aggressive": [
+      0,
+      2774
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "calling",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2881,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0013
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      0,
+      2881
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   },
+   {
+    "type": "maniac",
+    "runs": 10,
+    "trueRate": {
+     "x": 0,
+     "n": 2821,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "rho": {
+     "passive": [
+      0,
+      0
+     ],
+     "aggressive": [
+      0,
+      2821
+     ],
+     "rho": null
+    },
+    "observedShare": null,
+    "falseBelastbar": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "hypothesis": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "everExcluded": {
+     "x": 0,
+     "n": 10,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.2775
+    },
+    "excludedByHands": [
+     {
+      "hands": 1000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 3000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 6000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 12000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     },
+     {
+      "hands": 20000,
+      "excludedNow": {
+       "x": 0,
+       "n": 10,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.2775
+      },
+      "knownMean": 0
+     }
+    ],
+    "timeToExclusion": {
+     "n": 10,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "flatPremiumBelastbar": 0
+   }
+  ]
+ },
+ "onset": {
+  "0.85": {
+   "gewinner": {
+    "runs": 16,
+    "trueRateBefore": {
+     "x": 0,
+     "n": 2882,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0013
+    },
+    "trueRateAfter": {
+     "x": 2391,
+     "n": 2836,
+     "rate": 0.8431,
+     "lo": 0.8292,
+     "hi": 0.856
+    },
+    "excludedAtOnset": {
+     "x": 14,
+     "n": 16,
+     "rate": 0.875,
+     "lo": 0.6398,
+     "hi": 0.965
+    },
+    "staleExclusionHands": {
+     "n": 14,
+     "median": 104,
+     "q1": 56,
+     "q3": 215,
+     "ci95": [
+      33,
+      318
+     ]
+    },
+    "falseBeforeOnset": 0,
+    "detectedBy": [
+     {
+      "hands": 12000,
+      "afterOnset": 2000,
+      "power": {
+       "x": 0,
+       "n": 16,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.1936
+      }
+     },
+     {
+      "hands": 20000,
+      "afterOnset": 10000,
+      "power": {
+       "x": 16,
+       "n": 16,
+       "rate": 1,
+       "lo": 0.8064,
+       "hi": 1
+      }
+     }
+    ],
+    "delayAfterOnset": {
+     "n": 16,
+     "median": 6511,
+     "q1": 6147,
+     "q3": 7741,
+     "ci95": [
+      6147,
+      8439
+     ]
+    },
+    "knownBeforeOnset": {
+     "n": 16,
+     "median": 37,
+     "q1": 34,
+     "q3": 38,
+     "ci95": [
+      34,
+      39
+     ]
+    },
+    "evidenceAtOnset": {
+     "vorhanden": 0,
+     "ausgeschlossen": 14,
+     "verändert": 0,
+     "unzureichende Daten": 2
+    },
+    "fromStartComparison": {
+     "runs": 40,
+     "detectedWithin10000": {
+      "x": 40,
+      "n": 40,
+      "rate": 1,
+      "lo": 0.9124,
+      "hi": 1
+     }
+    }
+   },
+   "alle": {
+    "runs": 16,
+    "trueRateBefore": {
+     "x": 0,
+     "n": 2882,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0013
+    },
+    "trueRateAfter": {
+     "x": 2391,
+     "n": 2836,
+     "rate": 0.8431,
+     "lo": 0.8292,
+     "hi": 0.856
+    },
+    "excludedAtOnset": {
+     "x": 16,
+     "n": 16,
+     "rate": 1,
+     "lo": 0.8064,
+     "hi": 1
+    },
+    "staleExclusionHands": {
+     "n": 16,
+     "median": 212,
+     "q1": 85,
+     "q3": 255,
+     "ci95": [
+      85,
+      256
+     ]
+    },
+    "falseBeforeOnset": 0,
+    "detectedBy": [
+     {
+      "hands": 12000,
+      "afterOnset": 2000,
+      "power": {
+       "x": 0,
+       "n": 16,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.1936
+      }
+     },
+     {
+      "hands": 20000,
+      "afterOnset": 10000,
+      "power": {
+       "x": 16,
+       "n": 16,
+       "rate": 1,
+       "lo": 0.8064,
+       "hi": 1
+      }
+     }
+    ],
+    "delayAfterOnset": {
+     "n": 16,
+     "median": 6197,
+     "q1": 5641,
+     "q3": 6575,
+     "ci95": [
+      5641,
+      6814
+     ]
+    },
+    "knownBeforeOnset": {
+     "n": 16,
+     "median": 52,
+     "q1": 44,
+     "q3": 54,
+     "ci95": [
+      44,
+      55
+     ]
+    },
+    "evidenceAtOnset": {
+     "vorhanden": 0,
+     "ausgeschlossen": 16,
+     "verändert": 0,
+     "unzureichende Daten": 0
+    },
+    "fromStartComparison": {
+     "runs": 40,
+     "detectedWithin10000": {
+      "x": 40,
+      "n": 40,
+      "rate": 1,
+      "lo": 0.9124,
+      "hi": 1
+     }
+    }
+   }
+  },
+  "0.5": {
+   "gewinner": {
+    "runs": 16,
+    "trueRateBefore": {
+     "x": 0,
+     "n": 2801,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "trueRateAfter": {
+     "x": 1459,
+     "n": 2889,
+     "rate": 0.505,
+     "lo": 0.4868,
+     "hi": 0.5232
+    },
+    "excludedAtOnset": {
+     "x": 11,
+     "n": 16,
+     "rate": 0.6875,
+     "lo": 0.444,
+     "hi": 0.8584
+    },
+    "staleExclusionHands": {
+     "n": 11,
+     "median": 176,
+     "q1": 29,
+     "q3": 223,
+     "ci95": [
+      26,
+      231
+     ]
+    },
+    "falseBeforeOnset": 0,
+    "detectedBy": [
+     {
+      "hands": 12000,
+      "afterOnset": 2000,
+      "power": {
+       "x": 0,
+       "n": 16,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.1936
+      }
+     },
+     {
+      "hands": 20000,
+      "afterOnset": 10000,
+      "power": {
+       "x": 0,
+       "n": 16,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.1936
+      }
+     }
+    ],
+    "delayAfterOnset": {
+     "n": 16,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "knownBeforeOnset": {
+     "n": 16,
+     "median": 36,
+     "q1": 30,
+     "q3": 40,
+     "ci95": [
+      30,
+      42
+     ]
+    },
+    "evidenceAtOnset": {
+     "vorhanden": 0,
+     "ausgeschlossen": 11,
+     "verändert": 0,
+     "unzureichende Daten": 5
+    },
+    "fromStartComparison": {
+     "runs": 40,
+     "detectedWithin10000": {
+      "x": 40,
+      "n": 40,
+      "rate": 1,
+      "lo": 0.9124,
+      "hi": 1
+     }
+    }
+   },
+   "alle": {
+    "runs": 16,
+    "trueRateBefore": {
+     "x": 0,
+     "n": 2801,
+     "rate": 0,
+     "lo": 0,
+     "hi": 0.0014
+    },
+    "trueRateAfter": {
+     "x": 1459,
+     "n": 2889,
+     "rate": 0.505,
+     "lo": 0.4868,
+     "hi": 0.5232
+    },
+    "excludedAtOnset": {
+     "x": 16,
+     "n": 16,
+     "rate": 1,
+     "lo": 0.8064,
+     "hi": 1
+    },
+    "staleExclusionHands": {
+     "n": 16,
+     "median": 130,
+     "q1": 93,
+     "q3": 252,
+     "ci95": [
+      93,
+      262
+     ]
+    },
+    "falseBeforeOnset": 0,
+    "detectedBy": [
+     {
+      "hands": 12000,
+      "afterOnset": 2000,
+      "power": {
+       "x": 0,
+       "n": 16,
+       "rate": 0,
+       "lo": 0,
+       "hi": 0.1936
+      }
+     },
+     {
+      "hands": 20000,
+      "afterOnset": 10000,
+      "power": {
+       "x": 1,
+       "n": 16,
+       "rate": 0.0625,
+       "lo": 0.0111,
+       "hi": 0.2833
+      }
+     }
+    ],
+    "delayAfterOnset": {
+     "n": 16,
+     "median": null,
+     "q1": null,
+     "q3": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "knownBeforeOnset": {
+     "n": 16,
+     "median": 48,
+     "q1": 44,
+     "q3": 52,
+     "ci95": [
+      44,
+      60
+     ]
+    },
+    "evidenceAtOnset": {
+     "vorhanden": 0,
+     "ausgeschlossen": 16,
+     "verändert": 0,
+     "unzureichende Daten": 0
+    },
+    "fromStartComparison": {
+     "runs": 40,
+     "detectedWithin10000": {
+      "x": 40,
+      "n": 40,
+      "rate": 1,
+      "lo": 0.9124,
+      "hi": 1
+     }
+    }
+   }
+  }
+ },
+ "offset": {
+  "gewinner": {
+   "runs": 16,
+   "trueRateBefore": {
+    "x": 1840,
+    "n": 2203,
+    "rate": 0.8352,
+    "lo": 0.8192,
+    "hi": 0.8501
+   },
+   "trueRateAfter": {
+    "x": 0,
+    "n": 3338,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.0011
+   },
+   "belastbarBeforeEnd": {
+    "x": 16,
+    "n": 16,
+    "rate": 1,
+    "lo": 0.8064,
+    "hi": 1
+   },
+   "changedBy20000": {
+    "x": 0,
+    "n": 16,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.1936
+   },
+   "changedAfterEnd": {
+    "n": 16,
+    "median": null,
+    "q1": null,
+    "q3": null,
+    "ci95": [
+     null,
+     null
+    ]
+   },
+   "staleConclusionHands": {
+    "n": 16,
+    "median": null,
+    "q1": null,
+    "q3": null,
+    "ci95": [
+     null,
+     null
+    ]
+   },
+   "monitorCasesBeforeEnd": {
+    "n": 16,
+    "median": 42,
+    "q1": 38,
+    "q3": 47,
+    "ci95": [
+     38,
+     47
+    ]
+   },
+   "evidenceAt20000": {
+    "vorhanden": 16,
+    "verändert": 0,
+    "ausgeschlossen": 0,
+    "unzureichende Daten": 0
+   }
+  },
+  "alle": {
+   "runs": 16,
+   "trueRateBefore": {
+    "x": 1840,
+    "n": 2203,
+    "rate": 0.8352,
+    "lo": 0.8192,
+    "hi": 0.8501
+   },
+   "trueRateAfter": {
+    "x": 0,
+    "n": 3338,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.0011
+   },
+   "belastbarBeforeEnd": {
+    "x": 16,
+    "n": 16,
+    "rate": 1,
+    "lo": 0.8064,
+    "hi": 1
+   },
+   "changedBy20000": {
+    "x": 0,
+    "n": 16,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.1936
+   },
+   "changedAfterEnd": {
+    "n": 16,
+    "median": null,
+    "q1": null,
+    "q3": null,
+    "ci95": [
+     null,
+     null
+    ]
+   },
+   "staleConclusionHands": {
+    "n": 16,
+    "median": null,
+    "q1": null,
+    "q3": null,
+    "ci95": [
+     null,
+     null
+    ]
+   },
+   "monitorCasesBeforeEnd": {
+    "n": 16,
+    "median": 64,
+    "q1": 58,
+    "q3": 66,
+    "ci95": [
+     58,
+     68
+    ]
+   },
+   "evidenceAt20000": {
+    "vorhanden": 16,
+    "verändert": 0,
+    "ausgeschlossen": 0,
+    "unzureichende Daten": 0
+   }
+  }
+ },
+ "pause": {
+  "pauseDays": 365,
+  "pauseAtHand": 8000,
+  "invariantRuns": 16,
+  "of": 16,
+  "relevance": {
+   "200": {
+    "openLimp": {
+     "ohnePause": {
+      "lifetime": 0.0215,
+      "relevance": 0.0137,
+      "weightOld": null,
+      "priorWeightOld": null
+     },
+     "mitPause": {
+      "lifetime": 0.0215,
+      "relevance": 0.0073,
+      "weightOld": 0.3139,
+      "priorWeightOld": 0.2002
+     }
+    },
+    "pfr": {
+     "ohnePause": {
+      "lifetime": 0.1327,
+      "relevance": 0.1354,
+      "weightOld": null,
+      "priorWeightOld": null
+     },
+     "mitPause": {
+      "lifetime": 0.1327,
+      "relevance": 0.1394,
+      "weightOld": 0.3004,
+      "priorWeightOld": 0.2002
+     }
+    },
+    "vpip": {
+     "ohnePause": {
+      "lifetime": 0.181,
+      "relevance": 0.1795,
+      "weightOld": null,
+      "priorWeightOld": null
+     },
+     "mitPause": {
+      "lifetime": 0.181,
+      "relevance": 0.181,
+      "weightOld": 0.3047,
+      "priorWeightOld": 0.2002
+     }
+    }
+   },
+   "2000": {
+    "openLimp": {
+     "ohnePause": {
+      "lifetime": 0.0177,
+      "relevance": 0.0002,
+      "weightOld": null,
+      "priorWeightOld": null
+     },
+     "mitPause": {
+      "lifetime": 0.0177,
+      "relevance": 0.0001,
+      "weightOld": 0.2652,
+      "priorWeightOld": 0.2002
+     }
+    },
+    "pfr": {
+     "ohnePause": {
+      "lifetime": 0.1354,
+      "relevance": 0.1484,
+      "weightOld": null,
+      "priorWeightOld": null
+     },
+     "mitPause": {
+      "lifetime": 0.1354,
+      "relevance": 0.1485,
+      "weightOld": 0.266,
+      "priorWeightOld": 0.2002
+     }
+    },
+    "vpip": {
+     "ohnePause": {
+      "lifetime": 0.1816,
+      "relevance": 0.1857,
+      "weightOld": null,
+      "priorWeightOld": null
+     },
+     "mitPause": {
+      "lifetime": 0.1816,
+      "relevance": 0.1858,
+      "weightOld": 0.2591,
+      "priorWeightOld": 0.2002
+     }
+    }
+   }
+  },
+  "openLimpNewPhase": 0
+ },
+ "evaluation": {
+  "P1": {
+   "streams": 1050,
+   "mismatchHands": 0,
+   "checkpointMismatches": 0,
+   "passed": true
+  },
+  "P2": {
+   "horizonCases": 4000,
+   "belastbarAnDerGrenze": {
+    "s": 0.31387703869329897,
+    "value": 0.0013519408360102392,
+    "bound": 0.0025000000000000005
+   },
+   "bestaetigungAllein": {
+    "s": 0.31387703869329897,
+    "value": 0.01679450518530456,
+    "bound": 0.025
+   },
+   "ausschlussAnDerGrenze": {
+    "s": 0.15000000000000002,
+    "value": 0.021239160786986372,
+    "bound": 0.025
+   },
+   "passed": true
+  },
+  "P3": {
+   "x": 0,
+   "n": 82,
+   "rate": 0,
+   "lo": 0,
+   "hi": 0.0448,
+   "passed": true
+  },
+  "P4": {
+   "gewinner": {
+    "x": 0,
+    "n": 60,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.0602
+   },
+   "alle": {
+    "x": 0,
+    "n": 60,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.0602
+   },
+   "keine": {
+    "x": 0,
+    "n": 60,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.0602
+   },
+   "passed": true
+  },
+  "P5": {
+   "gewinner": {
+    "x": 0,
+    "n": 242,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.0156
+   },
+   "alle": {
+    "x": 0,
+    "n": 242,
+    "rate": 0,
+    "lo": 0,
+    "hi": 0.0156
+   },
+   "passed": true
+  },
+  "P6": {
+   "checkpoints": 1814,
+   "ok": 1814,
+   "passed": true
+  },
+  "P7": {
+   "cells": 25,
+   "inCi": 25,
+   "passed": true
+  }
+ },
+ "exactRef": {
+  "file": "tests/results/v04/memory/exakt.json",
+  "ville": {
+   "horizonCases": 4000,
+   "belastbarAnDerGrenze": {
+    "s": 0.31387703869329897,
+    "value": 0.0013519408360102392,
+    "bound": 0.0025000000000000005
+   },
+   "bestaetigungAllein": {
+    "s": 0.31387703869329897,
+    "value": 0.01679450518530456,
+    "bound": 0.025
+   },
+   "ausschlussAnDerGrenze": {
+    "s": 0.15000000000000002,
+    "value": 0.021239160786986372,
+    "bound": 0.025
+   }
+  },
+  "nullBoundaryObserved": 0.31387703869329897,
+  "exclusionBoundaryObserved": 0.15000000000000002,
+  "rhoMin": 1,
+  "effects": [
+   {
+    "p": 0.15,
+    "byRho": {
+     "eins": {
+      "rho": 1,
+      "s": 0.15,
+      "n50": null,
+      "n80": null,
+      "n90": null,
+      "n95": null
+     },
+     "rhoHat": {
+      "rho": 1.6052,
+      "s": 0.2207,
+      "n50": null,
+      "n80": null,
+      "n90": null,
+      "n95": null
+     },
+     "rhoMax": {
+      "rho": 2.5923,
+      "s": 0.3139,
+      "n50": null,
+      "n80": null,
+      "n90": null,
+      "n95": null
+     }
+    }
+   },
+   {
+    "p": 0.2,
+    "byRho": {
+     "eins": {
+      "rho": 1,
+      "s": 0.2,
+      "n50": null,
+      "n80": null,
+      "n90": null,
+      "n95": null
+     },
+     "rhoHat": {
+      "rho": 1.6052,
+      "s": 0.2864,
+      "n50": null,
+      "n80": null,
+      "n90": null,
+      "n95": null
+     },
+     "rhoMax": {
+      "rho": 2.5923,
+      "s": 0.3932,
+      "n50": 590,
+      "n80": null,
+      "n90": null,
+      "n95": null
+     }
+    }
+   },
+   {
+    "p": 0.3,
+    "byRho": {
+     "eins": {
+      "rho": 1,
+      "s": 0.3,
+      "n50": null,
+      "n80": null,
+      "n90": null,
+      "n95": null
+     },
+     "rhoHat": {
+      "rho": 1.6052,
+      "s": 0.4076,
+      "n50": 411,
+      "n80": 646,
+      "n90": 786,
+      "n95": null
+     },
+     "rhoMax": {
+      "rho": 2.5923,
+      "s": 0.5263,
+      "n50": 71,
+      "n80": 114,
+      "n90": 139,
+      "n95": 163
+     }
+    }
+   },
+   {
+    "p": 0.4,
+    "byRho": {
+     "eins": {
+      "rho": 1,
+      "s": 0.4,
+      "n50": 493,
+      "n80": 773,
+      "n90": null,
+      "n95": null
+     },
+     "rhoHat": {
+      "rho": 1.6052,
+      "s": 0.5169,
+      "n50": 79,
+      "n80": 125,
+      "n90": 153,
+      "n95": 179
+     },
+     "rhoMax": {
+      "rho": 2.5923,
+      "s": 0.6335,
+      "n50": 30,
+      "n80": 48,
+      "n90": 59,
+      "n95": 68
+     }
+    }
+   },
+   {
+    "p": 0.5,
+    "byRho": {
+     "eins": {
+      "rho": 1,
+      "s": 0.5,
+      "n50": 94,
+      "n80": 150,
+      "n90": 184,
+      "n95": 215
+     },
+     "rhoHat": {
+      "rho": 1.6052,
+      "s": 0.6162,
+      "n50": 34,
+      "n80": 54,
+      "n90": 66,
+      "n95": 77
+     },
+     "rhoMax": {
+      "rho": 2.5923,
+      "s": 0.7216,
+      "n50": 19,
+      "n80": 28,
+      "n90": 34,
+      "n95": 40
+     }
+    }
+   },
+   {
+    "p": 0.6,
+    "byRho": {
+     "eins": {
+      "rho": 1,
+      "s": 0.6,
+      "n50": 38,
+      "n80": 61,
+      "n90": 74,
+      "n95": 87
+     },
+     "rhoHat": {
+      "rho": 1.6052,
+      "s": 0.7066,
+      "n50": 20,
+      "n80": 30,
+      "n90": 38,
+      "n95": 44
+     },
+     "rhoMax": {
+      "rho": 2.5923,
+      "s": 0.7954,
+      "n50": 15,
+      "n80": 20,
+      "n90": 24,
+      "n95": 27
+     }
+    }
+   },
+   {
+    "p": 0.7,
+    "byRho": {
+     "eins": {
+      "rho": 1,
+      "s": 0.7,
+      "n50": 21,
+      "n80": 32,
+      "n90": 38,
+      "n95": 45
+     },
+     "rhoHat": {
+      "rho": 1.6052,
+      "s": 0.7893,
+      "n50": 15,
+      "n80": 20,
+      "n90": 24,
+      "n95": 28
+     },
+     "rhoMax": {
+      "rho": 2.5923,
+      "s": 0.8581,
+      "n50": 11,
+      "n80": 16,
+      "n90": 18,
+      "n95": 20
+     }
+    }
+   },
+   {
+    "p": 0.85,
+    "byRho": {
+     "eins": {
+      "rho": 1,
+      "s": 0.85,
+      "n50": 11,
+      "n80": 16,
+      "n90": 18,
+      "n95": 21
+     },
+     "rhoHat": {
+      "rho": 1.6052,
+      "s": 0.901,
+      "n50": 11,
+      "n80": 13,
+      "n90": 15,
+      "n95": 17
+     },
+     "rhoMax": {
+      "rho": 2.5923,
+      "s": 0.9363,
+      "n50": 8,
+      "n80": 11,
+      "n90": 13,
+      "n95": 14
+     }
+    }
+   }
+  ]
+ }
+}

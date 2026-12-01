@@ -1,0 +1,10 @@
+nice -n 3 node tools/strategy-eval-03.js test3 2500 40 pai-robust tests/results/v03/test3/pai-robust.json
+nice -n 3 node tools/strategy-eval-03.js test3 2500 40 pai-ctx tests/results/v03/test3/pai-ctx.json
+nice -n 3 node tools/strategy-eval-03.js test3 2500 40 pai-robust-ml tests/results/v03/test3/pai-robust-ml.json
+nice -n 3 node tools/strategy-eval-03.js test3 2500 40 pai-ctx-ml tests/results/v03/test3/pai-ctx-ml.json
+nice -n 3 node tools/strategy-eval-03.js test3 2500 40 pai-adaptive tests/results/v03/test3/pai-adaptive.json
+nice -n 3 node tools/strategy-eval-03.js test3 2500 40 pai-base tests/results/v03/test3/pai-base.json
+nice -n 3 node tools/strategy-eval-03.js robstudy 1500 18 pai-robust tests/results/v03/robstudy/pai-robust.json
+nice -n 3 node tools/strategy-eval-03.js robstudy 1500 18 pai-ctx tests/results/v03/robstudy/pai-ctx.json
+nice -n 3 node tools/strategy-eval-03.js robstudy 1500 18 pai-adaptive tests/results/v03/robstudy/pai-adaptive.json
+nice -n 3 node tools/strategy-eval-03.js robstudy 1500 18 pai-base tests/results/v03/robstudy/pai-base.json

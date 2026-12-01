@@ -1,0 +1,105 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test5",
+ "variant": "pai-020",
+ "handsPerTable": 2000,
+ "tables": 10,
+ "firstTable": 80,
+ "samples": 600,
+ "date": "2026-11-28T12:05:48.235Z",
+ "info": {
+  "engine": "pai-g-0.2.1",
+  "ml": "ensemble-v8",
+  "root": "/home/claude/pai-0.2.0"
+ },
+ "hands": 20000,
+ "bb100": 93.24755000000017,
+ "technical": {
+  "decisions": 29473,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 1934,
+  "decisionMs": {
+   "median": 13.43,
+   "p95": 30.61,
+   "max": 115.7
+  }
+ },
+ "riverCallFold": {
+  "decisions": 393,
+  "errors": 96,
+  "errorRate": 0.2443
+ },
+ "foldAll": {
+  "n": 11935,
+  "meanPredicted": 0.4276,
+  "observed": 0.3488,
+  "brier": 0.2251,
+  "raisePredicted": null,
+  "raiseObserved": 0.1243
+ },
+ "perTable": [
+  {
+   "table": 80,
+   "lineup": "y5a1,y5a2,y5a3,y5a4,y5a5",
+   "hands": 2000,
+   "bb100": 104.83950000000006
+  },
+  {
+   "table": 81,
+   "lineup": "y5b1,y5b2,y5b3,y5b4,y5b5",
+   "hands": 2000,
+   "bb100": 25.533999999999992
+  },
+  {
+   "table": 82,
+   "lineup": "y5c1,y5c2,y5c3,y5c4,y5c5",
+   "hands": 2000,
+   "bb100": 71.24200000000009
+  },
+  {
+   "table": 83,
+   "lineup": "y5d1,y5d2,y5d3,y5d4,y5d5",
+   "hands": 2000,
+   "bb100": 216.13699999999986
+  },
+  {
+   "table": 84,
+   "lineup": "y5e1,y5e2,y5e3,y5e4,y5e5",
+   "hands": 2000,
+   "bb100": -68.35050000000005
+  },
+  {
+   "table": 85,
+   "lineup": "y5f1,y5f2,y5f3,y5f4,y5f5",
+   "hands": 2000,
+   "bb100": 36.068000000000076
+  },
+  {
+   "table": 86,
+   "lineup": "y5g1,y5g2,y5g3,y5g4,y5g5",
+   "hands": 2000,
+   "bb100": 102.60349999999998
+  },
+  {
+   "table": 87,
+   "lineup": "y5h1,y5h2,y5h3,y5h4,y5h5",
+   "hands": 2000,
+   "bb100": 124.01500000000001
+  },
+  {
+   "table": 88,
+   "lineup": "y5i1,y5i2,y5i3,y5i4,y5i5",
+   "hands": 2000,
+   "bb100": 90.72800000000004
+  },
+  {
+   "table": 89,
+   "lineup": "y5j1,y5j2,y5j3,y5j4,y5j5",
+   "hands": 2000,
+   "bb100": 229.65899999999993
+  }
+ ],
+ "seconds": 474
+}

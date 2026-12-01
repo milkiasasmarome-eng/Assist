@@ -1,0 +1,2 @@
+manifest-v1.json: Reproduzierbarkeit: 20 identisch, 0 abweichend
+manifest-test4.json: Reproduzierbarkeit: 10 identisch, 0 abweichend

@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/wt/vision
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 18 items
+
+vision/test_vision.py::test_generator_reproduzierbar PASSED              [  5%]
+vision/test_vision.py::test_robust_bedingungen_reproduzierbar PASSED     [ 11%]
+vision/test_vision.py::test_manifest_aufbau_und_trennung PASSED          [ 16%]
+vision/test_vision.py::test_manifest_pruefsummen PASSED                  [ 22%]
+vision/test_vision.py::test_manifest_neu_erzeugt_identisch PASSED        [ 27%]
+vision/test_vision.py::test_betragsformat PASSED                         [ 33%]
+vision/test_vision.py::test_stadion_anpassung_bei_verdeckten_enden PASSED [ 38%]
+vision/test_vision.py::test_kein_tisch_im_bild PASSED                    [ 44%]
+vision/test_vision.py::test_karten_und_rueckseiten_gefunden PASSED       [ 50%]
+vision/test_vision.py::test_erkennung_saubere_bilder PASSED              [ 55%]
+vision/test_vision.py::test_vollstaendig_verdeckte_karte_nicht_erkannt PASSED [ 61%]
+vision/test_vision.py::test_rueckseiten_ohne_wert PASSED                 [ 66%]
+vision/test_vision.py::test_ergebnisformat_und_kennzeichnung PASSED      [ 72%]
+vision/test_vision.py::test_pot_gelesen_oder_nicht_erkannt PASSED        [ 77%]
+vision/test_vision.py::test_pot_segmentierung_zaehlt_glyphen_ohne_modell PASSED [ 83%]
+vision/test_vision.py::test_satzzeichen_an_ziffer_wird_abgetrennt PASSED [ 88%]
+vision/test_vision.py::test_fremde_entwicklungsschrift_pot_nie_falsch PASSED [ 94%]
+vision/test_vision.py::test_manifest_test4_getrennt_und_reproduzierbar PASSED [100%]
+
+============================= 18 passed in 13.91s ==============================

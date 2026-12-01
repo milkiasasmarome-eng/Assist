@@ -75,7 +75,13 @@ export function generate(o) {
       const { hand, finalStacks, violations } = playHand(config);
       stats.violations += violations.length;
       let after = 0;
-      for (const s of seats) { s.x.stack = finalStacks.get(s.seat); s.x.played++; after += s.x.stack; }
+      for (const s of seats) {
+        const net = finalStacks.get(s.seat) - s.x.stack;
+        s.x.stack = finalStacks.get(s.seat); s.x.played++; after += s.x.stack;
+        // Handende an zustandsbehaftete Agenten melden (0.3.0, Prüfbefund B-10): Ergebnis der Hand vor Nachkauf/Reset
+        const ag = config.seats.find((c) => c.seat === s.seat).agent;
+        if (ag && typeof ag.handEnd === 'function') ag.handEnd({ net, bb });
+      }
       if (after !== before) stats.chipErrors++;
       stats.hands++;
       if (o.onHand) o.onHand(hand); else out.push(hand);

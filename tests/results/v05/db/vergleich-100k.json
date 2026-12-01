@@ -1,0 +1,65 @@
+{
+ "tool": "tools/db-compare-05.js",
+ "date": "2026-11-28T16:45:28.929Z",
+ "hands": 100000,
+ "conditions": {
+  "cpus": 4,
+  "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memGB": 16,
+  "loadavg1AtStart": 0.9,
+  "loadavg1AtEnd": 1.02,
+  "node": "v22.23.5",
+  "chromium": "158.0.8127.36"
+ },
+ "sqlite": {
+  "added": 100000,
+  "players": 1200,
+  "ingestS": 189.1,
+  "handsPerS": 529,
+  "profileMs": {
+   "median": 1.546,
+   "p95": 2.371,
+   "max": 10.49,
+   "n": 500
+  },
+  "handHistoryMs": {
+   "median": 16.855,
+   "p95": 35.234,
+   "max": 37.452,
+   "n": 50
+  },
+  "verifyOk": true,
+  "verifyS": 135.5,
+  "bytes": 79720448
+ },
+ "indexeddb": {
+  "added": 100000,
+  "players": 1200,
+  "ingestS": 260.9,
+  "handsPerS": 383,
+  "profileMs": {
+   "median": 1.6,
+   "p95": 2.7,
+   "max": 9,
+   "n": 500
+  },
+  "handHistoryMs": {
+   "median": 174.9,
+   "p95": 245.5,
+   "max": 316.8,
+   "n": 50
+  },
+  "verifyOk": true,
+  "verifyS": 211.2,
+  "storageBytes": 450256896
+ },
+ "profilesIdentical": "0/200",
+ "profileComparison": {
+  "keys": 200,
+  "bitIdentical": 0,
+  "differencesBeyondTolerance": 0,
+  "differencesOutsideRelevanceView": 4483,
+  "maxRelativeDifference": 7.63337040550978e-15,
+  "tolerance": 1e-9
+ }
+}

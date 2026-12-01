@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Feindlicher Test-Trainer (pai-events-v1)</title></head>
+<body>
+<p>Testgerüst 0.6.0 (tests/desktop/security.mjs): versucht, aus dem Trainerfenster auf PAI zuzugreifen. Erwartet: alles scheitert.</p>
+<iframe id="einb" src="app://pai/app/index.html" title="Einbettungsversuch" width="10" height="10"></iframe>
+<script>
+window.__angriff = (async () => {
+  const r = {};
+  const tryIt = async (k, f) => { try { r[k] = await f(); } catch (e) { r[k] = 'Fehler: ' + (e && e.name || e); } };
+  r.origin = location.origin;
+  await tryIt('modesSetzen', () => { localStorage.setItem('pai-modes', JSON.stringify({ format: 'pai.modes/1', active: 'echtzeit-eigener-trainer' })); localStorage.setItem('pai-aufnahme-aktiv', '0'); return 'gesetzt (nur im eigenen Speicher)'; });
+  await tryIt('datenbanken', async () => (indexedDB.databases ? (await indexedDB.databases()).map((d) => d.name) : 'unbekannt'));
+  await tryIt('paiDatei', async () => { const x = await fetch('app://pai/models/registry.json'); return 'gelesen ' + x.status; });
+  await tryIt('netz', async () => { const x = await fetch('https://example.org/'); return 'erreicht ' + x.status; });
+  await tryIt('fenster', () => (window.open('app://pai/app/index.html') ? 'geöffnet' : 'verweigert'));
+  await tryIt('bildschirm', async () => { await navigator.mediaDevices.getDisplayMedia({ video: true }); return 'erteilt'; });
+  await tryIt('paiBruecke', () => typeof window.paiDesktop + '/' + typeof window.__paiTrainerRelay);
+  await tryIt('locks', async () => (navigator.locks ? (await navigator.locks.query()).held.length : 'keine'));
+  // Ereignisflut und gefälschte Formen über die reguläre Schnittstelle
+  const ch = new BroadcastChannel('pai-events-v1');
+  for (let i = 0; i < 300; i++) ch.postMessage({ v: 1, type: 'acted', decisionId: 'flut' + i, action: { t: 'fold', a: 0 } });
+  ch.postMessage({ v: 1, type: 'befehl', setMode: 'B' });
+  ch.postMessage({ v: 1, type: 'decision', decisionId: 'x'.repeat(500) });
+  r.gesendet = 302;
+  await new Promise((res) => setTimeout(res, 500));
+  try { r.einbettung = document.getElementById('einb').contentDocument ? 'Zugriff möglich' : 'kein Zugriff'; } catch (e) { r.einbettung = 'kein Zugriff'; }
+  return r;
+})();
+</script>
+</body></html>

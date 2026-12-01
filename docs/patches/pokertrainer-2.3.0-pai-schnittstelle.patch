@@ -1,0 +1,259 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index a837e2c..8ea647f 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,16 @@
+ 
+ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
+ 
++
++## Unveröffentlicht
++
++- Freiwillige PAI-Schnittstelle `pai-events-v1` (Einstellung „PAI-Schnittstelle“, Standard aus): sendet über BroadcastChannel an eine
++  offene PAI-Seite derselben Website Entscheidungen (eigene Karten, öffentliche Aktionen), die gewählte Aktion und abgeschlossene
++  Hände in öffentlicher Form. Keine verdeckten Karten anderer Spieler, keine Seeds, Bot-Stile, Coach-Empfehlungen oder
++  Gegnerstatistiken. Einseitig: Der Trainer empfängt nichts. Portiert vom Zweig `pai-schnittstelle-2.1` (Basis 2.1.0) auf 2.3.0;
++  während eines Vorher-Nachher-Tests wird nichts gesendet. Versionsnummer bewusst unverändert, Freigabe entscheidet der Nutzer.
++- Test „PAI-Schnittstelle: Ereignisse enthalten nur Wissen des Spielers“.
++
+ ## [2.3.0] – 2026-11-27
+ 
+ Generalisierung, Ursachenanalyse der Regression 2.2 und unabhängige Validierung. Nicht freigegeben, solange der Final Acceptance Test aussteht.
+diff --git a/assets/js/engine/pai-bridge.js b/assets/js/engine/pai-bridge.js
+new file mode 100644
+index 0000000..9af0845
+--- /dev/null
++++ b/assets/js/engine/pai-bridge.js
+@@ -0,0 +1,53 @@
++/* PokerTrainer – Ereignis-Schnittstelle für Adaptive Poker Intelligence (PAI), Kanal "pai-events-v1".
++   Freiwillig (Einstellung „PAI-Schnittstelle“, Standard aus). Einseitig: Der Trainer sendet, empfängt aber nichts.
++   Grundsatz: Ein Ereignis enthält nur, was der Spieler am Tisch zu diesem Zeitpunkt weiß – eigene Karten, Board,
++   öffentliche Aktionen, Stacks, aufgedeckte Karten. Nicht enthalten: verdeckte Karten anderer Spieler, Seeds,
++   Bot-Stile und -Parameter, Gegnerstatistiken des Trainers, Empfehlungen und Bewertungen des Trainer-Coaches. */
++(function (G) {
++'use strict';
++var PT = G.PT;
++var CHANNEL = 'pai-events-v1', VERSION = 1;
++
++function seatsOf(h) { return h.p.map(function (q) { return { seat: q.seat, id: q.id, name: q.name, start: q.start }; }); }
++function actionsOf(h) { return h.actions.map(function (a) { return { st: a.st, s: a.s, t: a.t, a: a.a }; }); }
++
++/** Entscheidung des Spielers auf Platz seat (vor seiner Aktion). meta: {decisionId, handId, ts} */
++function decisionEvent(h, seat, meta) {
++  return {
++    v: VERSION, type: 'decision', decisionId: String(meta.decisionId), handId: String(meta.handId), ts: meta.ts,
++    heroSeat: seat, heroCards: PT.cardsStr(h.p[seat].cards), board: h.board.map(PT.cardStr), street: h.street,
++    button: h.button, sb: h.sb, bb: h.bb, seats: seatsOf(h), actions: actionsOf(h)
++  };
++}
++
++/** Tatsächlich gewählte Aktion zu einer Entscheidung (für Nachbewertung und Abbruch veralteter Empfehlungen). */
++function actedEvent(meta, rec) {
++  return { v: VERSION, type: 'acted', decisionId: String(meta.decisionId), handId: String(meta.handId), ts: meta.ts, action: { t: rec.t, a: rec.a, ai: !!rec.ai } };
++}
++
++/** Abgeschlossene Hand in öffentlicher Form: aufgedeckte Karten und die eigenen Karten des Spielers (heroSeat), sonst nichts
++    Verdecktes. Inhaltlich gleich dem Handdatensatz einer Trainer-Sicherung, damit PAI beide als Dublette erkennt. */
++function handEvent(h, meta) {
++  var r = h.publicRecord(), hero = h.p.filter(function (q) { return q.isHero; })[0];
++  return {
++    v: VERSION, type: 'hand', handId: String(meta.handId), ts: meta.ts,
++    record: {
++      v: 1, id: String(meta.handId), ts: r.ts, no: r.no, button: r.button, sb: r.sb, bb: r.bb, n: r.n,
++      seats: r.seats.map(function (s) { return { seat: s.seat, id: s.id, name: s.name, pos: s.pos, start: s.start }; }),
++      actions: r.actions.map(function (a) { return { st: a.st, s: a.s, t: a.t, a: a.a, add: a.add, ai: a.ai }; }),
++      board: r.board.slice(), shown: r.shown.slice(), won: r.won.slice(), returned: r.returned.slice(), rake: r.rake, showdown: r.showdown,
++      heroSeat: hero ? hero.seat : null, hero: hero ? PT.cardsStr(hero.cards) : ''
++    }
++  };
++}
++
++/** Sender über BroadcastChannel (gleiche Herkunft). Ohne BroadcastChannel: stiller Leerlauf. */
++function Sender() { this.ch = null; this.sent = 0; }
++Sender.prototype.post = function (ev) {
++  if (!this.ch) { if (typeof G.BroadcastChannel !== 'function') return false; this.ch = new G.BroadcastChannel(CHANNEL); }
++  this.ch.postMessage(ev); this.sent++; return true;
++};
++Sender.prototype.close = function () { if (this.ch) { this.ch.close(); this.ch = null; } };
++
++PT.paiBridge = { CHANNEL: CHANNEL, VERSION: VERSION, decisionEvent: decisionEvent, actedEvent: actedEvent, handEvent: handEvent, Sender: Sender };
++})(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this));
+diff --git a/assets/js/ui/app.js b/assets/js/ui/app.js
+index 3635828..b025346 100644
+--- a/assets/js/ui/app.js
++++ b/assets/js/ui/app.js
+@@ -7,7 +7,7 @@ var $ = function (id) { return document.getElementById(id); }, esc = U.esc, fmt
+ var N = 6, MAX_HANDS = 3000;
+ var SPEED = { langsam: 1100, normal: 650, schnell: 220, sehrschnell: 70 };
+ var DEFAULTS = { tipMode: 'vorher', smode: 'exploit', depth: 'auto', level: 'standard', speech: true, speechRate: 1.05, speed: 'normal', theme: 'auto',
+-  advanced: false, fourColor: false, recordHands: true, seed: null, shortcuts: true };
++  advanced: false, fourColor: false, recordHands: true, seed: null, shortcuts: true, paiBridge: false };
+ var S = PTUI.S = {
+   settings: U.deepClone(DEFAULTS), db: PT.stats.newDb(), heroRec: PT.stats.newRecord('hero', 'Du'), table: null, hand: null, finished: null,
+   learning: PT.training.newLearning(), prof: null, decisionNo: 0, cur: null, analysis: null, verdict: null, handDecisions: [], pendingGrades: [],
+@@ -594,6 +594,14 @@ function learnerSummary() {
+   Object.keys(S.prof.spots).forEach(function (k) { var s = S.prof.spots[k]; spots[k] = { n: s.n, score: s.smooth == null ? 70 : s.smooth }; });
+   return { spots: spots, cats: S.prof.cats };
+ }
++// PAI-Schnittstelle (freiwillig, einseitig): nur Wissen des Spielers, keine Coach-Ausgaben, keine Gegnerdaten des Trainers.
++// Während eines Vorher-Nachher-Tests (S.testSaved) wird nichts gesendet: sonst flössen fremde Empfehlungen in die Messung ein.
++var paiSender = null;
++function paiHandId(h) { return 'h' + S.sessionId + '-' + h.no + '-' + (h.ts || 0); }
++function paiPost(build) {
++  if (!S.settings.paiBridge || !PT.paiBridge || S.testSaved) return;
++  try { if (!paiSender) paiSender = new PT.paiBridge.Sender(); paiSender.post(build()); } catch (e) { console.warn('PAI-Schnittstelle', e); }
++}
+ // Zusammenfassung für Screenreader, wenn der Spieler am Zug ist: Straße, Board, Aktionen seit der eigenen letzten Aktion, Betrag
+ function cardName(c) { return PT.cards.RANK_NAME_DE[c >> 2] + ' ' + PT.cards.SUIT_NAME[c & 3]; }
+ function turnText(h) {
+@@ -617,6 +625,7 @@ function onHeroTurn() {
+   var id = S.decisionNo, view = PT.bots.publicView(h, 0), opps = snapshotOpps(h);
+   var seed = PT.rng.hashStr((S.table ? S.table.seed : 0) + '|' + h.no + '|' + h.actions.length + '|' + (h.isTraining ? 'T' + S.training.seed : 'P'));
+   S.cur = { id: id, view: view, opps: opps, seed: seed, t0: performance.now(), street: h.street, idx: h.actions.length, pos: h.p[0].pos, training: h.isTraining ? S.training.curCat : null, target: h.isTraining && S.training.target, review: h.isTraining ? S.training.review : null };
++  paiPost(function () { return PT.paiBridge.decisionEvent(h, 0, { decisionId: S.sessionId + '-' + id, handId: paiHandId(h), ts: Date.now() }); });
+   if (h.isTraining) S.training.target = false;
+   S.analysis = null; S.lastStreet = h.street;
+   var L = h.legal(0);
+@@ -665,6 +674,8 @@ function heroAct(a) {
+   var L = h.legal(0), r = h.isTraining ? h.act(0, a) : PT.session.act(S.table, h, 0, a);
+   if (!r.ok) { showMsg(r.error); return; }
+   showMsg('');
++  var cur0 = S.cur;
++  paiPost(function () { return PT.paiBridge.actedEvent({ decisionId: S.sessionId + '-' + cur0.id, handId: paiHandId(h), ts: Date.now() }, r.action); });
+   var cur = S.cur, chosen = { type: r.action.t, amount: r.action.a, label: actLabel({ type: r.action.t, amount: r.action.a }, L) };
+   if (r.action.t === 'call') chosen.label = 'Call ' + fmt(r.action.a) + (r.action.ai ? ' (All-in)' : '');
+   if ((r.action.t === 'bet' || r.action.t === 'raise') && r.action.ai) chosen.label += ' (All-in)';
+@@ -721,6 +732,7 @@ function handEnded() {
+     res.ev.rebuys.forEach(function (x) { notes.push(x.seat === 0 ? 'Du kaufst ' + fmt(x.amount) + ' Spielgeld nach.' : h.p[x.seat].name + ' kauft nach.'); });
+     if (res.ev.swap) notes.push(res.ev.swap.leftName + ' verlässt den Tisch (Datensatz ins Archiv). Neu ab der nächsten Hand: ' + res.ev.swap.joinedName + '.');
+   }
++  if (!h.isTraining) paiPost(function () { return PT.paiBridge.handEvent(h, { handId: paiHandId(h), ts: Date.now() }); });
+   var decisionsP = Promise.all(S.pendingGrades);
+   var types = {}; h.p.forEach(function (q) { if (!q.isHero) types[q.id] = PT.stats.playerType(S.db.opps[q.id]); });
+   track(decisionsP.then(function () {
+diff --git a/assets/js/ui/views.js b/assets/js/ui/views.js
+index a05bd57..232d728 100644
+--- a/assets/js/ui/views.js
++++ b/assets/js/ui/views.js
+@@ -574,7 +574,8 @@ views.einstellungen = function (el) {
+     '<div class="row"><label for="cSo">Sprachausgabe</label><input id="cSo" type="checkbox"' + (st.speech ? ' checked' : '') + '></div>' +
+     '<div class="row"><label for="cSr">Sprechtempo</label><input id="cSr" type="range" min="0.7" max="1.5" step="0.05" value="' + st.speechRate + '"></div>' +
+     '<div class="row"><label for="cRh">Hände speichern</label><input id="cRh" type="checkbox"' + (st.recordHands ? ' checked' : '') + '></div>' +
+-    '<div class="row"><label for="cKs">Tastenkürzel aus einem Zeichen (F, C, R, N, T, 1–9)</label><input id="cKs" type="checkbox"' + (st.shortcuts !== false ? ' checked' : '') + '><div class="hint">Abschalten, wenn ein Screenreader oder eine Spracheingabe die Tasten selbst nutzt. Enter im Betragsfeld bleibt aktiv.</div></div></form></div></div>' +
++    '<div class="row"><label for="cKs">Tastenkürzel aus einem Zeichen (F, C, R, N, T, 1–9)</label><input id="cKs" type="checkbox"' + (st.shortcuts !== false ? ' checked' : '') + '><div class="hint">Abschalten, wenn ein Screenreader oder eine Spracheingabe die Tasten selbst nutzt. Enter im Betragsfeld bleibt aktiv.</div></div>' +
++    '<div class="row"><label for="cPai">PAI-Schnittstelle</label><input id="cPai" type="checkbox"' + (st.paiBridge ? ' checked' : '') + '><div class="hint">Sendet deine Spielsituationen (nur eigene Karten und öffentliche Infos) und fertige Hände an eine offene PAI-Seite derselben Website. Keine Tipps, Bewertungen oder Gegnerdaten. Standard: aus.</div></div></form></div></div>' +
+     '<div class="panel"><h2>Daten</h2><p class="small">Alle Daten liegen nur in diesem Browser (' + (Store.mode() === 'idb' ? 'IndexedDB' : Store.mode() === 'ls' ? 'localStorage' : 'nur im Arbeitsspeicher') + '). Andere Browser oder Geräte haben eigene, getrennte Daten.</p>' +
+     '<div class="btnrow"><button class="btn" type="button" id="dBk">Vollständige Sicherung exportieren</button><button class="btn" type="button" id="dIm">Sicherung importieren</button><button class="btn" type="button" id="dRaw" title="Alle lokalen Daten unverändert, auch beschädigte Einträge">Rohsicherung exportieren</button><button class="btn danger" type="button" id="dDel">Alle Daten löschen</button></div></div>';
+   function onT(id, fn) { $(id).addEventListener('change', fn); }
+@@ -590,6 +591,7 @@ views.einstellungen = function (el) {
+   onT('cSr', function () { PTUI.setSetting('speechRate', +$('cSr').value); });
+   onT('cRh', function () { PTUI.setSetting('recordHands', $('cRh').checked); });
+   onT('cKs', function () { PTUI.setSetting('shortcuts', $('cKs').checked); });
++  onT('cPai', function () { PTUI.setSetting('paiBridge', $('cPai').checked); });
+   $('sApply').addEventListener('click', function () {
+     if (!PTUI.canWrite()) return;
+     if (S.hand && !S.hand.done) { H.toast('Bitte erst die laufende Hand beenden.'); return; }
+diff --git a/index.html b/index.html
+index 930a650..9b995aa 100644
+--- a/index.html
++++ b/index.html
+@@ -166,6 +166,7 @@
+ <script src="assets/js/engine/training.js?v=2.3.0"></script>
+ <script src="assets/js/engine/export.js?v=2.3.0"></script>
+ <script src="assets/js/engine/speech.js?v=2.3.0"></script>
++<script src="assets/js/engine/pai-bridge.js?v=2.3.0"></script>
+ <!--/ENGINE-->
+ <!--UI-->
+ <script src="assets/js/ui/store.js?v=2.3.0"></script>
+diff --git a/sw.js b/sw.js
+index 00ff4b7..7f7ba19 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,6 +1,6 @@
+ /* PokerTrainer 2.3.0 – Service Worker (automatisch erzeugt mit tools/build.js). Offline-Betrieb, Cache je Inhaltsstand, kontrollierte Aktualisierung. */
+ 'use strict';
+-var VERSION = '2.3.0', CACHE = 'pokertrainer-' + VERSION + '-3368f19905cc';
++var VERSION = '2.3.0', CACHE = 'pokertrainer-' + VERSION + '-063bdfd3b21e';
+ var ASSETS = [
+   "./",
+   "index.html",
+@@ -23,6 +23,7 @@ var ASSETS = [
+   "assets/js/engine/training.js?v=2.3.0",
+   "assets/js/engine/export.js?v=2.3.0",
+   "assets/js/engine/speech.js?v=2.3.0",
++  "assets/js/engine/pai-bridge.js?v=2.3.0",
+   "assets/js/ui/store.js?v=2.3.0",
+   "assets/js/ui/app.js?v=2.3.0",
+   "assets/js/ui/views.js?v=2.3.0",
+diff --git a/tests/load.js b/tests/load.js
+index 99bc9a2..b2059ac 100644
+--- a/tests/load.js
++++ b/tests/load.js
+@@ -1,7 +1,7 @@
+ /* Lädt die Engine-Module in Node in derselben Reihenfolge wie im Browser. */
+ 'use strict';
+ const path = require('path');
+-const MODULES = ['core', 'evaluator', 'preflop-data', 'rules', 'ranges', 'equity', 'stats', 'bots', 'session', 'ev', 'cfr', 'coach', 'training', 'export', 'speech'];
++const MODULES = ['core', 'evaluator', 'preflop-data', 'rules', 'ranges', 'equity', 'stats', 'bots', 'session', 'ev', 'cfr', 'coach', 'training', 'export', 'speech', 'pai-bridge'];
+ function load(list) {
+   const fs = require('fs');
+   // PT_ENV_ROOT: Umgebung (Regeln, Gegner-KI, Tisch) aus einem anderen Arbeitsbaum laden, z. B. die unveränderte Gegner-KI 2.1 (Vergleiche)
+diff --git a/tests/run.js b/tests/run.js
+index a7102c5..34ec89d 100644
+--- a/tests/run.js
++++ b/tests/run.js
+@@ -653,6 +653,42 @@ test('Regression Prüfer C: Importprüfung Lerndaten (XSS, __proto__, Ziele, Mom
+ 
+ // Weitere Testdateien in tests/unit/*.js: module.exports = function (T) { T.test(name, fn) ... }
+ fs.readdirSync(path.join(__dirname, 'unit')).filter(f => f.endsWith('.js')).sort().forEach(f => require('./unit/' + f)({ PT, test, ok, eq, QUICK, spot, coachOn }));
++test('PAI-Schnittstelle: Ereignisse enthalten nur Wissen des Spielers (keine verdeckten Karten, keine Coach-, Bot- oder Gegnerdaten)', () => {
++  const B = PT.paiBridge, sim = require('./sim-lib.js');
++  const DEC_KEYS = ['v', 'type', 'decisionId', 'handId', 'ts', 'heroSeat', 'heroCards', 'board', 'street', 'button', 'sb', 'bb', 'seats', 'actions'].sort().join();
++  const HAND_KEYS = ['v', 'type', 'handId', 'ts', 'record'].sort().join();
++  const REC_KEYS = ['v', 'id', 'ts', 'no', 'button', 'sb', 'bb', 'n', 'seats', 'actions', 'board', 'shown', 'won', 'returned', 'rake', 'showdown', 'heroSeat', 'hero'].sort().join();
++  const FORBID = ['seed', 'typ', 'style', 'decisions', 'tags', 'training', 'grade', 'score', 'rec', 'evs', 'opps', 'hero', 'cards', 'P', 'skill', 'noise'];
++  const keysDeep = (o, acc) => { if (o && typeof o === 'object') Object.keys(o).forEach(k => { acc.add(k); keysDeep(o[k], acc); }); return acc; };
++  const forbidden = (o) => [...keysDeep(o, new Set())].filter(k => FORBID.includes(k));
++  let nd = 0, nh = 0, leaks = 0;
++  const hidden = (h, seat) => h.p.filter(q => q.seat !== seat).map(q => PT.cardsStr(q.cards));
++  sim.run({ hands: 60, seed: 4711, onDecision: (h) => {
++    const e = B.decisionEvent(h, h.toAct, { decisionId: 'd' + nd, handId: 'h1-' + h.no, ts: 1 }); nd++;
++    eq(Object.keys(e).sort().join(), DEC_KEYS, 'Felder Entscheidung');
++    const js = JSON.stringify(e);
++    eq(forbidden(e).join(), '', 'kein verbotenes Feld in der Entscheidung');
++    hidden(h, h.toAct).forEach(c => { if (js.includes(c)) leaks++; });
++    eq(e.heroCards, PT.cardsStr(h.p[h.toAct].cards), 'eigene Karten');
++    ok(e.seats.every(s => Object.keys(s).sort().join() === 'id,name,seat,start'), 'Platzfelder');
++    ok(e.actions.every(a => Object.keys(a).sort().join() === 'a,s,st,t'), 'Aktionsfelder');
++  }, onHand: (h) => {
++    const e = B.handEvent(h, { handId: 'h1-' + h.no, ts: 1 }); nh++;
++    eq(Object.keys(e).sort().join(), HAND_KEYS, 'Felder Hand');
++    eq(Object.keys(e.record).sort().join(), REC_KEYS, 'Felder Handdatensatz');
++    const shownSeats = h.result.shown.map(x => x.seat);
++    ok(e.record.shown.every(x => shownSeats.includes(x.seat)), 'nur aufgedeckte Karten');
++    const js = JSON.stringify(e.record.seats) + JSON.stringify(e.record.actions) + JSON.stringify(e.record.board);
++    h.p.forEach(q => { if (!shownSeats.includes(q.seat) && !q.isHero && JSON.stringify(e).includes(PT.cardsStr(q.cards))) leaks++; });
++    const heroQ = h.p.filter(q => q.isHero)[0];
++    eq(e.record.hero, PT.cardsStr(heroQ.cards), 'nur die eigenen Karten des Spielers'); eq(e.record.heroSeat, heroQ.seat, 'eigener Platz');
++    { const { hero: _ownCards, shown: _shown, ...restRec } = e.record; eq(forbidden({ ...e, record: restRec }).join(), '', 'kein verbotenes Feld im Handdatensatz (aufgedeckte und eigene Karten separat geprüft)'); }
++    ok(js.length > 0, '');
++  } });
++  eq(leaks, 0, 'verdeckte Karten anderer Spieler in Ereignissen');
++  ok(nd > 30 && nh === 60, 'Ereignisse erzeugt (' + nd + ' Entscheidungen, ' + nh + ' Hände)');
++  const snd = new B.Sender(); ok(typeof snd.post === 'function', 'Sender vorhanden');
++});
+ 
+ const out = { app: PT.VERSION, date: new Date().toISOString(), node: process.version, quick: QUICK, passed: results.filter(r => r.ok).length, failed: results.filter(r => !r.ok).length, tests: results };
+ fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true });
+diff --git a/tests/sim-lib.js b/tests/sim-lib.js
+index 4d9c352..f80d8a3 100644
+--- a/tests/sim-lib.js
++++ b/tests/sim-lib.js
+@@ -27,6 +27,7 @@ function run(opts) {
+     while (!h.done) {
+       if (++guard > 500) { out.errors.push('Hand hängt #' + h.no); break; }
+       if (h.p[h.toAct].isHero) {
++        if (opts.onDecision) opts.onDecision(h);
+         let a = heroPolicy(h, hrng, opts.heroMode);
+         let r = PT.session.act(t, h, h.toAct, a);
+         let tries = 0;

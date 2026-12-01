@@ -1,0 +1,56 @@
+// Modul 06/07 (0.5.1): Hände einer abgeschlossenen Aufzeichnung aus Textprotokoll (OCR-Zeilen je Bild) und Bildangaben bilden.
+// Eingabe je Bild: { t, res (recognizeFrame), lines (OCR des Protokollbereichs) }. Bildangaben je Hand: Startstacks aus dem letzten
+// passenden Bild vor dem Handkopf (≤ 3 s), Dealer-Marke aus den ersten Bildern der Hand (die Marke rückt mit dem Handkopf weiter),
+// Board je Platz als häufigste sicher erkannte Karte der Hand. Platz je Name gilt für die ganze Partie und wird in jeder Hand gegen
+// Button- und Blind-Reihenfolge geprüft; Startstacks fehlen im Bild ⇒ Fortschreibung aus der Vorhand (Bilanz des Protokolls).
+import { mergeWindows, segmentHands, handFromTextlog, endStacks, resolveGrammar } from './textlog.js';
+
+const stackOf = (x) => (x && x.state === 'erkannt' ? x.value : x && x.state === 'leer' ? 0 : -1);
+const cardOf = (b) => (b && b.state === 'erkannt' ? b.card : b && b.state === 'leer' ? null : '?');
+
+export function imageFactsFor(seg, next, frames, timing) {
+  if (!timing) throw new Error('Zeitfenster der Grammatik fehlen');
+  const before = frames.filter((f) => f.t < seg.startFrame && f.t >= seg.startFrame - timing.stackWindowMs && f.res && f.res.layout === 'passend');
+  const at = before.length ? before[before.length - 1] : null;
+  const during = frames.filter((f) => f.t >= seg.startFrame && (!next || f.t < next.startFrame) && f.res && f.res.layout === 'passend');
+  const board = [];
+  for (let i = 0; i < 5; i++) {
+    const c = new Map();
+    for (const f of during) { const x = cardOf(f.res.board[i]); if (x && x !== '?') c.set(x, (c.get(x) || 0) + 1); }
+    const best = [...c].sort((a, b) => b[1] - a[1])[0];
+    if (!best) break;
+    board.push(best[0]);
+  }
+  const btn = during.slice(0, timing.dealerFrames).find((f) => f.res.button != null);
+  const n = at ? at.res.stacks.length : (during[0]?.res.stacks.length || 6);
+  return { stacks: at ? at.res.stacks.map(stackOf) : Array(n).fill(-1), button: btn ? btn.res.button : null, board };
+}
+
+/**
+ * @param {{t:number, res:object, lines:string[]}[]} frames zeitlich geordnet
+ * @param {{trainer:string, recording:string, grammar:object|string, heroSeat?:number|null, recordingStart?:number, skipHand?:(h:number)=>boolean}} o
+ *        grammar: vom Adapter (Pflicht); recordingStart: Beginn der Aufnahme (ms seit 1970, sofern bekannt) – Ordnungsschlüssel über mehrere
+ *        Aufnahmen (Prüfbefund M3); skipHand: Hände nur lernen, nicht werten
+ */
+export function handsFromTextlog(frames, { trainer, recording, grammar, heroSeat = null, recordingStart = 0, skipHand = () => false }) {
+  grammar = resolveGrammar(grammar);
+  const ordered = [...frames].sort((a, b) => a.t - b.t);
+  const merged = mergeWindows(ordered.map((f) => ({ frame: f.t, lines: f.lines || [] })), { grammar });
+  const segs = segmentHands(merged, { grammar });
+  const accepted = [], rejected = [], seatMap = new Map();
+  let carry = null, carryFor = null;
+  let game = null, level = null;
+  segs.forEach((seg, i) => {
+    // Prüfbefund M8: neue Partie ⇒ neue Sitzordnung, keine Fortschreibung über die Partiegrenze
+    if (seg.game !== game) { seatMap.clear(); carry = null; carryFor = null; level = null; game = seg.game; }
+    const learnOnly = skipHand(seg.hand);
+    const img = imageFactsFor(seg, segs[i + 1], ordered, grammar.timing);
+    const r = handFromTextlog(seg, img, { trainer, recording, carry: carryFor === seg.hand ? carry : null, seatMap, heroSeat, recordingStart, blindLevel: level });
+    if (r.level) level = r.level;
+    if (r.seatMap) for (const [k, v] of r.seatMap) seatMap.set(k, v);
+    if (!r.ok) { if (!learnOnly) rejected.push({ game: seg.game, hand: seg.hand, reasons: r.reasons }); carry = r.end || null; carryFor = r.end ? seg.hand + 1 : null; return; }
+    carry = endStacks(r.hand); carryFor = seg.hand + 1;
+    if (!learnOnly) accepted.push(r.hand);
+  });
+  return { accepted, rejected, lines: merged.lines.length, gaps: merged.gaps.length, handsInLog: segs.length };
+}

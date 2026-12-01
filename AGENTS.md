@@ -12,6 +12,11 @@ Adaptive Poker Intelligence (PAI) ist ein Analyse- und Forschungssystem für No-
 6. **Datenformate nur mit Migration ändern** (`src/memory/migrate.js`), vorher Sicherung.
 7. **Oberfläche und Doku auf Deutsch**, Poker-Fachbegriffe englisch.
 
+## Betriebsarten (Auftrag 5.0)
+
+A: trainerunabhängige Offline-Analyse **abgeschlossener** Aufzeichnungen und Handverläufe; B: Echtzeittraining ausschließlich über die
+Schnittstelle des eigenen Trainers. Einzelheiten und Schutzbedingungen: `docs/BETRIEBSARTEN.md`. Die Grundsätze oben bleiben unverändert.
+
 ## Technik
 
 - Reines JavaScript (ES-Module, JSDoc), keine Laufzeitabhängigkeiten, läuft in Node 22 und im Browser.

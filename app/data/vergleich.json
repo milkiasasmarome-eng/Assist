@@ -1,0 +1,1375 @@
+{
+ "format": "pai.ui-vergleich/2",
+ "generatedBy": "tools/ui-vergleich.js",
+ "note": "Nur Werte aus vorhandenen Ergebnisdateien präregistrierter Messläufe (Simulator-Gegner, BB/100 mit 95-%-Intervall). Nicht ausgeführte Läufe erscheinen nicht.",
+ "versions": [
+  {
+   "version": "0.1.0",
+   "label": "0.1.0 – Entscheidungen nur in Limp-Situationen, sonst wie der Referenz-Bot",
+   "status": "gemessen",
+   "measured": [
+    {
+     "run": "tests/results/v04/test5/ergebnis.json",
+     "variant": "pai-010",
+     "bb100": 42.49,
+     "ci95": [
+      20.14,
+      64.84
+     ],
+     "tag": 38.58
+    },
+    {
+     "run": "test3",
+     "variant": "pai-010",
+     "bb100": 36.07,
+     "ci95": [
+      23.02,
+      49.11
+     ],
+     "tag": 46.26
+    },
+    {
+     "run": "test2",
+     "variant": "pai-010",
+     "bb100": 7.38,
+     "ci95": [
+      -1.16,
+      15.91
+     ],
+     "tag": 11.03
+    }
+   ],
+   "note": null
+  },
+  {
+   "version": "0.2.0",
+   "label": "0.2.0 – Engine pai-g-0.2.1, ML-Modell ensemble-v8 (Referenzzweig referenz/v0.2.0)",
+   "status": "gemessen",
+   "measured": [
+    {
+     "run": "tests/results/v04/test5/ergebnis.json",
+     "variant": "pai-020",
+     "bb100": 119.03,
+     "ci95": [
+      102.82,
+      135.24
+     ],
+     "tag": 38.58
+    },
+    {
+     "run": "test4",
+     "variant": "pai-020",
+     "bb100": 150.44,
+     "ci95": [
+      128.04,
+      172.85
+     ],
+     "tag": 46.01
+    },
+    {
+     "run": "test3",
+     "variant": "pai-020",
+     "bb100": 132.31,
+     "ci95": [
+      109.59,
+      155.03
+     ],
+     "tag": 46.26
+    },
+    {
+     "run": "test2",
+     "variant": "pai-robust-ml",
+     "bb100": 87.87,
+     "ci95": [
+      74.81,
+      100.93
+     ],
+     "tag": 11.03
+    }
+   ],
+   "note": null
+  },
+  {
+   "version": "0.3.0",
+   "label": "Standard 0.3.0 (Engine 0.3.0, Regel ctx, ML gbm-v6, kalibriert) – Kennung pai-ctx-ml",
+   "status": "gemessen",
+   "measured": [
+    {
+     "run": "tests/results/v04/test5/ergebnis.json",
+     "variant": "pai-030",
+     "bb100": 96.45,
+     "ci95": [
+      74.74,
+      118.17
+     ],
+     "tag": 38.58
+    },
+    {
+     "run": "test4",
+     "variant": "pai-030",
+     "bb100": 124.33,
+     "ci95": [
+      106.79,
+      141.87
+     ],
+     "tag": 46.01
+    },
+    {
+     "run": "robstudy",
+     "variant": "pai-ctx-ml",
+     "bb100": 83.83,
+     "ci95": [
+      47.69,
+      119.97
+     ],
+     "tag": null
+    },
+    {
+     "run": "test3",
+     "variant": "pai-ctx-ml",
+     "bb100": 110.95,
+     "ci95": [
+      91.55,
+      130.35
+     ],
+     "tag": 46.26
+    }
+   ],
+   "note": null
+  },
+  {
+   "version": "0.4.0",
+   "label": "0.4.0 – Endergebnis aus dem Abschlusstest test5 (Variante pai-040)",
+   "status": "ausstehend",
+   "measured": [],
+   "note": "Abschlusstest test5 noch nicht ausgewertet (keine Ergebnisdatei) – keine Endergebnisse. Validierungsläufe val04 sind Entwicklungsdaten und kein Endergebnis (docs/STRATEGIE_VALIDIERUNG_0.4.md)."
+  }
+ ],
+ "runs": [
+  {
+   "id": "tests/results/v04/test5/ergebnis.json",
+   "file": "tests/results/v04/test5/ergebnis.json",
+   "sha256": "0b3b0b23486211e28b9888f017b159e1c924095dddadd978bb8a7139b4d5a172",
+   "date": "2026-11-28T13:10:39.041Z",
+   "pool": null,
+   "handsPerTable": 2000,
+   "tables": null,
+   "lineups": null,
+   "standard": null,
+   "variants": [
+    {
+     "id": "tag",
+     "bb100": 38.58,
+     "ci95": [
+      25.05,
+      52.11
+     ],
+     "engine": null,
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "ece": null,
+     "decisionMsP95": null
+    },
+    {
+     "id": "pai-010",
+     "bb100": 42.49,
+     "ci95": [
+      20.14,
+      64.84
+     ],
+     "engine": null,
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "ece": null,
+     "decisionMsP95": 6.89
+    },
+    {
+     "id": "pai-020",
+     "bb100": 119.03,
+     "ci95": [
+      102.82,
+      135.24
+     ],
+     "engine": "pai-g-0.2.1",
+     "ml": "ensemble-v8",
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": 0.4274,
+     "foldObserved": 0.346,
+     "ece": null,
+     "decisionMsP95": 37.58
+    },
+    {
+     "id": "pai-030",
+     "bb100": 96.45,
+     "ci95": [
+      74.74,
+      118.17
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "gbm-v6",
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4834,
+     "foldObserved": 0.4143,
+     "ece": null,
+     "decisionMsP95": 35.4
+    },
+    {
+     "id": "pai-040",
+     "bb100": 119.03,
+     "ci95": [
+      102.82,
+      135.24
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "ensemble-v8",
+     "mode": "robust",
+     "robustRule": "v2",
+     "calibration": null,
+     "foldPredicted": 0.4274,
+     "foldObserved": 0.346,
+     "ece": null,
+     "decisionMsP95": 44.08
+    },
+    {
+     "id": "pai-040-noml",
+     "bb100": 87.98,
+     "ci95": [
+      63.06,
+      112.89
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "robust",
+     "robustRule": "v2",
+     "calibration": null,
+     "foldPredicted": 0.4258,
+     "foldObserved": 0.3328,
+     "ece": null,
+     "decisionMsP95": 25.37
+    },
+    {
+     "id": "pai-040-base",
+     "bb100": 81.12,
+     "ci95": [
+      39.09,
+      123.15
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "base",
+     "robustRule": "v2",
+     "calibration": null,
+     "foldPredicted": 0.4226,
+     "foldObserved": 0.3153,
+     "ece": null,
+     "decisionMsP95": 7.07
+    },
+    {
+     "id": "pai-040-adaptive",
+     "bb100": 148.18,
+     "ci95": [
+      103.47,
+      192.89
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "ensemble-v8",
+     "mode": "adaptive",
+     "robustRule": "v2",
+     "calibration": null,
+     "foldPredicted": 0.4472,
+     "foldObserved": 0.3757,
+     "ece": null,
+     "decisionMsP95": 27.76
+    }
+   ],
+   "criteria": [
+    {
+     "id": "H0a",
+     "comparison": null,
+     "diff": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": null,
+     "verdict": null,
+     "lineupCluster": null,
+     "decision": null,
+     "passed": false
+    },
+    {
+     "id": "H0b",
+     "comparison": "Entscheidungszeit (größtes 95-%-Quantil der Varianten)",
+     "diff": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": 44.08,
+     "ci95": null,
+     "verdict": null,
+     "lineupCluster": null,
+     "decision": null,
+     "passed": true
+    },
+    {
+     "id": "H3",
+     "comparison": "sekundär: Verbesserung pai-040 − pai-030 > 0 (unkorrigiert)",
+     "diff": 22.75,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      5.73,
+      39.78
+     ],
+     "verdict": null,
+     "lineupCluster": "nicht unterscheidbar",
+     "decision": null,
+     "passed": true
+    },
+    {
+     "id": "H1",
+     "comparison": "Nichtunterlegenheit pai-040 − pai-020 > −10 (über Tische; zusätzlich H1L über Besetzungen)",
+     "diff": 0,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      0,
+      0
+     ],
+     "verdict": null,
+     "lineupCluster": "nicht unterscheidbar",
+     "decision": null,
+     "passed": true
+    },
+    {
+     "id": "H2",
+     "comparison": "Rückfall pai-040-noml − tag > 0",
+     "diff": 49.4,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      30.75,
+      68.04
+     ],
+     "verdict": null,
+     "lineupCluster": "besser",
+     "decision": null,
+     "passed": true
+    }
+   ],
+   "paired": []
+  },
+  {
+   "id": "test4",
+   "file": "tests/results/v03/test4/ergebnis.json",
+   "sha256": "dbf413ece2b8e15daba95787d5df64d3ff9bb6155c846a64d79268b2a9930584",
+   "date": "2026-11-27T19:44:42.054Z",
+   "pool": "test4",
+   "handsPerTable": 2500,
+   "tables": 40,
+   "lineups": 8,
+   "standard": "pai-030",
+   "variants": [
+    {
+     "id": "tag",
+     "bb100": 46.01,
+     "ci95": [
+      31.84,
+      60.17
+     ],
+     "engine": null,
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "ece": null,
+     "decisionMsP95": null
+    },
+    {
+     "id": "pai-020",
+     "bb100": 150.44,
+     "ci95": [
+      128.04,
+      172.85
+     ],
+     "engine": "pai-g-0.2.1",
+     "ml": "ensemble-v8",
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": 0.4138,
+     "foldObserved": 0.3108,
+     "ece": 0.1121,
+     "decisionMsP95": 59.49
+    },
+    {
+     "id": "pai-ctx",
+     "bb100": 53.18,
+     "ci95": [
+      32.35,
+      74
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4896,
+     "foldObserved": 0.3275,
+     "ece": 0.1646,
+     "decisionMsP95": 34.27
+    },
+    {
+     "id": "pai-030",
+     "bb100": 124.33,
+     "ci95": [
+      106.79,
+      141.87
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "gbm-v6",
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4607,
+     "foldObserved": 0.3715,
+     "ece": 0.0938,
+     "decisionMsP95": 63.9
+    },
+    {
+     "id": "pai-031",
+     "bb100": 118.28,
+     "ci95": [
+      102.52,
+      134.05
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "gbm-v6",
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.1-kandidat-2026-11-27",
+     "foldPredicted": 0.3454,
+     "foldObserved": 0.3707,
+     "ece": 0.0337,
+     "decisionMsP95": 63.99
+    },
+    {
+     "id": "pai-031-noml",
+     "bb100": 111.75,
+     "ci95": [
+      95.38,
+      128.12
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.1-kandidat-2026-11-27",
+     "foldPredicted": 0.3307,
+     "foldObserved": 0.343,
+     "ece": 0.0401,
+     "decisionMsP95": 72.12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "T1",
+     "comparison": null,
+     "diff": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": null,
+     "verdict": null,
+     "lineupCluster": null,
+     "decision": null,
+     "passed": true
+    },
+    {
+     "id": "T2",
+     "comparison": "Entscheidungszeit (größtes 95-%-Quantil der Varianten)",
+     "diff": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": 72.12,
+     "ci95": null,
+     "verdict": null,
+     "lineupCluster": null,
+     "decision": null,
+     "passed": true
+    },
+    {
+     "id": "T3",
+     "comparison": "pai-031 − pai-030",
+     "diff": -6.05,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      -13.53,
+      1.43
+     ],
+     "verdict": "nicht unterscheidbar",
+     "lineupCluster": "nicht unterscheidbar",
+     "decision": "nicht belegt – Standard bleibt 0.3.0",
+     "passed": null
+    },
+    {
+     "id": "T4",
+     "comparison": "pai-031 − pai-020",
+     "diff": -32.16,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      -47.2,
+      -17.13
+     ],
+     "verdict": "schlechter",
+     "lineupCluster": "schlechter",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "T5",
+     "comparison": "pai-030 − pai-020 (Wiederholung K4)",
+     "diff": -26.11,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      -39.97,
+      -12.26
+     ],
+     "verdict": "schlechter",
+     "lineupCluster": "schlechter",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "T6",
+     "comparison": "pai-031-noml − tag",
+     "diff": 65.74,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      51.42,
+      80.06
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "T7",
+     "comparison": "pai-030 − tag (Wiederholung K3)",
+     "diff": 78.33,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      64.52,
+      92.13
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "T8",
+     "comparison": "Fold-Kalibrierung pai-031",
+     "diff": null,
+     "foldPredicted": 0.3454,
+     "foldObserved": 0.3707,
+     "p95Ms": null,
+     "ci95": null,
+     "verdict": "kalibriert",
+     "lineupCluster": null,
+     "decision": null,
+     "passed": null
+    }
+   ],
+   "paired": []
+  },
+  {
+   "id": "robstudy",
+   "file": "tests/results/v03/robstudy/ergebnis.json",
+   "sha256": "02a13d4729beabdbf2097758d57ba142bb65461158657860c5044bc4e6ad786b",
+   "date": "2026-11-27T17:38:12.074Z",
+   "pool": "robstudy",
+   "handsPerTable": 1500,
+   "tables": 18,
+   "lineups": 6,
+   "standard": null,
+   "variants": [
+    {
+     "id": "pai-base",
+     "bb100": -122.44,
+     "ci95": [
+      -157.97,
+      -86.91
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "base",
+     "robustRule": "v2",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4948,
+     "foldObserved": 0.2975,
+     "ece": 0.1973,
+     "decisionMsP95": 11.52
+    },
+    {
+     "id": "pai-adaptive",
+     "bb100": -33.26,
+     "ci95": [
+      -76.33,
+      9.81
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "adaptive",
+     "robustRule": "v2",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4923,
+     "foldObserved": 0.3339,
+     "ece": 0.1607,
+     "decisionMsP95": 48.93
+    },
+    {
+     "id": "pai-robust",
+     "bb100": -70.19,
+     "ci95": [
+      -112.35,
+      -28.04
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "robust",
+     "robustRule": "v2",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4964,
+     "foldObserved": 0.3225,
+     "ece": 0.1746,
+     "decisionMsP95": 45.11
+    },
+    {
+     "id": "pai-ctx",
+     "bb100": -16.03,
+     "ci95": [
+      -57.28,
+      25.23
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4969,
+     "foldObserved": 0.3351,
+     "ece": 0.1638,
+     "decisionMsP95": 45.6
+    },
+    {
+     "id": "pai-robust-ml",
+     "bb100": 54.39,
+     "ci95": [
+      21.09,
+      87.69
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "gbm-v6",
+     "mode": "robust",
+     "robustRule": "v2",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4951,
+     "foldObserved": 0.3652,
+     "ece": 0.1312,
+     "decisionMsP95": 75.06
+    },
+    {
+     "id": "pai-ctx-ml",
+     "bb100": 83.83,
+     "ci95": [
+      47.69,
+      119.97
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "gbm-v6",
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4695,
+     "foldObserved": 0.393,
+     "ece": 0.0867,
+     "decisionMsP95": 79.39
+    }
+   ],
+   "criteria": [],
+   "paired": [
+    {
+     "comparison": "pai-robust − pai-base",
+     "diff": 52.25,
+     "ci95": [
+      22.99,
+      81.51
+     ],
+     "verdict": "besser",
+     "lineupCluster": "nicht unterscheidbar"
+    },
+    {
+     "comparison": "pai-adaptive − pai-base",
+     "diff": 89.18,
+     "ci95": [
+      48.85,
+      129.52
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser"
+    },
+    {
+     "comparison": "pai-ctx − pai-base",
+     "diff": 106.41,
+     "ci95": [
+      65.44,
+      147.39
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser"
+    },
+    {
+     "comparison": "pai-ctx − pai-robust",
+     "diff": 54.16,
+     "ci95": [
+      28.5,
+      79.82
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser"
+    },
+    {
+     "comparison": "pai-ctx − pai-adaptive",
+     "diff": 17.23,
+     "ci95": [
+      -1.4,
+      35.87
+     ],
+     "verdict": "nicht unterscheidbar",
+     "lineupCluster": "nicht unterscheidbar"
+    },
+    {
+     "comparison": "pai-robust − pai-adaptive",
+     "diff": -36.93,
+     "ci95": [
+      -60.63,
+      -13.23
+     ],
+     "verdict": "schlechter",
+     "lineupCluster": "schlechter"
+    },
+    {
+     "comparison": "pai-robust-ml − pai-robust",
+     "diff": 124.58,
+     "ci95": [
+      96.35,
+      152.82
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser"
+    },
+    {
+     "comparison": "pai-ctx-ml − pai-ctx",
+     "diff": 99.86,
+     "ci95": [
+      74.14,
+      125.58
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser"
+    },
+    {
+     "comparison": "pai-ctx-ml − pai-robust-ml",
+     "diff": 29.44,
+     "ci95": [
+      3.37,
+      55.51
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser"
+    }
+   ]
+  },
+  {
+   "id": "test3",
+   "file": "tests/results/v03/test3/ergebnis.json",
+   "sha256": "dbb2cea13a798a4d26362cd27c7e8f74ffe88596129330ddd1c091fc69d72e03",
+   "date": "2026-11-27T17:03:55.807Z",
+   "pool": "test3",
+   "handsPerTable": 2500,
+   "tables": 40,
+   "lineups": 8,
+   "standard": "pai-ctx-ml",
+   "variants": [
+    {
+     "id": "tag",
+     "bb100": 46.26,
+     "ci95": [
+      34.3,
+      58.22
+     ],
+     "engine": null,
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "ece": null,
+     "decisionMsP95": null
+    },
+    {
+     "id": "pai-010",
+     "bb100": 36.07,
+     "ci95": [
+      23.02,
+      49.11
+     ],
+     "engine": null,
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "ece": null,
+     "decisionMsP95": 6.67
+    },
+    {
+     "id": "pai-020",
+     "bb100": 132.31,
+     "ci95": [
+      109.59,
+      155.03
+     ],
+     "engine": "pai-g-0.2.1",
+     "ml": "ensemble-v8",
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": 0.417,
+     "foldObserved": 0.3221,
+     "ece": 0.1073,
+     "decisionMsP95": 88.45
+    },
+    {
+     "id": "pai-base",
+     "bb100": -92.96,
+     "ci95": [
+      -118.26,
+      -67.65
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "base",
+     "robustRule": "v2",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4951,
+     "foldObserved": 0.2878,
+     "ece": 0.2084,
+     "decisionMsP95": 13.08
+    },
+    {
+     "id": "pai-adaptive",
+     "bb100": 23.17,
+     "ci95": [
+      4.85,
+      41.48
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "adaptive",
+     "robustRule": "v2",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4952,
+     "foldObserved": 0.3364,
+     "ece": 0.1613,
+     "decisionMsP95": 48.08
+    },
+    {
+     "id": "pai-robust",
+     "bb100": -14.64,
+     "ci95": [
+      -30.56,
+      1.29
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "robust",
+     "robustRule": "v2",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4979,
+     "foldObserved": 0.3293,
+     "ece": 0.1701,
+     "decisionMsP95": 69.21
+    },
+    {
+     "id": "pai-ctx",
+     "bb100": 14.51,
+     "ci95": [
+      -4.44,
+      33.46
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": null,
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4989,
+     "foldObserved": 0.3379,
+     "ece": 0.1635,
+     "decisionMsP95": 69.29
+    },
+    {
+     "id": "pai-robust-ml",
+     "bb100": 89.8,
+     "ci95": [
+      71.04,
+      108.55
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "gbm-v6",
+     "mode": "robust",
+     "robustRule": "v2",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.4932,
+     "foldObserved": 0.3727,
+     "ece": 0.1236,
+     "decisionMsP95": 72.82
+    },
+    {
+     "id": "pai-ctx-ml",
+     "bb100": 110.95,
+     "ci95": [
+      91.55,
+      130.35
+     ],
+     "engine": "pai-g-0.3.0",
+     "ml": "gbm-v6",
+     "mode": "robust",
+     "robustRule": "ctx",
+     "calibration": "foldcal-0.3.0-2026-11-27",
+     "foldPredicted": 0.476,
+     "foldObserved": 0.3999,
+     "ece": 0.0848,
+     "decisionMsP95": 73.65
+    }
+   ],
+   "criteria": [
+    {
+     "id": "K1",
+     "comparison": null,
+     "diff": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": null,
+     "verdict": null,
+     "lineupCluster": null,
+     "decision": null,
+     "passed": true
+    },
+    {
+     "id": "K2",
+     "comparison": "Entscheidungszeit (größtes 95-%-Quantil der Varianten)",
+     "diff": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": 88.45,
+     "ci95": null,
+     "verdict": null,
+     "lineupCluster": null,
+     "decision": null,
+     "passed": true
+    },
+    {
+     "id": "K6",
+     "comparison": "pai-ctx − pai-robust",
+     "diff": 29.14,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      15.37,
+      42.92
+     ],
+     "verdict": null,
+     "lineupCluster": "besser",
+     "decision": "lohnt – Regel ctx wird Standard",
+     "passed": null
+    },
+    {
+     "id": "K8",
+     "comparison": "pai-ctx-ml − pai-ctx",
+     "diff": 96.44,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      80.35,
+      112.53
+     ],
+     "verdict": null,
+     "lineupCluster": "besser",
+     "decision": "lohnt – ML bleibt Standard",
+     "passed": null
+    },
+    {
+     "id": "K3",
+     "comparison": "pai-ctx-ml − tag",
+     "diff": 64.69,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      46.79,
+      82.59
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "K4",
+     "comparison": "pai-ctx-ml − pai-020",
+     "diff": -21.36,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      -37.83,
+      -4.89
+     ],
+     "verdict": "schlechter",
+     "lineupCluster": "schlechter",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "K5",
+     "comparison": "pai-robust − pai-base",
+     "diff": 78.32,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      53.94,
+      102.7
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "K7 (pai-ctx − pai-adaptive)",
+     "comparison": "pai-ctx − pai-adaptive",
+     "diff": -8.66,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      -21.83,
+      4.51
+     ],
+     "verdict": "nicht unterscheidbar",
+     "lineupCluster": "nicht unterscheidbar",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "K7 (pai-robust − pai-adaptive)",
+     "comparison": "pai-robust − pai-adaptive",
+     "diff": -37.8,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      -56.1,
+      -19.51
+     ],
+     "verdict": "schlechter",
+     "lineupCluster": "schlechter",
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "K9",
+     "comparison": "Fold-Kalibrierung pai-ctx-ml",
+     "diff": null,
+     "foldPredicted": 0.476,
+     "foldObserved": 0.3999,
+     "p95Ms": null,
+     "ci95": null,
+     "verdict": "nicht kalibriert",
+     "lineupCluster": null,
+     "decision": null,
+     "passed": null
+    },
+    {
+     "id": "K10",
+     "comparison": "pai-ctx-ml − pai-010",
+     "diff": 74.88,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "p95Ms": null,
+     "ci95": [
+      54.87,
+      94.89
+     ],
+     "verdict": "besser",
+     "lineupCluster": "besser",
+     "decision": null,
+     "passed": null
+    }
+   ],
+   "paired": []
+  },
+  {
+   "id": "test2",
+   "file": "tests/results/strategy/R2c.json",
+   "sha256": "9ba06c8e7f611ce792e6e089f2c93e282fed122e244df88651302e29a93f1001",
+   "date": "2026-11-27T01:04:55.252Z",
+   "pool": "test2",
+   "handsPerTable": 10000,
+   "tables": 10,
+   "lineups": null,
+   "standard": null,
+   "variants": [
+    {
+     "id": "tag",
+     "bb100": 11.03,
+     "ci95": [
+      2.86,
+      19.21
+     ],
+     "engine": null,
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "ece": null,
+     "decisionMsP95": null
+    },
+    {
+     "id": "pai-010",
+     "bb100": 7.38,
+     "ci95": [
+      -1.16,
+      15.91
+     ],
+     "engine": null,
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": null,
+     "foldObserved": null,
+     "ece": null,
+     "decisionMsP95": 4.69
+    },
+    {
+     "id": "pai-base",
+     "bb100": 39.28,
+     "ci95": [
+      25.19,
+      53.37
+     ],
+     "engine": "pai-g-0.2.1",
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": 0.4351,
+     "foldObserved": 0.3552,
+     "ece": null,
+     "decisionMsP95": 7.82
+    },
+    {
+     "id": "pai-adaptive",
+     "bb100": 79.19,
+     "ci95": [
+      65.26,
+      93.12
+     ],
+     "engine": "pai-g-0.2.1",
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": 0.4336,
+     "foldObserved": 0.3806,
+     "ece": null,
+     "decisionMsP95": 25.87
+    },
+    {
+     "id": "pai-robust",
+     "bb100": 67.78,
+     "ci95": [
+      54.02,
+      81.54
+     ],
+     "engine": "pai-g-0.2.1",
+     "ml": null,
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": 0.4363,
+     "foldObserved": 0.3642,
+     "ece": null,
+     "decisionMsP95": 51.13
+    },
+    {
+     "id": "pai-robust-ml",
+     "bb100": 87.87,
+     "ci95": [
+      74.81,
+      100.93
+     ],
+     "engine": "pai-g-0.2.1",
+     "ml": "ensemble-v8",
+     "mode": null,
+     "robustRule": null,
+     "calibration": null,
+     "foldPredicted": 0.4374,
+     "foldObserved": 0.3768,
+     "ece": null,
+     "decisionMsP95": 53.52
+    }
+   ],
+   "criteria": [],
+   "paired": [
+    {
+     "comparison": "pai-robust − tag",
+     "diff": 56.75,
+     "ci95": [
+      43.22,
+      70.28
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-base − tag",
+     "diff": 28.25,
+     "ci95": [
+      14.62,
+      41.88
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-adaptive − tag",
+     "diff": 68.16,
+     "ci95": [
+      54.16,
+      82.15
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-010 − tag",
+     "diff": -3.66,
+     "ci95": [
+      -6.68,
+      -0.64
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-robust-ml − tag",
+     "diff": 76.83,
+     "ci95": [
+      63.99,
+      89.68
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-robust − pai-base",
+     "diff": 28.5,
+     "ci95": [
+      21.48,
+      35.51
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-adaptive − pai-base",
+     "diff": 39.91,
+     "ci95": [
+      28.31,
+      51.51
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-robust − pai-adaptive",
+     "diff": -11.41,
+     "ci95": [
+      -22.21,
+      -0.61
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-robust-ml − pai-robust",
+     "diff": 20.09,
+     "ci95": [
+      12.76,
+      27.41
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    },
+    {
+     "comparison": "pai-robust − pai-010",
+     "diff": 60.41,
+     "ci95": [
+      46.82,
+      73.99
+     ],
+     "verdict": null,
+     "lineupCluster": null
+    }
+   ]
+  }
+ ]
+}

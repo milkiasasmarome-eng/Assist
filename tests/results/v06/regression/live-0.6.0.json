@@ -1,0 +1,969 @@
+{
+ "tree": "/home/user/Assist",
+ "added": 615,
+ "decisions": 40,
+ "withProfiles": 40,
+ "sha256": "b877c36822a5bddfc77f04ac058070e84d9cd6f711a12aaa65bf3f1ef0c8f898",
+ "rows": [
+  {
+   "id": "fx-0",
+   "profiles": 5,
+   "best": "Raise auf 6,3 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-1",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-2",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-3",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-4",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-5",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-6",
+   "profiles": 5,
+   "best": "Raise auf 8,8 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-7",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-8",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-9",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-10",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-11",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-12",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-13",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-14",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-15",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-16",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-17",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-18",
+   "profiles": 5,
+   "best": "Raise auf 8,8 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-19",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-20",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-21",
+   "profiles": 5,
+   "best": "Bet 5,5 BB",
+   "ev": [
+    [
+     "check",
+     null,
+     null
+    ],
+    [
+     "bet",
+     180,
+     null
+    ],
+    [
+     "bet",
+     360,
+     null
+    ],
+    [
+     "bet",
+     550,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-22",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-23",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-24",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-25",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     1880,
+     null
+    ],
+    [
+     "raise",
+     2630,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-26",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-27",
+   "profiles": 5,
+   "best": "Raise auf 8,8 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-28",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-29",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-30",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-31",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-32",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-33",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ],
+    [
+     "raise",
+     1230,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-34",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ],
+    [
+     "raise",
+     1230,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-35",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-36",
+   "profiles": 5,
+   "best": "Raise auf 2,5 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     250,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-37",
+   "profiles": 5,
+   "best": "Bet 7,5 BB",
+   "ev": [
+    [
+     "check",
+     null,
+     null
+    ],
+    [
+     "bet",
+     250,
+     null
+    ],
+    [
+     "bet",
+     500,
+     null
+    ],
+    [
+     "bet",
+     750,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-38",
+   "profiles": 5,
+   "best": "Raise auf 6,3 BB",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fx-39",
+   "profiles": 5,
+   "best": "Fold",
+   "ev": [
+    [
+     "fold",
+     null,
+     null
+    ],
+    [
+     "call",
+     null,
+     null
+    ],
+    [
+     "raise",
+     630,
+     null
+    ],
+    [
+     "raise",
+     880,
+     null
+    ]
+   ]
+  }
+ ]
+}

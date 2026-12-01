@@ -1,0 +1,71 @@
+{
+ "date": "2026-11-27T23:06:42.526Z",
+ "validator": {
+  "name": "systemc-validator",
+  "version": "0.1.0-prototyp"
+ },
+ "records": 948,
+ "readFindings": 0,
+ "findingsBySeverity": {},
+ "findingsByClass": {},
+ "checks": {
+  "C-FMT": {
+   "run": 948,
+   "passed": 948
+  },
+  "C-LECK": {
+   "run": 948,
+   "passed": 948
+  },
+  "C-REG": {
+   "run": 948,
+   "passed": 948
+  },
+  "C-ODDS": {
+   "run": 683,
+   "passed": 683
+  },
+  "C-EQ": {
+   "run": 948,
+   "passed": 948
+  },
+  "C-ZEIT": {
+   "run": 948,
+   "passed": 948
+  }
+ },
+ "equity": {
+  "exactAgree": 164,
+  "exactCompared": 164,
+  "maxExactDiff": 4.967061923988325e-7,
+  "flopCompared": 151,
+  "flopInCi": 145,
+  "preflopCompared": 633,
+  "preflopClasses": 155,
+  "flopCoverage": 0.9603
+ },
+ "potOdds": {
+  "compared": 683,
+  "agree": 683,
+  "allInForLess": 17,
+  "simpleFormulaDiffers": 17
+ },
+ "statFamilies": {
+  "mc-vs-exact": {
+   "tests": 151,
+   "alphaHolm": 0.01,
+   "rejected": 0,
+   "minP": 0.005174537908700483,
+   "maxAbsZ": 2.795962656535859
+  },
+  "mc-vs-mc": {
+   "tests": 633,
+   "alphaHolm": 0.01,
+   "rejected": 0,
+   "minP": 0.00401697090142461,
+   "maxAbsZ": 2.87682595141098
+  }
+ },
+ "findingsTotal": 0,
+ "findings": []
+}

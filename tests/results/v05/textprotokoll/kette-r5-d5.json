@@ -1,0 +1,41 @@
+{
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR5",
+ "lines": 871,
+ "gaps": 0,
+ "handsInLog": 38,
+ "evaluatedHands": 10,
+ "accepted": 6,
+ "correct": 6,
+ "wrong": 0,
+ "acceptRate": 0.6,
+ "ingest": {
+  "added": 6,
+  "reingestAdded": 0,
+  "duplicates": 6
+ },
+ "perHand": [
+  "29: Regelprüfung: ungültiges Board",
+  "36: Regelprüfung: Board zu kurz für erreichte Straße 1",
+  "37: Platz 3 nicht am Zug (Aktion 8)",
+  "38: Handende (Auszahlung) fehlt"
+ ],
+ "topReasons": [
+  [
+   "Regelprüfung: ungültiges Board",
+   1
+  ],
+  [
+   "Regelprüfung: Board zu kurz für erreichte Straße #",
+   1
+  ],
+  [
+   "Platz # nicht am Zug (Aktion #)",
+   1
+  ],
+  [
+   "Handende (Auszahlung) fehlt",
+   1
+  ]
+ ],
+ "wrongEx": []
+}

@@ -1,0 +1,149 @@
+{
+ "tool": "tools/rec-perf.mjs",
+ "date": "2026-11-30T00:23:17.613Z",
+ "node": "v22.23.5",
+ "platform": "linux x64",
+ "frameSource": "R7 (verbrauchte Entwicklungsdaten), 1024×600 PNG",
+ "frameAvgKb": 577,
+ "fps": 1,
+ "runs": [
+  {
+   "minutes": 10,
+   "frames": 600,
+   "killedAt": null,
+   "writer": {
+    "id": "d3d2507e-6b98-454d-9872-9546c2ef739a",
+    "frames": 600,
+    "fileBytes": 355471360,
+    "write": {
+     "p50": 1.03,
+     "p95": 15.44,
+     "max": 23.9
+    },
+    "peakRssMb": 212
+   },
+   "reader": {
+    "recover": {
+     "ok": true,
+     "status": "abgeschlossen",
+     "frames": 600,
+     "changed": false
+    },
+    "verify": {
+     "ok": true,
+     "frames": 600,
+     "ms": 368
+    },
+    "read": {
+     "frames": 600,
+     "p50": 0.57,
+     "p95": 0.77,
+     "max": 1.4
+    },
+    "peakRssMb": 98
+   }
+  },
+  {
+   "minutes": 30,
+   "frames": 1800,
+   "killedAt": null,
+   "writer": {
+    "id": "0435aafd-efb6-4e5f-97eb-dc96525552fa",
+    "frames": 1800,
+    "fileBytes": 1066393600,
+    "write": {
+     "p50": 1.02,
+     "p95": 14.3,
+     "max": 44.2
+    },
+    "peakRssMb": 221
+   },
+   "reader": {
+    "recover": {
+     "ok": true,
+     "status": "abgeschlossen",
+     "frames": 1800,
+     "changed": false
+    },
+    "verify": {
+     "ok": true,
+     "frames": 1800,
+     "ms": 1232
+    },
+    "read": {
+     "frames": 1800,
+     "p50": 0.64,
+     "p95": 1.05,
+     "max": 8.2
+    },
+    "peakRssMb": 111
+   }
+  },
+  {
+   "minutes": 60,
+   "frames": 3600,
+   "killedAt": null,
+   "writer": {
+    "id": "2c00c3c1-158a-4978-8cc3-3013de384a8b",
+    "frames": 3600,
+    "fileBytes": 2132770816,
+    "write": {
+     "p50": 0.9,
+     "p95": 12.67,
+     "max": 79
+    },
+    "peakRssMb": 225
+   },
+   "reader": {
+    "recover": {
+     "ok": true,
+     "status": "abgeschlossen",
+     "frames": 3600,
+     "changed": false
+    },
+    "verify": {
+     "ok": true,
+     "frames": 3600,
+     "ms": 2250
+    },
+    "read": {
+     "frames": 3600,
+     "p50": 0.63,
+     "p95": 1.09,
+     "max": 8.9
+    },
+    "peakRssMb": 128
+   }
+  },
+  {
+   "minutes": 60,
+   "frames": 3600,
+   "killedAt": 1800,
+   "writer": {
+    "id": "f188c4b4-a7c2-4d28-bdeb-f6c6f1326db0",
+    "killedAt": 1800
+   },
+   "reader": {
+    "recover": {
+     "ok": true,
+     "status": "wiederhergestellt",
+     "frames": 1801,
+     "changed": true
+    },
+    "verify": {
+     "ok": true,
+     "frames": 1801,
+     "ms": 1269
+    },
+    "read": {
+     "frames": 1801,
+     "p50": 0.63,
+     "p95": 0.85,
+     "max": 7
+    },
+    "peakRssMb": 112
+   }
+  }
+ ],
+ "passed": true
+}

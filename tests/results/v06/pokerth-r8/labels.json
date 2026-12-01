@@ -1,0 +1,608 @@
+{
+ "note": "R8: Profil fest (tests/fixtures/pokerth/profil-pokerth-1.1.2.json), keine Kalibrierung; P4 = 20 Bilder (Startwert p4-R8), vor jeder Erkennung manuell aus der Montage (tools/pokerth/montage.sh) abgelesen; leere Pl\u00e4tze null, angezeigtes $0 = 0.",
+ "calibration": [],
+ "actions": [],
+ "tokens": [],
+ "p4": [
+  {
+   "file": "1236173.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1236173.png",
+   "seat": 2,
+   "value": 10540
+  },
+  {
+   "file": "1236173.png",
+   "seat": 3,
+   "value": 3240
+  },
+  {
+   "file": "1236173.png",
+   "seat": 4,
+   "value": 9760
+  },
+  {
+   "file": "1236173.png",
+   "seat": 5,
+   "value": 5500
+  },
+  {
+   "file": "1236173.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1270489.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1270489.png",
+   "seat": 2,
+   "value": 10540
+  },
+  {
+   "file": "1270489.png",
+   "seat": 3,
+   "value": 3080
+  },
+  {
+   "file": "1270489.png",
+   "seat": 4,
+   "value": 10240
+  },
+  {
+   "file": "1270489.png",
+   "seat": 5,
+   "value": 5660
+  },
+  {
+   "file": "1270489.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1276361.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1276361.png",
+   "seat": 2,
+   "value": 10540
+  },
+  {
+   "file": "1276361.png",
+   "seat": 3,
+   "value": 3080
+  },
+  {
+   "file": "1276361.png",
+   "seat": 4,
+   "value": 9760
+  },
+  {
+   "file": "1276361.png",
+   "seat": 5,
+   "value": 5340
+  },
+  {
+   "file": "1276361.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1316064.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1316064.png",
+   "seat": 2,
+   "value": 10220
+  },
+  {
+   "file": "1316064.png",
+   "seat": 3,
+   "value": 2760
+  },
+  {
+   "file": "1316064.png",
+   "seat": 4,
+   "value": 7680
+  },
+  {
+   "file": "1316064.png",
+   "seat": 5,
+   "value": 8220
+  },
+  {
+   "file": "1316064.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1560895.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1560895.png",
+   "seat": 2,
+   "value": 10060
+  },
+  {
+   "file": "1560895.png",
+   "seat": 3,
+   "value": 4680
+  },
+  {
+   "file": "1560895.png",
+   "seat": 4,
+   "value": 7520
+  },
+  {
+   "file": "1560895.png",
+   "seat": 5,
+   "value": 6780
+  },
+  {
+   "file": "1560895.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1576934.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1576934.png",
+   "seat": 2,
+   "value": 9420
+  },
+  {
+   "file": "1576934.png",
+   "seat": 3,
+   "value": 4680
+  },
+  {
+   "file": "1576934.png",
+   "seat": 4,
+   "value": 7520
+  },
+  {
+   "file": "1576934.png",
+   "seat": 5,
+   "value": 8380
+  },
+  {
+   "file": "1576934.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1803332.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1803332.png",
+   "seat": 2,
+   "value": 6660
+  },
+  {
+   "file": "1803332.png",
+   "seat": 3,
+   "value": 4240
+  },
+  {
+   "file": "1803332.png",
+   "seat": 4,
+   "value": 5600
+  },
+  {
+   "file": "1803332.png",
+   "seat": 5,
+   "value": 9660
+  },
+  {
+   "file": "1803332.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1870932.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1870932.png",
+   "seat": 2,
+   "value": 10500
+  },
+  {
+   "file": "1870932.png",
+   "seat": 3,
+   "value": 1200
+  },
+  {
+   "file": "1870932.png",
+   "seat": 4,
+   "value": 0
+  },
+  {
+   "file": "1870932.png",
+   "seat": 5,
+   "value": 9660
+  },
+  {
+   "file": "1870932.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1961177.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1961177.png",
+   "seat": 2,
+   "value": null
+  },
+  {
+   "file": "1961177.png",
+   "seat": 3,
+   "value": 0
+  },
+  {
+   "file": "1961177.png",
+   "seat": 4,
+   "value": null
+  },
+  {
+   "file": "1961177.png",
+   "seat": 5,
+   "value": 0
+  },
+  {
+   "file": "1961177.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "1962820.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "1962820.png",
+   "seat": 2,
+   "value": null
+  },
+  {
+   "file": "1962820.png",
+   "seat": 3,
+   "value": 0
+  },
+  {
+   "file": "1962820.png",
+   "seat": 4,
+   "value": null
+  },
+  {
+   "file": "1962820.png",
+   "seat": 5,
+   "value": 0
+  },
+  {
+   "file": "1962820.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "251222.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "251222.png",
+   "seat": 2,
+   "value": 14480
+  },
+  {
+   "file": "251222.png",
+   "seat": 3,
+   "value": 4880
+  },
+  {
+   "file": "251222.png",
+   "seat": 4,
+   "value": 860
+  },
+  {
+   "file": "251222.png",
+   "seat": 5,
+   "value": 4980
+  },
+  {
+   "file": "251222.png",
+   "seat": 6,
+   "value": 4720
+  },
+  {
+   "file": "304598.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "304598.png",
+   "seat": 2,
+   "value": 14400
+  },
+  {
+   "file": "304598.png",
+   "seat": 3,
+   "value": 5030
+  },
+  {
+   "file": "304598.png",
+   "seat": 4,
+   "value": 820
+  },
+  {
+   "file": "304598.png",
+   "seat": 5,
+   "value": 4900
+  },
+  {
+   "file": "304598.png",
+   "seat": 6,
+   "value": 4680
+  },
+  {
+   "file": "319020.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "319020.png",
+   "seat": 2,
+   "value": 14400
+  },
+  {
+   "file": "319020.png",
+   "seat": 3,
+   "value": 5030
+  },
+  {
+   "file": "319020.png",
+   "seat": 4,
+   "value": 820
+  },
+  {
+   "file": "319020.png",
+   "seat": 5,
+   "value": 4900
+  },
+  {
+   "file": "319020.png",
+   "seat": 6,
+   "value": 4680
+  },
+  {
+   "file": "492880.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "492880.png",
+   "seat": 2,
+   "value": 14640
+  },
+  {
+   "file": "492880.png",
+   "seat": 3,
+   "value": 4930
+  },
+  {
+   "file": "492880.png",
+   "seat": 4,
+   "value": 1300
+  },
+  {
+   "file": "492880.png",
+   "seat": 5,
+   "value": 4340
+  },
+  {
+   "file": "492880.png",
+   "seat": 6,
+   "value": 4610
+  },
+  {
+   "file": "522333.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "522333.png",
+   "seat": 2,
+   "value": 14480
+  },
+  {
+   "file": "522333.png",
+   "seat": 3,
+   "value": 4930
+  },
+  {
+   "file": "522333.png",
+   "seat": 4,
+   "value": 1300
+  },
+  {
+   "file": "522333.png",
+   "seat": 5,
+   "value": 4140
+  },
+  {
+   "file": "522333.png",
+   "seat": 6,
+   "value": 4450
+  },
+  {
+   "file": "596516.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "596516.png",
+   "seat": 2,
+   "value": 14240
+  },
+  {
+   "file": "596516.png",
+   "seat": 3,
+   "value": 4490
+  },
+  {
+   "file": "596516.png",
+   "seat": 4,
+   "value": 1380
+  },
+  {
+   "file": "596516.png",
+   "seat": 5,
+   "value": 4840
+  },
+  {
+   "file": "596516.png",
+   "seat": 6,
+   "value": 4370
+  },
+  {
+   "file": "651831.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "651831.png",
+   "seat": 2,
+   "value": 13820
+  },
+  {
+   "file": "651831.png",
+   "seat": 3,
+   "value": 5370
+  },
+  {
+   "file": "651831.png",
+   "seat": 4,
+   "value": 1400
+  },
+  {
+   "file": "651831.png",
+   "seat": 5,
+   "value": 4840
+  },
+  {
+   "file": "651831.png",
+   "seat": 6,
+   "value": 4190
+  },
+  {
+   "file": "881651.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "881651.png",
+   "seat": 2,
+   "value": 16100
+  },
+  {
+   "file": "881651.png",
+   "seat": 3,
+   "value": 2790
+  },
+  {
+   "file": "881651.png",
+   "seat": 4,
+   "value": 7200
+  },
+  {
+   "file": "881651.png",
+   "seat": 5,
+   "value": 2630
+  },
+  {
+   "file": "881651.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "921078.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "921078.png",
+   "seat": 2,
+   "value": 17540
+  },
+  {
+   "file": "921078.png",
+   "seat": 3,
+   "value": 2030
+  },
+  {
+   "file": "921078.png",
+   "seat": 4,
+   "value": 6560
+  },
+  {
+   "file": "921078.png",
+   "seat": 5,
+   "value": 2630
+  },
+  {
+   "file": "921078.png",
+   "seat": 6,
+   "value": null
+  },
+  {
+   "file": "966735.png",
+   "seat": 1,
+   "value": null
+  },
+  {
+   "file": "966735.png",
+   "seat": 2,
+   "value": 17260
+  },
+  {
+   "file": "966735.png",
+   "seat": 3,
+   "value": 1870
+  },
+  {
+   "file": "966735.png",
+   "seat": 4,
+   "value": 7840
+  },
+  {
+   "file": "966735.png",
+   "seat": 5,
+   "value": 2510
+  },
+  {
+   "file": "966735.png",
+   "seat": 6,
+   "value": null
+  }
+ ]
+}

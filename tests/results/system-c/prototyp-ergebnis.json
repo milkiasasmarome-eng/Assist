@@ -1,0 +1,1050 @@
+{
+ "date": "2026-11-27T23:06:42.526Z",
+ "tool": "tools/system-c-prototype.js",
+ "validator": {
+  "name": "systemc-validator",
+  "version": "0.1.0-prototyp"
+ },
+ "generator": {
+  "name": "systemc-gen",
+  "version": "1"
+ },
+ "quick": false,
+ "pai": {
+  "software": "0.3.0-dev",
+  "engine": "pai-g-0.3.0"
+ },
+ "referenceCases": {
+  "file": "tests/results/system-c/referenz-c1.jsonl",
+  "cases": 1470,
+  "byCategory": {
+   "hand-ranking": 21,
+   "showdown": 600,
+   "side-pot": 309,
+   "legality": 311,
+   "equity": 127,
+   "pot-odds": 32,
+   "mdf": 30,
+   "decision": 40
+  },
+  "sealListHash": "933cef1154014a80f356dc46589724a04933260bf61738add564130453e6abc7",
+  "levels": {
+   "P1": 104,
+   "P2": 1366
+  }
+ },
+ "perCategory": {
+  "hand-ranking": {
+   "cases": 21,
+   "selfOk": 21,
+   "paiCompared": 20,
+   "paiAgree": 20,
+   "full5": {
+    "counts": {
+     "Four of a Kind": 624,
+     "Full House": 3744,
+     "Three of a Kind": 54912,
+     "Two Pair": 123552,
+     "One Pair": 1098240,
+     "Straight Flush": 40,
+     "Straight": 10200,
+     "Flush": 5108,
+     "High Card": 1302540
+    },
+    "distinct": 7462
+   }
+  },
+  "showdown": {
+   "cases": 600,
+   "selfOk": 600,
+   "paiCompared": 600,
+   "paiAgree": 600
+  },
+  "side-pot": {
+   "cases": 309,
+   "selfOk": 309,
+   "paiCompared": 309,
+   "paiAgree": 309,
+   "paiReplayCompared": 300,
+   "paiReplayAgree": 300
+  },
+  "legality": {
+   "cases": 311,
+   "selfOk": 311,
+   "paiCompared": 311,
+   "paiAgree": 311,
+   "probes": 796,
+   "probesSelf": 796,
+   "probesPaiRejected": 796,
+   "steps": 3261,
+   "stepsAgree": 3261
+  },
+  "equity": {
+   "cases": 127,
+   "selfOk": 127,
+   "paiCompared": 127,
+   "paiAgree": 127,
+   "paiMaxDiff": 1.1102230246251565e-15
+  },
+  "pot-odds": {
+   "cases": 32,
+   "selfOk": 32,
+   "paiCompared": 30,
+   "paiAgree": 30,
+   "allInForLessNoPaiFunction": 2
+  },
+  "mdf": {
+   "cases": 30,
+   "selfOk": 30,
+   "paiCompared": 30,
+   "paiAgree": 30
+  },
+  "decision": {
+   "cases": 40,
+   "selfOk": 40,
+   "paiCompared": 40,
+   "paiAgree": 40,
+   "paiMaxDiff": 9.094947017729282e-13
+  }
+ },
+ "handRankingOrder": {
+  "hands": 200000,
+  "seed": "systemc-c1:order",
+  "vsPai": {
+   "ok": true,
+   "classes": 4728,
+   "orderViolations": 0
+  },
+  "categoryAgreePai": 200000
+ },
+ "paiDeviations": {
+  "count": 0,
+  "list": []
+ },
+ "paiEngineOnDecisionCases": {
+  "cases": 40,
+  "legal": 40,
+  "evLossZero": 18,
+  "bySeverity": {
+   "hoch": 18,
+   "mittel": 4
+  },
+  "byScenario": {
+   "river-bet": {
+    "n": 20,
+    "lossZero": 7,
+    "sumLossBB": 91.39561666666667,
+    "meanLossBB": 4.5698
+   },
+   "river-check": {
+    "n": 10,
+    "lossZero": 2,
+    "sumLossBB": 102.829861139493,
+    "meanLossBB": 10.283
+   },
+   "turn-allin": {
+    "n": 10,
+    "lossZero": 9,
+    "sumLossBB": 10.892857142857142,
+    "meanLossBB": 1.0893
+   }
+  },
+  "findings": [
+   {
+    "caseId": "C1-dec-002",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 5637.90 Chips (56.379 BB) gegenüber bet 8482",
+    "pai": {
+     "type": "bet",
+     "to": 900
+    },
+    "best": [
+     {
+      "type": "bet",
+      "to": 8482
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-004",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 455.00 Chips (4.550 BB) gegenüber raise 780",
+    "pai": {
+     "type": "fold"
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 780
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-006",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 583.33 Chips (5.833 BB) gegenüber check",
+    "pai": {
+     "type": "bet",
+     "to": 1500
+    },
+    "best": [
+     {
+      "type": "check",
+      "to": null
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-008",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 170.50 Chips (1.705 BB) gegenüber raise 1062",
+    "pai": {
+     "type": "call"
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 1062
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-009",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 322.80 Chips (3.228 BB) gegenüber raise 1316",
+    "pai": {
+     "type": "fold"
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 1316
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-010",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 572.00 Chips (5.720 BB) gegenüber bet 100",
+    "pai": {
+     "type": "bet",
+     "to": 1200
+    },
+    "best": [
+     {
+      "type": "bet",
+      "to": 100
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-017",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 411.38 Chips (4.114 BB) gegenüber raise 11173",
+    "pai": {
+     "type": "raise",
+     "to": 1300
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 11173
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-018",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 164.71 Chips (1.647 BB) gegenüber check",
+    "pai": {
+     "type": "bet",
+     "to": 700
+    },
+    "best": [
+     {
+      "type": "check",
+      "to": null
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-020",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 4282.00 Chips (42.820 BB) gegenüber raise 10664",
+    "pai": {
+     "type": "raise",
+     "to": 2100
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 10664
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-021",
+    "class": "E-STRAT",
+    "severity": "mittel",
+    "message": "EV-Verlust 76.67 Chips (0.767 BB) gegenüber raise 1080",
+    "pai": {
+     "type": "call"
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 1080
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-022",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 1845.87 Chips (18.459 BB) gegenüber bet 4461",
+    "pai": {
+     "type": "bet",
+     "to": 1000
+    },
+    "best": [
+     {
+      "type": "bet",
+      "to": 4461
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-024",
+    "class": "E-STRAT",
+    "severity": "mittel",
+    "message": "EV-Verlust 91.92 Chips (0.919 BB) gegenüber raise 468",
+    "pai": {
+     "type": "call"
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 468
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-025",
+    "class": "E-STRAT",
+    "severity": "mittel",
+    "message": "EV-Verlust 97.29 Chips (0.973 BB) gegenüber raise 876",
+    "pai": {
+     "type": "call"
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 876
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-028",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 180.00 Chips (1.800 BB) gegenüber raise 1280",
+    "pai": {
+     "type": "fold"
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 1280
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-029",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 201.50 Chips (2.015 BB) gegenüber raise 1794",
+    "pai": {
+     "type": "fold"
+    },
+    "best": [
+     {
+      "type": "raise",
+      "to": 1794
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-030",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 464.52 Chips (4.645 BB) gegenüber bet 100",
+    "pai": {
+     "type": "bet",
+     "to": 1000
+    },
+    "best": [
+     {
+      "type": "bet",
+      "to": 100
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-031",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 1089.29 Chips (10.893 BB) gegenüber call",
+    "pai": {
+     "type": "fold"
+    },
+    "best": [
+     {
+      "type": "call",
+      "to": null
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-032",
+    "class": "E-STRAT",
+    "severity": "mittel",
+    "message": "EV-Verlust 71.50 Chips (0.715 BB) gegenüber call",
+    "pai": {
+     "type": "fold"
+    },
+    "best": [
+     {
+      "type": "call",
+      "to": null
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-033",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 1189.71 Chips (11.897 BB) gegenüber call",
+    "pai": {
+     "type": "raise",
+     "to": 6880
+    },
+    "best": [
+     {
+      "type": "call",
+      "to": null
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-034",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 550.00 Chips (5.500 BB) gegenüber bet 100",
+    "pai": {
+     "type": "bet",
+     "to": 1000
+    },
+    "best": [
+     {
+      "type": "bet",
+      "to": 100
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-036",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 1589.30 Chips (15.893 BB) gegenüber call",
+    "pai": {
+     "type": "raise",
+     "to": 5245
+    },
+    "best": [
+     {
+      "type": "call",
+      "to": null
+     }
+    ]
+   },
+   {
+    "caseId": "C1-dec-038",
+    "class": "E-STRAT",
+    "severity": "hoch",
+    "message": "EV-Verlust 464.67 Chips (4.647 BB) gegenüber bet 100",
+    "pai": {
+     "type": "bet",
+     "to": 920
+    },
+    "best": [
+     {
+      "type": "bet",
+      "to": 100
+     }
+    ]
+   }
+  ],
+  "meanLossBB": 5.128,
+  "medianLossBB": 0.9192,
+  "maxLossBB": 56.379,
+  "engineVersion": "pai-g-0.3.0",
+  "hinweis": "Die Engine kennt die festgelegte Gegnerstrategie des Falls nicht (sie nutzt ihr eigenes Gegnermodell ohne Profile, Modus \"base\"). Der EV-Verlust misst die Leistung gegen genau diese Gegner und ist kein Rechenfehler."
+ },
+ "paiReferenzV1": {
+  "records": 948,
+  "readFindings": 0,
+  "findingsBySeverity": {},
+  "findingsByClass": {},
+  "checks": {
+   "C-FMT": {
+    "run": 948,
+    "passed": 948
+   },
+   "C-LECK": {
+    "run": 948,
+    "passed": 948
+   },
+   "C-REG": {
+    "run": 948,
+    "passed": 948
+   },
+   "C-ODDS": {
+    "run": 683,
+    "passed": 683
+   },
+   "C-EQ": {
+    "run": 948,
+    "passed": 948
+   },
+   "C-ZEIT": {
+    "run": 948,
+    "passed": 948
+   }
+  },
+  "equity": {
+   "exactAgree": 164,
+   "exactCompared": 164,
+   "maxExactDiff": 4.967061923988325e-7,
+   "flopCompared": 151,
+   "flopInCi": 145,
+   "preflopCompared": 633,
+   "preflopClasses": 155,
+   "flopCoverage": 0.9603
+  },
+  "potOdds": {
+   "compared": 683,
+   "agree": 683,
+   "allInForLess": 17,
+   "simpleFormulaDiffers": 17
+  },
+  "statFamilies": {
+   "mc-vs-exact": {
+    "tests": 151,
+    "alphaHolm": 0.01,
+    "rejected": 0,
+    "minP": 0.005174537908700483,
+    "maxAbsZ": 2.795962656535859
+   },
+   "mc-vs-mc": {
+    "tests": 633,
+    "alphaHolm": 0.01,
+    "rejected": 0,
+    "minP": 0.00401697090142461,
+    "maxAbsZ": 2.87682595141098
+   }
+  },
+  "findingsTotal": 0
+ },
+ "paiReferenzV1Findings": [],
+ "mutations": {
+  "probes": 20,
+  "passed": 20,
+  "list": [
+   {
+    "id": "M0-kontrolle",
+    "expect": "keiner",
+    "detected": [],
+    "passed": true
+   },
+   {
+    "id": "M1-siegel",
+    "expect": "E-FORMAT",
+    "detected": [
+     "E-FORMAT",
+     "E-REGEL"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M2-pflichtfeld",
+    "expect": "E-FORMAT",
+    "detected": [
+     "E-FORMAT"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M4-zustand",
+    "expect": "E-REGEL",
+    "detected": [
+     "E-REGEL"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M5-raise-zu-klein",
+    "expect": "E-REGEL",
+    "detected": [
+     "E-REGEL"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M6-equity",
+    "expect": "E-RECHEN",
+    "detected": [
+     "E-RECHEN"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M7-potodds",
+    "expect": "E-RECHEN",
+    "detected": [
+     "E-RECHEN"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M8-leck-text",
+    "expect": "E-LECK",
+    "detected": [
+     "E-LECK"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M9-leck-zahlen",
+    "expect": "E-LECK",
+    "detected": [
+     "E-LECK"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M10-leck-board",
+    "expect": "E-LECK",
+    "detected": [
+     "E-LECK",
+     "E-RECHEN"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M11-leck-schluessel",
+    "expect": "E-LECK",
+    "detected": [
+     "E-LECK"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M12-leck-aktion",
+    "expect": "E-LECK",
+    "detected": [
+     "E-LECK",
+     "E-REGEL"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M13-zeit",
+    "expect": "E-ZEIT",
+    "detected": [
+     "E-ZEIT"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M3-zeile",
+    "expect": "E-FORMAT",
+    "detected": [
+     "E-FORMAT"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M14-strategie",
+    "expect": "E-STRAT",
+    "detected": [
+     "E-STRAT"
+    ],
+    "passed": true,
+    "severity": [
+     "hoch"
+    ],
+    "evLossBB": 7.9239999999999995
+   },
+   {
+    "id": "M15-unzulaessig",
+    "expect": "E-REGEL",
+    "detected": [
+     "E-REGEL"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M16-ev-rechnung",
+    "expect": "E-RECHEN",
+    "detected": [
+     "E-RECHEN"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M17-modell-keine-rechenpflicht",
+    "expect": "keiner",
+    "detected": [],
+    "passed": true
+   },
+   {
+    "id": "M18-kalibrierung",
+    "expect": "E-KALIB",
+    "detected": [
+     "E-KALIB"
+    ],
+    "passed": true
+   },
+   {
+    "id": "M19-abbruch",
+    "expect": "E-ABBRUCH",
+    "detected": [
+     "E-ABBRUCH"
+    ],
+    "passed": true
+   }
+  ]
+ },
+ "calibrationDemo": {
+  "n": 6000,
+  "calibrated": {
+   "verdicts": {
+    "gesamt": "nicht kalibriert",
+    "turn": "kalibriert",
+    "flop": "kalibriert",
+    "river": "kalibriert"
+   },
+   "ece": 0.0156,
+   "brier": 0.1826,
+   "logLoss": 0.5433
+  },
+  "miscalibrated": {
+   "verdicts": {
+    "gesamt": "nicht kalibriert",
+    "turn": "nicht kalibriert",
+    "flop": "kalibriert",
+    "river": "kalibriert"
+   },
+   "eceTurn": 0.1321,
+   "eceFlop": 0.0137
+  },
+  "reliabilityTurnMiscalibrated": [
+   {
+    "n": 200,
+    "vorhergesagt": 0.214,
+    "beobachtet": 0.105,
+    "pHolm": 0.0037
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.302,
+    "beobachtet": 0.155,
+    "pHolm": 0.0001
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.391,
+    "beobachtet": 0.2,
+    "pHolm": 0
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.481,
+    "beobachtet": 0.39,
+    "pHolm": 0.2029
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.575,
+    "beobachtet": 0.46,
+    "pHolm": 0.0217
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.674,
+    "beobachtet": 0.485,
+    "pHolm": 0
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.767,
+    "beobachtet": 0.625,
+    "pHolm": 0.0001
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.852,
+    "beobachtet": 0.71,
+    "pHolm": 0
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.937,
+    "beobachtet": 0.785,
+    "pHolm": 0
+   },
+   {
+    "n": 200,
+    "vorhergesagt": 0.989,
+    "beobachtet": 0.945,
+    "pHolm": 0
+   }
+  ],
+  "nullSimulation": {
+   "seeds": 200,
+   "falseAlarms": 1,
+   "rate": 0.005,
+   "alphaHolm": 0.01
+  }
+ },
+ "statistics": {
+  "tQuantileVsPaiMaxRel": 7.393171178499857e-11,
+  "holmExample": {
+   "adjusted": [
+    0.03,
+    0.06,
+    0.06,
+    0.02
+   ],
+   "reject": [
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  "nonInferiorityDemo": {
+   "beobachtungen": 600,
+   "cluster": 12,
+   "mittel": 1.705,
+   "untereGrenze": 0.88,
+   "grenze": -3,
+   "nichtUnterlegen": true,
+   "p": 0
+  }
+ },
+ "thirdSource": {
+  "run": true,
+  "exitCode": 0,
+  "date": "2026-11-28 00:04",
+  "checks": [
+   {
+    "id": "X1a",
+    "name": "7-Karten-Ordnung gegen phevaluator (200.000 Hände)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "0 Ordnungsverletzungen, 4728 Rangklassen"
+   },
+   {
+    "id": "X1b",
+    "name": "7-Karten-Ordnung gegen eval7 (200.000 Hände)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "0 Ordnungsverletzungen, 4728 Rangklassen"
+   },
+   {
+    "id": "X1c",
+    "name": "7-Karten-Ordnung gegen treys (50.000 Hände)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "0 Ordnungsverletzungen, 4118 Rangklassen"
+   },
+   {
+    "id": "X2a",
+    "name": "Showdown-Sieger/Split gegen eval7, phevaluator, treys (600 Fälle × 3)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "1800/1800 übereinstimmend"
+   },
+   {
+    "id": "X2b",
+    "name": "Randfälle der Rangfolge (von Hand begründet) gegen eval7 (20)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "20/20"
+   },
+   {
+    "id": "X3",
+    "name": "Exakte Equity als Bruch gegen Python-Enumeration mit eval7 (125 Fälle, davon 2 preflop; 2 preflop nicht nachgerechnet)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "125/125 exakt gleich (Bruchvergleich)"
+   },
+   {
+    "id": "X0",
+    "name": "Bibliotheksfunktion eval7.py_hand_vs_range_exact (nur Beobachtung, nicht als Referenz verwendet)",
+    "passed": null,
+    "status": "Hinweis",
+    "detail": "Board 4 Karten: Enumeration 0.844642, py_hand_vs_range_exact 0.889855; Board 5 Karten: Enumeration 0.349495, py_hand_vs_range_exact 0.349495"
+   },
+   {
+    "id": "X4",
+    "name": "Side Pots und Auszahlung gegen eigene Python-Implementierung mit eval7-Bewertung (309 Fälle)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "309/309 identisch"
+   },
+   {
+    "id": "X5",
+    "name": "Pot Odds, Break-even und MDF als Bruch (62 Fälle)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "62/62"
+   },
+   {
+    "id": "X6",
+    "name": "Exakter EV je Alternative (Bruch) gegen Python-Neuberechnung mit eval7 (150 Alternativen in 40 Fällen)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "150/150 exakt gleich"
+   },
+   {
+    "id": "X7",
+    "name": "Regelgültigkeit von Aktionen",
+    "passed": null,
+    "status": "nicht geprüft",
+    "detail": "keine Drittquelle verfügbar (keine Regel-Bibliothek installiert); geprüft gegen von Hand begründete Fälle (P1) und gegen die PAI-Regel-Engine"
+   },
+   {
+    "id": "X8a",
+    "name": "t-Quantile (A&S-Reihen + Bisektion) gegen scipy (60 Punkte, ν = 1…999)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "größter relativer Fehler 3.4e-13"
+   },
+   {
+    "id": "X8b",
+    "name": "Normalverteilung (erf-Reihe/Kettenbruch) gegen scipy (11 Punkte, z = −8…6)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "größter relativer Fehler 3.4e-14"
+   },
+   {
+    "id": "X8c",
+    "name": "Holm-Korrektur gegen eigene Python-Implementierung",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "adjustiert [0.03, 0.06, 0.06, 0.02]"
+   },
+   {
+    "id": "X9",
+    "name": "Brier, Log Loss, ECE (Blöcke gleicher Besetzung, Mindestgröße 50) gegen Python (6000 Vorhersagen)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "größte Abweichung 1.0e-15, sklearn: Brier 4.7e-16, Log Loss 1.0e-15"
+   },
+   {
+    "id": "X10a",
+    "name": "Eigene Dateien pai.benchmark/3 gegen das JSON-Schema (2420 Zeilen)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "2420/2420 gültig"
+   },
+   {
+    "id": "X10b",
+    "name": "Abwärtskompatibilität: pai.benchmark/2-Datensätze aus pai-referenz-v1 gegen das Schema /3 (65 Zeilen inkl. Kopf)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "65/65 gültig"
+   },
+   {
+    "id": "X10c",
+    "name": "Negativproben des Schemas (8 absichtlich ungültige Datensätze)",
+    "passed": true,
+    "status": "bestanden",
+    "detail": "8/8 abgelehnt"
+   }
+  ],
+  "seconds": 110.9,
+  "summary": {
+   "checks": 18,
+   "decided": 16,
+   "passed": true,
+   "passedCount": 16,
+   "notChecked": [
+    "X7"
+   ],
+   "notes": [
+    "X0"
+   ]
+  }
+ },
+ "timing": {
+  "phases": {
+   "erzeugen": {
+    "cpuS": 2.88,
+    "wallS": 104.4
+   },
+   "selbstpruefung+pai": {
+    "cpuS": 4.08,
+    "wallS": 181.7
+   },
+   "pai-engine": {
+    "cpuS": 0.57,
+    "wallS": 29.4
+   },
+   "ordnung": {
+    "cpuS": 0.61,
+    "wallS": 28.4
+   },
+   "pai-referenz-v1": {
+    "cpuS": 31.12,
+    "wallS": 1317.8
+   },
+   "mutationen": {
+    "cpuS": 0.58,
+    "wallS": 4.9
+   },
+   "statistik": {
+    "cpuS": 0.01,
+    "wallS": 0.1
+   },
+   "drittquelle": {
+    "cpuS": 0.04,
+    "wallS": 116.2
+   }
+  },
+  "cpuTotalS": 39.9,
+  "loadavgStart": [
+   17.9,
+   15.09,
+   10.56
+  ],
+  "cores": 2,
+  "loadavgEnd": [
+   15.66,
+   17.81,
+   17.62
+  ],
+  "hinweis": "Wanduhrzeiten unter paralleler Last (Strategie-Simulationen anderer Prozesse); maßgeblich ist die CPU-Zeit."
+ }
+}

@@ -1,12 +1,18 @@
 // Speicher im Arbeitsspeicher (Tests, Rückfallebene). Gleiche Schnittstelle wie SQLite und IndexedDB.
 
 export class MemoryBackend {
-  constructor() { this.kind = 'memory'; this.clearSync(); }
+  constructor() { this.kind = 'memory'; this.volatile = true; this.clearSync(); } // volatile: nur Arbeitsspeicher, Migration ohne Dateisicherung zulässig
   clearSync() {
     this.meta = new Map(); this.hands = new Map(); this.byPlayer = new Map();
     this.profiles = new Map(); this.hyps = new Map(); this.log = [];
   }
   async init() { return this; }
+  /** Exklusiver Schreibabschnitt für alle Instanzen auf diesem Speicher-Objekt. */
+  withWriteLock(fn) {
+    const p = (this._lock || Promise.resolve()).then(fn, fn);
+    this._lock = p.catch(() => {});
+    return p;
+  }
   async getMeta(k) { return this.meta.has(k) ? structuredClone(this.meta.get(k)) : undefined; }
   async setMeta(k, v) { this.meta.set(k, structuredClone(v)); }
   async putHands(recs) {

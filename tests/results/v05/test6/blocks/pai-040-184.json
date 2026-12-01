@@ -1,0 +1,106 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test6",
+ "variant": "pai-040",
+ "handsPerTable": 2000,
+ "tables": 8,
+ "firstTable": 184,
+ "samples": 600,
+ "date": "2026-11-28T22:32:26.780Z",
+ "info": {
+  "engine": "pai-g-0.5.0",
+  "spec": "f=030,ties=v021,roles=0,rel=1,rr=0,rule=v2,mode=robust,tgt=1,ml=ens8,cal=0",
+  "features": {
+   "ties": "v021",
+   "preRoles": false,
+   "relevance": true
+  },
+  "mode": "robust",
+  "robustRule": "v2",
+  "ml": "ensemble-v8",
+  "mlChecksum": "34a429ddef5b872333d18cad0ae99ee92d303e5cbbfecbafe347f65d9a80224c",
+  "reraise": false,
+  "targeted": true,
+  "calibration": null,
+  "config": "pai-040",
+  "variant": "pai-040"
+ },
+ "hands": 16000,
+ "bb100": 160.20925000000076,
+ "technical": {
+  "decisions": 24248,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 1802,
+  "decisionMs": {
+   "median": 18.83,
+   "p95": 42.41,
+   "max": 296
+  }
+ },
+ "riverCallFold": {
+  "decisions": 387,
+  "errors": 99,
+  "errorRate": 0.2558
+ },
+ "foldAll": {
+  "n": 9795,
+  "meanPredicted": 0.4162,
+  "observed": 0.3234,
+  "brier": 0.2198,
+  "raisePredicted": 0,
+  "raiseObserved": 0.1248
+ },
+ "perTable": [
+  {
+   "table": 184,
+   "lineup": "g6e1,g6e2,g6e3,g6e4,g6e5",
+   "hands": 2000,
+   "bb100": 32.19949999999998
+  },
+  {
+   "table": 185,
+   "lineup": "g6f1,g6f2,g6f3,g6f4,g6f5",
+   "hands": 2000,
+   "bb100": 217.07799999999997
+  },
+  {
+   "table": 186,
+   "lineup": "g6g1,g6g2,g6g3,g6g4,g6g5",
+   "hands": 2000,
+   "bb100": 123.27249999999988
+  },
+  {
+   "table": 187,
+   "lineup": "g6h1,g6h2,g6h3,g6h4,g6h5",
+   "hands": 2000,
+   "bb100": 248.3634999999998
+  },
+  {
+   "table": 188,
+   "lineup": "g6i1,g6i2,g6i3,g6i4,g6i5",
+   "hands": 2000,
+   "bb100": 61.45600000000001
+  },
+  {
+   "table": 189,
+   "lineup": "g6j1,g6j2,g6j3,g6j4,g6j5",
+   "hands": 2000,
+   "bb100": 170.3599999999999
+  },
+  {
+   "table": 190,
+   "lineup": "g6a1,g6a2,g6a3,g6a4,g6a5",
+   "hands": 2000,
+   "bb100": 197.20049999999966
+  },
+  {
+   "table": 191,
+   "lineup": "g6b1,g6b2,g6b3,g6b4,g6b5",
+   "hands": 2000,
+   "bb100": 231.74399999999986
+  }
+ ],
+ "seconds": 542.7
+}

@@ -1,0 +1,106 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "test6",
+ "variant": "pai-040-noml",
+ "handsPerTable": 2000,
+ "tables": 8,
+ "firstTable": 24,
+ "samples": 600,
+ "date": "2026-11-29T02:36:43.118Z",
+ "info": {
+  "engine": "pai-g-0.5.0",
+  "spec": "f=030,ties=v021,roles=0,rel=1,rr=0,rule=v2,mode=robust,tgt=1,ml=none,cal=0",
+  "features": {
+   "ties": "v021",
+   "preRoles": false,
+   "relevance": true
+  },
+  "mode": "robust",
+  "robustRule": "v2",
+  "ml": null,
+  "mlChecksum": null,
+  "reraise": false,
+  "targeted": true,
+  "calibration": null,
+  "config": "pai-040-noml",
+  "variant": "pai-040-noml"
+ },
+ "hands": 16000,
+ "bb100": 85.05425000000012,
+ "technical": {
+  "decisions": 23875,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 999,
+  "decisionMs": {
+   "median": 17.25,
+   "p95": 34.51,
+   "max": 109.4
+  }
+ },
+ "riverCallFold": {
+  "decisions": 385,
+  "errors": 93,
+  "errorRate": 0.2416
+ },
+ "foldAll": {
+  "n": 9917,
+  "meanPredicted": 0.4186,
+  "observed": 0.3092,
+  "brier": 0.2248,
+  "raisePredicted": 0,
+  "raiseObserved": 0.1184
+ },
+ "perTable": [
+  {
+   "table": 24,
+   "lineup": "g6e1,g6e2,g6e3,g6e4,g6e5",
+   "hands": 2000,
+   "bb100": 60.15349999999998
+  },
+  {
+   "table": 25,
+   "lineup": "g6f1,g6f2,g6f3,g6f4,g6f5",
+   "hands": 2000,
+   "bb100": 162.156
+  },
+  {
+   "table": 26,
+   "lineup": "g6g1,g6g2,g6g3,g6g4,g6g5",
+   "hands": 2000,
+   "bb100": 21.355999999999977
+  },
+  {
+   "table": 27,
+   "lineup": "g6h1,g6h2,g6h3,g6h4,g6h5",
+   "hands": 2000,
+   "bb100": 36.62250000000001
+  },
+  {
+   "table": 28,
+   "lineup": "g6i1,g6i2,g6i3,g6i4,g6i5",
+   "hands": 2000,
+   "bb100": 32.68649999999999
+  },
+  {
+   "table": 29,
+   "lineup": "g6j1,g6j2,g6j3,g6j4,g6j5",
+   "hands": 2000,
+   "bb100": 125.13299999999991
+  },
+  {
+   "table": 30,
+   "lineup": "g6a1,g6a2,g6a3,g6a4,g6a5",
+   "hands": 2000,
+   "bb100": 164.336
+  },
+  {
+   "table": 31,
+   "lineup": "g6b1,g6b2,g6b3,g6b4,g6b5",
+   "hands": 2000,
+   "bb100": 77.9905
+  }
+ ],
+ "seconds": 471.5
+}

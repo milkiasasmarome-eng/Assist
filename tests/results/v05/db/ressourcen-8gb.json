@@ -1,0 +1,2103 @@
+{
+ "tool": "tools/db-resources.js (100k/200k), tools/scale-test.js (1 Mio., fortsetzbar)",
+ "date": "2026-11-28T19:22:47.066Z",
+ "question": "Wodurch entsteht der Spitzen-RSS von 5,1 GB beim Import von 1 Mio. Händen (tests/results/v05/db/scale-1m.json), und reicht ein Rechner mit 8 GB?",
+ "conditions": {
+  "cpus": 4,
+  "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memGB": 15.7,
+  "node": "v22.23.5",
+  "heapLimitMB": 8240,
+  "execArgv": [
+   "--no-warnings",
+   "--expose-gc"
+  ],
+  "loadavgAtStart": [
+   6.01,
+   3.06,
+   1.64
+  ],
+  "gcExposed": true
+ },
+ "note": "Alle Läufe unter fremder Parallellast auf demselben Rechner (Lastmittel je Phase angegeben); Zeiten daher nur grob vergleichbar, Speicherwerte belastbar. Spitzen-RSS je Phase über VmHWM (Linux, je Phase zurückgesetzt). Zurückgehaltener Heap = heapUsed nach erzwungener Speicherbereinigung (--expose-gc).",
+ "sameResults": {
+  "100k vorher/nachher": true,
+  "100k Heap 1024": true,
+  "200k vorher/nachher": true
+ },
+ "runs": [
+  {
+   "file": "base-100k.json",
+   "label": "vorher (Code 528abf1, Zwischenspeicher unbegrenzt), Heap-Grenze Standard",
+   "hands": 100000,
+   "ok": true,
+   "heapLimitMB": 8240,
+   "dbFileMB": 107.2,
+   "import": {
+    "peakRssMB": 1752,
+    "wallS": 178.2,
+    "cpuS": 165.7,
+    "handsPerSecond": 687,
+    "retainedHeapAfterGcMB": 670,
+    "profileCacheEntries": 4800,
+    "profileCacheJsonMB": 142.6,
+    "loadavg1": {
+     "mean": 6.99,
+     "max": 6.99
+    }
+   },
+   "retainedHeapPerBlockMB": [
+    256,
+    354,
+    582,
+    632,
+    670
+   ],
+   "generatedBlockHeapMB": 52,
+   "query": {
+    "peakRssMB": 1791,
+    "profileMs": {
+     "n": 500,
+     "median": 1.603,
+     "p95": 6.305,
+     "max": 82.175
+    },
+    "handHistoryMs": {
+     "n": 50,
+     "median": 3.307,
+     "p95": 13.975,
+     "max": 21.358
+    },
+    "loadavg1": {
+     "mean": 7.07,
+     "max": 7.07
+    }
+   },
+   "verify": {
+    "peakRssMB": 1795,
+    "full": true,
+    "ok": true,
+    "seconds": 106.8,
+    "storageOk": true,
+    "loadavg1": {
+     "mean": 6.37,
+     "max": 6.37
+    }
+   },
+   "checksums": {
+    "hands": "b3ea1caa3c8e57f8fcfdf899a8526d114ec6d7635574787269c9172bb071daac",
+    "profiles": "1e960e794deef89973720fed03d5a1ab77c22efc9a663c19c129ec9c80c49135",
+    "population": "d05746885adfdc911815a781316744087657f56cbe01b7e6594f0671e00f13a5"
+   },
+   "sqliteCacheSize": -2000
+  },
+  {
+   "file": "base-100k-h1024.json",
+   "label": "vorher (Zwischenspeicher unbegrenzt), --max-old-space-size=1024",
+   "hands": 100000,
+   "ok": true,
+   "heapLimitMB": 1072,
+   "dbFileMB": 107.2,
+   "import": {
+    "peakRssMB": 1160,
+    "wallS": 228.9,
+    "cpuS": 194.5,
+    "handsPerSecond": 529,
+    "retainedHeapAfterGcMB": 671,
+    "profileCacheEntries": 4800,
+    "profileCacheJsonMB": 142.6,
+    "loadavg1": {
+     "mean": 9.33,
+     "max": 9.33
+    }
+   },
+   "retainedHeapPerBlockMB": [
+    255,
+    359,
+    583,
+    633,
+    671
+   ],
+   "generatedBlockHeapMB": 52,
+   "query": {
+    "peakRssMB": 1104,
+    "profileMs": {
+     "n": 500,
+     "median": 1.974,
+     "p95": 6.496,
+     "max": 20.391
+    },
+    "handHistoryMs": {
+     "n": 50,
+     "median": 4.237,
+     "p95": 14.723,
+     "max": 44.199
+    },
+    "loadavg1": {
+     "mean": 9.06,
+     "max": 9.06
+    }
+   },
+   "verify": {
+    "peakRssMB": 1167,
+    "full": true,
+    "ok": true,
+    "seconds": 117.3,
+    "storageOk": true,
+    "loadavg1": {
+     "mean": 8.42,
+     "max": 8.42
+    }
+   },
+   "checksums": {
+    "hands": "b3ea1caa3c8e57f8fcfdf899a8526d114ec6d7635574787269c9172bb071daac",
+    "profiles": "1e960e794deef89973720fed03d5a1ab77c22efc9a663c19c129ec9c80c49135",
+    "population": "d05746885adfdc911815a781316744087657f56cbe01b7e6594f0671e00f13a5"
+   },
+   "sqliteCacheSize": -2000
+  },
+  {
+   "file": "lru-100k.json",
+   "label": "nachher (Zwischenspeicher 1000), Heap-Grenze Standard",
+   "hands": 100000,
+   "ok": true,
+   "heapLimitMB": 8240,
+   "dbFileMB": 107.2,
+   "import": {
+    "peakRssMB": 849,
+    "wallS": 203.4,
+    "cpuS": 140.6,
+    "handsPerSecond": 563,
+    "retainedHeapAfterGcMB": 91,
+    "profileCacheEntries": 1000,
+    "profileCacheJsonMB": 29.8,
+    "loadavg1": {
+     "mean": 9.16,
+     "max": 9.16
+    }
+   },
+   "retainedHeapPerBlockMB": [
+    60,
+    74,
+    83,
+    88,
+    91
+   ],
+   "generatedBlockHeapMB": 52,
+   "query": {
+    "peakRssMB": 871,
+    "profileMs": {
+     "n": 500,
+     "median": 1.973,
+     "p95": 6.586,
+     "max": 98.494
+    },
+    "handHistoryMs": {
+     "n": 50,
+     "median": 3.983,
+     "p95": 11.617,
+     "max": 34.217
+    },
+    "loadavg1": {
+     "mean": 9.22,
+     "max": 9.22
+    }
+   },
+   "verify": {
+    "peakRssMB": 1094,
+    "full": true,
+    "ok": true,
+    "seconds": 103.1,
+    "storageOk": true,
+    "loadavg1": {
+     "mean": 7.03,
+     "max": 7.03
+    }
+   },
+   "checksums": {
+    "hands": "b3ea1caa3c8e57f8fcfdf899a8526d114ec6d7635574787269c9172bb071daac",
+    "profiles": "1e960e794deef89973720fed03d5a1ab77c22efc9a663c19c129ec9c80c49135",
+    "population": "d05746885adfdc911815a781316744087657f56cbe01b7e6594f0671e00f13a5"
+   },
+   "sqliteCacheSize": -2000
+  },
+  {
+   "file": "lru-100k-h1024.json",
+   "label": "nachher (Zwischenspeicher 1000), --max-old-space-size=1024",
+   "hands": 100000,
+   "ok": true,
+   "heapLimitMB": 1072,
+   "dbFileMB": 107.2,
+   "import": {
+    "peakRssMB": 595,
+    "wallS": 204.5,
+    "cpuS": 143.3,
+    "handsPerSecond": 548,
+    "retainedHeapAfterGcMB": 91,
+    "profileCacheEntries": 1000,
+    "profileCacheJsonMB": 29.8,
+    "loadavg1": {
+     "mean": 13.43,
+     "max": 13.43
+    }
+   },
+   "retainedHeapPerBlockMB": [
+    59,
+    73,
+    82,
+    87,
+    91
+   ],
+   "generatedBlockHeapMB": 52,
+   "query": {
+    "peakRssMB": 621,
+    "profileMs": {
+     "n": 500,
+     "median": 1.562,
+     "p95": 5.731,
+     "max": 18.588
+    },
+    "handHistoryMs": {
+     "n": 50,
+     "median": 4.223,
+     "p95": 18.484,
+     "max": 27.801
+    },
+    "loadavg1": {
+     "mean": 13.79,
+     "max": 13.79
+    }
+   },
+   "verify": {
+    "peakRssMB": 1100,
+    "full": true,
+    "ok": true,
+    "seconds": 107.6,
+    "storageOk": true,
+    "loadavg1": {
+     "mean": 9.07,
+     "max": 9.07
+    }
+   },
+   "checksums": {
+    "hands": "b3ea1caa3c8e57f8fcfdf899a8526d114ec6d7635574787269c9172bb071daac",
+    "profiles": "1e960e794deef89973720fed03d5a1ab77c22efc9a663c19c129ec9c80c49135",
+    "population": "d05746885adfdc911815a781316744087657f56cbe01b7e6594f0671e00f13a5"
+   },
+   "sqliteCacheSize": -2000
+  },
+  {
+   "file": "base-200k.json",
+   "label": "vorher (Zwischenspeicher unbegrenzt), Heap-Grenze Standard",
+   "hands": 200000,
+   "ok": true,
+   "heapLimitMB": 8240,
+   "dbFileMB": 174,
+   "import": {
+    "peakRssMB": 2094,
+    "wallS": 376.7,
+    "cpuS": 404,
+    "handsPerSecond": 617,
+    "retainedHeapAfterGcMB": 792,
+    "profileCacheEntries": 4800,
+    "profileCacheJsonMB": 176.3,
+    "loadavg1": {
+     "mean": 4.54,
+     "max": 6.43
+    }
+   },
+   "retainedHeapPerBlockMB": [
+    256,
+    364,
+    584,
+    633,
+    671,
+    702,
+    729,
+    751,
+    773,
+    792
+   ],
+   "generatedBlockHeapMB": 52,
+   "query": {
+    "peakRssMB": 2096,
+    "profileMs": {
+     "n": 500,
+     "median": 1.632,
+     "p95": 2.98,
+     "max": 20.71
+    },
+    "handHistoryMs": {
+     "n": 50,
+     "median": 6.446,
+     "p95": 23.001,
+     "max": 25.522
+    },
+    "loadavg1": {
+     "mean": 4.1,
+     "max": 4.1
+    }
+   },
+   "verify": {
+    "peakRssMB": 2103,
+    "full": true,
+    "ok": true,
+    "seconds": 253.1,
+    "storageOk": true,
+    "loadavg1": {
+     "mean": 11.32,
+     "max": 11.32
+    }
+   },
+   "checksums": {
+    "hands": "4bfe703bb198939e3bb9eb855a5e0a7668cbe221a7c13566bf0e601c3976026d",
+    "profiles": "e847be947358136df1d7430011504d3c09df5944c52a0cb2ebbf556fa52cb36d",
+    "population": "ca1bc7789832f60b64f21088e943689cc8f157286ec22081946a9f9868c1440e"
+   },
+   "sqliteCacheSize": -2000
+  },
+  {
+   "file": "lru-200k.json",
+   "label": "nachher (Zwischenspeicher 1000), Heap-Grenze Standard",
+   "hands": 200000,
+   "ok": true,
+   "heapLimitMB": 8240,
+   "dbFileMB": 174,
+   "import": {
+    "peakRssMB": 850,
+    "wallS": 388.9,
+    "cpuS": 323.6,
+    "handsPerSecond": 562,
+    "retainedHeapAfterGcMB": 101,
+    "profileCacheEntries": 1000,
+    "profileCacheJsonMB": 36.8,
+    "loadavg1": {
+     "mean": 9.64,
+     "max": 11.56
+    }
+   },
+   "retainedHeapPerBlockMB": [
+    60,
+    74,
+    83,
+    88,
+    91,
+    93,
+    95,
+    97,
+    99,
+    101
+   ],
+   "generatedBlockHeapMB": 52,
+   "query": {
+    "peakRssMB": 884,
+    "profileMs": {
+     "n": 500,
+     "median": 1.675,
+     "p95": 7.512,
+     "max": 180.926
+    },
+    "handHistoryMs": {
+     "n": 50,
+     "median": 12.876,
+     "p95": 28.171,
+     "max": 51.77
+    },
+    "loadavg1": {
+     "mean": 10.61,
+     "max": 10.61
+    }
+   },
+   "verify": {
+    "peakRssMB": 1276,
+    "full": true,
+    "ok": true,
+    "seconds": 237.4,
+    "storageOk": true,
+    "loadavg1": {
+     "mean": 5.19,
+     "max": 5.19
+    }
+   },
+   "checksums": {
+    "hands": "4bfe703bb198939e3bb9eb855a5e0a7668cbe221a7c13566bf0e601c3976026d",
+    "profiles": "e847be947358136df1d7430011504d3c09df5944c52a0cb2ebbf556fa52cb36d",
+    "population": "ca1bc7789832f60b64f21088e943689cc8f157286ec22081946a9f9868c1440e"
+   },
+   "sqliteCacheSize": -2000
+  }
+ ],
+ "million": {
+  "file": "scale-test.js 1000000 5000 --max-old-space-size=2048 (Sitzungen ≤ 26 min, fortsetzbar)",
+  "result": {
+   "n": 1000000,
+   "players": 5000,
+   "date": "2026-11-28T18:40:43.299Z",
+   "node": "v22.23.5",
+   "code": {
+    "version": "0.5.0-dev",
+    "commit": "528abf1",
+    "uncommittedChanges": true
+   },
+   "machine": {
+    "cpus": 4,
+    "nice": 0
+   },
+   "generateSeconds": 91.3,
+   "ingestSeconds": 2152.2,
+   "ingestHandsPerSecond": 462,
+   "ingestCpuSeconds": 1944.3,
+   "ingestHandsPerCpuSecond": 512,
+   "added": 995000,
+   "outOfOrderRebuilds": 0,
+   "layout": 2,
+   "tableBytes": {
+    "hands": 281022464,
+    "hand_players": 139255808,
+    "hp_rid": 137023488,
+    "profiles": 78409728,
+    "hands_ts": 44998656,
+    "sqlite_autoindex_hands_1": 33464320,
+    "sqlite_autoindex_profiles_1": 94208,
+    "sqlite_autoindex_players_1": 94208,
+    "players": 86016,
+    "log": 24576,
+    "sqlite_sequence": 4096,
+    "sqlite_schema": 4096,
+    "sqlite_autoindex_meta_1": 4096,
+    "sqlite_autoindex_hypotheses_1": 4096,
+    "meta": 4096,
+    "hypotheses": 4096,
+    "hyp_player": 4096
+   },
+   "ingestBlocks": [
+    {
+     "upTo": 20000,
+     "wallS": 15.05,
+     "cpuS": 11.18,
+     "loadavg1": 4.92
+    },
+    {
+     "upTo": 40000,
+     "wallS": 20.71,
+     "cpuS": 14.52,
+     "loadavg1": 7.33
+    },
+    {
+     "upTo": 60000,
+     "wallS": 39.99,
+     "cpuS": 27.86,
+     "loadavg1": 11.35
+    },
+    {
+     "upTo": 80000,
+     "wallS": 43.31,
+     "cpuS": 31.56,
+     "loadavg1": 10.68
+    },
+    {
+     "upTo": 100000,
+     "wallS": 50.2,
+     "cpuS": 32.01,
+     "loadavg1": 12.5
+    },
+    {
+     "upTo": 120000,
+     "wallS": 44.17,
+     "cpuS": 33.2,
+     "loadavg1": 9.98
+    },
+    {
+     "upTo": 140000,
+     "wallS": 46.81,
+     "cpuS": 34.95,
+     "loadavg1": 10.65
+    },
+    {
+     "upTo": 160000,
+     "wallS": 42.88,
+     "cpuS": 34.94,
+     "loadavg1": 10.33
+    },
+    {
+     "upTo": 180000,
+     "wallS": 36.19,
+     "cpuS": 34.25,
+     "loadavg1": 7.7
+    },
+    {
+     "upTo": 200000,
+     "wallS": 35.27,
+     "cpuS": 34.29,
+     "loadavg1": 6.17
+    },
+    {
+     "upTo": 220000,
+     "wallS": 36.96,
+     "cpuS": 37.34,
+     "loadavg1": 4.06
+    },
+    {
+     "upTo": 240000,
+     "wallS": 37.49,
+     "cpuS": 37.42,
+     "loadavg1": 3.87
+    },
+    {
+     "upTo": 260000,
+     "wallS": 43.35,
+     "cpuS": 39.54,
+     "loadavg1": 5.61
+    },
+    {
+     "upTo": 280000,
+     "wallS": 45.9,
+     "cpuS": 38.93,
+     "loadavg1": 6.49
+    },
+    {
+     "upTo": 300000,
+     "wallS": 43.98,
+     "cpuS": 36.64,
+     "loadavg1": 7.46
+    },
+    {
+     "upTo": 320000,
+     "wallS": 40.87,
+     "cpuS": 38.52,
+     "loadavg1": 6.51
+    },
+    {
+     "upTo": 340000,
+     "wallS": 40.38,
+     "cpuS": 37.78,
+     "loadavg1": 6.68
+    },
+    {
+     "upTo": 360000,
+     "wallS": 41.44,
+     "cpuS": 39.09,
+     "loadavg1": 6.38
+    },
+    {
+     "upTo": 380000,
+     "wallS": 42.09,
+     "cpuS": 39.82,
+     "loadavg1": 6.36
+    },
+    {
+     "upTo": 400000,
+     "wallS": 42.64,
+     "cpuS": 40.55,
+     "loadavg1": 5.94
+    },
+    {
+     "upTo": 420000,
+     "wallS": 43.41,
+     "cpuS": 41.5,
+     "loadavg1": 6.23
+    },
+    {
+     "upTo": 440000,
+     "wallS": 41.88,
+     "cpuS": 39.26,
+     "loadavg1": 6.6
+    },
+    {
+     "upTo": 460000,
+     "wallS": 43.47,
+     "cpuS": 40.8,
+     "loadavg1": 6.56
+    },
+    {
+     "upTo": 480000,
+     "wallS": 38.9,
+     "cpuS": 37.11,
+     "loadavg1": 6.52
+    },
+    {
+     "upTo": 500000,
+     "wallS": 45.32,
+     "cpuS": 42.76,
+     "loadavg1": 6.04
+    },
+    {
+     "upTo": 520000,
+     "wallS": 42.31,
+     "cpuS": 39.36,
+     "loadavg1": 5.85
+    },
+    {
+     "upTo": 540000,
+     "wallS": 43.3,
+     "cpuS": 40.35,
+     "loadavg1": 6.41
+    },
+    {
+     "upTo": 560000,
+     "wallS": 41.3,
+     "cpuS": 38.71,
+     "loadavg1": 6.72
+    },
+    {
+     "upTo": 580000,
+     "wallS": 43.42,
+     "cpuS": 40.68,
+     "loadavg1": 5.99
+    },
+    {
+     "upTo": 600000,
+     "wallS": 42.84,
+     "cpuS": 40.65,
+     "loadavg1": 5.87
+    },
+    {
+     "upTo": 620000,
+     "wallS": 46.18,
+     "cpuS": 44.08,
+     "loadavg1": 5.96
+    },
+    {
+     "upTo": 640000,
+     "wallS": 44.81,
+     "cpuS": 42.31,
+     "loadavg1": 6.27
+    },
+    {
+     "upTo": 660000,
+     "wallS": 43.42,
+     "cpuS": 40.81,
+     "loadavg1": 6.66
+    },
+    {
+     "upTo": 680000,
+     "wallS": 44.58,
+     "cpuS": 41.92,
+     "loadavg1": 6.79
+    },
+    {
+     "upTo": 700000,
+     "wallS": 43.35,
+     "cpuS": 41.43,
+     "loadavg1": 6.6
+    },
+    {
+     "upTo": 720000,
+     "wallS": 44.27,
+     "cpuS": 42.55,
+     "loadavg1": 6.25
+    },
+    {
+     "upTo": 740000,
+     "wallS": 33.44,
+     "cpuS": 32.28,
+     "loadavg1": 6.27,
+     "resumedAfterAbort": true,
+     "duplicates": 5000
+    },
+    {
+     "upTo": 760000,
+     "wallS": 47.19,
+     "cpuS": 45.52,
+     "loadavg1": 6.15
+    },
+    {
+     "upTo": 780000,
+     "wallS": 50.36,
+     "cpuS": 47.21,
+     "loadavg1": 6.46
+    },
+    {
+     "upTo": 800000,
+     "wallS": 45.28,
+     "cpuS": 43.04,
+     "loadavg1": 6.21
+    },
+    {
+     "upTo": 820000,
+     "wallS": 43.75,
+     "cpuS": 41.57,
+     "loadavg1": 5.97
+    },
+    {
+     "upTo": 840000,
+     "wallS": 49.49,
+     "cpuS": 46.23,
+     "loadavg1": 6.23
+    },
+    {
+     "upTo": 860000,
+     "wallS": 45.85,
+     "cpuS": 44.08,
+     "loadavg1": 6.38
+    },
+    {
+     "upTo": 880000,
+     "wallS": 51.38,
+     "cpuS": 45.02,
+     "loadavg1": 7.87
+    },
+    {
+     "upTo": 900000,
+     "wallS": 50.63,
+     "cpuS": 44.38,
+     "loadavg1": 9.37
+    },
+    {
+     "upTo": 920000,
+     "wallS": 53.05,
+     "cpuS": 44.93,
+     "loadavg1": 8.14
+    },
+    {
+     "upTo": 940000,
+     "wallS": 50.58,
+     "cpuS": 44.51,
+     "loadavg1": 7.74
+    },
+    {
+     "upTo": 960000,
+     "wallS": 53.7,
+     "cpuS": 46.74,
+     "loadavg1": 7.44
+    },
+    {
+     "upTo": 980000,
+     "wallS": 49.34,
+     "cpuS": 45.73,
+     "loadavg1": 7.1
+    },
+    {
+     "upTo": 1000000,
+     "wallS": 45.69,
+     "cpuS": 44.38,
+     "loadavg1": 6.62
+    }
+   ],
+   "profilesStored": 4800,
+   "profileMs": {
+    "median": 1.944,
+    "p95": 8.033
+   },
+   "handHistoryMs": {
+    "median": 48.23,
+    "p95": 60.45
+   },
+   "verify": {
+    "full": false,
+    "ok": true,
+    "seconds": 123.4,
+    "hashErrors": 0,
+    "invalid": 0,
+    "profileMismatches": 0
+   },
+   "integrity": {
+    "quickCheck": "ok",
+    "orphanIndex": 0,
+    "unknownPlayers": 0,
+    "orphanPlayers": 0,
+    "playersAutoincrement": true,
+    "ok": true,
+    "seconds": 2
+   },
+   "verifySample": {
+    "ok": true,
+    "sampled": 240,
+    "of": 4800,
+    "offset": 6,
+    "handsRecomputed": 300000,
+    "mismatches": 0,
+    "indexErrors": 0,
+    "seconds": 81.4
+   },
+   "dbMB": 681.4,
+   "jsonl": {
+    "hands": 2000,
+    "rawMB": 2.86,
+    "gzipMB": 0.16,
+    "ratio": 18.2,
+    "roundTripOk": true,
+    "seconds": 0.24
+   },
+   "extrapolatedGzipMBPerMillion": 80,
+   "peakRssMB": 1448,
+   "memoryByPhase": {
+    "import": {
+     "rssMB": 1396,
+     "heapMB": 768,
+     "peakSoFarMB": 1442,
+     "wallS": 696.9,
+     "cpuS": 641.8,
+     "cpuShare": 0.92,
+     "loadavg1": {
+      "mean": 7,
+      "max": 9.37
+     }
+    },
+    "nach Import": {
+     "rssMB": 1396,
+     "heapMB": 768,
+     "peakSoFarMB": 1442,
+     "wallS": 0.5,
+     "cpuS": 0.5,
+     "cpuShare": 0.94,
+     "loadavg1": {
+      "mean": 6.62,
+      "max": 6.62
+     }
+    },
+    "Abfragen": {
+     "rssMB": 1448,
+     "heapMB": 920,
+     "peakSoFarMB": 1448,
+     "wallS": 9,
+     "cpuS": 9.7,
+     "cpuShare": 1.07,
+     "loadavg1": {
+      "mean": 6.62,
+      "max": 6.62
+     }
+    },
+    "verify": {
+     "rssMB": 1388,
+     "heapMB": 304,
+     "peakSoFarMB": 1448,
+     "wallS": 123.4,
+     "cpuS": 127.8,
+     "cpuShare": 1.04,
+     "loadavg1": {
+      "mean": 6.3,
+      "max": 6.3
+     }
+    },
+    "Integrität": {
+     "rssMB": 1388,
+     "heapMB": 304,
+     "peakSoFarMB": 1448,
+     "wallS": 2,
+     "cpuS": 1.9,
+     "cpuShare": 0.98,
+     "loadavg1": {
+      "mean": 5.48,
+      "max": 5.48
+     }
+    },
+    "Stichprobe": {
+     "rssMB": 1388,
+     "heapMB": 1053,
+     "peakSoFarMB": 1448,
+     "wallS": 81.4,
+     "cpuS": 81.5,
+     "cpuShare": 1,
+     "loadavg1": {
+      "mean": 5.37,
+      "max": 5.37
+     }
+    }
+   },
+   "load": {
+    "note": "Lastmittel (1 min) des ganzen Systems; cpuShare = CPU-Zeit des Prozesses / Wandzeit (1,0 = ein voller Kern)",
+    "samples": 56,
+    "mean": 6.88,
+    "max": 12.5
+   },
+   "sessions": [
+    {
+     "started": "2026-11-28T18:40:43.300Z",
+     "code": {
+      "version": "0.5.0-dev",
+      "commit": "528abf1",
+      "uncommittedChanges": true
+     },
+     "fromHand": 0,
+     "stage": "import 720000"
+    },
+    {
+     "started": "2026-11-28T19:07:00.670Z",
+     "code": {
+      "version": "0.5.0-dev",
+      "commit": "07b8d2a",
+      "uncommittedChanges": false
+     },
+     "fromHand": 720000,
+     "stage": "Stichprobe",
+     "ended": "2026-11-28T19:22:14.063Z"
+    }
+   ],
+   "passed": false
+  },
+  "vmhwmPerSession": [
+   "1564 s, VmHWM 1478040 kB, load 6.20 6.33 6.57\nabgebrochen nach 26 min (Fortsetzung in der nächsten Sitzung)\nende, VmHWM 1478040 kB",
+   "911 s, VmHWM 1485252 kB, load 5.45 6.18 6.53\nende, VmHWM 1485252 kB"
+  ],
+  "summary": {
+   "hands": 1000000,
+   "addedCountedByTool": 995000,
+   "duplicatesInResumedBlock": 5000,
+   "toolPassedFlag": false,
+   "toolPassedNote": "passed=false nur wegen des Kriteriums added === N: Sitzung 1 endete (geplant nach 26 min) mitten im Block 720k–740k; die schon bestätigten 5.000 Hände dieses Blocks wurden in Sitzung 2 als Dubletten erkannt (995.000 + 5.000 = 1.000.000). Alle Prüfungen bestanden; Profilabruf-Median 1,94 ms ≤ 5 ms.",
+   "peakRssMB": {
+    "session1_import_0_720k_VmHWM": 1443,
+    "session2_import_720k_1M_queries_verify_sample_VmHWM": 1450,
+    "toolPeakRssMB": 1448
+   },
+   "heapLimitMB": 2048,
+   "dbMB": 681.4,
+   "profileMs": {
+    "median": 1.944,
+    "p95": 8.033
+   },
+   "handHistoryMs": {
+    "median": 48.23,
+    "p95": 60.45
+   },
+   "verify": {
+    "full": false,
+    "ok": true,
+    "seconds": 123.4,
+    "hashErrors": 0,
+    "invalid": 0,
+    "profileMismatches": 0
+   },
+   "integrity": {
+    "quickCheck": "ok",
+    "orphanIndex": 0,
+    "unknownPlayers": 0,
+    "orphanPlayers": 0,
+    "playersAutoincrement": true,
+    "ok": true,
+    "seconds": 2
+   },
+   "verifySample": {
+    "ok": true,
+    "sampled": 240,
+    "of": 4800,
+    "offset": 6,
+    "handsRecomputed": 300000,
+    "mismatches": 0,
+    "indexErrors": 0,
+    "seconds": 81.4
+   },
+   "comparedTo_scale_1m_json": {
+    "peakRssMB": 5124,
+    "heapAfterImportMB": 4481,
+    "dbMB": 681.6,
+    "profileMs": {
+     "median": 2.068,
+     "p95": 11.925
+    },
+    "handHistoryMedianMs": 64.5,
+    "loadavgMean": 1.28
+   }
+  }
+ },
+ "rawRuns": [
+  {
+   "file": "base-100k.json",
+   "blocks": [
+    {
+     "upTo": 20000,
+     "rssMB": 565,
+     "heapUsedMB": 381,
+     "rssAfterGenerateMB": 154,
+     "ingestS": 14.5,
+     "loadavg1": 6.73,
+     "retainedHeapMB": 256,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 564,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 40000,
+     "rssMB": 1142,
+     "heapUsedMB": 957,
+     "rssAfterGenerateMB": 564,
+     "ingestS": 17.7,
+     "loadavg1": 7.08,
+     "retainedHeapMB": 354,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1137,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 60000,
+     "rssMB": 1447,
+     "heapUsedMB": 1255,
+     "rssAfterGenerateMB": 1136,
+     "ingestS": 34.7,
+     "loadavg1": 6.95,
+     "retainedHeapMB": 582,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1446,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 80000,
+     "rssMB": 1500,
+     "heapUsedMB": 1314,
+     "rssAfterGenerateMB": 1447,
+     "ingestS": 38.6,
+     "loadavg1": 7.43,
+     "retainedHeapMB": 632,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1499,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 100000,
+     "rssMB": 1751,
+     "heapUsedMB": 1552,
+     "rssAfterGenerateMB": 1500,
+     "ingestS": 40,
+     "loadavg1": 6.82,
+     "retainedHeapMB": 670,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1751,
+     "cacheEntries": 4800,
+     "cacheJsonMB": 142.6
+    }
+   ],
+   "phases": {
+    "import": {
+     "wallS": 178.2,
+     "cpuS": 165.7,
+     "peakRssMB": 1752,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1751,
+     "heapUsedEndMB": 670,
+     "heapTotalEndMB": 1055,
+     "externalMB": 2,
+     "loadavg1": {
+      "mean": 6.99,
+      "max": 6.99
+     },
+     "added": 100000,
+     "generateS": 10.5,
+     "ingestS": 145.5,
+     "handsPerSecond": 687,
+     "retainedAtEnd": {
+      "heapMB": 670,
+      "cacheEntries": 4800,
+      "cacheJsonMB": 142.6,
+      "heapWithoutProfileCacheMB": 670,
+      "profileCacheHeapMB": 0
+     },
+     "sqliteCacheSize": -2000
+    },
+    "Abfragen": {
+     "wallS": 5.7,
+     "cpuS": 4.9,
+     "peakRssMB": 1791,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1791,
+     "heapUsedEndMB": 462,
+     "heapTotalEndMB": 494,
+     "externalMB": 61,
+     "loadavg1": {
+      "mean": 7.07,
+      "max": 7.07
+     },
+     "profiles": 4800,
+     "profileMs": {
+      "n": 500,
+      "median": 1.603,
+      "p95": 6.305,
+      "max": 82.175
+     },
+     "handHistoryMs": {
+      "n": 50,
+      "median": 3.307,
+      "p95": 13.975,
+      "max": 21.358
+     }
+    },
+    "Prüfung": {
+     "wallS": 106.8,
+     "cpuS": 105.2,
+     "peakRssMB": 1795,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1789,
+     "heapUsedEndMB": 940,
+     "heapTotalEndMB": 990,
+     "externalMB": 44,
+     "loadavg1": {
+      "mean": 6.37,
+      "max": 6.37
+     },
+     "full": true,
+     "ok": true,
+     "seconds": 106.8,
+     "hashErrors": 0,
+     "profileMismatches": 0,
+     "storageOk": true
+    }
+   },
+   "load": {
+    "samples": 0,
+    "mean": null,
+    "max": null,
+    "atEnd": [
+     6.42,
+     5.4,
+     3.09
+    ]
+   },
+   "code": {
+    "commit": "528abf1",
+    "uncommittedChanges": true
+   }
+  },
+  {
+   "file": "base-100k-h1024.json",
+   "blocks": [
+    {
+     "upTo": 20000,
+     "rssMB": 612,
+     "heapUsedMB": 333,
+     "rssAfterGenerateMB": 156,
+     "ingestS": 14.5,
+     "loadavg1": 10.58,
+     "retainedHeapMB": 255,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 612,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 40000,
+     "rssMB": 889,
+     "heapUsedMB": 534,
+     "rssAfterGenerateMB": 613,
+     "ingestS": 20.7,
+     "loadavg1": 9.74,
+     "retainedHeapMB": 359,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 888,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 60000,
+     "rssMB": 1067,
+     "heapUsedMB": 769,
+     "rssAfterGenerateMB": 889,
+     "ingestS": 46.7,
+     "loadavg1": 10.51,
+     "retainedHeapMB": 583,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1067,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 80000,
+     "rssMB": 1086,
+     "heapUsedMB": 861,
+     "rssAfterGenerateMB": 1067,
+     "ingestS": 52.2,
+     "loadavg1": 11.16,
+     "retainedHeapMB": 633,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1086,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 100000,
+     "rssMB": 1104,
+     "heapUsedMB": 896,
+     "rssAfterGenerateMB": 1086,
+     "ingestS": 55.1,
+     "loadavg1": 9.94,
+     "retainedHeapMB": 671,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1104,
+     "cacheEntries": 4800,
+     "cacheJsonMB": 142.6
+    }
+   ],
+   "phases": {
+    "import": {
+     "wallS": 228.9,
+     "cpuS": 194.5,
+     "peakRssMB": 1160,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1104,
+     "heapUsedEndMB": 671,
+     "heapTotalEndMB": 840,
+     "externalMB": 2,
+     "loadavg1": {
+      "mean": 9.33,
+      "max": 9.33
+     },
+     "added": 100000,
+     "generateS": 11.7,
+     "ingestS": 189.2,
+     "handsPerSecond": 529,
+     "retainedAtEnd": {
+      "heapMB": 671,
+      "cacheEntries": 4800,
+      "cacheJsonMB": 142.6,
+      "heapWithoutProfileCacheMB": 671,
+      "profileCacheHeapMB": 0
+     },
+     "sqliteCacheSize": -2000
+    },
+    "Abfragen": {
+     "wallS": 5.9,
+     "cpuS": 5.7,
+     "peakRssMB": 1104,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1099,
+     "heapUsedEndMB": 64,
+     "heapTotalEndMB": 297,
+     "externalMB": 33,
+     "loadavg1": {
+      "mean": 9.06,
+      "max": 9.06
+     },
+     "profiles": 4800,
+     "profileMs": {
+      "n": 500,
+      "median": 1.974,
+      "p95": 6.496,
+      "max": 20.391
+     },
+     "handHistoryMs": {
+      "n": 50,
+      "median": 4.237,
+      "p95": 14.723,
+      "max": 44.199
+     }
+    },
+    "Prüfung": {
+     "wallS": 117.3,
+     "cpuS": 109.3,
+     "peakRssMB": 1167,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1095,
+     "heapUsedEndMB": 902,
+     "heapTotalEndMB": 929,
+     "externalMB": 2,
+     "loadavg1": {
+      "mean": 8.42,
+      "max": 8.42
+     },
+     "full": true,
+     "ok": true,
+     "seconds": 117.3,
+     "hashErrors": 0,
+     "profileMismatches": 0,
+     "storageOk": true
+    }
+   },
+   "load": {
+    "samples": 0,
+    "mean": null,
+    "max": null,
+    "atEnd": [
+     8.51,
+     9.25,
+     7.49
+    ]
+   },
+   "code": {
+    "commit": "528abf1",
+    "uncommittedChanges": true
+   }
+  },
+  {
+   "file": "lru-100k.json",
+   "blocks": [
+    {
+     "upTo": 20000,
+     "rssMB": 489,
+     "heapUsedMB": 292,
+     "rssAfterGenerateMB": 153,
+     "ingestS": 14.5,
+     "loadavg1": 5.26,
+     "retainedHeapMB": 60,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 488,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 40000,
+     "rssMB": 729,
+     "heapUsedMB": 530,
+     "rssAfterGenerateMB": 488,
+     "ingestS": 23.1,
+     "loadavg1": 6.68,
+     "retainedHeapMB": 74,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 725,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 60000,
+     "rssMB": 715,
+     "heapUsedMB": 521,
+     "rssAfterGenerateMB": 717,
+     "ingestS": 43.9,
+     "loadavg1": 8.08,
+     "retainedHeapMB": 83,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 714,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 80000,
+     "rssMB": 843,
+     "heapUsedMB": 661,
+     "rssAfterGenerateMB": 714,
+     "ingestS": 53,
+     "loadavg1": 8.59,
+     "retainedHeapMB": 88,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 841,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 100000,
+     "rssMB": 843,
+     "heapUsedMB": 406,
+     "rssAfterGenerateMB": 841,
+     "ingestS": 43.2,
+     "loadavg1": 9.16,
+     "retainedHeapMB": 91,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 842,
+     "cacheEntries": 1000,
+     "cacheJsonMB": 29.8
+    }
+   ],
+   "phases": {
+    "import": {
+     "wallS": 203.4,
+     "cpuS": 140.6,
+     "peakRssMB": 849,
+     "peakSource": "VmHWM",
+     "rssEndMB": 842,
+     "heapUsedEndMB": 91,
+     "heapTotalEndMB": 161,
+     "externalMB": 2,
+     "loadavg1": {
+      "mean": 9.16,
+      "max": 9.16
+     },
+     "added": 100000,
+     "generateS": 16.7,
+     "ingestS": 177.7,
+     "handsPerSecond": 563,
+     "retainedAtEnd": {
+      "heapMB": 91,
+      "cacheEntries": 1000,
+      "cacheJsonMB": 29.8,
+      "heapWithoutProfileCacheMB": 91,
+      "profileCacheHeapMB": 0
+     },
+     "sqliteCacheSize": -2000
+    },
+    "Abfragen": {
+     "wallS": 5.3,
+     "cpuS": 4.5,
+     "peakRssMB": 871,
+     "peakSource": "VmHWM",
+     "rssEndMB": 842,
+     "heapUsedEndMB": 459,
+     "heapTotalEndMB": 494,
+     "externalMB": 54,
+     "loadavg1": {
+      "mean": 9.22,
+      "max": 9.22
+     },
+     "profiles": 4800,
+     "profileMs": {
+      "n": 500,
+      "median": 1.973,
+      "p95": 6.586,
+      "max": 98.494
+     },
+     "handHistoryMs": {
+      "n": 50,
+      "median": 3.983,
+      "p95": 11.617,
+      "max": 34.217
+     }
+    },
+    "Prüfung": {
+     "wallS": 103.1,
+     "cpuS": 92,
+     "peakRssMB": 1094,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1093,
+     "heapUsedEndMB": 904,
+     "heapTotalEndMB": 943,
+     "externalMB": 41,
+     "loadavg1": {
+      "mean": 7.03,
+      "max": 7.03
+     },
+     "full": true,
+     "ok": true,
+     "seconds": 103.1,
+     "hashErrors": 0,
+     "profileMismatches": 0,
+     "storageOk": true
+    }
+   },
+   "load": {
+    "samples": 0,
+    "mean": null,
+    "max": null,
+    "atEnd": [
+     7.97,
+     6.71,
+     4.59
+    ]
+   },
+   "code": {
+    "commit": "528abf1",
+    "uncommittedChanges": true
+   }
+  },
+  {
+   "file": "lru-100k-h1024.json",
+   "blocks": [
+    {
+     "upTo": 20000,
+     "rssMB": 485,
+     "heapUsedMB": 290,
+     "rssAfterGenerateMB": 156,
+     "ingestS": 20.2,
+     "loadavg1": 8.24,
+     "retainedHeapMB": 59,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 484,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 40000,
+     "rssMB": 544,
+     "heapUsedMB": 326,
+     "rssAfterGenerateMB": 486,
+     "ingestS": 20.3,
+     "loadavg1": 8.55,
+     "retainedHeapMB": 73,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 542,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 60000,
+     "rssMB": 585,
+     "heapUsedMB": 247,
+     "rssAfterGenerateMB": 544,
+     "ingestS": 43.7,
+     "loadavg1": 11.16,
+     "retainedHeapMB": 82,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 583,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 80000,
+     "rssMB": 584,
+     "heapUsedMB": 266,
+     "rssAfterGenerateMB": 585,
+     "ingestS": 50.8,
+     "loadavg1": 12.83,
+     "retainedHeapMB": 87,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 584,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 100000,
+     "rssMB": 595,
+     "heapUsedMB": 264,
+     "rssAfterGenerateMB": 585,
+     "ingestS": 47.5,
+     "loadavg1": 13.38,
+     "retainedHeapMB": 91,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 594,
+     "cacheEntries": 1000,
+     "cacheJsonMB": 29.8
+    }
+   ],
+   "phases": {
+    "import": {
+     "wallS": 204.5,
+     "cpuS": 143.3,
+     "peakRssMB": 595,
+     "peakSource": "VmHWM",
+     "rssEndMB": 594,
+     "heapUsedEndMB": 91,
+     "heapTotalEndMB": 157,
+     "externalMB": 2,
+     "loadavg1": {
+      "mean": 13.43,
+      "max": 13.43
+     },
+     "added": 100000,
+     "generateS": 14.6,
+     "ingestS": 182.5,
+     "handsPerSecond": 548,
+     "retainedAtEnd": {
+      "heapMB": 91,
+      "cacheEntries": 1000,
+      "cacheJsonMB": 29.8,
+      "heapWithoutProfileCacheMB": 91,
+      "profileCacheHeapMB": 0
+     },
+     "sqliteCacheSize": -2000
+    },
+    "Abfragen": {
+     "wallS": 5.8,
+     "cpuS": 4.8,
+     "peakRssMB": 621,
+     "peakSource": "VmHWM",
+     "rssEndMB": 617,
+     "heapUsedEndMB": 58,
+     "heapTotalEndMB": 88,
+     "externalMB": 21,
+     "loadavg1": {
+      "mean": 13.79,
+      "max": 13.79
+     },
+     "profiles": 4800,
+     "profileMs": {
+      "n": 500,
+      "median": 1.562,
+      "p95": 5.731,
+      "max": 18.588
+     },
+     "handHistoryMs": {
+      "n": 50,
+      "median": 4.223,
+      "p95": 18.484,
+      "max": 27.801
+     }
+    },
+    "Prüfung": {
+     "wallS": 107.6,
+     "cpuS": 94.7,
+     "peakRssMB": 1100,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1100,
+     "heapUsedEndMB": 860,
+     "heapTotalEndMB": 909,
+     "externalMB": 41,
+     "loadavg1": {
+      "mean": 9.07,
+      "max": 9.07
+     },
+     "full": true,
+     "ok": true,
+     "seconds": 107.6,
+     "hashErrors": 0,
+     "profileMismatches": 0,
+     "storageOk": true
+    }
+   },
+   "load": {
+    "samples": 0,
+    "mean": null,
+    "max": null,
+    "atEnd": [
+     9.52,
+     9.41,
+     6.52
+    ]
+   },
+   "code": {
+    "commit": "528abf1",
+    "uncommittedChanges": true
+   }
+  },
+  {
+   "file": "base-200k.json",
+   "blocks": [
+    {
+     "upTo": 20000,
+     "rssMB": 657,
+     "heapUsedMB": 409,
+     "rssAfterGenerateMB": 158,
+     "ingestS": 10.7,
+     "loadavg1": 5,
+     "retainedHeapMB": 256,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 655,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 40000,
+     "rssMB": 1266,
+     "heapUsedMB": 1022,
+     "rssAfterGenerateMB": 656,
+     "ingestS": 15,
+     "loadavg1": 4.64,
+     "retainedHeapMB": 364,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 1265,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 60000,
+     "rssMB": 1349,
+     "heapUsedMB": 1096,
+     "rssAfterGenerateMB": 1263,
+     "ingestS": 32.5,
+     "loadavg1": 4.01,
+     "retainedHeapMB": 584,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1348,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 80000,
+     "rssMB": 1721,
+     "heapUsedMB": 1468,
+     "rssAfterGenerateMB": 1348,
+     "ingestS": 34,
+     "loadavg1": 3.94,
+     "retainedHeapMB": 633,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1720,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 100000,
+     "rssMB": 1881,
+     "heapUsedMB": 1623,
+     "rssAfterGenerateMB": 1721,
+     "ingestS": 35,
+     "loadavg1": 3.83,
+     "retainedHeapMB": 671,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1879,
+     "cacheEntries": 4800,
+     "cacheJsonMB": 142.6
+    },
+    {
+     "upTo": 120000,
+     "rssMB": 1941,
+     "heapUsedMB": 1678,
+     "rssAfterGenerateMB": 1879,
+     "ingestS": 36.9,
+     "loadavg1": 3.5,
+     "retainedHeapMB": 702,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 1940,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 140000,
+     "rssMB": 2003,
+     "heapUsedMB": 1742,
+     "rssAfterGenerateMB": 1940,
+     "ingestS": 42.4,
+     "loadavg1": 6.43,
+     "retainedHeapMB": 729,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 2002,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 160000,
+     "rssMB": 2003,
+     "heapUsedMB": 1730,
+     "rssAfterGenerateMB": 2001,
+     "ingestS": 39.2,
+     "loadavg1": 5.92,
+     "retainedHeapMB": 751,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 2001,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 180000,
+     "rssMB": 2091,
+     "heapUsedMB": 1818,
+     "rssAfterGenerateMB": 2001,
+     "ingestS": 39.5,
+     "loadavg1": 5.13,
+     "retainedHeapMB": 773,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 2089,
+     "cacheEntries": 4800
+    },
+    {
+     "upTo": 200000,
+     "rssMB": 2089,
+     "heapUsedMB": 1075,
+     "rssAfterGenerateMB": 2089,
+     "ingestS": 39.4,
+     "loadavg1": 3.66,
+     "retainedHeapMB": 792,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 2089,
+     "cacheEntries": 4800,
+     "cacheJsonMB": 176.3
+    }
+   ],
+   "phases": {
+    "import": {
+     "wallS": 376.7,
+     "cpuS": 404,
+     "peakRssMB": 2094,
+     "peakSource": "VmHWM",
+     "rssEndMB": 2089,
+     "heapUsedEndMB": 792,
+     "heapTotalEndMB": 1380,
+     "externalMB": 2,
+     "loadavg1": {
+      "mean": 4.54,
+      "max": 6.43
+     },
+     "added": 200000,
+     "generateS": 17.5,
+     "ingestS": 324.4,
+     "handsPerSecond": 617,
+     "retainedAtEnd": {
+      "heapMB": 792,
+      "cacheEntries": 4800,
+      "cacheJsonMB": 176.3,
+      "heapWithoutProfileCacheMB": 792,
+      "profileCacheHeapMB": 0
+     },
+     "sqliteCacheSize": -2000
+    },
+    "Abfragen": {
+     "wallS": 4.7,
+     "cpuS": 5.4,
+     "peakRssMB": 2096,
+     "peakSource": "VmHWM",
+     "rssEndMB": 2096,
+     "heapUsedEndMB": 529,
+     "heapTotalEndMB": 559,
+     "externalMB": 78,
+     "loadavg1": {
+      "mean": 4.1,
+      "max": 4.1
+     },
+     "profiles": 4800,
+     "profileMs": {
+      "n": 500,
+      "median": 1.632,
+      "p95": 2.98,
+      "max": 20.71
+     },
+     "handHistoryMs": {
+      "n": 50,
+      "median": 6.446,
+      "p95": 23.001,
+      "max": 25.522
+     }
+    },
+    "Prüfung": {
+     "wallS": 253.1,
+     "cpuS": 236.4,
+     "peakRssMB": 2103,
+     "peakSource": "VmHWM",
+     "rssEndMB": 2095,
+     "heapUsedEndMB": 1126,
+     "heapTotalEndMB": 1185,
+     "externalMB": 50,
+     "loadavg1": {
+      "mean": 11.32,
+      "max": 11.32
+     },
+     "full": true,
+     "ok": true,
+     "seconds": 253.1,
+     "hashErrors": 0,
+     "profileMismatches": 0,
+     "storageOk": true
+    }
+   },
+   "load": {
+    "samples": 10,
+    "mean": 4.61,
+    "max": 6.43,
+    "atEnd": [
+     11.49,
+     6.92,
+     6.88
+    ]
+   },
+   "code": {
+    "commit": "528abf1",
+    "uncommittedChanges": true
+   }
+  },
+  {
+   "file": "lru-200k.json",
+   "blocks": [
+    {
+     "upTo": 20000,
+     "rssMB": 486,
+     "heapUsedMB": 286,
+     "rssAfterGenerateMB": 158,
+     "ingestS": 13.1,
+     "loadavg1": 8.16,
+     "retainedHeapMB": 60,
+     "generatedBlockHeapMB": 52,
+     "rssAfterGcMB": 484,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 40000,
+     "rssMB": 726,
+     "heapUsedMB": 541,
+     "rssAfterGenerateMB": 485,
+     "ingestS": 19.1,
+     "loadavg1": 8.03,
+     "retainedHeapMB": 74,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 722,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 60000,
+     "rssMB": 804,
+     "heapUsedMB": 631,
+     "rssAfterGenerateMB": 723,
+     "ingestS": 38.5,
+     "loadavg1": 9.64,
+     "retainedHeapMB": 83,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 802,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 80000,
+     "rssMB": 834,
+     "heapUsedMB": 262,
+     "rssAfterGenerateMB": 802,
+     "ingestS": 36.6,
+     "loadavg1": 8.63,
+     "retainedHeapMB": 88,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 833,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 100000,
+     "rssMB": 843,
+     "heapUsedMB": 400,
+     "rssAfterGenerateMB": 833,
+     "ingestS": 35.2,
+     "loadavg1": 8.37,
+     "retainedHeapMB": 91,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 842,
+     "cacheEntries": 1000,
+     "cacheJsonMB": 29.8
+    },
+    {
+     "upTo": 120000,
+     "rssMB": 843,
+     "heapUsedMB": 428,
+     "rssAfterGenerateMB": 842,
+     "ingestS": 38.8,
+     "loadavg1": 8.88,
+     "retainedHeapMB": 93,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 842,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 140000,
+     "rssMB": 844,
+     "heapUsedMB": 432,
+     "rssAfterGenerateMB": 843,
+     "ingestS": 42.4,
+     "loadavg1": 11,
+     "retainedHeapMB": 95,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 843,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 160000,
+     "rssMB": 843,
+     "heapUsedMB": 447,
+     "rssAfterGenerateMB": 842,
+     "ingestS": 46.1,
+     "loadavg1": 11.56,
+     "retainedHeapMB": 97,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 842,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 180000,
+     "rssMB": 843,
+     "heapUsedMB": 447,
+     "rssAfterGenerateMB": 843,
+     "ingestS": 43.5,
+     "loadavg1": 10.42,
+     "retainedHeapMB": 99,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 842,
+     "cacheEntries": 1000
+    },
+    {
+     "upTo": 200000,
+     "rssMB": 843,
+     "heapUsedMB": 448,
+     "rssAfterGenerateMB": 842,
+     "ingestS": 42.4,
+     "loadavg1": 10.56,
+     "retainedHeapMB": 101,
+     "generatedBlockHeapMB": 53,
+     "rssAfterGcMB": 842,
+     "cacheEntries": 1000,
+     "cacheJsonMB": 36.8
+    }
+   ],
+   "phases": {
+    "import": {
+     "wallS": 388.9,
+     "cpuS": 323.6,
+     "peakRssMB": 850,
+     "peakSource": "VmHWM",
+     "rssEndMB": 842,
+     "heapUsedEndMB": 101,
+     "heapTotalEndMB": 173,
+     "externalMB": 2,
+     "loadavg1": {
+      "mean": 9.64,
+      "max": 11.56
+     },
+     "added": 200000,
+     "generateS": 21.6,
+     "ingestS": 355.9,
+     "handsPerSecond": 562,
+     "retainedAtEnd": {
+      "heapMB": 101,
+      "cacheEntries": 1000,
+      "cacheJsonMB": 36.8,
+      "heapWithoutProfileCacheMB": 101,
+      "profileCacheHeapMB": 0
+     },
+     "sqliteCacheSize": -2000
+    },
+    "Abfragen": {
+     "wallS": 6.8,
+     "cpuS": 5.2,
+     "peakRssMB": 884,
+     "peakSource": "VmHWM",
+     "rssEndMB": 850,
+     "heapUsedEndMB": 524,
+     "heapTotalEndMB": 559,
+     "externalMB": 66,
+     "loadavg1": {
+      "mean": 10.61,
+      "max": 10.61
+     },
+     "profiles": 4800,
+     "profileMs": {
+      "n": 500,
+      "median": 1.675,
+      "p95": 7.512,
+      "max": 180.926
+     },
+     "handHistoryMs": {
+      "n": 50,
+      "median": 12.876,
+      "p95": 28.171,
+      "max": 51.77
+     }
+    },
+    "Prüfung": {
+     "wallS": 237.4,
+     "cpuS": 225.2,
+     "peakRssMB": 1276,
+     "peakSource": "VmHWM",
+     "rssEndMB": 1275,
+     "heapUsedEndMB": 1056,
+     "heapTotalEndMB": 1104,
+     "externalMB": 50,
+     "loadavg1": {
+      "mean": 5.19,
+      "max": 5.19
+     },
+     "full": true,
+     "ok": true,
+     "seconds": 237.4,
+     "hashErrors": 0,
+     "profileMismatches": 0,
+     "storageOk": true
+    }
+   },
+   "load": {
+    "samples": 10,
+    "mean": 9.53,
+    "max": 11.56,
+    "atEnd": [
+     5.13,
+     7.88,
+     7.97
+    ]
+   },
+   "code": {
+    "commit": "528abf1",
+    "uncommittedChanges": true
+   }
+  }
+ ],
+ "code": {
+  "before": "528abf1 (Zwischenspeicher unbegrenzt; Läufe base-*; base-100k.json trägt cacheLimit „Standard“ = damals unbegrenzt)",
+  "after": "07b8d2a (CACHE_LIMIT 1000; Läufe lru-* und 1 Mio.)"
+ },
+ "heapLimits": {
+  "nodeDefaultThisMachineMB": 8240,
+  "electronMainNodeMB": 4192,
+  "note": "Electron 45 (Node 24.22) mit ELECTRON_RUN_AS_NODE gemessen; Grenze auf einem 8-GB-Rechner nicht gemessen"
+ },
+ "profileSizeByHandsPerPlayer": {
+  "note": "synthetisch, 240 Spieler, gleiche Erzeugung; JSON je Profil",
+  "rows": [
+   {
+    "handsPerPlayer": 25,
+    "kbPerProfile": 13.5,
+    "mbFor4800": 63
+   },
+   {
+    "handsPerPlayer": 100,
+    "kbPerProfile": 27.8,
+    "mbFor4800": 130
+   },
+   {
+    "handsPerPlayer": 300,
+    "kbPerProfile": 38.8,
+    "mbFor4800": 182
+   },
+   {
+    "handsPerPlayer": 600,
+    "kbPerProfile": 44.9,
+    "mbFor4800": 210
+   },
+   {
+    "handsPerPlayer": 1200,
+    "kbPerProfile": 49.8,
+    "mbFor4800": 233
+   },
+   {
+    "handsPerPlayer": 2400,
+    "kbPerProfile": 53.7,
+    "mbFor4800": 252
+   }
+  ]
+ },
+ "cause": [
+  "Profil-Zwischenspeicher von OpponentMemory unbegrenzt: alle 4.800 Profile; zurückgehaltener Heap wächst mit den Händen (vorher 256 → 792 MB bis 200k; Profile wachsen bis ≈ 50 KB JSON, ≈ 1,1 GB Heap bei 1 Mio.)",
+  "je Lieferung Arbeitskopien aller berührten Profile (bei dieser Erzeugung fast alle) – zweiter Satz während der Lieferung (unverändert)",
+  "hohe Standard-Heap-Grenze (8.240 MB): V8 sammelt Müll bis 4,4 GB Heap (scale-1m.json); 100k vorher mit 1.024 MB: Spitzen-RSS 1.752 → 1.160 MB bei gleichen Ergebnissen",
+  "Testwerkzeug (Block 20.000 Hände ≈ 52 MB Heap) und SQLite (Seitencache 2 MB) unerheblich"
+ ],
+ "notRun": [
+  "400.000 Hände mit Heap 2.048 MB: bei 100.000 Händen durch die Laufzeitgrenze der Hintergrundaufgabe beendet (Werte bis dahin unauffällig: RSS 787 MB, zurückgeh. Heap 91 MB), nicht wiederholt",
+  "1 Mio. Hände nachher mit Standard-Heap-Grenze (Lauf > 30 min) – nicht ausgeführt",
+  "Messung auf einem echten 8-GB-Rechner – nicht ausgeführt"
+ ]
+}

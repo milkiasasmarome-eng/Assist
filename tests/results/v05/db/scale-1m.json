@@ -1,0 +1,485 @@
+{
+ "n": 1000000,
+ "players": 5000,
+ "date": "2026-11-28T16:45:48.381Z",
+ "node": "v22.23.5",
+ "code": {
+  "version": "0.5.0-dev",
+  "commit": "6a5fd5e",
+  "uncommittedChanges": true
+ },
+ "machine": {
+  "cpus": 4,
+  "nice": 0
+ },
+ "generateSeconds": 125.8,
+ "ingestSeconds": 2350.4,
+ "ingestHandsPerSecond": 425,
+ "ingestCpuSeconds": 2413.4,
+ "ingestHandsPerCpuSecond": 414,
+ "added": 1000000,
+ "outOfOrderRebuilds": 0,
+ "layout": 2,
+ "tableBytes": {
+  "hands": 281022464,
+  "hand_players": 139255808,
+  "hp_rid": 137023488,
+  "profiles": 78409728,
+  "hands_ts": 44998656,
+  "sqlite_autoindex_hands_1": 33464320,
+  "sqlite_autoindex_profiles_1": 94208,
+  "sqlite_autoindex_players_1": 94208,
+  "players": 86016,
+  "log": 24576,
+  "sqlite_sequence": 4096,
+  "sqlite_schema": 4096,
+  "sqlite_autoindex_meta_1": 4096,
+  "sqlite_autoindex_hypotheses_1": 4096,
+  "meta": 4096,
+  "hypotheses": 4096,
+  "hyp_player": 4096
+ },
+ "ingestBlocks": [
+  {
+   "upTo": 20000,
+   "wallS": 11.7,
+   "cpuS": 12.74,
+   "loadavg1": 2.19
+  },
+  {
+   "upTo": 40000,
+   "wallS": 18.95,
+   "cpuS": 19.3,
+   "loadavg1": 3.46
+  },
+  {
+   "upTo": 60000,
+   "wallS": 33.52,
+   "cpuS": 35.01,
+   "loadavg1": 2.86
+  },
+  {
+   "upTo": 80000,
+   "wallS": 38.03,
+   "cpuS": 38.48,
+   "loadavg1": 2.44
+  },
+  {
+   "upTo": 100000,
+   "wallS": 40.36,
+   "cpuS": 40.99,
+   "loadavg1": 2.21
+  },
+  {
+   "upTo": 120000,
+   "wallS": 44.81,
+   "cpuS": 45.26,
+   "loadavg1": 2.16
+  },
+  {
+   "upTo": 140000,
+   "wallS": 39.91,
+   "cpuS": 40.43,
+   "loadavg1": 1.59
+  },
+  {
+   "upTo": 160000,
+   "wallS": 42.64,
+   "cpuS": 44.24,
+   "loadavg1": 1.69
+  },
+  {
+   "upTo": 180000,
+   "wallS": 43.47,
+   "cpuS": 43.58,
+   "loadavg1": 1.58
+  },
+  {
+   "upTo": 200000,
+   "wallS": 47.37,
+   "cpuS": 49.68,
+   "loadavg1": 1.25
+  },
+  {
+   "upTo": 220000,
+   "wallS": 47.48,
+   "cpuS": 48.43,
+   "loadavg1": 1.05
+  },
+  {
+   "upTo": 240000,
+   "wallS": 48.89,
+   "cpuS": 49.73,
+   "loadavg1": 1.02
+  },
+  {
+   "upTo": 260000,
+   "wallS": 50.74,
+   "cpuS": 51.7,
+   "loadavg1": 1.23
+  },
+  {
+   "upTo": 280000,
+   "wallS": 52.8,
+   "cpuS": 55.08,
+   "loadavg1": 1.22
+  },
+  {
+   "upTo": 300000,
+   "wallS": 51.47,
+   "cpuS": 52.4,
+   "loadavg1": 1.28
+  },
+  {
+   "upTo": 320000,
+   "wallS": 47.82,
+   "cpuS": 49.89,
+   "loadavg1": 1.12
+  },
+  {
+   "upTo": 340000,
+   "wallS": 48.22,
+   "cpuS": 49.16,
+   "loadavg1": 1.05
+  },
+  {
+   "upTo": 360000,
+   "wallS": 48.6,
+   "cpuS": 49.51,
+   "loadavg1": 0.99
+  },
+  {
+   "upTo": 380000,
+   "wallS": 49.91,
+   "cpuS": 52.35,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 400000,
+   "wallS": 47.37,
+   "cpuS": 48.04,
+   "loadavg1": 1.04
+  },
+  {
+   "upTo": 420000,
+   "wallS": 45.34,
+   "cpuS": 45.93,
+   "loadavg1": 1.19
+  },
+  {
+   "upTo": 440000,
+   "wallS": 49.84,
+   "cpuS": 52.42,
+   "loadavg1": 1.07
+  },
+  {
+   "upTo": 460000,
+   "wallS": 48.16,
+   "cpuS": 48.51,
+   "loadavg1": 0.96
+  },
+  {
+   "upTo": 480000,
+   "wallS": 48.55,
+   "cpuS": 49.34,
+   "loadavg1": 0.99
+  },
+  {
+   "upTo": 500000,
+   "wallS": 52.17,
+   "cpuS": 54.83,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 520000,
+   "wallS": 52.31,
+   "cpuS": 53.1,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 540000,
+   "wallS": 52.39,
+   "cpuS": 53.28,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 560000,
+   "wallS": 48.48,
+   "cpuS": 51.02,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 580000,
+   "wallS": 51.6,
+   "cpuS": 52.09,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 600000,
+   "wallS": 50.48,
+   "cpuS": 51.07,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 620000,
+   "wallS": 52.81,
+   "cpuS": 55.44,
+   "loadavg1": 1.3
+  },
+  {
+   "upTo": 640000,
+   "wallS": 52.46,
+   "cpuS": 53.45,
+   "loadavg1": 1.12
+  },
+  {
+   "upTo": 660000,
+   "wallS": 48.47,
+   "cpuS": 49.41,
+   "loadavg1": 1.25
+  },
+  {
+   "upTo": 680000,
+   "wallS": 50.22,
+   "cpuS": 52.99,
+   "loadavg1": 1.11
+  },
+  {
+   "upTo": 700000,
+   "wallS": 48.3,
+   "cpuS": 49.17,
+   "loadavg1": 1.04
+  },
+  {
+   "upTo": 720000,
+   "wallS": 50.7,
+   "cpuS": 51.57,
+   "loadavg1": 1.02
+  },
+  {
+   "upTo": 740000,
+   "wallS": 51.27,
+   "cpuS": 53.9,
+   "loadavg1": 1.09
+  },
+  {
+   "upTo": 760000,
+   "wallS": 50.84,
+   "cpuS": 51.81,
+   "loadavg1": 1.03
+  },
+  {
+   "upTo": 780000,
+   "wallS": 48.22,
+   "cpuS": 48.99,
+   "loadavg1": 1.01
+  },
+  {
+   "upTo": 800000,
+   "wallS": 50.13,
+   "cpuS": 51.19,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 820000,
+   "wallS": 49.1,
+   "cpuS": 49.99,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 840000,
+   "wallS": 50.01,
+   "cpuS": 52.77,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 860000,
+   "wallS": 49.83,
+   "cpuS": 50.86,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 880000,
+   "wallS": 49.76,
+   "cpuS": 50.62,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 900000,
+   "wallS": 49.49,
+   "cpuS": 52.13,
+   "loadavg1": 1.23
+  },
+  {
+   "upTo": 920000,
+   "wallS": 50.52,
+   "cpuS": 51.04,
+   "loadavg1": 1.1
+  },
+  {
+   "upTo": 940000,
+   "wallS": 48.98,
+   "cpuS": 49.93,
+   "loadavg1": 1.04
+  },
+  {
+   "upTo": 960000,
+   "wallS": 49.57,
+   "cpuS": 52.14,
+   "loadavg1": 1.01
+  },
+  {
+   "upTo": 980000,
+   "wallS": 48.25,
+   "cpuS": 49.34,
+   "loadavg1": 1
+  },
+  {
+   "upTo": 1000000,
+   "wallS": 48.11,
+   "cpuS": 49.1,
+   "loadavg1": 1
+  }
+ ],
+ "profilesStored": 4800,
+ "profileMs": {
+  "median": 2.068,
+  "p95": 11.925
+ },
+ "handHistoryMs": {
+  "median": 64.52,
+  "p95": 89.66
+ },
+ "verify": {
+  "full": false,
+  "ok": true,
+  "seconds": 189.7,
+  "hashErrors": 0,
+  "invalid": 0,
+  "profileMismatches": 0
+ },
+ "integrity": {
+  "quickCheck": "ok",
+  "orphanIndex": 0,
+  "unknownPlayers": 0,
+  "orphanPlayers": 0,
+  "playersAutoincrement": true,
+  "ok": true,
+  "seconds": 1.8
+ },
+ "verifySample": {
+  "ok": true,
+  "sampled": 240,
+  "of": 4800,
+  "offset": 15,
+  "handsRecomputed": 300000,
+  "mismatches": 0,
+  "indexErrors": 0,
+  "seconds": 100.9
+ },
+ "dbMB": 681.4,
+ "jsonl": {
+  "hands": 2000,
+  "rawMB": 2.86,
+  "gzipMB": 0.16,
+  "ratio": 18.2,
+  "roundTripOk": true,
+  "seconds": 0.27
+ },
+ "extrapolatedGzipMBPerMillion": 80,
+ "peakRssMB": 5124,
+ "memoryByPhase": {
+  "import": {
+   "rssMB": 5084,
+   "heapMB": 4481,
+   "peakSoFarMB": 5084,
+   "wallS": 2476.4,
+   "cpuS": 2545.8,
+   "cpuShare": 1.03,
+   "loadavg1": {
+    "mean": 1.28,
+    "max": 3.46
+   }
+  },
+  "nach Import": {
+   "rssMB": 5088,
+   "heapMB": 4481,
+   "peakSoFarMB": 5088,
+   "wallS": 0.4,
+   "cpuS": 0.4,
+   "cpuShare": 0.94,
+   "loadavg1": {
+    "mean": 1,
+    "max": 1
+   }
+  },
+  "Abfragen": {
+   "rssMB": 5097,
+   "heapMB": 2058,
+   "peakSoFarMB": 5097,
+   "wallS": 10.9,
+   "cpuS": 15.6,
+   "cpuShare": 1.43,
+   "loadavg1": {
+    "mean": 1,
+    "max": 1
+   }
+  },
+  "verify": {
+   "rssMB": 5100,
+   "heapMB": 2905,
+   "peakSoFarMB": 5100,
+   "wallS": 189.7,
+   "cpuS": 198.2,
+   "cpuShare": 1.04,
+   "loadavg1": {
+    "mean": 1,
+    "max": 1
+   }
+  },
+  "Integrität": {
+   "rssMB": 5100,
+   "heapMB": 2905,
+   "peakSoFarMB": 5100,
+   "wallS": 1.9,
+   "cpuS": 1.8,
+   "cpuShare": 0.99,
+   "loadavg1": {
+    "mean": 1.03,
+    "max": 1.03
+   }
+  },
+  "Stichprobe": {
+   "rssMB": 5101,
+   "heapMB": 1884,
+   "peakSoFarMB": 5101,
+   "wallS": 100.9,
+   "cpuS": 108.1,
+   "cpuShare": 1.07,
+   "loadavg1": {
+    "mean": 1.03,
+    "max": 1.03
+   }
+  }
+ },
+ "load": {
+  "note": "Lastmittel (1 min) des ganzen Systems; cpuShare = CPU-Zeit des Prozesses / Wandzeit (1,0 = ein voller Kern)",
+  "samples": 56,
+  "mean": 1.26,
+  "max": 3.46
+ },
+ "sessions": [
+  {
+   "started": "2026-11-28T16:45:48.382Z",
+   "code": {
+    "version": "0.5.0-dev",
+    "commit": "6a5fd5e",
+    "uncommittedChanges": true
+   },
+   "fromHand": 0,
+   "stage": "Stichprobe",
+   "ended": "2026-11-28T17:32:08.819Z"
+  }
+ ],
+ "passed": true
+}

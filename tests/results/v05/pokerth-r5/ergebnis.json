@@ -1,0 +1,6707 @@
+{
+ "criteria": "docs/VISION_KRITERIEN_POKERTH_R5.md",
+ "recording": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pthR5",
+ "frames": 1442,
+ "calibration": {
+  "hands": 11,
+  "through": 11,
+  "complete": true,
+  "missing": [],
+  "errors": [
+   [
+    "014883.png",
+    2,
+    "Glyphen (6) passen nicht zu \"Player 1\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "014883.png",
+    3,
+    "Glyphen (6) passen nicht zu \"Player 2\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "014883.png",
+    4,
+    "Glyphen (6) passen nicht zu \"Player 3\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "014883.png",
+    5,
+    "Glyphen (6) passen nicht zu \"Player 4\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "014883.png",
+    6,
+    "Glyphen (6) passen nicht zu \"Player 5\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "015936.png",
+    2,
+    "Glyphen (6) passen nicht zu \"Player 1\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "015936.png",
+    3,
+    "Glyphen (6) passen nicht zu \"Player 2\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "015936.png",
+    4,
+    "Glyphen (6) passen nicht zu \"Player 3\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "015936.png",
+    5,
+    "Glyphen (6) passen nicht zu \"Player 4\" (7 Zeichen) – Bereich prüfen"
+   ],
+   [
+    "015936.png",
+    6,
+    "Glyphen (6) passen nicht zu \"Player 5\" (7 Zeichen) – Bereich prüfen"
+   ]
+  ]
+ },
+ "evaluatedHands": 27,
+ "heroTruthHands": 2,
+ "P1": {
+  "value": 0,
+  "right": 0,
+  "of": 27,
+  "limit": 0.8
+ },
+ "P2": {
+  "value": 18,
+  "limit": 0,
+  "hands": [
+   {
+    "hand": 20,
+    "h": {
+     "start": 1000457,
+     "end": 1036811,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1000457,
+       "street": 0,
+       "pot": 480
+      },
+      {
+       "t": 1005166,
+       "street": 0,
+       "pot": 720
+      },
+      {
+       "t": 1014278,
+       "street": 0,
+       "pot": 1680
+      },
+      {
+       "t": 1020769,
+       "street": 0,
+       "pot": 16330
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1002686,
+       "seat": 5,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1003958,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1008778,
+       "seat": 5,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1012017,
+       "seat": 3,
+       "street": 0,
+       "amount": 480,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1013289,
+       "seat": 5,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1017105,
+       "seat": 5,
+       "street": 0,
+       "amount": 720,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1018293,
+       "seat": 3,
+       "street": 0,
+       "amount": 10990,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1020769,
+       "seat": 5,
+       "street": 0,
+       "amount": 2940,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1029189,
+       "seat": 1,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1029189,
+       "seat": 2,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1031418,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1034661,
+       "seat": 1,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 8350,
+      "2": 1560,
+      "3": 16250,
+      "4": 3600,
+      "5": 0
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1000457,
+        "v": 8510
+       },
+       {
+        "t": 1003958,
+        "v": 8430
+       },
+       {
+        "t": 1029189,
+        "v": 8390
+       },
+       {
+        "t": 1034661,
+        "v": 8350
+       }
+      ],
+      "2": [
+       {
+        "t": 1000457,
+        "v": 1640
+       },
+       {
+        "t": 1029189,
+        "v": 1560
+       }
+      ],
+      "3": [
+       {
+        "t": 1001427,
+        "v": 11470
+       },
+       {
+        "t": 1012017,
+        "v": 10990
+       },
+       {
+        "t": 1018293,
+        "v": 0
+       },
+       {
+        "t": 1026786,
+        "v": 16330
+       },
+       {
+        "t": 1031418,
+        "v": 16250
+       }
+      ],
+      "4": [
+       {
+        "t": 1000457,
+        "v": 3600
+       }
+      ],
+      "5": [
+       {
+        "t": 1000457,
+        "v": 4220
+       },
+       {
+        "t": 1002686,
+        "v": 4140
+       },
+       {
+        "t": 1008778,
+        "v": 3900
+       },
+       {
+        "t": 1013289,
+        "v": 3660
+       },
+       {
+        "t": 1017105,
+        "v": 2940
+       },
+       {
+        "t": 1020769,
+        "v": 0
+       }
+      ]
+     },
+     "names": {
+      "4": "Player 4"
+     },
+     "button": 4,
+     "issues": [],
+     "frames": 32,
+     "blindTokens": {
+      "1": "sb",
+      "2": "bb",
+      "5": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1000457,
+        "street": 0,
+        "pot": 480
+       },
+       {
+        "t": 1005166,
+        "street": 0,
+        "pot": 720
+       },
+       {
+        "t": 1014278,
+        "street": 0,
+        "pot": 1680
+       },
+       {
+        "t": 1020769,
+        "street": 0,
+        "pot": 16330
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 8510
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 1640
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 11470
+       },
+       {
+        "seat": 4,
+        "name": "Player 4",
+        "stack": 3600
+       },
+       {
+        "seat": 5,
+        "name": null,
+        "stack": 4220
+       }
+      ],
+      "button": 4,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag unbekannt (Sitz 6)",
+      "Betrag unbekannt (Sitz 2)",
+      "Betrag unbekannt (Sitz 3)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1002686,
+        "seat": 5,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1003958,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1008778,
+        "seat": 5,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1012017,
+        "seat": 3,
+        "street": 0,
+        "amount": 480,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1013289,
+        "seat": 5,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1017105,
+        "seat": 5,
+        "street": 0,
+        "amount": 720,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1018293,
+        "seat": 3,
+        "street": 0,
+        "amount": 10990,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1020769,
+        "seat": 5,
+        "street": 0,
+        "amount": 2940,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1029189,
+        "seat": 1,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1029189,
+        "seat": 2,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1031418,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1034661,
+        "seat": 1,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "Tc 5d Jh 5s As",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 22,
+    "h": {
+     "start": 1036811,
+     "end": 1102417,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1036811,
+       "street": 0,
+       "pot": 240
+      },
+      {
+       "t": 1048109,
+       "street": 0,
+       "pot": 320
+      },
+      {
+       "t": 1063267,
+       "street": 0,
+       "pot": 360
+      },
+      {
+       "t": 1071469,
+       "street": 0,
+       "pot": 520
+      },
+      {
+       "t": 1078817,
+       "street": 0,
+       "pot": 1000
+      },
+      {
+       "t": 1086346,
+       "street": 0,
+       "pot": 2120
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1044281,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1055593,
+       "seat": 2,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1055593,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1059017,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1062035,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1069525,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1070497,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1074745,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1076706,
+       "seat": 1,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1077809,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1081777,
+       "seat": 3,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1083952,
+       "seat": 1,
+       "street": 0,
+       "amount": 560,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1085078,
+       "seat": 3,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1094786,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1094786,
+       "seat": 4,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1095740,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1099922,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 9350,
+      "2": 1520,
+      "3": 15370,
+      "4": 3520
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1034661,
+        "v": 8350
+       },
+       {
+        "t": 1059017,
+        "v": 8190
+       },
+       {
+        "t": 1069525,
+        "v": 8110
+       },
+       {
+        "t": 1076706,
+        "v": 7870
+       },
+       {
+        "t": 1083952,
+        "v": 7310
+       },
+       {
+        "t": 1091729,
+        "v": 9430
+       },
+       {
+        "t": 1095740,
+        "v": 9350
+       }
+      ],
+      "2": [
+       {
+        "t": 1029189,
+        "v": 1560
+       },
+       {
+        "t": 1055593,
+        "v": 1520
+       }
+      ],
+      "3": [
+       {
+        "t": 1031418,
+        "v": 16250
+       },
+       {
+        "t": 1044281,
+        "v": 16170
+       },
+       {
+        "t": 1052437,
+        "v": 16490
+       },
+       {
+        "t": 1055593,
+        "v": 16410
+       },
+       {
+        "t": 1062035,
+        "v": 16330
+       },
+       {
+        "t": 1070497,
+        "v": 16250
+       },
+       {
+        "t": 1074745,
+        "v": 16170
+       },
+       {
+        "t": 1077809,
+        "v": 16010
+       },
+       {
+        "t": 1081777,
+        "v": 15770
+       },
+       {
+        "t": 1085078,
+        "v": 15450
+       },
+       {
+        "t": 1094786,
+        "v": 15410
+       },
+       {
+        "t": 1099922,
+        "v": 15370
+       }
+      ],
+      "4": [
+       {
+        "t": 1000457,
+        "v": 3600
+       },
+       {
+        "t": 1094786,
+        "v": 3520
+       }
+      ]
+     },
+     "names": {},
+     "button": 2,
+     "issues": [],
+     "frames": 62,
+     "blindTokens": {
+      "1": "sb",
+      "2": "sb",
+      "3": "sb",
+      "4": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1036811,
+        "street": 0,
+        "pot": 240
+       },
+       {
+        "t": 1048109,
+        "street": 0,
+        "pot": 320
+       },
+       {
+        "t": 1063267,
+        "street": 0,
+        "pot": 360
+       },
+       {
+        "t": 1071469,
+        "street": 0,
+        "pot": 520
+       },
+       {
+        "t": 1078817,
+        "street": 0,
+        "pot": 1000
+       },
+       {
+        "t": 1086346,
+        "street": 0,
+        "pot": 2120
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 8350
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 1560
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 16250
+       },
+       {
+        "seat": 4,
+        "name": null,
+        "stack": 3600
+       }
+      ],
+      "button": 2,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 4, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 3, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 5, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1044281,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1055593,
+        "seat": 2,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1055593,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1059017,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1062035,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1069525,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1070497,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1074745,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1076706,
+        "seat": 1,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1077809,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1081777,
+        "seat": 3,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1083952,
+        "seat": 1,
+        "street": 0,
+        "amount": 560,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1085078,
+        "seat": 3,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1094786,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1094786,
+        "seat": 4,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1095740,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1099922,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "Ts 3d 6h 6c 8h",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 23,
+    "h": {
+     "start": 1102417,
+     "end": 1139760,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1102417,
+       "street": 0,
+       "pot": 240
+      },
+      {
+       "t": 1111911,
+       "street": 0,
+       "pot": 400
+      },
+      {
+       "t": 1122773,
+       "street": 0,
+       "pot": 13110
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1108742,
+       "seat": 4,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1109813,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1117861,
+       "seat": 1,
+       "street": 0,
+       "amount": 400,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1119197,
+       "seat": 4,
+       "street": 0,
+       "amount": 800,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1120746,
+       "seat": 1,
+       "street": 0,
+       "amount": 8870,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1121785,
+       "seat": 4,
+       "street": 0,
+       "amount": 2640,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1133773,
+       "seat": 2,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1135101,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1137292,
+       "seat": 1,
+       "street": 0,
+       "amount": 120,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1138544,
+       "seat": 2,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 12950,
+      "2": 1360,
+      "3": 15210,
+      "4": 0
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1095740,
+        "v": 9350
+       },
+       {
+        "t": 1109813,
+        "v": 9270
+       },
+       {
+        "t": 1117861,
+        "v": 8870
+       },
+       {
+        "t": 1120746,
+        "v": 0
+       },
+       {
+        "t": 1133773,
+        "v": 13070
+       },
+       {
+        "t": 1137292,
+        "v": 12950
+       }
+      ],
+      "2": [
+       {
+        "t": 1055593,
+        "v": 1520
+       },
+       {
+        "t": 1133773,
+        "v": 1440
+       },
+       {
+        "t": 1138544,
+        "v": 1360
+       }
+      ],
+      "3": [
+       {
+        "t": 1099922,
+        "v": 15370
+       },
+       {
+        "t": 1135101,
+        "v": 15210
+       }
+      ],
+      "4": [
+       {
+        "t": 1094786,
+        "v": 3520
+       },
+       {
+        "t": 1108742,
+        "v": 3440
+       },
+       {
+        "t": 1119197,
+        "v": 2640
+       },
+       {
+        "t": 1121785,
+        "v": 0
+       }
+      ]
+     },
+     "names": {},
+     "button": 3,
+     "issues": [],
+     "frames": 32,
+     "blindTokens": {
+      "1": "sb",
+      "2": "bb",
+      "3": "sb",
+      "4": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1102417,
+        "street": 0,
+        "pot": 240
+       },
+       {
+        "t": 1111911,
+        "street": 0,
+        "pot": 400
+       },
+       {
+        "t": 1122773,
+        "street": 0,
+        "pot": 13110
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 9350
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 1520
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 15370
+       },
+       {
+        "seat": 4,
+        "name": null,
+        "stack": 3520
+       }
+      ],
+      "button": 3,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 4, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 3, bb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 5, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1108742,
+        "seat": 4,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1109813,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1117861,
+        "seat": 1,
+        "street": 0,
+        "amount": 400,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1119197,
+        "seat": 4,
+        "street": 0,
+        "amount": 800,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1120746,
+        "seat": 1,
+        "street": 0,
+        "amount": 8870,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1121785,
+        "seat": 4,
+        "street": 0,
+        "amount": 2640,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1133773,
+        "seat": 2,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1135101,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1137292,
+        "seat": 1,
+        "street": 0,
+        "amount": 120,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1138544,
+        "seat": 2,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "5c Qs 4c Ts 6h",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 24,
+    "h": {
+     "start": 1139760,
+     "end": 1180671,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1139760,
+       "street": 0,
+       "pot": 480
+      },
+      {
+       "t": 1148757,
+       "street": 0,
+       "pot": 720
+      },
+      {
+       "t": 1155801,
+       "street": 0,
+       "pot": 1200
+      },
+      {
+       "t": 1165689,
+       "street": 0,
+       "pot": 2160
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1145069,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1146365,
+       "seat": 2,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1147457,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1152577,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1153682,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1154771,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1162314,
+       "seat": 3,
+       "street": 0,
+       "amount": 960,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1172393,
+       "seat": 2,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1172393,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1174373,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1176801,
+       "seat": 2,
+       "street": 0,
+       "amount": 1040,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 12550,
+      "2": 0,
+      "3": 16010
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1137292,
+        "v": 12950
+       },
+       {
+        "t": 1145069,
+        "v": 12870
+       },
+       {
+        "t": 1152577,
+        "v": 12710
+       },
+       {
+        "t": 1174373,
+        "v": 12550
+       }
+      ],
+      "2": [
+       {
+        "t": 1138544,
+        "v": 1360
+       },
+       {
+        "t": 1146365,
+        "v": 1280
+       },
+       {
+        "t": 1153682,
+        "v": 1120
+       },
+       {
+        "t": 1172393,
+        "v": 1040
+       },
+       {
+        "t": 1176801,
+        "v": 0
+       }
+      ],
+      "3": [
+       {
+        "t": 1135101,
+        "v": 15210
+       },
+       {
+        "t": 1147457,
+        "v": 15130
+       },
+       {
+        "t": 1154771,
+        "v": 14970
+       },
+       {
+        "t": 1162314,
+        "v": 14010
+       },
+       {
+        "t": 1170169,
+        "v": 16170
+       },
+       {
+        "t": 1172393,
+        "v": 16010
+       }
+      ]
+     },
+     "names": {},
+     "button": 1,
+     "issues": [],
+     "frames": 36,
+     "blindTokens": {
+      "1": "sb",
+      "2": "sb",
+      "3": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1139760,
+        "street": 0,
+        "pot": 480
+       },
+       {
+        "t": 1148757,
+        "street": 0,
+        "pot": 720
+       },
+       {
+        "t": 1155801,
+        "street": 0,
+        "pot": 1200
+       },
+       {
+        "t": 1165689,
+        "street": 0,
+        "pot": 2160
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 12950
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 1360
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 15210
+       }
+      ],
+      "button": 1,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 3, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 4, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1145069,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1146365,
+        "seat": 2,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1147457,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1152577,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1153682,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1154771,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1162314,
+        "seat": 3,
+        "street": 0,
+        "amount": 960,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1172393,
+        "seat": 2,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1172393,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1174373,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1176801,
+        "seat": 2,
+        "street": 0,
+        "amount": 1040,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "Qd Jd 9c 8s 7d",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 26,
+    "h": {
+     "start": 1180671,
+     "end": 1193029,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1180671,
+       "street": 0,
+       "pot": 1440
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1187013,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1187013,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1190777,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 12390,
+      "2": 1440,
+      "3": 15850
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1174373,
+        "v": 12550
+       },
+       {
+        "t": 1187013,
+        "v": 12390
+       }
+      ],
+      "2": [
+       {
+        "t": 1176801,
+        "v": 0
+       },
+       {
+        "t": 1184325,
+        "v": 1440
+       }
+      ],
+      "3": [
+       {
+        "t": 1172393,
+        "v": 16010
+       },
+       {
+        "t": 1187013,
+        "v": 15930
+       },
+       {
+        "t": 1190777,
+        "v": 15850
+       }
+      ]
+     },
+     "names": {},
+     "button": 2,
+     "issues": [],
+     "frames": 11,
+     "blindTokens": {
+      "1": "bb",
+      "2": "sb",
+      "3": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1180671,
+        "street": 0,
+        "pot": 1440
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 12550
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 0
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 16010
+       }
+      ],
+      "button": 2,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 4, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 3, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1187013,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1187013,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1190777,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "8s 2h 7h",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 27,
+    "h": {
+     "start": 1193029,
+     "end": 1241619,
+     "hero": null,
+     "observer": true,
+     "board": [
+      "5c",
+      "7d",
+      "7c"
+     ],
+     "potPath": [
+      {
+       "t": 1193029,
+       "street": 0,
+       "pot": 320
+      },
+      {
+       "t": 1202114,
+       "street": 0,
+       "pot": 480
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1199926,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1209038,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1209038,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1212353,
+       "seat": 1,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1213457,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 13030,
+      "2": 1120,
+      "3": 15850
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1187013,
+        "v": 12390
+       },
+       {
+        "t": 1199926,
+        "v": 12230
+       },
+       {
+        "t": 1206446,
+        "v": 12710
+       },
+       {
+        "t": 1209038,
+        "v": 12630
+       },
+       {
+        "t": 1212353,
+        "v": 12390
+       },
+       {
+        "t": 1239347,
+        "v": 13030
+       }
+      ],
+      "2": [
+       {
+        "t": 1184325,
+        "v": 1440
+       },
+       {
+        "t": 1209038,
+        "v": 1280
+       },
+       {
+        "t": 1213457,
+        "v": 1120
+       }
+      ],
+      "3": [
+       {
+        "t": 1190777,
+        "v": 15850
+       }
+      ]
+     },
+     "names": {},
+     "button": 3,
+     "issues": [],
+     "frames": 43,
+     "blindTokens": {
+      "1": "sb",
+      "2": "bb",
+      "3": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [
+       "5c",
+       "7d",
+       "7c"
+      ],
+      "potPath": [
+       {
+        "t": 1193029,
+        "street": 0,
+        "pot": 320
+       },
+       {
+        "t": 1202114,
+        "street": 0,
+        "pot": 480
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 12390
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 1440
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 15850
+       }
+      ],
+      "button": 3,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 4, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 3, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1199926,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1209038,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1209038,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1212353,
+        "seat": 1,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1213457,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "5c 7d 7c",
+    "boardTruth": "5c 7d 7c Qd 4d",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 28,
+    "h": {
+     "start": 1241619,
+     "end": 1267269,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1248321,
+       "street": 0,
+       "pot": 320
+      },
+      {
+       "t": 1254785,
+       "street": 0,
+       "pot": 1280
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1252440,
+       "seat": 2,
+       "street": 0,
+       "amount": 960,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1261030,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1261030,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1264617,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 12870,
+      "2": 1280,
+      "3": 15530
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1239347,
+        "v": 13030
+       },
+       {
+        "t": 1261030,
+        "v": 12870
+       }
+      ],
+      "2": [
+       {
+        "t": 1245013,
+        "v": 960
+       },
+       {
+        "t": 1252440,
+        "v": 0
+       },
+       {
+        "t": 1258961,
+        "v": 1280
+       }
+      ],
+      "3": [
+       {
+        "t": 1241619,
+        "v": 15690
+       },
+       {
+        "t": 1261030,
+        "v": 15610
+       },
+       {
+        "t": 1264617,
+        "v": 15530
+       }
+      ]
+     },
+     "names": {},
+     "button": 2,
+     "issues": [],
+     "frames": 17,
+     "blindTokens": {
+      "1": "bb",
+      "2": "sb",
+      "3": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1248321,
+        "street": 0,
+        "pot": 320
+       },
+       {
+        "t": 1254785,
+        "street": 0,
+        "pot": 1280
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 13030
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 1120
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 15850
+       }
+      ],
+      "button": 2,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [
+       {
+        "st": 0,
+        "seat": 3,
+        "type": "sb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 2,
+        "type": "sb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       }
+      ],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 2, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1252440,
+        "seat": 2,
+        "street": 0,
+        "amount": 960,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1261030,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1261030,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1264617,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "3h 7s Qc",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 29,
+    "h": {
+     "start": 1267269,
+     "end": 1318949,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1267269,
+       "street": 0,
+       "pot": 320
+      },
+      {
+       "t": 1288593,
+       "street": 0,
+       "pot": 4480
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1283701,
+       "seat": 3,
+       "street": 0,
+       "amount": 480,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1286107,
+       "seat": 1,
+       "street": 0,
+       "amount": 2080,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1287290,
+       "seat": 3,
+       "street": 0,
+       "amount": 1600,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1296407,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1296407,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1300293,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1301458,
+       "seat": 2,
+       "street": 0,
+       "amount": 640,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1310651,
+       "seat": 2,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1310651,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1311838,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1314401,
+       "seat": 2,
+       "street": 0,
+       "amount": 880,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1317815,
+       "seat": 1,
+       "street": 0,
+       "amount": 800,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 14150,
+      "2": 480,
+      "3": 13290
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1261030,
+        "v": 12870
+       },
+       {
+        "t": 1286107,
+        "v": 10790
+       },
+       {
+        "t": 1294073,
+        "v": 15270
+       },
+       {
+        "t": 1296407,
+        "v": 15190
+       },
+       {
+        "t": 1300293,
+        "v": 15110
+       },
+       {
+        "t": 1311838,
+        "v": 14950
+       },
+       {
+        "t": 1317815,
+        "v": 14150
+       }
+      ],
+      "2": [
+       {
+        "t": 1258961,
+        "v": 1280
+       },
+       {
+        "t": 1296407,
+        "v": 1120
+       },
+       {
+        "t": 1301458,
+        "v": 480
+       },
+       {
+        "t": 1308073,
+        "v": 1440
+       },
+       {
+        "t": 1310651,
+        "v": 1360
+       },
+       {
+        "t": 1314401,
+        "v": 480
+       }
+      ],
+      "3": [
+       {
+        "t": 1264617,
+        "v": 15530
+       },
+       {
+        "t": 1283701,
+        "v": 15050
+       },
+       {
+        "t": 1287290,
+        "v": 13450
+       },
+       {
+        "t": 1310651,
+        "v": 13290
+       }
+      ]
+     },
+     "names": {},
+     "button": 1,
+     "issues": [],
+     "frames": 45,
+     "blindTokens": {
+      "1": "sb",
+      "2": "sb",
+      "3": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1267269,
+        "street": 0,
+        "pot": 320
+       },
+       {
+        "t": 1288593,
+        "street": 0,
+        "pot": 4480
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 12870
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 1280
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 15530
+       }
+      ],
+      "button": 1,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 3, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 4, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1283701,
+        "seat": 3,
+        "street": 0,
+        "amount": 480,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1286107,
+        "seat": 1,
+        "street": 0,
+        "amount": 2080,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1287290,
+        "seat": 3,
+        "street": 0,
+        "amount": 1600,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1296407,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1296407,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1300293,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1301458,
+        "seat": 2,
+        "street": 0,
+        "amount": 640,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1310651,
+        "seat": 2,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1310651,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1311838,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1314401,
+        "seat": 2,
+        "street": 0,
+        "amount": 880,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1317815,
+        "seat": 1,
+        "street": 0,
+        "amount": 800,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "Th Ks 8h Ts Jh",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 34,
+    "h": {
+     "start": 1342097,
+     "end": 1418369,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 1348341,
+       "street": 0,
+       "pot": 320
+      },
+      {
+       "t": 1381033,
+       "street": 0,
+       "pot": 1120
+      },
+      {
+       "t": 1407757,
+       "street": 0,
+       "pot": 2720
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1364445,
+       "seat": 3,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1365541,
+       "seat": 1,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1374753,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1374753,
+       "seat": 2,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1376806,
+       "seat": 3,
+       "street": 0,
+       "amount": 640,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1387100,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1387100,
+       "seat": 3,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1389346,
+       "seat": 1,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1405653,
+       "seat": 1,
+       "street": 0,
+       "amount": 1920,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1414201,
+       "seat": 1,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1414201,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 13190,
+      "2": 2560,
+      "3": 13770
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1342097,
+        "v": 13510
+       },
+       {
+        "t": 1365541,
+        "v": 13190
+       },
+       {
+        "t": 1374753,
+        "v": 13030
+       },
+       {
+        "t": 1389346,
+        "v": 12710
+       },
+       {
+        "t": 1405653,
+        "v": 10790
+       },
+       {
+        "t": 1412245,
+        "v": 13510
+       },
+       {
+        "t": 1414201,
+        "v": 13190
+       }
+      ],
+      "2": [
+       {
+        "t": 1339908,
+        "v": 3040
+       },
+       {
+        "t": 1374753,
+        "v": 2720
+       },
+       {
+        "t": 1387100,
+        "v": 2560
+       }
+      ],
+      "3": [
+       {
+        "t": 1345283,
+        "v": 13130
+       },
+       {
+        "t": 1364445,
+        "v": 12810
+       },
+       {
+        "t": 1372473,
+        "v": 13770
+       },
+       {
+        "t": 1376806,
+        "v": 13130
+       },
+       {
+        "t": 1384485,
+        "v": 14250
+       },
+       {
+        "t": 1387100,
+        "v": 13930
+       },
+       {
+        "t": 1414201,
+        "v": 13770
+       }
+      ]
+     },
+     "names": {},
+     "button": 2,
+     "issues": [],
+     "frames": 64,
+     "blindTokens": {
+      "1": "bb",
+      "2": "sb",
+      "3": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 1348341,
+        "street": 0,
+        "pot": 320
+       },
+       {
+        "t": 1381033,
+        "street": 0,
+        "pot": 1120
+       },
+       {
+        "t": 1407757,
+        "street": 0,
+        "pot": 2720
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 13670
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 3040
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 13290
+       }
+      ],
+      "button": 2,
+      "blinds": {
+       "sb": 160,
+       "bb": 160
+      },
+      "heroSeat": 0,
+      "actions": [
+       {
+        "st": 0,
+        "seat": 3,
+        "type": "sb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 1,
+        "type": "bb",
+        "amount": 160,
+        "to": 160,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       }
+      ],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 3, sb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1364445,
+        "seat": 3,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1365541,
+        "seat": 1,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1374753,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1374753,
+        "seat": 2,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1376806,
+        "seat": 3,
+        "street": 0,
+        "amount": 640,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1387100,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1387100,
+        "seat": 3,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1389346,
+        "seat": 1,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1405653,
+        "seat": 1,
+        "street": 0,
+        "amount": 1920,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1414201,
+        "seat": 1,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1414201,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "Td 3h Qh Qc",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 36,
+    "h": {
+     "start": 1418369,
+     "end": 1467749,
+     "hero": null,
+     "observer": true,
+     "board": [
+      "Qs",
+      "7h",
+      "7d"
+     ],
+     "potPath": [
+      {
+       "t": 1418369,
+       "street": 0,
+       "pot": 480
+      },
+      {
+       "t": 1433357,
+       "street": 0,
+       "pot": 1600
+      },
+      {
+       "t": 1439897,
+       "street": 0,
+       "pot": 2560
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1425717,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1425717,
+       "seat": 2,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1427808,
+       "seat": 3,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1428969,
+       "seat": 1,
+       "street": 0,
+       "amount": 480,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1432185,
+       "seat": 3,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1437806,
+       "seat": 1,
+       "street": 0,
+       "amount": 960,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1448181,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1448181,
+       "seat": 3,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1450425,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1465693,
+       "seat": 3,
+       "street": 1,
+       "amount": 640,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 14630,
+      "2": 1920,
+      "3": 12170
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1414201,
+        "v": 13190
+       },
+       {
+        "t": 1423709,
+        "v": 13670
+       },
+       {
+        "t": 1425717,
+        "v": 13510
+       },
+       {
+        "t": 1428969,
+        "v": 13030
+       },
+       {
+        "t": 1437806,
+        "v": 12070
+       },
+       {
+        "t": 1444627,
+        "v": 14630
+       }
+      ],
+      "2": [
+       {
+        "t": 1387100,
+        "v": 2560
+       },
+       {
+        "t": 1425717,
+        "v": 2240
+       },
+       {
+        "t": 1448181,
+        "v": 2080
+       },
+       {
+        "t": 1450425,
+        "v": 1920
+       }
+      ],
+      "3": [
+       {
+        "t": 1414201,
+        "v": 13770
+       },
+       {
+        "t": 1427808,
+        "v": 13450
+       },
+       {
+        "t": 1432185,
+        "v": 13130
+       },
+       {
+        "t": 1448181,
+        "v": 12810
+       },
+       {
+        "t": 1465693,
+        "v": 12170
+       }
+      ]
+     },
+     "names": {},
+     "button": 1,
+     "issues": [],
+     "frames": 45,
+     "blindTokens": {
+      "1": "sb",
+      "2": "sb",
+      "3": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [
+       "Qs",
+       "7h",
+       "7d"
+      ],
+      "potPath": [
+       {
+        "t": 1418369,
+        "street": 0,
+        "pot": 480
+       },
+       {
+        "t": 1433357,
+        "street": 0,
+        "pot": 1600
+       },
+       {
+        "t": 1439897,
+        "street": 0,
+        "pot": 2560
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 13190
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 2560
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 13770
+       }
+      ],
+      "button": 1,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 3, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 4, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1425717,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1425717,
+        "seat": 2,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1427808,
+        "seat": 3,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1428969,
+        "seat": 1,
+        "street": 0,
+        "amount": 480,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1432185,
+        "seat": 3,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1437806,
+        "seat": 1,
+        "street": 0,
+        "amount": 960,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1448181,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1448181,
+        "seat": 3,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1450425,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1465693,
+        "seat": 3,
+        "street": 1,
+        "amount": 640,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "Qs 7h 7d",
+    "boardTruth": "Ks 4s Ad",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "h": {
+     "start": 1467749,
+     "end": 614745,
+     "hero": null,
+     "observer": true,
+     "board": [
+      "9h",
+      "Jc",
+      "Ac",
+      "5h"
+     ],
+     "potPath": [
+      {
+       "t": 1467749,
+       "street": 0,
+       "pot": 1280
+      }
+     ],
+     "contributions": [
+      {
+       "t": 1475624,
+       "seat": 1,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1475624,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1476693,
+       "seat": 2,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1478771,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 1493617,
+       "seat": 3,
+       "street": 2,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 14310,
+      "2": 1600,
+      "3": 12810
+     },
+     "series": {
+      "1": [
+       {
+        "t": 1444627,
+        "v": 14630
+       },
+       {
+        "t": 1475624,
+        "v": 14310
+       }
+      ],
+      "2": [
+       {
+        "t": 1450425,
+        "v": 1920
+       },
+       {
+        "t": 1476693,
+        "v": 1600
+       }
+      ],
+      "3": [
+       {
+        "t": 1465693,
+        "v": 12170
+       },
+       {
+        "t": 1472521,
+        "v": 13450
+       },
+       {
+        "t": 1475624,
+        "v": 13290
+       },
+       {
+        "t": 1478771,
+        "v": 13130
+       },
+       {
+        "t": 1493617,
+        "v": 12810
+       }
+      ]
+     },
+     "names": {},
+     "button": 2,
+     "issues": [],
+     "frames": 26,
+     "blindTokens": {
+      "1": "bb",
+      "2": "sb",
+      "3": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [
+       "9h",
+       "Jc",
+       "Ac",
+       "5h"
+      ],
+      "potPath": [
+       {
+        "t": 1467749,
+        "street": 0,
+        "pot": 1280
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 14630
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 1920
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 12170
+       }
+      ],
+      "button": 2,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 4, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 3, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 1475624,
+        "seat": 1,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1475624,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1476693,
+        "seat": 2,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1478771,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 1493617,
+        "seat": 3,
+        "street": 2,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "9h Jc Ac 5h",
+    "issues": []
+   },
+   {
+    "hand": 13,
+    "h": {
+     "start": 666930,
+     "end": 686130,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 666930,
+       "street": 0,
+       "pot": 1520
+      }
+     ],
+     "contributions": [
+      {
+       "t": 675045,
+       "seat": 4,
+       "street": 0,
+       "amount": 20,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 675045,
+       "seat": 5,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 677018,
+       "seat": 0,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 678839,
+       "seat": 1,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 682410,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 684311,
+       "seat": 4,
+       "street": 0,
+       "amount": 20,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "0": 1300,
+      "1": 6480,
+      "2": 3320,
+      "3": 10000,
+      "4": 3960,
+      "5": 4740
+     },
+     "series": {
+      "0": [
+       {
+        "t": 665970,
+        "v": 1340
+       },
+       {
+        "t": 677018,
+        "v": 1300
+       }
+      ],
+      "1": [
+       {
+        "t": 660513,
+        "v": 5000
+       },
+       {
+        "t": 672937,
+        "v": 6520
+       },
+       {
+        "t": 678839,
+        "v": 6480
+       }
+      ],
+      "2": [
+       {
+        "t": 620763,
+        "v": 3320
+       }
+      ],
+      "3": [
+       {
+        "t": 642850,
+        "v": 10040
+       },
+       {
+        "t": 682410,
+        "v": 10000
+       }
+      ],
+      "4": [
+       {
+        "t": 643877,
+        "v": 4000
+       },
+       {
+        "t": 675045,
+        "v": 3980
+       },
+       {
+        "t": 684311,
+        "v": 3960
+       }
+      ],
+      "5": [
+       {
+        "t": 664825,
+        "v": 4780
+       },
+       {
+        "t": 675045,
+        "v": 4740
+       }
+      ]
+     },
+     "names": {
+      "0": "Human Player"
+     },
+     "button": 3,
+     "issues": [],
+     "frames": 17,
+     "blindTokens": {
+      "3": "sb",
+      "4": "sb",
+      "5": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 666930,
+        "street": 0,
+        "pot": 1520
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 0,
+        "name": "Human Player",
+        "stack": 1340
+       },
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 5000
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 3320
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 12810
+       },
+       {
+        "seat": 4,
+        "name": null,
+        "stack": 0
+       },
+       {
+        "seat": 5,
+        "name": null,
+        "stack": 0
+       }
+      ],
+      "button": 3,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [
+       {
+        "st": 0,
+        "seat": 3,
+        "type": "sb",
+        "amount": 2770,
+        "to": 2770,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       }
+      ],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 5, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 6, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 675045,
+        "seat": 4,
+        "street": 0,
+        "amount": 20,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 675045,
+        "seat": 5,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 677018,
+        "seat": 0,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 678839,
+        "seat": 1,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 682410,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 684311,
+        "seat": 4,
+        "street": 0,
+        "amount": 20,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "8c Ad Qh 8d 7d",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 13,
+    "h": {
+     "start": 686130,
+     "end": 735623,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 686130,
+       "street": 0,
+       "pot": 200
+      },
+      {
+       "t": 703614,
+       "street": 0,
+       "pot": 520
+      },
+      {
+       "t": 710261,
+       "street": 0,
+       "pot": 760
+      },
+      {
+       "t": 716944,
+       "street": 0,
+       "pot": 1240
+      }
+     ],
+     "contributions": [
+      {
+       "t": 697097,
+       "seat": 1,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 702666,
+       "seat": 0,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 707949,
+       "seat": 1,
+       "street": 0,
+       "amount": 120,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 709073,
+       "seat": 0,
+       "street": 0,
+       "amount": 120,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 715036,
+       "seat": 1,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 716014,
+       "seat": 0,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 725470,
+       "seat": 0,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 725470,
+       "seat": 5,
+       "street": 0,
+       "amount": 20,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 727326,
+       "seat": 1,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 729236,
+       "seat": 2,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 730153,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 733762,
+       "seat": 5,
+       "street": 0,
+       "amount": 20,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "0": 740,
+      "1": 7160,
+      "2": 3280,
+      "3": 9960,
+      "4": 3960,
+      "5": 4700
+     },
+     "series": {
+      "0": [
+       {
+        "t": 677018,
+        "v": 1300
+       },
+       {
+        "t": 702666,
+        "v": 1140
+       },
+       {
+        "t": 709073,
+        "v": 1020
+       },
+       {
+        "t": 716014,
+        "v": 780
+       },
+       {
+        "t": 725470,
+        "v": 740
+       }
+      ],
+      "1": [
+       {
+        "t": 678839,
+        "v": 6480
+       },
+       {
+        "t": 697097,
+        "v": 6320
+       },
+       {
+        "t": 707949,
+        "v": 6200
+       },
+       {
+        "t": 715036,
+        "v": 5960
+       },
+       {
+        "t": 722601,
+        "v": 7200
+       },
+       {
+        "t": 727326,
+        "v": 7160
+       }
+      ],
+      "2": [
+       {
+        "t": 620763,
+        "v": 3320
+       },
+       {
+        "t": 729236,
+        "v": 3280
+       }
+      ],
+      "3": [
+       {
+        "t": 682410,
+        "v": 10000
+       },
+       {
+        "t": 730153,
+        "v": 9960
+       }
+      ],
+      "4": [
+       {
+        "t": 684311,
+        "v": 3960
+       }
+      ],
+      "5": [
+       {
+        "t": 675045,
+        "v": 4740
+       },
+       {
+        "t": 725470,
+        "v": 4720
+       },
+       {
+        "t": 733762,
+        "v": 4700
+       }
+      ]
+     },
+     "names": {
+      "0": "Human Player",
+      "4": "Player 4"
+     },
+     "button": 4,
+     "issues": [],
+     "frames": 52,
+     "blindTokens": {
+      "0": "bb",
+      "4": "sb",
+      "5": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 686130,
+        "street": 0,
+        "pot": 200
+       },
+       {
+        "t": 703614,
+        "street": 0,
+        "pot": 520
+       },
+       {
+        "t": 710261,
+        "street": 0,
+        "pot": 760
+       },
+       {
+        "t": 716944,
+        "street": 0,
+        "pot": 1240
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 0,
+        "name": "Human Player",
+        "stack": 1300
+       },
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 6480
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 3320
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 10000
+       },
+       {
+        "seat": 4,
+        "name": "Player 4",
+        "stack": 3960
+       },
+       {
+        "seat": 5,
+        "name": null,
+        "stack": 4740
+       }
+      ],
+      "button": 4,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 6, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 5, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 1, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 697097,
+        "seat": 1,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 702666,
+        "seat": 0,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 707949,
+        "seat": 1,
+        "street": 0,
+        "amount": 120,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 709073,
+        "seat": 0,
+        "street": 0,
+        "amount": 120,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 715036,
+        "seat": 1,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 716014,
+        "seat": 0,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 725470,
+        "seat": 0,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 725470,
+        "seat": 5,
+        "street": 0,
+        "amount": 20,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 727326,
+        "seat": 1,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 729236,
+        "seat": 2,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 730153,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 733762,
+        "seat": 5,
+        "street": 0,
+        "amount": 20,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "8c Ad Qh 8d 7d",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 14,
+    "h": {
+     "start": 735623,
+     "end": 787953,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 735623,
+       "street": 0,
+       "pot": 200
+      },
+      {
+       "t": 758362,
+       "street": 0,
+       "pot": 400
+      }
+     ],
+     "contributions": [
+      {
+       "t": 750625,
+       "seat": 5,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 752118,
+       "seat": 0,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 753721,
+       "seat": 1,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 756161,
+       "seat": 2,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 757381,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 761204,
+       "seat": 5,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 762169,
+       "seat": 0,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 764309,
+       "seat": 1,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 765642,
+       "seat": 2,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 766567,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 775617,
+       "seat": 0,
+       "street": 0,
+       "amount": 20,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 775617,
+       "seat": 1,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 779328,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 781468,
+       "seat": 4,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 782474,
+       "seat": 5,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 784592,
+       "seat": 0,
+       "street": 0,
+       "amount": 20,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "0": 1220,
+      "1": 7040,
+      "2": 3200,
+      "3": 9840,
+      "4": 3920,
+      "5": 4580
+     },
+     "series": {
+      "0": [
+       {
+        "t": 725470,
+        "v": 740
+       },
+       {
+        "t": 752118,
+        "v": 700
+       },
+       {
+        "t": 762169,
+        "v": 660
+       },
+       {
+        "t": 773535,
+        "v": 1260
+       },
+       {
+        "t": 775617,
+        "v": 1240
+       },
+       {
+        "t": 784592,
+        "v": 1220
+       }
+      ],
+      "1": [
+       {
+        "t": 727326,
+        "v": 7160
+       },
+       {
+        "t": 753721,
+        "v": 7120
+       },
+       {
+        "t": 764309,
+        "v": 7080
+       },
+       {
+        "t": 775617,
+        "v": 7040
+       }
+      ],
+      "2": [
+       {
+        "t": 729236,
+        "v": 3280
+       },
+       {
+        "t": 756161,
+        "v": 3240
+       },
+       {
+        "t": 765642,
+        "v": 3200
+       }
+      ],
+      "3": [
+       {
+        "t": 730153,
+        "v": 9960
+       },
+       {
+        "t": 757381,
+        "v": 9920
+       },
+       {
+        "t": 766567,
+        "v": 9880
+       },
+       {
+        "t": 779328,
+        "v": 9840
+       }
+      ],
+      "4": [
+       {
+        "t": 684311,
+        "v": 3960
+       },
+       {
+        "t": 781468,
+        "v": 3920
+       }
+      ],
+      "5": [
+       {
+        "t": 733762,
+        "v": 4700
+       },
+       {
+        "t": 750625,
+        "v": 4660
+       },
+       {
+        "t": 761204,
+        "v": 4620
+       },
+       {
+        "t": 782474,
+        "v": 4580
+       }
+      ]
+     },
+     "names": {
+      "0": "Human Player"
+     },
+     "button": 5,
+     "issues": [],
+     "frames": 48,
+     "blindTokens": {
+      "0": "sb",
+      "1": "bb",
+      "5": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 735623,
+        "street": 0,
+        "pot": 200
+       },
+       {
+        "t": 758362,
+        "street": 0,
+        "pot": 400
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 0,
+        "name": "Human Player",
+        "stack": 740
+       },
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 7160
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 3280
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 9960
+       },
+       {
+        "seat": 4,
+        "name": null,
+        "stack": 3960
+       },
+       {
+        "seat": 5,
+        "name": null,
+        "stack": 4700
+       }
+      ],
+      "button": 5,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 6, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 1, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 750625,
+        "seat": 5,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 752118,
+        "seat": 0,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 753721,
+        "seat": 1,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 756161,
+        "seat": 2,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 757381,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 761204,
+        "seat": 5,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 762169,
+        "seat": 0,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 764309,
+        "seat": 1,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 765642,
+        "seat": 2,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 766567,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 775617,
+        "seat": 0,
+        "street": 0,
+        "amount": 20,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 775617,
+        "seat": 1,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 779328,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 781468,
+        "seat": 4,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 782474,
+        "seat": 5,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 784592,
+        "seat": 0,
+        "street": 0,
+        "amount": 20,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": "5s4c",
+    "board": "",
+    "boardTruth": "7s 8d 6h Jh Kc",
+    "boardOk": false,
+    "heroOk": false,
+    "issues": []
+   },
+   {
+    "hand": 15,
+    "h": {
+     "start": 787953,
+     "end": 829987,
+     "hero": null,
+     "observer": true,
+     "board": [
+      "8d",
+      "9c",
+      "7s"
+     ],
+     "potPath": [
+      {
+       "t": 787953,
+       "street": 0,
+       "pot": 200
+      },
+      {
+       "t": 821639,
+       "street": 1,
+       "pot": 18300
+      }
+     ],
+     "contributions": [
+      {
+       "t": 812993,
+       "seat": 1,
+       "street": 1,
+       "amount": 360,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 814997,
+       "seat": 3,
+       "street": 1,
+       "amount": 9840,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 819469,
+       "seat": 0,
+       "street": 1,
+       "amount": 1220,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 820657,
+       "seat": 1,
+       "street": 1,
+       "amount": 6680,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "0": 0,
+      "1": 7750,
+      "2": 3200,
+      "3": 10550,
+      "4": 3920,
+      "5": 4580
+     },
+     "series": {
+      "0": [
+       {
+        "t": 784592,
+        "v": 1220
+       },
+       {
+        "t": 819469,
+        "v": 0
+       }
+      ],
+      "1": [
+       {
+        "t": 775617,
+        "v": 7040
+       },
+       {
+        "t": 812993,
+        "v": 6680
+       },
+       {
+        "t": 820657,
+        "v": 0
+       },
+       {
+        "t": 827875,
+        "v": 7750
+       }
+      ],
+      "2": [
+       {
+        "t": 765642,
+        "v": 3200
+       }
+      ],
+      "3": [
+       {
+        "t": 779328,
+        "v": 9840
+       },
+       {
+        "t": 814997,
+        "v": 0
+       },
+       {
+        "t": 827875,
+        "v": 10550
+       }
+      ],
+      "4": [
+       {
+        "t": 781468,
+        "v": 3920
+       }
+      ],
+      "5": [
+       {
+        "t": 782474,
+        "v": 4580
+       }
+      ]
+     },
+     "names": {
+      "0": "Human Player"
+     },
+     "button": 5,
+     "issues": [],
+     "frames": 39,
+     "blindTokens": {
+      "0": "sb",
+      "1": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [
+       "8d",
+       "9c",
+       "7s"
+      ],
+      "potPath": [
+       {
+        "t": 787953,
+        "street": 0,
+        "pot": 200
+       },
+       {
+        "t": 821639,
+        "street": 1,
+        "pot": 18300
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 0,
+        "name": "Human Player",
+        "stack": 1220
+       },
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 7040
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 3200
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 9840
+       },
+       {
+        "seat": 4,
+        "name": null,
+        "stack": 3920
+       },
+       {
+        "seat": 5,
+        "name": null,
+        "stack": 4580
+       }
+      ],
+      "button": 5,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 1, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 812993,
+        "seat": 1,
+        "street": 1,
+        "amount": 360,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 814997,
+        "seat": 3,
+        "street": 1,
+        "amount": 9840,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 819469,
+        "seat": 0,
+        "street": 1,
+        "amount": 1220,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 820657,
+        "seat": 1,
+        "street": 1,
+        "amount": 6680,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": "Jc2h",
+    "board": "8d 9c 7s",
+    "boardTruth": "8d 9c 7s 8s 6s",
+    "boardOk": false,
+    "heroOk": false,
+    "issues": []
+   },
+   {
+    "hand": 16,
+    "h": {
+     "start": 829987,
+     "end": 887892,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 839305,
+       "street": 0,
+       "pot": 200
+      },
+      {
+       "t": 864660,
+       "street": 0,
+       "pot": 440
+      },
+      {
+       "t": 870186,
+       "street": 0,
+       "pot": 520
+      }
+     ],
+     "contributions": [
+      {
+       "t": 857170,
+       "seat": 3,
+       "street": 0,
+       "amount": 120,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 863668,
+       "seat": 2,
+       "street": 0,
+       "amount": 120,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 867785,
+       "seat": 2,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 868877,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 878212,
+       "seat": 2,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 878212,
+       "seat": 3,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 885669,
+       "seat": 2,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 7710,
+      "2": 2920,
+      "3": 10790,
+      "4": 3880,
+      "5": 4540
+     },
+     "series": {
+      "1": [
+       {
+        "t": 836835,
+        "v": 7710
+       }
+      ],
+      "2": [
+       {
+        "t": 829987,
+        "v": 3160
+       },
+       {
+        "t": 863668,
+        "v": 3040
+       },
+       {
+        "t": 867785,
+        "v": 3000
+       },
+       {
+        "t": 878212,
+        "v": 2960
+       },
+       {
+        "t": 885669,
+        "v": 2920
+       }
+      ],
+      "3": [
+       {
+        "t": 832397,
+        "v": 10510
+       },
+       {
+        "t": 857170,
+        "v": 10390
+       },
+       {
+        "t": 868877,
+        "v": 10350
+       },
+       {
+        "t": 875740,
+        "v": 10870
+       },
+       {
+        "t": 878212,
+        "v": 10790
+       }
+      ],
+      "4": [
+       {
+        "t": 833521,
+        "v": 3880
+       }
+      ],
+      "5": [
+       {
+        "t": 835792,
+        "v": 4540
+       }
+      ]
+     },
+     "names": {},
+     "button": 1,
+     "issues": [],
+     "frames": 44,
+     "blindTokens": {
+      "1": "sb",
+      "2": "sb",
+      "3": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 839305,
+        "street": 0,
+        "pot": 200
+       },
+       {
+        "t": 864660,
+        "street": 0,
+        "pot": 440
+       },
+       {
+        "t": 870186,
+        "street": 0,
+        "pot": 520
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 7750
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 3200
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 10550
+       },
+       {
+        "seat": 4,
+        "name": null,
+        "stack": 3880
+       },
+       {
+        "seat": 5,
+        "name": null,
+        "stack": 4540
+       }
+      ],
+      "button": 1,
+      "blinds": {
+       "sb": 40,
+       "bb": 40
+      },
+      "heroSeat": 0,
+      "actions": [
+       {
+        "st": 0,
+        "seat": 2,
+        "type": "sb",
+        "amount": 40,
+        "to": 40,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 1,
+        "type": "sb",
+        "amount": 40,
+        "to": 40,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       },
+       {
+        "st": 0,
+        "seat": 3,
+        "type": "bb",
+        "amount": 40,
+        "to": 40,
+        "allIn": false,
+        "source": "sichtbare Blind-Marke",
+        "amountSource": "Stack-Differenz"
+       }
+      ],
+      "result": null
+     },
+     "factIssues": [
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 857170,
+        "seat": 3,
+        "street": 0,
+        "amount": 120,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 863668,
+        "seat": 2,
+        "street": 0,
+        "amount": 120,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 867785,
+        "seat": 2,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 868877,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 878212,
+        "seat": 2,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 878212,
+        "seat": 3,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 885669,
+        "seat": 2,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "2c 9d Th Qd Qh",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 17,
+    "h": {
+     "start": 887892,
+     "end": 914429,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 887892,
+       "street": 0,
+       "pot": 160
+      },
+      {
+       "t": 896503,
+       "street": 0,
+       "pot": 720
+      }
+     ],
+     "contributions": [
+      {
+       "t": 894273,
+       "seat": 3,
+       "street": 0,
+       "amount": 560,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 902861,
+       "seat": 3,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 902861,
+       "seat": 4,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 906633,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 908982,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 912213,
+       "seat": 4,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 913261,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 7550,
+      "2": 2760,
+      "3": 10910,
+      "4": 3720,
+      "5": 4540
+     },
+     "series": {
+      "1": [
+       {
+        "t": 836835,
+        "v": 7710
+       },
+       {
+        "t": 906633,
+        "v": 7630
+       },
+       {
+        "t": 913261,
+        "v": 7550
+       }
+      ],
+      "2": [
+       {
+        "t": 885669,
+        "v": 2920
+       },
+       {
+        "t": 908982,
+        "v": 2760
+       }
+      ],
+      "3": [
+       {
+        "t": 878212,
+        "v": 10790
+       },
+       {
+        "t": 894273,
+        "v": 10230
+       },
+       {
+        "t": 900553,
+        "v": 10950
+       },
+       {
+        "t": 902861,
+        "v": 10910
+       }
+      ],
+      "4": [
+       {
+        "t": 833521,
+        "v": 3880
+       },
+       {
+        "t": 902861,
+        "v": 3800
+       },
+       {
+        "t": 912213,
+        "v": 3720
+       }
+      ],
+      "5": [
+       {
+        "t": 835792,
+        "v": 4540
+       }
+      ]
+     },
+     "names": {},
+     "button": 2,
+     "issues": [],
+     "frames": 23,
+     "blindTokens": {
+      "2": "sb",
+      "3": "sb",
+      "4": "bb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 887892,
+        "street": 0,
+        "pot": 160
+       },
+       {
+        "t": 896503,
+        "street": 0,
+        "pot": 720
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 7710
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 2920
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 10790
+       },
+       {
+        "seat": 4,
+        "name": null,
+        "stack": 3880
+       },
+       {
+        "seat": 5,
+        "name": null,
+        "stack": 4540
+       }
+      ],
+      "button": 2,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 4, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 3, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 5, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 894273,
+        "seat": 3,
+        "street": 0,
+        "amount": 560,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 902861,
+        "seat": 3,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 902861,
+        "seat": 4,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 906633,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 908982,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 912213,
+        "seat": 4,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 913261,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "6h Tc Kd",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   },
+   {
+    "hand": 18,
+    "h": {
+     "start": 914429,
+     "end": 994023,
+     "hero": null,
+     "observer": true,
+     "board": [],
+     "potPath": [
+      {
+       "t": 914429,
+       "street": 0,
+       "pot": 520
+      },
+      {
+       "t": 926457,
+       "street": 0,
+       "pot": 760
+      },
+      {
+       "t": 936440,
+       "street": 0,
+       "pot": 1400
+      },
+      {
+       "t": 943794,
+       "street": 0,
+       "pot": 1960
+      },
+      {
+       "t": 977133,
+       "street": 0,
+       "pot": 2040
+      }
+     ],
+     "contributions": [
+      {
+       "t": 922026,
+       "seat": 2,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 923188,
+       "seat": 4,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 925425,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 931029,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 932228,
+       "seat": 2,
+       "street": 0,
+       "amount": 320,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 935270,
+       "seat": 1,
+       "street": 0,
+       "amount": 240,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 941401,
+       "seat": 2,
+       "street": 0,
+       "amount": 280,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 942598,
+       "seat": 1,
+       "street": 0,
+       "amount": 280,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 951949,
+       "seat": 4,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 951949,
+       "seat": 5,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 953024,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 955098,
+       "seat": 2,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 956273,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 959902,
+       "seat": 5,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 961421,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 971012,
+       "seat": 2,
+       "street": 0,
+       "amount": 280,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 972333,
+       "seat": 3,
+       "street": 0,
+       "amount": 1080,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 984502,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 984502,
+       "seat": 5,
+       "street": 0,
+       "amount": 40,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 988086,
+       "seat": 3,
+       "street": 0,
+       "amount": 160,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 990637,
+       "seat": 5,
+       "street": 0,
+       "amount": 120,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      },
+      {
+       "t": 992905,
+       "seat": 1,
+       "street": 0,
+       "amount": 80,
+       "method": "model",
+       "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+      }
+     ],
+     "actions": [],
+     "stacks": {
+      "1": 8510,
+      "2": 1640,
+      "3": 11550,
+      "4": 3600,
+      "5": 4220
+     },
+     "series": {
+      "1": [
+       {
+        "t": 913261,
+        "v": 7550
+       },
+       {
+        "t": 925425,
+        "v": 7470
+       },
+       {
+        "t": 931029,
+        "v": 7390
+       },
+       {
+        "t": 935270,
+        "v": 7150
+       },
+       {
+        "t": 942598,
+        "v": 6870
+       },
+       {
+        "t": 949493,
+        "v": 8830
+       },
+       {
+        "t": 953024,
+        "v": 8750
+       },
+       {
+        "t": 961421,
+        "v": 8670
+       },
+       {
+        "t": 984502,
+        "v": 8590
+       },
+       {
+        "t": 992905,
+        "v": 8510
+       }
+      ],
+      "2": [
+       {
+        "t": 908982,
+        "v": 2760
+       },
+       {
+        "t": 922026,
+        "v": 2680
+       },
+       {
+        "t": 932228,
+        "v": 2360
+       },
+       {
+        "t": 941401,
+        "v": 2080
+       },
+       {
+        "t": 955098,
+        "v": 1920
+       },
+       {
+        "t": 971012,
+        "v": 1640
+       }
+      ],
+      "3": [
+       {
+        "t": 902861,
+        "v": 10910
+       },
+       {
+        "t": 956273,
+        "v": 10750
+       },
+       {
+        "t": 972333,
+        "v": 9670
+       },
+       {
+        "t": 981712,
+        "v": 11710
+       },
+       {
+        "t": 988086,
+        "v": 11550
+       }
+      ],
+      "4": [
+       {
+        "t": 912213,
+        "v": 3720
+       },
+       {
+        "t": 923188,
+        "v": 3640
+       },
+       {
+        "t": 951949,
+        "v": 3600
+       }
+      ],
+      "5": [
+       {
+        "t": 835792,
+        "v": 4540
+       },
+       {
+        "t": 951949,
+        "v": 4460
+       },
+       {
+        "t": 959902,
+        "v": 4380
+       },
+       {
+        "t": 984502,
+        "v": 4340
+       },
+       {
+        "t": 990637,
+        "v": 4220
+       }
+      ]
+     },
+     "names": {
+      "4": "Player 4"
+     },
+     "button": 4,
+     "issues": [],
+     "frames": 69,
+     "blindTokens": {
+      "1": "bb",
+      "3": "sb",
+      "4": "sb",
+      "5": "sb"
+     },
+     "status": "vollständig",
+     "completeness": {
+      "cards": true,
+      "stacks": true,
+      "actions": false
+     },
+     "observed": {
+      "hero": null,
+      "board": [],
+      "potPath": [
+       {
+        "t": 914429,
+        "street": 0,
+        "pot": 520
+       },
+       {
+        "t": 926457,
+        "street": 0,
+        "pot": 760
+       },
+       {
+        "t": 936440,
+        "street": 0,
+        "pot": 1400
+       },
+       {
+        "t": 943794,
+        "street": 0,
+        "pot": 1960
+       },
+       {
+        "t": 977133,
+        "street": 0,
+        "pot": 2040
+       }
+      ],
+      "method": "model",
+      "seats": [
+       {
+        "seat": 1,
+        "name": null,
+        "stack": 7550
+       },
+       {
+        "seat": 2,
+        "name": null,
+        "stack": 2760
+       },
+       {
+        "seat": 3,
+        "name": null,
+        "stack": 10910
+       },
+       {
+        "seat": 4,
+        "name": "Player 4",
+        "stack": 3720
+       },
+       {
+        "seat": 5,
+        "name": null,
+        "stack": 4540
+       }
+      ],
+      "button": 4,
+      "blinds": null,
+      "heroSeat": 0,
+      "actions": [],
+      "result": null
+     },
+     "factIssues": [
+      "Betrag passt nicht zur Beschriftung (Sitz 6, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 5, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 4, sb)",
+      "Betrag passt nicht zur Beschriftung (Sitz 2, bb)",
+      "Start- oder Endstack unbekannt"
+     ],
+     "derived": {
+      "contributions": [
+       {
+        "t": 922026,
+        "seat": 2,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 923188,
+        "seat": 4,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 925425,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 931029,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 932228,
+        "seat": 2,
+        "street": 0,
+        "amount": 320,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 935270,
+        "seat": 1,
+        "street": 0,
+        "amount": 240,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 941401,
+        "seat": 2,
+        "street": 0,
+        "amount": 280,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 942598,
+        "seat": 1,
+        "street": 0,
+        "amount": 280,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 951949,
+        "seat": 4,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 951949,
+        "seat": 5,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 953024,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 955098,
+        "seat": 2,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 956273,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 959902,
+        "seat": 5,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 961421,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 971012,
+        "seat": 2,
+        "street": 0,
+        "amount": 280,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 972333,
+        "seat": 3,
+        "street": 0,
+        "amount": 1080,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 984502,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 984502,
+        "seat": 5,
+        "street": 0,
+        "amount": 40,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 988086,
+        "seat": 3,
+        "street": 0,
+        "amount": 160,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 990637,
+        "seat": 5,
+        "street": 0,
+        "amount": 120,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       },
+       {
+        "t": 992905,
+        "seat": 1,
+        "street": 0,
+        "amount": 80,
+        "method": "model",
+        "note": "Stack-Abnahme (sichtbarer Einsatz, Aktionstyp unbekannt)"
+       }
+      ],
+      "note": "Stack-Abnahmen sind abgeleitete Einsätze ohne gesicherten Aktionstyp"
+     }
+    },
+    "status": "vollständig",
+    "hero": null,
+    "heroTruth": null,
+    "board": "",
+    "boardTruth": "4d 2h Jd Tc 8c",
+    "boardOk": false,
+    "heroOk": null,
+    "issues": []
+   }
+  ]
+ },
+ "P3": {
+  "value": 1,
+  "recognized": 802,
+  "wrong": [],
+  "limit": 0.995
+ },
+ "P4": {
+  "accuracy": 1,
+  "coverage": 1,
+  "n": 74,
+  "wrong": [],
+  "limits": [
+   0.99,
+   0.9
+  ]
+ },
+ "P5": {
+  "unpassend": 81,
+  "of": 81
+ },
+ "R5-N": {
+  "accuracy": 1,
+  "coverage": 0.07618710134656272,
+  "n": 2822,
+  "wrong": [],
+  "limits": [
+   0.99,
+   0.9
+  ]
+ },
+ "R5-A": {
+  "precision": null,
+  "coverage": 0,
+  "observed": 0,
+  "logged": 256,
+  "limits": [
+   0.99,
+   0.5
+  ]
+ },
+ "R5-M": {
+  "accepted": 0,
+  "of": 27,
+  "rate": 0,
+  "wrong": 0,
+  "wrongIds": [],
+  "topReasons": [
+   [
+    "Sitz ohne sicheren Namen oder Stack",
+    20
+   ],
+   [
+    "Aktionsfolge nicht vollständig belegt",
+    20
+   ],
+   [
+    "fehlt: Ergebnis (Auszahlung)",
+    19
+   ],
+   [
+    "fehlt: Blinds",
+    18
+   ]
+  ],
+  "limits": [
+   0,
+   0.3
+  ]
+ },
+ "R5-Z": {
+  "wrongNames": 0,
+  "limit": 0
+ },
+ "reconstruction": {
+  "unmatchedFrames": 0,
+  "uncertainFrames": 540
+ },
+ "hands": [
+  {
+   "hand": 20,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Tc 5d Jh 5s As",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 22,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Ts 3d 6h 6c 8h",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 23,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "5c Qs 4c Ts 6h",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 24,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Qd Jd 9c 8s 7d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 26,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "8s 2h 7h",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 27,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "5c 7d 7c",
+   "boardTruth": "5c 7d 7c Qd 4d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 28,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "3h 7s Qc",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 29,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Th Ks 8h Ts Jh",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 31,
+   "status": "unsicher",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Qs Ad 8h 7s",
+   "boardTruth": "Qs Ad 8h 7s 3h",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Widerspruch: Board"
+   ]
+  },
+  {
+   "hand": 34,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Td 3h Qh Qc",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 36,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "Qs 7h 7d",
+   "boardTruth": "Ks 4s Ad",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "9h Jc Ac 5h",
+   "issues": []
+  },
+  {
+   "hand": 13,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "8c Ad Qh 8d 7d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 13,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "8c Ad Qh 8d 7d",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 14,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": "5s4c",
+   "board": "",
+   "boardTruth": "7s 8d 6h Jh Kc",
+   "boardOk": false,
+   "heroOk": false,
+   "issues": []
+  },
+  {
+   "hand": 15,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": "Jc2h",
+   "board": "8d 9c 7s",
+   "boardTruth": "8d 9c 7s 8s 6s",
+   "boardOk": false,
+   "heroOk": false,
+   "issues": []
+  },
+  {
+   "hand": 16,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "2c 9d Th Qd Qh",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 17,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "6h Tc Kd",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 18,
+   "status": "vollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "4d 2h Jd Tc 8c",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": []
+  },
+  {
+   "hand": 20,
+   "status": "unvollständig",
+   "hero": null,
+   "heroTruth": null,
+   "board": "",
+   "boardTruth": "Tc 5d Jh 5s As",
+   "boardOk": false,
+   "heroOk": null,
+   "issues": [
+    "Ende nicht beobachtet"
+   ]
+  }
+ ]
+}

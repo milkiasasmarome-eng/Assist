@@ -1,0 +1,76 @@
+{
+ "n": 1000000,
+ "players": 5000,
+ "date": "2026-11-27T21:34:51.614Z",
+ "node": "v22.23.5",
+ "code": {
+  "version": "0.3.0-dev",
+  "commit": "b580d30",
+  "uncommittedChanges": false
+ },
+ "machine": {
+  "cpus": 2,
+  "nice": 15
+ },
+ "partial": true,
+ "stage": "import 100000",
+ "ingestBlocks": [
+  {
+   "upTo": 20000,
+   "wallS": 583.22,
+   "cpuS": 13.17,
+   "loadavg1": 27.08
+  },
+  {
+   "upTo": 40000,
+   "wallS": 606.61,
+   "cpuS": 14.98,
+   "loadavg1": 15.88,
+   "resumedAfterAbort": true,
+   "duplicates": 5000
+  },
+  {
+   "upTo": 60000,
+   "wallS": 1398.71,
+   "cpuS": 33.46,
+   "loadavg1": 19.38
+  },
+  {
+   "upTo": 80000,
+   "wallS": 866.68,
+   "cpuS": 42.01,
+   "loadavg1": 15.83
+  },
+  {
+   "upTo": 100000,
+   "wallS": 284.66,
+   "cpuS": 42.2,
+   "loadavg1": 9.97
+  }
+ ],
+ "memoryByPhase": {},
+ "peakRssMB": 2181,
+ "loadSamplesSoFar": 0,
+ "sessions": [
+  {
+   "started": "2026-11-27T21:34:51.615Z",
+   "code": {
+    "version": "0.3.0-dev",
+    "commit": "b580d30",
+    "uncommittedChanges": false
+   },
+   "fromHand": 0,
+   "stage": "import 20000"
+  },
+  {
+   "started": "2026-11-27T22:16:02.983Z",
+   "code": {
+    "version": "0.3.0-dev",
+    "commit": "b580d30",
+    "uncommittedChanges": true
+   },
+   "fromHand": 20000,
+   "stage": "import 100000"
+  }
+ ]
+}

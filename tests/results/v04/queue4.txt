@@ -1,0 +1,8 @@
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,tgt=1 tests/results/v04/abl-dev/h-tgt.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-ens8,rule=ctx tests/results/v04/abl-dev/i-ctx.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-noml,rule=ctx tests/results/v04/abl-dev/k-noml-ctx.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-noml tests/results/v04/val/v021-noml.json --calib tests/results/v04/val/v021-noml.calib.jsonl
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v021-ens8 tests/results/v04/val/v021-ens8.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-noml,mode=base tests/results/v04/abl-dev/l-noml-base.json
+nice -n 3 node tools/strategy-eval-03.js dev03 2000 12 x:v021-noml,mode=adaptive tests/results/v04/abl-dev/m-noml-adaptive.json
+nice -n 3 node tools/strategy-eval-03.js val04 2000 12 x:v030-full tests/results/v04/val/v030-full.json

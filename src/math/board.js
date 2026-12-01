@@ -53,7 +53,12 @@ export function boardTexture(boardInput) {
  * Merkmale einer Hand auf einem Board: Kategorie, Paartyp, Draws mit exakt gezählten Outs.
  * Outs = ungesehene Karten (nur eigene Hand und Board bekannt), mit denen die Hand zu Straight/Flush wird.
  */
-export function handFeatures(holeInput, boardInput) {
+/**
+ * @param {object} [o]
+ * @param {boolean} [o.legacyBoardStraights]  true: Straßen aus Board + Karte allein zählen als Draw (Verhalten bis 0.1.0;
+ *   nur die Simulator-Bots nutzen es, damit ihre synthetische Strategie und alle Simulationen reproduzierbar bleiben)
+ */
+export function handFeatures(holeInput, boardInput, o = {}) {
   const h = parseCards(holeInput), b = parseCards(boardInput);
   if (h.length !== 2 || b.length < 3) throw new Error('2 Hole Cards und mindestens 3 Boardkarten erwartet');
   const cur = evaluate([...h, ...b]);
@@ -85,7 +90,11 @@ export function handFeatures(holeInput, boardInput) {
       const v = evaluate([...h, ...b, c]);
       const nc = categoryOf(v);
       if (cat < CATEGORY.FLUSH && (nc === CATEGORY.FLUSH || nc === CATEGORY.STRAIGHT_FLUSH)) flushOuts++;
-      else if (cat < CATEGORY.STRAIGHT && nc === CATEGORY.STRAIGHT) { straightOuts++; straightRanks.add(c >> 2); }
+      else if (cat < CATEGORY.STRAIGHT && nc === CATEGORY.STRAIGHT) {
+        // nur, wenn die Straße nicht schon aus Board + Karte allein entsteht (Prüfbefund P2-N10)
+        if (!o.legacyBoardStraights && b.length >= 4 && categoryOf(evaluate([...b, c])) >= CATEGORY.STRAIGHT) continue;
+        straightOuts++; straightRanks.add(c >> 2);
+      }
     }
     // Draws nur zählen, wenn eine Hole Card beteiligt ist (Board allein wäre für alle gleich)
     const boardOnlyFlush = hasFlushDrawOnBoardOnly(h, b);

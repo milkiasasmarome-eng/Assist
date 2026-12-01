@@ -1,0 +1,132 @@
+{
+ "note": "Kleine Beispielbilder (DPR 1) der nachgebildeten PokerTrainer-Tischansicht; nur zur Anschauung.",
+ "samples": [
+  {
+   "file": "beispiel-desktop-hell.png",
+   "sha256": "b6ff2929b857887d464b87ee650b35386d1c041f1d793cfddcd9128bad60a5e0",
+   "seed": "pai-vision-v1|samples|beispiel-desktop-hell|18",
+   "layout": "desktop",
+   "theme": "light",
+   "four_color": false,
+   "street": "flop",
+   "condition": "standard",
+   "hero": [
+    "3h",
+    "Th"
+   ],
+   "board": [
+    "5c",
+    "Td",
+    "8d"
+   ],
+   "pot": "9,50"
+  },
+  {
+   "file": "beispiel-desktop-dunkel-vierfarbig.png",
+   "sha256": "ab3f95df78461366f2380607618cd432480327234387dd76c9e714ffb031f16b",
+   "seed": "pai-vision-v1|samples|beispiel-desktop-dunkel-vierfarbig|151",
+   "layout": "desktop",
+   "theme": "dark",
+   "four_color": true,
+   "street": "showdown",
+   "condition": "standard",
+   "hero": [
+    "9s",
+    "6d"
+   ],
+   "board": [
+    "5d",
+    "4c",
+    "Js",
+    "Jh",
+    "9d"
+   ],
+   "pot": "1,40"
+  },
+  {
+   "file": "beispiel-smartphone-hell.png",
+   "sha256": "44dc94e02a52238811f7e7e553856eab47af81503e2d4d4462d46b6f01c8b0c1",
+   "seed": "pai-vision-v1|samples|beispiel-smartphone-hell|9",
+   "layout": "mobile",
+   "theme": "light",
+   "four_color": false,
+   "street": "river",
+   "condition": "standard",
+   "hero": [
+    "9h",
+    "2s"
+   ],
+   "board": [
+    "2h",
+    "5h",
+    "Tc",
+    "Js",
+    "Qh"
+   ],
+   "pot": "2,30"
+  },
+  {
+   "file": "beispiel-robust-unschaerfe.png",
+   "sha256": "aa3e253f0b68fae8f8e96778ff8870b50532d66b9e805c01805806793e9300a9",
+   "seed": "pai-vision-v1|samples|beispiel-robust-unschaerfe|0",
+   "layout": "desktop",
+   "theme": "dark",
+   "four_color": false,
+   "street": "turn",
+   "condition": "unschaerfe_stark",
+   "hero": [
+    "5c",
+    "3h"
+   ],
+   "board": [
+    "Ts",
+    "6c",
+    "Kd",
+    "7d"
+   ],
+   "pot": "1.440,20"
+  },
+  {
+   "file": "beispiel-robust-verdeckung.png",
+   "sha256": "35b179f2d2f589e6bde10743651f5b99b1855b791ee0fb70bf890cea4e50dc31",
+   "seed": "pai-vision-v1|samples|beispiel-robust-verdeckung|0",
+   "layout": "desktop",
+   "theme": "light",
+   "four_color": false,
+   "street": "flop",
+   "condition": "verdeckung_stark",
+   "hero": [
+    "Kh",
+    "3h"
+   ],
+   "board": [
+    "7h",
+    "Js",
+    "Qs"
+   ],
+   "pot": "1,00"
+  },
+  {
+   "file": "beispiel-robust-einblenden.png",
+   "sha256": "d5871a6b76cb420cb78efa7f93293da92547610397a9682662807765bb122676",
+   "seed": "pai-vision-v1|samples|beispiel-robust-einblenden|0",
+   "layout": "mobile",
+   "theme": "dark",
+   "four_color": true,
+   "street": "river",
+   "condition": "einblenden",
+   "hero": [
+    "8c",
+    "5s"
+   ],
+   "board": [
+    "Jh",
+    "2h",
+    "7d",
+    "Jc",
+    "6c"
+   ],
+   "pot": "3,00"
+  }
+ ]
+}

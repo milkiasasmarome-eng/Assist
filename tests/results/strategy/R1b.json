@@ -1,0 +1,1090 @@
+{
+ "pool": "test",
+ "handsPerTable": 1000,
+ "tables": 10,
+ "block": 250,
+ "samples": 600,
+ "date": "2026-11-27T00:48:50.051Z",
+ "variants": {
+  "tag": {
+   "hands": 10000,
+   "bb100": 56.97249999999994,
+   "sdPerHand": 16.393926142197763,
+   "blocks": 40,
+   "ci95": [
+    26.578566873288512,
+    87.36643312671147
+   ],
+   "technical": {
+    "decisions": 0,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 0,
+    "decisionMs": null
+   },
+   "riverCallFold": null,
+   "foldCalibration": null,
+   "ml": null,
+   "engine": null,
+   "perTable": [
+    {
+     "table": 0,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 13.84,
+     "ci95": [
+      -27.5,
+      55.18
+     ]
+    },
+    {
+     "table": 1,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 81.21,
+     "ci95": [
+      -23.45,
+      185.87
+     ]
+    },
+    {
+     "table": 2,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 68.19,
+     "ci95": [
+      0.74,
+      135.64
+     ]
+    },
+    {
+     "table": 3,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 49.63,
+     "ci95": [
+      -110.3,
+      209.57
+     ]
+    },
+    {
+     "table": 4,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 81.29,
+     "ci95": [
+      10.89,
+      151.69
+     ]
+    },
+    {
+     "table": 5,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": -38.26,
+     "ci95": [
+      -192.67,
+      116.14
+     ]
+    },
+    {
+     "table": 6,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 104.25,
+     "ci95": [
+      -11.7,
+      220.2
+     ]
+    },
+    {
+     "table": 7,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 119.6,
+     "ci95": [
+      21.42,
+      217.78
+     ]
+    },
+    {
+     "table": 8,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 65.49,
+     "ci95": [
+      48.97,
+      82.01
+     ]
+    },
+    {
+     "table": 9,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 24.49,
+     "ci95": [
+      15.44,
+      33.54
+     ]
+    }
+   ],
+   "seconds": 1.2
+  },
+  "pai-010": {
+   "hands": 10000,
+   "bb100": 45.675099999999944,
+   "sdPerHand": 22.66561156838166,
+   "blocks": 40,
+   "ci95": [
+    8.695672274938303,
+    82.65452772506174
+   ],
+   "technical": {
+    "decisions": 2041,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 0,
+    "decisionMs": {
+     "median": 2.96,
+     "p95": 6,
+     "max": 44.1
+    }
+   },
+   "riverCallFold": null,
+   "foldCalibration": null,
+   "ml": null,
+   "engine": null,
+   "perTable": [
+    {
+     "table": 0,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": -16.3,
+     "ci95": [
+      -63.55,
+      30.94
+     ]
+    },
+    {
+     "table": 1,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 88.14,
+     "ci95": [
+      13.5,
+      162.79
+     ]
+    },
+    {
+     "table": 2,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 190.72,
+     "ci95": [
+      42.83,
+      338.61
+     ]
+    },
+    {
+     "table": 3,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": -9.37,
+     "ci95": [
+      -125.73,
+      106.99
+     ]
+    },
+    {
+     "table": 4,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 18.49,
+     "ci95": [
+      -52.36,
+      89.33
+     ]
+    },
+    {
+     "table": 5,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": -81.76,
+     "ci95": [
+      -257.63,
+      94.12
+     ]
+    },
+    {
+     "table": 6,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 126.94,
+     "ci95": [
+      18.43,
+      235.45
+     ]
+    },
+    {
+     "table": 7,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 38.42,
+     "ci95": [
+      15.39,
+      61.45
+     ]
+    },
+    {
+     "table": 8,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 66.4,
+     "ci95": [
+      -32.8,
+      165.61
+     ]
+    },
+    {
+     "table": 9,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 35.08,
+     "ci95": [
+      -51.26,
+      121.42
+     ]
+    }
+   ],
+   "seconds": 7.8
+  },
+  "pai-base": {
+   "hands": 10000,
+   "bb100": 139.93660000000003,
+   "sdPerHand": 25.733370751128124,
+   "blocks": 40,
+   "ci95": [
+    97.0364323582039,
+    182.83676764179611
+   ],
+   "technical": {
+    "decisions": 15722,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 0,
+    "decisionMs": {
+     "median": 3.65,
+     "p95": 8.01,
+     "max": 31.4
+    }
+   },
+   "riverCallFold": {
+    "decisions": 265,
+    "errors": 68,
+    "errorRate": 0.2566
+   },
+   "foldCalibration": {
+    "n": 7066,
+    "brier": 0.2085,
+    "meanPredicted": 0.3975,
+    "observed": 0.2637,
+    "bins": [
+     {
+      "bin": "0-0.1",
+      "n": 310,
+      "predicted": 0.045,
+      "observed": 0.139
+     },
+     {
+      "bin": "0.1-0.2",
+      "n": 452,
+      "predicted": 0.159,
+      "observed": 0.15
+     },
+     {
+      "bin": "0.2-0.3",
+      "n": 1256,
+      "predicted": 0.261,
+      "observed": 0.207
+     },
+     {
+      "bin": "0.3-0.4",
+      "n": 1557,
+      "predicted": 0.347,
+      "observed": 0.204
+     },
+     {
+      "bin": "0.4-0.5",
+      "n": 1584,
+      "predicted": 0.445,
+      "observed": 0.248
+     },
+     {
+      "bin": "0.5-0.6",
+      "n": 1015,
+      "predicted": 0.544,
+      "observed": 0.354
+     },
+     {
+      "bin": "0.6-0.7",
+      "n": 705,
+      "predicted": 0.641,
+      "observed": 0.472
+     },
+     {
+      "bin": "0.7-0.8",
+      "n": 124,
+      "predicted": 0.771,
+      "observed": 0.484
+     },
+     {
+      "bin": "0.8-0.9",
+      "n": 63,
+      "predicted": 0.816,
+      "observed": 0.46
+     },
+     {
+      "bin": "0.9-1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   },
+   "ml": null,
+   "engine": "pai-g-0.2.1",
+   "perTable": [
+    {
+     "table": 0,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 250.14,
+     "ci95": [
+      138.18,
+      362.09
+     ]
+    },
+    {
+     "table": 1,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 160.25,
+     "ci95": [
+      63.33,
+      257.17
+     ]
+    },
+    {
+     "table": 2,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": -46.51,
+     "ci95": [
+      -200.85,
+      107.84
+     ]
+    },
+    {
+     "table": 3,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 188,
+     "ci95": [
+      95.53,
+      280.47
+     ]
+    },
+    {
+     "table": 4,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 148.91,
+     "ci95": [
+      81.59,
+      216.22
+     ]
+    },
+    {
+     "table": 5,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 104.65,
+     "ci95": [
+      -56.07,
+      265.37
+     ]
+    },
+    {
+     "table": 6,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 205.11,
+     "ci95": [
+      120.24,
+      289.98
+     ]
+    },
+    {
+     "table": 7,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 162,
+     "ci95": [
+      63.85,
+      260.16
+     ]
+    },
+    {
+     "table": 8,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 38.01,
+     "ci95": [
+      -107.79,
+      183.81
+     ]
+    },
+    {
+     "table": 9,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 188.81,
+     "ci95": [
+      19.01,
+      358.61
+     ]
+    }
+   ],
+   "seconds": 70.9
+  },
+  "pai-adaptive": {
+   "hands": 10000,
+   "bb100": 153.7175000000003,
+   "sdPerHand": 24.68299297742465,
+   "blocks": 40,
+   "ci95": [
+    101.11268623857713,
+    206.32231376142283
+   ],
+   "technical": {
+    "decisions": 14802,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 3009,
+    "decisionMs": {
+     "median": 12.98,
+     "p95": 25.32,
+     "max": 82.5
+    }
+   },
+   "riverCallFold": {
+    "decisions": 216,
+    "errors": 43,
+    "errorRate": 0.1991
+   },
+   "foldCalibration": {
+    "n": 5538,
+    "brier": 0.2117,
+    "meanPredicted": 0.4029,
+    "observed": 0.2804,
+    "bins": [
+     {
+      "bin": "0-0.1",
+      "n": 344,
+      "predicted": 0.039,
+      "observed": 0.102
+     },
+     {
+      "bin": "0.1-0.2",
+      "n": 409,
+      "predicted": 0.16,
+      "observed": 0.132
+     },
+     {
+      "bin": "0.2-0.3",
+      "n": 880,
+      "predicted": 0.26,
+      "observed": 0.225
+     },
+     {
+      "bin": "0.3-0.4",
+      "n": 1041,
+      "predicted": 0.345,
+      "observed": 0.244
+     },
+     {
+      "bin": "0.4-0.5",
+      "n": 1173,
+      "predicted": 0.446,
+      "observed": 0.257
+     },
+     {
+      "bin": "0.5-0.6",
+      "n": 795,
+      "predicted": 0.547,
+      "observed": 0.367
+     },
+     {
+      "bin": "0.6-0.7",
+      "n": 684,
+      "predicted": 0.643,
+      "observed": 0.458
+     },
+     {
+      "bin": "0.7-0.8",
+      "n": 137,
+      "predicted": 0.767,
+      "observed": 0.511
+     },
+     {
+      "bin": "0.8-0.9",
+      "n": 75,
+      "predicted": 0.82,
+      "observed": 0.467
+     },
+     {
+      "bin": "0.9-1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   },
+   "ml": null,
+   "engine": "pai-g-0.2.1",
+   "perTable": [
+    {
+     "table": 0,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 259.79,
+     "ci95": [
+      25.92,
+      493.66
+     ]
+    },
+    {
+     "table": 1,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 155.38,
+     "ci95": [
+      -15.33,
+      326.09
+     ]
+    },
+    {
+     "table": 2,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 107.63,
+     "ci95": [
+      -158.44,
+      373.69
+     ]
+    },
+    {
+     "table": 3,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 119.65,
+     "ci95": [
+      -25.19,
+      264.49
+     ]
+    },
+    {
+     "table": 4,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 215,
+     "ci95": [
+      135.64,
+      294.37
+     ]
+    },
+    {
+     "table": 5,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 89.61,
+     "ci95": [
+      -117.6,
+      296.83
+     ]
+    },
+    {
+     "table": 6,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 186.35,
+     "ci95": [
+      116.49,
+      256.21
+     ]
+    },
+    {
+     "table": 7,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 197.04,
+     "ci95": [
+      173.42,
+      220.65
+     ]
+    },
+    {
+     "table": 8,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 44.21,
+     "ci95": [
+      -171.48,
+      259.9
+     ]
+    },
+    {
+     "table": 9,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 162.52,
+     "ci95": [
+      -24.64,
+      349.69
+     ]
+    }
+   ],
+   "seconds": 221.9
+  },
+  "pai-robust": {
+   "hands": 10000,
+   "bb100": 179.18590000000017,
+   "sdPerHand": 25.700574388259714,
+   "blocks": 40,
+   "ci95": [
+    133.8778119112956,
+    224.4939880887043
+   ],
+   "technical": {
+    "decisions": 15475,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 666,
+    "decisionMs": {
+     "median": 12.35,
+     "p95": 24.65,
+     "max": 87.4
+    }
+   },
+   "riverCallFold": {
+    "decisions": 264,
+    "errors": 55,
+    "errorRate": 0.2083
+   },
+   "foldCalibration": {
+    "n": 6539,
+    "brier": 0.211,
+    "meanPredicted": 0.4005,
+    "observed": 0.2714,
+    "bins": [
+     {
+      "bin": "0-0.1",
+      "n": 324,
+      "predicted": 0.042,
+      "observed": 0.127
+     },
+     {
+      "bin": "0.1-0.2",
+      "n": 426,
+      "predicted": 0.16,
+      "observed": 0.153
+     },
+     {
+      "bin": "0.2-0.3",
+      "n": 1094,
+      "predicted": 0.261,
+      "observed": 0.219
+     },
+     {
+      "bin": "0.3-0.4",
+      "n": 1375,
+      "predicted": 0.347,
+      "observed": 0.215
+     },
+     {
+      "bin": "0.4-0.5",
+      "n": 1484,
+      "predicted": 0.445,
+      "observed": 0.251
+     },
+     {
+      "bin": "0.5-0.6",
+      "n": 944,
+      "predicted": 0.545,
+      "observed": 0.36
+     },
+     {
+      "bin": "0.6-0.7",
+      "n": 703,
+      "predicted": 0.642,
+      "observed": 0.469
+     },
+     {
+      "bin": "0.7-0.8",
+      "n": 124,
+      "predicted": 0.771,
+      "observed": 0.484
+     },
+     {
+      "bin": "0.8-0.9",
+      "n": 65,
+      "predicted": 0.817,
+      "observed": 0.462
+     },
+     {
+      "bin": "0.9-1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   },
+   "ml": null,
+   "engine": "pai-g-0.2.1",
+   "perTable": [
+    {
+     "table": 0,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 208.65,
+     "ci95": [
+      84.85,
+      332.45
+     ]
+    },
+    {
+     "table": 1,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 244.06,
+     "ci95": [
+      138.77,
+      349.36
+     ]
+    },
+    {
+     "table": 2,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 60.42,
+     "ci95": [
+      -149.52,
+      270.36
+     ]
+    },
+    {
+     "table": 3,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 188.66,
+     "ci95": [
+      18.89,
+      358.42
+     ]
+    },
+    {
+     "table": 4,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 248.09,
+     "ci95": [
+      185.79,
+      310.39
+     ]
+    },
+    {
+     "table": 5,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 94.39,
+     "ci95": [
+      -59.55,
+      248.33
+     ]
+    },
+    {
+     "table": 6,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 178.06,
+     "ci95": [
+      92.91,
+      263.21
+     ]
+    },
+    {
+     "table": 7,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 207.77,
+     "ci95": [
+      74.08,
+      341.46
+     ]
+    },
+    {
+     "table": 8,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 139.53,
+     "ci95": [
+      -95.35,
+      374.4
+     ]
+    },
+    {
+     "table": 9,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 222.23,
+     "ci95": [
+      102.7,
+      341.76
+     ]
+    }
+   ],
+   "seconds": 223.4
+  },
+  "pai-robust-ml": {
+   "hands": 10000,
+   "bb100": 207.78780000000077,
+   "sdPerHand": 25.43332783207129,
+   "blocks": 40,
+   "ci95": [
+    160.91190145845286,
+    254.66369854154715
+   ],
+   "technical": {
+    "decisions": 15679,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "adaptedDecisions": 1177,
+    "decisionMs": {
+     "median": 14.25,
+     "p95": 26.08,
+     "max": 74.4
+    }
+   },
+   "riverCallFold": {
+    "decisions": 240,
+    "errors": 53,
+    "errorRate": 0.2208
+   },
+   "foldCalibration": {
+    "n": 6312,
+    "brier": 0.2072,
+    "meanPredicted": 0.3923,
+    "observed": 0.2856,
+    "bins": [
+     {
+      "bin": "0-0.1",
+      "n": 394,
+      "predicted": 0.042,
+      "observed": 0.107
+     },
+     {
+      "bin": "0.1-0.2",
+      "n": 447,
+      "predicted": 0.16,
+      "observed": 0.154
+     },
+     {
+      "bin": "0.2-0.3",
+      "n": 1109,
+      "predicted": 0.259,
+      "observed": 0.225
+     },
+     {
+      "bin": "0.3-0.4",
+      "n": 1322,
+      "predicted": 0.349,
+      "observed": 0.227
+     },
+     {
+      "bin": "0.4-0.5",
+      "n": 1335,
+      "predicted": 0.445,
+      "observed": 0.271
+     },
+     {
+      "bin": "0.5-0.6",
+      "n": 813,
+      "predicted": 0.546,
+      "observed": 0.408
+     },
+     {
+      "bin": "0.6-0.7",
+      "n": 674,
+      "predicted": 0.642,
+      "observed": 0.496
+     },
+     {
+      "bin": "0.7-0.8",
+      "n": 159,
+      "predicted": 0.76,
+      "observed": 0.547
+     },
+     {
+      "bin": "0.8-0.9",
+      "n": 59,
+      "predicted": 0.817,
+      "observed": 0.475
+     },
+     {
+      "bin": "0.9-1",
+      "n": 0,
+      "predicted": null,
+      "observed": null
+     }
+    ]
+   },
+   "ml": {
+    "version": "ensemble-v8",
+    "source": "active"
+   },
+   "engine": "pai-g-0.2.1",
+   "perTable": [
+    {
+     "table": 0,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 276.23,
+     "ci95": [
+      172.64,
+      379.83
+     ]
+    },
+    {
+     "table": 1,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 270.47,
+     "ci95": [
+      191.21,
+      349.73
+     ]
+    },
+    {
+     "table": 2,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 159.36,
+     "ci95": [
+      -109.06,
+      427.78
+     ]
+    },
+    {
+     "table": 3,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 201.89,
+     "ci95": [
+      97.93,
+      305.84
+     ]
+    },
+    {
+     "table": 4,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 261.93,
+     "ci95": [
+      190.8,
+      333.06
+     ]
+    },
+    {
+     "table": 5,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 138.26,
+     "ci95": [
+      -42.55,
+      319.07
+     ]
+    },
+    {
+     "table": 6,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 144.97,
+     "ci95": [
+      32.4,
+      257.54
+     ]
+    },
+    {
+     "table": 7,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 291.51,
+     "ci95": [
+      144.3,
+      438.71
+     ]
+    },
+    {
+     "table": 8,
+     "opponents": "t1,t2,t3,t4,t5",
+     "bb100": 85.66,
+     "ci95": [
+      -84.85,
+      256.17
+     ]
+    },
+    {
+     "table": 9,
+     "opponents": "u1,u2,u3,u4,u5",
+     "bb100": 247.61,
+     "ci95": [
+      88.12,
+      407.11
+     ]
+    }
+   ],
+   "seconds": 254.6
+  }
+ },
+ "paired": {
+  "pai-010 − tag": {
+   "blocks": 40,
+   "diffBb100": -11.297400000000001,
+   "ci95": [
+    -44.67191981563582,
+    22.077119815635815
+   ]
+  },
+  "pai-base − tag": {
+   "blocks": 40,
+   "diffBb100": 82.9641,
+   "ci95": [
+    39.00236180211676,
+    126.92583819788324
+   ]
+  },
+  "pai-adaptive − tag": {
+   "blocks": 40,
+   "diffBb100": 96.745,
+   "ci95": [
+    42.72087791587678,
+    150.76912208412324
+   ]
+  },
+  "pai-robust − tag": {
+   "blocks": 40,
+   "diffBb100": 122.21340000000005,
+   "ci95": [
+    76.48404289646781,
+    167.94275710353227
+   ]
+  },
+  "pai-robust-ml − tag": {
+   "blocks": 40,
+   "diffBb100": 150.81530000000004,
+   "ci95": [
+    103.428410340525,
+    198.20218965947504
+   ]
+  },
+  "pai-robust − pai-base": {
+   "blocks": 40,
+   "diffBb100": 39.249300000000005,
+   "ci95": [
+    5.204821693382222,
+    73.29377830661778
+   ]
+  },
+  "pai-adaptive − pai-base": {
+   "blocks": 40,
+   "diffBb100": 13.780900000000006,
+   "ci95": [
+    -30.22077203824802,
+    57.782572038248034
+   ]
+  },
+  "pai-robust-ml − pai-robust": {
+   "blocks": 40,
+   "diffBb100": 28.6019,
+   "ci95": [
+    -6.336883567731578,
+    63.540683567731584
+   ]
+  },
+  "pai-robust − pai-adaptive": {
+   "blocks": 40,
+   "diffBb100": 25.468400000000003,
+   "ci95": [
+    -16.56195142256124,
+    67.49875142256124
+   ]
+  },
+  "pai-robust − pai-010": {
+   "blocks": 40,
+   "diffBb100": 133.51080000000005,
+   "ci95": [
+    76.31679958391099,
+    190.70480041608909
+   ]
+  }
+ },
+ "seconds": 779.7
+}

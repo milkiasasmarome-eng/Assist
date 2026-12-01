@@ -1,0 +1,73 @@
+{
+  "complete": true,
+  "plan": "docs/KALIBRIERUNG_0.5.md",
+  "H0a": {
+    "decisions": 2557257,
+    "invalidDecisions": 0,
+    "illegalActionAttempts": 0,
+    "chipErrors": 0,
+    "passed": true
+  },
+  "H1": {
+    "diff": "pai-050 − pai-040",
+    "n": 376,
+    "mean": 12.613099734042379,
+    "sd": 52.92159332059722,
+    "t": 4.62149876326592,
+    "df": 375,
+    "p": 0.000005247883745427699,
+    "degenerate": false,
+    "ci95": [
+      7.246601237192155,
+      17.979598230892602
+    ],
+    "holmLevel": 0.05,
+    "rejected": true
+  },
+  "H2": {
+    "diff": "pai-040-noml − tag",
+    "n": 100,
+    "mean": 71.27646500000002,
+    "sd": 62.29200200182383,
+    "t": 11.442314054686046,
+    "df": 99,
+    "p": 8.079657960541501e-20,
+    "degenerate": false,
+    "ci95": [
+      58.9163803679727,
+      83.63654963202733
+    ],
+    "holmLevel": 0.025,
+    "rejected": true
+  },
+  "H1L": {
+    "lineups": 10,
+    "means": [
+      -6.95,
+      -8.94,
+      28.12,
+      71.76,
+      26.39,
+      3.74,
+      26.32,
+      4.97,
+      -26.53,
+      6.2
+    ],
+    "n": 10,
+    "mean": 12.509188051208938,
+    "sd": 27.230729583097567,
+    "t": 1.4526796206641879,
+    "df": 9,
+    "p": 0.18026954687864816,
+    "degenerate": false,
+    "passed": false
+  },
+  "N1": {
+    "lower95": 7.246601237192155,
+    "margin": -10,
+    "passed": true
+  },
+  "decision": "pai-040 bleibt Standard",
+  "limitation": "keine val05 (KALIBRIERUNG_0.5.md, methodische Einschränkung); gilt für pai-g-0.5.0, Übertragung auf 0.5.1 nach STRATEGIE_VERGLEICH_0.5.1.md"
+}

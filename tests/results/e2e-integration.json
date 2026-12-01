@@ -1,0 +1,95 @@
+{
+ "date": "2026-11-28T17:46:08.331Z",
+ "trainer": {
+  "dir": "/tmp/claude-0/-home-user-Assist/86db09f0-5648-571e-ba77-50d8f16a2733/scratchpad/pt21",
+  "commit": "db0e80f476d07d78435df3cbb5b571e519b2ea81",
+  "branch": "HEAD",
+  "version": "2.1.0",
+  "bridge": true,
+  "channel": "pai-events-v1",
+  "events": false,
+  "backupVersion": 3
+ },
+ "passed": 15,
+ "notApplicable": 0,
+ "failed": 0,
+ "total": 15,
+ "note": "Zeitangaben unter Last, falls parallel Simulationen liefen",
+ "checks": [
+  {
+   "name": "Kopplung: Entscheidungen, Aktionen und Hände kommen in PAI an",
+   "ok": true,
+   "info": "{\"sent\":{\"dec\":37,\"acted\":37,\"hands\":12},\"pai\":{\"decisions\":37,\"graded\":37,\"hands\":12,\"lat\":{\"n\":34,\"median\":47.39999999944121,\"p95\":72.79999999981374,\"max\":95.20000000018626,\"withinTarget\":1},\"rejected\":[]}}"
+  },
+  {
+   "name": "Nachbewertung je eigener Aktion",
+   "ok": true,
+   "info": "37/37"
+  },
+  {
+   "name": "Keine abgelehnten Ereignisse",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Antwortzeit p95 ≤ 2 s",
+   "ok": true,
+   "info": "Median 47 ms, p95 73 ms"
+  },
+  {
+   "name": "Entscheidungsereignis: genau die beobachtbaren Felder",
+   "ok": true,
+   "info": "actions,bb,board,button,decisionId,handId,heroCards,heroSeat,sb,seats,street,ts,type,v"
+  },
+  {
+   "name": "Entscheidungsereignis: eigene Karten vorhanden, Aktionen vollständig nachspielbar",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Keine verbotenen Felder (Seeds, Bot-Stile, Coach-Daten, fremde Karten) in Ereignissen",
+   "ok": true,
+   "info": "{}"
+  },
+  {
+   "name": "Handereignis: nur öffentliche Form + eigene Karten",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "PAI-Empfehlung aus eigener Engine (pai-g-0.5.0, Methode model)",
+   "ok": true,
+   "info": "{\"engine\":\"pai-g-0.5.0\",\"method\":\"model\",\"cfg\":{\"strategy\":\"pai-040\",\"label\":\"Standard 0.4.0 (Strategie 0.2.0 mit Relevanz-Sicht und gezielten Mustern, Regel v2, ML ensemble-v8 aus 0.2.0)\",\"validated\":\"dev03/val04 nach Übernahmeregeln 1–3 (STRATEGIE_WIEDERAUFBAU_0.4.md); Abschlusstest test5 siehe STRATEGIE_BERICHT_0.4.md\",\"fallback\":false,\"mlModel\":\"ensemble-v8\",\"robustRule\":\"v2\",\"reraise\":false,\"features\":{\"ties\":\"v021\",\"preRoles\":false,\"relevance\":true},\"calibration\":null,\"targeted\":0}}"
+  },
+  {
+   "name": "Beide unabhängigen Empfehlungen sichtbar (PAI-Coach und Trainer-Coach in getrennten Fenstern)",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Trainer läuft ohne PAI-Seite weiter (keine Fehler)",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Nach Wiederöffnen: Gedächtnis erhalten und neue Hände kommen an (verpasste Hände über Trainer-Sicherung nachholbar)",
+   "ok": true,
+   "info": "12 → 12 → 16"
+  },
+  {
+   "name": "Unbekannte Schnittstellenversion wird abgelehnt",
+   "ok": true,
+   "info": "nicht angenommen"
+  },
+  {
+   "name": "Trainer-Sicherung nachträglich: verpasste Hände ergänzt, bekannte als Dubletten, keine Konflikte",
+   "ok": true,
+   "info": "{\"version\":3,\"checksum\":\"ok\",\"total\":20,\"added\":4,\"duplicates\":16,\"conflicts\":0,\"rejected\":0,\"errors\":0}"
+  },
+  {
+   "name": "Keine Konsolenfehler (Trainer und PAI)",
+   "ok": true,
+   "info": ""
+  }
+ ]
+}

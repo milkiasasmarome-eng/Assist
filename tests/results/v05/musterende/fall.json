@@ -1,0 +1,132 @@
+{
+ "tool": "tools/change-05.mjs --fall",
+ "date": "2026-11-28T21:15:16.669Z",
+ "lnThreshold": {
+  "end": 11.982929094215963,
+  "cumulative": 3.6888794541139363,
+  "onset": 3.6888794541139363,
+  "screen": 2.302585092994046
+ },
+ "p0": {
+  "limpPremium": 0.31387703869329897,
+  "flatPremium": 0.649869374343505
+ },
+ "rows": {
+  "E-F1": {
+   "pattern": "limpPremium",
+   "p": 0.31387703869329897,
+   "runs": 20000,
+   "cases": 1000,
+   "falseM0": 0.021,
+   "falseM1": 0.0012
+  },
+  "E-F1-flat": {
+   "pattern": "flatPremium",
+   "p": 0.649869374343505,
+   "runs": 20000,
+   "cases": 1000,
+   "falseM0": 0.0183,
+   "falseM1": 0.00395
+  },
+  "E-F2": {
+   "pattern": "limpPremium",
+   "p": 0.6,
+   "runs": 5000,
+   "cases": 1000,
+   "falseM0": 0,
+   "falseM1": 0
+  },
+  "E-D1": {
+   "pre": 50,
+   "before": 0.7,
+   "after": 0,
+   "runs": 5000,
+   "maxAfter": 1000,
+   "M1": {
+    "median": 33,
+    "q95": 33,
+    "notDetected": 0,
+    "beforeEnd": 0,
+    "within300": 1
+   },
+   "M0": {
+    "median": 121,
+    "q95": 141,
+    "notDetected": 0
+   }
+  },
+  "E-D2": {
+   "pre": 300,
+   "before": 0.7,
+   "after": 0,
+   "runs": 5000,
+   "maxAfter": 1000,
+   "M1": {
+    "median": 33,
+    "q95": 33,
+    "notDetected": 0,
+    "beforeEnd": 0,
+    "within300": 1
+   },
+   "M0": {
+    "median": 510,
+    "q95": 556,
+    "notDetected": 0
+   }
+  },
+  "E-D3": {
+   "pre": 50,
+   "before": 0.7,
+   "after": 0.1,
+   "runs": 5000,
+   "maxAfter": 1000,
+   "M1": {
+    "median": 81,
+    "q95": 142,
+    "notDetected": 0,
+    "beforeEnd": 0,
+    "within300": 1
+   },
+   "M0": {
+    "median": 195,
+    "q95": 256,
+    "notDetected": 0
+   }
+  },
+  "E-D4": {
+   "pre": 50,
+   "before": 0.7,
+   "after": 0.2,
+   "runs": 5000,
+   "maxAfter": 1000,
+   "M1": {
+    "median": 301,
+    "q95": 599,
+    "notDetected": 12,
+    "beforeEnd": 0,
+    "within300": 0.496
+   },
+   "M0": {
+    "median": 461,
+    "q95": 686,
+    "notDetected": 0
+   }
+  },
+  "O-1": {
+   "pre": 100,
+   "before": 0,
+   "after": 0.6,
+   "runs": 5000,
+   "M1": {
+    "median": 11,
+    "q95": 33,
+    "beforeOnset": 0
+   },
+   "M0": {
+    "median": 196,
+    "q95": 249,
+    "detected": 5000
+   }
+  }
+ }
+}

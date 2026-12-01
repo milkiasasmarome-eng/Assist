@@ -1,0 +1,197 @@
+{
+ "n": 30000,
+ "players": 5000,
+ "date": "2026-11-27T22:26:32.107Z",
+ "node": "v22.23.5",
+ "code": {
+  "version": "0.3.0-dev",
+  "commit": "b580d30",
+  "uncommittedChanges": true
+ },
+ "machine": {
+  "cpus": 2,
+  "nice": 15
+ },
+ "generateSeconds": 148.5,
+ "ingestSeconds": 1015.8,
+ "ingestHandsPerSecond": 30,
+ "ingestCpuSeconds": 23.7,
+ "ingestHandsPerCpuSecond": 1265,
+ "added": 30000,
+ "outOfOrderRebuilds": 0,
+ "layout": 2,
+ "tableBytes": {
+  "profiles": 27303936,
+  "hands": 8200192,
+  "hp_rid": 3903488,
+  "hand_players": 3764224,
+  "hands_ts": 1196032,
+  "sqlite_autoindex_hands_1": 856064,
+  "sqlite_autoindex_profiles_1": 94208,
+  "sqlite_autoindex_players_1": 94208,
+  "players": 86016,
+  "sqlite_sequence": 4096,
+  "sqlite_schema": 4096,
+  "sqlite_autoindex_meta_1": 4096,
+  "sqlite_autoindex_hypotheses_1": 4096,
+  "meta": 4096,
+  "log": 4096,
+  "hypotheses": 4096,
+  "hyp_player": 4096
+ },
+ "ingestBlocks": [
+  {
+   "upTo": 20000,
+   "wallS": 605.86,
+   "cpuS": 14.82,
+   "loadavg1": 18.76
+  },
+  {
+   "upTo": 30000,
+   "wallS": 409.9,
+   "cpuS": 8.88,
+   "loadavg1": 20.19
+  }
+ ],
+ "profilesStored": 4800,
+ "profileMs": {
+  "median": 1.248,
+  "p95": 282.471
+ },
+ "handHistoryMs": {
+  "median": 34.7,
+  "p95": 645.74
+ },
+ "verify": {
+  "full": true,
+  "ok": true,
+  "seconds": 974.5,
+  "hashErrors": 0,
+  "invalid": 0,
+  "profileMismatches": 0
+ },
+ "integrity": {
+  "quickCheck": "ok",
+  "orphanIndex": 0,
+  "unknownPlayers": 0,
+  "orphanPlayers": 0,
+  "playersAutoincrement": true,
+  "ok": true,
+  "seconds": 0.8
+ },
+ "verifySample": {
+  "ok": true,
+  "sampled": 240,
+  "of": 4800,
+  "offset": 6,
+  "handsRecomputed": 9250,
+  "mismatches": 0,
+  "indexErrors": 0,
+  "seconds": 21
+ },
+ "dbMB": 43.4,
+ "jsonl": {
+  "hands": 2000,
+  "rawMB": 2.86,
+  "gzipMB": 0.16,
+  "ratio": 18.2,
+  "roundTripOk": true,
+  "seconds": 3.18
+ },
+ "extrapolatedGzipMBPerMillion": 80,
+ "peakRssMB": 2131,
+ "memoryByPhase": {
+  "import": {
+   "rssMB": 1089,
+   "heapMB": 882,
+   "peakSoFarMB": 1089,
+   "wallS": 1165.2,
+   "cpuS": 27.3,
+   "cpuShare": 0.02,
+   "loadavg1": {
+    "mean": 20.19,
+    "max": 20.19
+   }
+  },
+  "nach Import": {
+   "rssMB": 1089,
+   "heapMB": 882,
+   "peakSoFarMB": 1089,
+   "wallS": 0.4,
+   "cpuS": 0,
+   "cpuShare": 0.07,
+   "loadavg1": {
+    "mean": 20.19,
+    "max": 20.19
+   }
+  },
+  "Abfragen": {
+   "rssMB": 1234,
+   "heapMB": 628,
+   "peakSoFarMB": 1234,
+   "wallS": 174.5,
+   "cpuS": 3.7,
+   "cpuShare": 0.02,
+   "loadavg1": {
+    "mean": 18.59,
+    "max": 18.59
+   }
+  },
+  "verify": {
+   "rssMB": 1974,
+   "heapMB": 1749,
+   "peakSoFarMB": 1974,
+   "wallS": 974.7,
+   "cpuS": 25.7,
+   "cpuShare": 0.03,
+   "loadavg1": {
+    "mean": 15.77,
+    "max": 15.77
+   }
+  },
+  "Integrität": {
+   "rssMB": 1974,
+   "heapMB": 1749,
+   "peakSoFarMB": 1974,
+   "wallS": 0.8,
+   "cpuS": 0.1,
+   "cpuShare": 0.12,
+   "loadavg1": {
+    "mean": 15.77,
+    "max": 15.77
+   }
+  },
+  "Stichprobe": {
+   "rssMB": 2093,
+   "heapMB": 1872,
+   "peakSoFarMB": 2093,
+   "wallS": 21,
+   "cpuS": 2.5,
+   "cpuShare": 0.12,
+   "loadavg1": {
+    "mean": 14.94,
+    "max": 14.94
+   }
+  }
+ },
+ "load": {
+  "note": "Lastmittel (1 min) des ganzen Systems; cpuShare = CPU-Zeit des Prozesses / Wandzeit (1,0 = ein voller Kern)",
+  "samples": 1,
+  "mean": 14.95,
+  "max": 14.95
+ },
+ "sessions": [
+  {
+   "started": "2026-11-27T22:26:32.108Z",
+   "code": {
+    "version": "0.3.0-dev",
+    "commit": "b580d30",
+    "uncommittedChanges": true
+   },
+   "fromHand": 0,
+   "stage": "Stichprobe",
+   "ended": "2026-11-27T23:05:32.033Z"
+  }
+ ],
+ "passed": true
+}

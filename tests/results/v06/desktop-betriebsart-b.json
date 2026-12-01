@@ -1,0 +1,31 @@
+{
+  "pass": 5,
+  "total": 5,
+  "results": [
+    {
+      "name": "B1 Trainer-Datei übernommen, Schnittstelle erkannt",
+      "ok": true,
+      "detail": "{\"ok\":true,\"bridge\":true}"
+    },
+    {
+      "name": "B2 Trainer läuft im getrennten Ursprung trainer://local/ (0.6.0)",
+      "ok": true,
+      "detail": "trainer://local/trainer.html"
+    },
+    {
+      "name": "B3 ohne Betriebsart B: Ereignisse nicht verarbeitet (0.6.0: schon im Hauptprozess verworfen)",
+      "ok": true,
+      "detail": "{\"dec\":0,\"status\":\"Schnittstelle: wartet auf den PokerTrainer · vom Hauptprozess verworfen: 14× Betriebsart B nicht aktiv\"}"
+    },
+    {
+      "name": "B4 mit Betriebsart B: Entscheidungen berechnet (eigene Engine)",
+      "ok": true,
+      "detail": "{\"dec\":18,\"shown\":18,\"engine\":\"pai-g-0.5.1\"}"
+    },
+    {
+      "name": "B5 Trainer-Fenster erhält keine Bildschirmfreigabe",
+      "ok": true,
+      "detail": "abgelehnt (TypeError)"
+    }
+  ]
+}

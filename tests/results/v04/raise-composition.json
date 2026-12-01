@@ -1,0 +1,47 @@
+{
+ "tool": "tools/analysis/raise-composition-04.js",
+ "date": "2026-11-27T21:34:53.171Z",
+ "pool": "dev03",
+ "tables": 6,
+ "hands": 3000,
+ "heroBets": 2362,
+ "villainRaises": 196,
+ "raiseClasses": {
+  "stark": 0.7857,
+  "mittel": 0.1122,
+  "Draw": 0.0357,
+  "schwach": 0.0663
+ },
+ "callClasses": {
+  "stark": 0.1887,
+  "mittel": 0.1207,
+  "Draw": 0.0889,
+  "schwach": 0.6016
+ },
+ "counts": {
+  "raise": {
+   "stark": 154,
+   "mittel": 22,
+   "Draw": 7,
+   "schwach": 13
+  },
+  "call": {
+   "stark": 416,
+   "mittel": 266,
+   "Draw": 196,
+   "schwach": 1326
+  }
+ },
+ "raiseStrengthRank": {
+  "median": 0.8825161887141536,
+  "p10": 0.6363636363636364,
+  "p25": 0.7888888888888889,
+  "shareBelow70": 0.1429
+ },
+ "callStrengthRank": {
+  "median": 0.5633672525439408,
+  "p10": 0.30303030303030304,
+  "p25": 0.4096618357487923
+ },
+ "note": "Rang = Anteil aller möglichen Gegnerhände auf dem Board, die die Hand schlägt (1 = stärkste). Das Re-Raise-Modell 0.3.0 unterstellt Raises nur aus dem stärksten Anteil r der Range."
+}

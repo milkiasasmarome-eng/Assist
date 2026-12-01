@@ -1,0 +1,155 @@
+// Auswertung der PokerTH-Aufzeichnung nach docs/VISION_KRITERIEN_POKERTH_0.5.md. Das PokerTH-Protokoll dient nur als Referenz
+// (Beschriftung der Kalibrierungsbilder wie durch einen Nutzer, Sollwerte der Bewertung) – die Erkennung selbst sieht nur Bilder.
+// Aufruf: node tools/pokerth/evaluate.mjs <aufzeichnung> [ausgabe.json] [--dev]
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { decodePng } from '../../tests/vision/png.js';
+import { pokerthLayout, CHECKS } from './profile.mjs';
+import { layoutStatus, validateLayout, exportLayout } from '../../src/vision/layout.js';
+import { recognizeFrame, recognizeCard, recognizeNumber, learnCard, learnFace, learnCheck, learnNumber, cardPresent } from '../../src/vision/recognize.js';
+import { reconstruct } from '../../src/vision/reconstruct.js';
+import { calibrateSynthetic } from '../../tests/vision/synth.js';
+
+const dir = process.argv[2], out = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : null;
+// Manuell abgelesene Stack-Werte (Entwickler in der Rolle des Nutzers): { calibration: [{file, seat, value|null}], p4: [...] }
+const LABELS = existsSync(join(dir, 'labels.json')) ? JSON.parse(readFileSync(join(dir, 'labels.json'), 'utf8')) : { calibration: [], p4: [] };
+const INFO_ONLY = process.argv.includes('--calib-info');
+const R = '23456789TJQKA', SU = 'dhsc';
+const card = (n) => (n == null ? null : R[n % 13] + SU[Math.floor(n / 13)]);
+
+// ---------- Referenz aus dem Protokoll
+const pdb = join(dir, 'home/.pokerth/log-files', readdirSync(join(dir, 'home/.pokerth/log-files')).find((f) => f.endsWith('.pdb')));
+const db = new DatabaseSync(pdb, { readOnly: true });
+const truth = new Map();
+for (const h of db.prepare('select * from Hand order by HandID').all()) {
+  const acts = db.prepare('select * from Action where HandID = ? and UniqueGameID = ? order by ActionID').all(h.HandID, h.UniqueGameID);
+  const maxRound = Math.max(0, ...acts.filter((a) => !/wins|shows|has|sits out|starts as dealer/.test(a.Action)).map((a) => a.BeRo));
+  const showdown = [1, 2, 3, 4, 5, 6].filter((s) => h[`Seat_${s}_Hand_text`]).length >= 2;
+  const board = [1, 2, 3, 4, 5].map((i) => card(h[`BoardCard_${i}`]));
+  const visible = showdown ? 5 : [0, 3, 4, 5][maxRound] ?? 0;
+  const cash = {}, constant = new Set();
+  for (let s = 1; s <= 6; s++) {
+    cash[s] = h[`Seat_${s}_Cash`];
+    const mine = acts.filter((a) => a.Player === s && !/starts as dealer/.test(a.Action));
+    if (cash[s] != null && s !== h.Sb_Seat && s !== h.Bb_Seat && mine.every((a) => /folds|checks/.test(a.Action)) && !mine.some((a) => /wins/.test(a.Action))) constant.add(s);
+  }
+  truth.set(h.HandID, { id: h.HandID, board: board.slice(0, visible), fullBoard: board, hero: h.Seat_1_Card_1 != null ? card(h.Seat_1_Card_1) + card(h.Seat_1_Card_2) : null, cash, constant });
+}
+
+// ---------- Bilder und Zuordnung (Zählerstand c ⇒ Hand c + 1; Grenzbilder ±2 s ausgenommen)
+const files = readdirSync(join(dir, 'frames')).filter((f) => f.endsWith('.png')).sort((a, b) => Number(a.slice(0, -4)) - Number(b.slice(0, -4)));
+const states = readFileSync(join(dir, 'logstate.txt'), 'utf8').trim().split('\n').map((l) => l.split(' ').map(Number));
+const changes = states.filter((s, i) => i > 0 && s[1] !== states[i - 1][1]).map((s) => s[0]);
+const countAt = (t) => { let c = 0; for (const s of states) if (s[0] <= t) c = s[1]; return c; };
+// Korrektur nach R2 (L-79): PokerTH schreibt die Hand beim Handende; Board und Showdown-Anzeige (abgedunkelte Karten) bleiben danach
+// sichtbar. Nach einem Zählerwechsel gehören Bilder zur alten Hand, bis Board-Platz 0 wieder der leere Platzhalter ist. Hilfskriterium
+// nur des Testgerüsts: Streuung der Helligkeit in Platz 0 < 6 (Platzhalter ≈ 2, abgedunkelte Karte ≈ 13, Vorderseite ≈ 70; an R3 gemessen).
+const slotSd = (f) => { const im = decodePng(readFileSync(join(dir, 'frames', f))); let s1 = 0, s2 = 0, n = 0; for (let y = 180; y < 248; y++) for (let x = 396; x < 438; x++) { const k = (y * im.width + x) * 4; const g = (im.data[k] + im.data[k + 1] + im.data[k + 2]) / 3; s1 += g; s2 += g * g; n++; } const m = s1 / n; return Math.sqrt(Math.max(0, s2 / n - m * m)); };
+const fname = (t) => files.find((f) => Number(f.slice(0, -4)) === t);
+const times = files.map((f) => Number(f.slice(0, -4))).sort((a, b) => a - b);
+const clears = changes.map((tc) => { const tClear = times.filter((t) => t >= tc).find((t) => slotSd(fname(t)) < 6); return { tc, tClear: tClear ?? tc }; });
+const handAt = (t) => { const c = countAt(t); const ch = clears.filter((x) => x.tc <= t).at(-1); return ch && t < ch.tClear ? c : c + 1; };
+const frames = files.map((f) => { const t = Number(f.slice(0, -4)); return { t, file: f, hand: handAt(t), boundary: clears.some((c) => Math.abs(c.tc - t) <= 2000 || Math.abs(c.tClear - t) <= 2000) }; })
+  .filter((f) => truth.has(f.hand)); // nach der letzten protokollierten Hand: keine Referenz
+const img = (f) => decodePng(readFileSync(join(dir, 'frames', f.file)));
+
+// ---------- Kalibrierung (Hände 1–4, ggf. weitere bis vollständig)
+const L = pokerthLayout();
+let calHands = 0;
+const calErrors = [];
+const byHand = new Map(); for (const f of frames) { if (!byHand.has(f.hand)) byHand.set(f.hand, []); byHand.get(f.hand).push(f); }
+const handIds = [...byHand.keys()].sort((a, b) => a - b);
+const cnt = (k, x) => (L.templates[k][x] || []).length;
+const cardsDone = () => !layoutStatus(L).missing.some((x) => /^(Rang|Farbe|Karten)/.test(x));
+for (const hid of handIds) {
+  if (calHands >= 4 && (INFO_ONLY ? cardsDone() : layoutStatus(L).calibrated)) break;
+  calHands++;
+  const T = truth.get(hid);
+  for (const f of byHand.get(hid)) {
+    if (f.boundary) continue;
+    const im = img(f);
+    if (!L.checks.length) for (const r of CHECKS) learnCheck(im, r, L);
+    if (!L.card.face) { // Vorderseite an einem Board-Platz lernen, sobald dort sichtbar hell (Hilfskriterium nur für die Beschriftung)
+      const i = (Math.round((177 + 20) * im.height / 600) * im.width + Math.round(560 * im.width / 1024)) * 4; // rechts oben in Platz 0
+      const px = (x, y) => { const k = (y * im.width + x) * 4; return im.data[k] + im.data[k + 1] + im.data[k + 2]; };
+      if (px(430, 182) > 650) learnFace(im, L.regions.board[0], L); else continue;
+    }
+    T.board.forEach((c, i) => { if (cardPresent(im, L.regions.board[i], L).present && (cnt('rank', c[0]) < 3 || cnt('suit', c[1]) < 3)) learnCard(im, L.regions.board[i], c, L); });
+    if (T.hero) [T.hero.slice(0, 2), T.hero.slice(2)].forEach((c, i) => { if (cardPresent(im, L.regions.hero[i], L).present && (cnt('rank', c[0]) < 3 || cnt('suit', c[1]) < 3)) learnCard(im, L.regions.hero[i], c, L); });
+    for (const lb of LABELS.calibration.filter((x) => x.file === f.file && x.value != null)) {
+      const v = String(lb.value);
+      if ([...v].some((d) => cnt('digit', d) < 3)) { try { learnNumber(im, L.regions.seats[lb.seat - 1].stack, Number(v).toLocaleString('en-US'), L); } catch (e) { calErrors.push([f.file, lb.seat, e.message]); } }
+    }
+  }
+}
+const status = layoutStatus(L);
+const calibratedThrough = handIds[calHands - 1];
+if (INFO_ONLY) {
+  // Für die Auswahl der Ablesebilder: Kalibrierungsbilder (Mitte jeder Kalibrierungshand) und P4-Stichprobe (Startwert p4-R2)
+  const { Rng } = await import('../../src/core/rng.js');
+  const calPick = handIds.slice(0, calHands + 4).map((h) => { const fs = byHand.get(h).filter((f) => !f.boundary); return fs[Math.floor(fs.length / 2)]?.file; }).filter(Boolean);
+  const pool = frames.filter((f) => !f.boundary && f.hand > calibratedThrough + 4).map((f) => f.file);
+  const rng = new Rng(process.env.P4_SEED || 'p4-R2'); const p4 = []; while (p4.length < 20 && pool.length) p4.push(pool.splice(rng.int(pool.length), 1)[0]);
+  console.log(JSON.stringify({ cardsCalibratedThrough: calibratedThrough, missing: status.missing, calibrationFrames: calPick, p4Frames: p4.sort() }));
+  process.exit(0);
+}
+const Lc = validateLayout(JSON.parse(JSON.stringify(exportLayout(L))));
+
+if (process.argv.includes('--selftest')) {
+  // Diagnose nur auf Kalibrierungsbildern (Trainingsdaten): erkennt das Profil seine eigenen Lernhände?
+  let ok = 0, n = 0; const bad = [];
+  for (const f of frames.filter((x) => x.hand <= calibratedThrough && !x.boundary)) {
+    const im = img(f), T = truth.get(f.hand);
+    L.regions.board.forEach((r, i) => { const x = recognizeCard(im, r, Lc); if (x.state === 'erkannt') { n++; if (x.card === T.fullBoard[i]) ok++; else bad.push([f.file, f.hand, i, x.card, T.fullBoard[i]]); } });
+  }
+  console.log(JSON.stringify({ selftest: { ok, n, bad: bad.slice(0, 8) }, calibration: { through: calibratedThrough, missing: status.missing } }));
+  process.exit(0);
+}
+// ---------- Auswertung
+const evalFrames = frames.filter((f) => f.hand > calibratedThrough);
+const results = [];
+const m = { cardOk: 0, cardRec: 0, cardWrong: [], stackOk: 0, stackRec: 0, stackVis: 0, stackWrong: [] };
+for (const f of evalFrames) {
+  const im = img(f);
+  const res = recognizeFrame(im, Lc);
+  results.push({ t: f.t, res });
+  if (f.boundary || res.layout !== 'passend') continue;
+  const T = truth.get(f.hand);
+  res.board.forEach((r, i) => { if (r.state === 'erkannt') { m.cardRec++; if (r.card === T.fullBoard[i]) m.cardOk++; else m.cardWrong.push([f.file, `board${i}`, r.card, T.fullBoard[i]]); } });
+  if (T.hero) res.hero.forEach((r, i) => { if (r.state === 'erkannt') { m.cardRec++; if (r.card === T.hero.slice(2 * i, 2 * i + 2)) m.cardOk++; else m.cardWrong.push([f.file, `hero${i}`, r.card, T.hero]); } });
+  for (const lb of LABELS.p4.filter((x) => x.file === f.file)) {
+    const r = res.stacks[lb.seat - 1];
+    if (lb.value == null) { if (r && r.state === 'erkannt') { m.stackRec++; m.stackWrong.push([f.file, lb.seat, r.value, null]); } continue; }
+    m.stackVis++; if (r && r.state === 'erkannt') { m.stackRec++; if (r.value === lb.value) m.stackOk++; else m.stackWrong.push([f.file, lb.seat, r.value, lb.value]); }
+  }
+}
+const rec = reconstruct(results);
+const evalHands = handIds.filter((h) => h > calibratedThrough);
+const hands = rec.hands.map((h) => {
+  const ids = evalFrames.filter((f) => f.t >= h.start && f.t <= h.end).map((f) => f.hand);
+  const hid = ids.sort((a, b) => ids.filter((x) => x === b).length - ids.filter((x) => x === a).length)[0];
+  const T = truth.get(hid);
+  const boardOk = T && JSON.stringify(h.board) === JSON.stringify(T.board);
+  const heroOk = T && (T.hero ? h.hero === T.hero : null);
+  return { hand: hid, status: h.status, hero: h.hero, heroTruth: T?.hero ?? null, board: h.board.join(' '), boardTruth: T?.board.join(' '), boardOk, heroOk, issues: h.issues };
+});
+const complete = hands.filter((h) => h.status === 'vollständig');
+const right = complete.filter((h) => h.boardOk && h.heroOk !== false);
+const wrong = complete.filter((h) => !h.boardOk || h.heroOk === false);
+const counted = new Set(right.map((h) => h.hand));
+// P5: Profil des synthetischen Stils A auf PokerTH-Bildern
+const synthA = validateLayout(JSON.parse(JSON.stringify(exportLayout(calibrateSynthetic('A', 'kal-A')))));
+const p5 = evalFrames.filter((_, i) => i % 10 === 0).map((f) => recognizeFrame(img(f), synthA).layout);
+const report = {
+  recording: dir, frames: frames.length, calibration: { hands: calHands, through: calibratedThrough, complete: status.calibrated, missing: status.missing, errors: calErrors.slice(0, 10) },
+  evaluatedHands: evalHands.length, heroTruthHands: evalHands.filter((h) => truth.get(h).hero).length,
+  P1: { value: counted.size / evalHands.length, right: counted.size, of: evalHands.length, limit: 0.8 },
+  P2: { value: wrong.length, limit: 0, hands: wrong },
+  P3: { value: m.cardOk / m.cardRec, recognized: m.cardRec, wrong: m.cardWrong.slice(0, 10), limit: 0.995 },
+  P4: { accuracy: m.stackOk / m.stackRec, coverage: m.stackRec / m.stackVis, n: m.stackVis, wrong: m.stackWrong.slice(0, 10), limits: [0.99, 0.9] },
+  P5: { unpassend: p5.filter((x) => x === 'unpassend').length, of: p5.length },
+  reconstruction: { unmatchedFrames: rec.unmatchedFrames, uncertainFrames: rec.uncertainFrames }, hands,
+};
+console.log(JSON.stringify({ ...report, hands: undefined }, null, 1));
+if (out) writeFileSync(out, JSON.stringify(report, null, 1));

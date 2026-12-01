@@ -1,8 +1,9 @@
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: [main, 'entwicklung/**']
   pull_request:
+  workflow_dispatch:
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -13,6 +14,60 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      - name: Abhängigkeiten zwischen Modulen ohne Zyklen
+        run: node tools/deps.js
+      - name: Private Datenbankdateien werden nicht eingecheckt
+        run: |
+          for f in x.sqlite x.sqlite-wal x.sqlite-shm x.db; do git check-ignore -q "$f" || { echo "$f nicht ignoriert"; exit 1; }; done
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Oberflächentest (Chrome headless)
+        run: CHROME="$(which google-chrome || which google-chrome-stable)" npm run test:e2e
+      - name: Barrierefreiheit (axe-core, alle Ansichten) und Logik der Sprachausgabe
+        run: CHROME="$(which google-chrome || which google-chrome-stable)" npm run test:a11y
+      - name: Vergleichsdaten der Oberfläche aktuell
+        run: node tools/ui-vergleich.js --check
+  integration:
+    # 0.3.0: gemeinsamer End-to-End-Test mit dem PokerTrainer (Zweig mit der Schnittstelle), gleiche Herkunft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: milkiasasmarome-eng/pokertrainer
+          # Prüfbericht E, N-2: fester Commit statt beweglichem Zweig (Stand pai-schnittstelle-2.1, Integrationsbericht 0.4.0)
+          ref: db0e80f476d07d78435df3cbb5b571e519b2ea81
+          path: _pokertrainer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: PokerTrainer ↔ PAI (Chrome headless)
+        run: PT_DIR="$GITHUB_WORKSPACE/_pokertrainer" CHROME="$(which google-chrome || which google-chrome-stable)" node tests/e2e-integration.mjs
+  scenarios:
+    # 0.3.0: Gedächtnisszenarien (S1–S14) und Reproduzierbarkeit des Benchmark-Referenzdatensatzes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Referenzzweig 0.2.0 für den Migrationstest S14
+        run: |
+          # Referenzstand 0.2.0 = Commit 8f64825 (Zweig referenz/v0.2.0, falls übertragen, sonst entwicklung/0.2.0; Prüfbefund C-5)
+          git fetch --depth 1 origin referenz/v0.2.0 || git fetch --depth 1 origin entwicklung/0.2.0
+          test "$(git rev-parse FETCH_HEAD)" = 8f64825590f621fd3fc34536fcb1522647d5a83f
+          git worktree add "$RUNNER_TEMP/pai-0.2.0" FETCH_HEAD && ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/pai-0.2.0/node_modules"
+      - run: PAI_020_ROOT="$RUNNER_TEMP/pai-0.2.0" node tools/memory-scenarios.js /tmp/memory-scenarios.json
+      - run: node -e "const r=require('/tmp/memory-scenarios.json'); if (r.definition030.passed !== r.definition030.total) { console.error('0.3.0-Szenarien nicht alle bestanden'); process.exit(1); }"
+      - run: node tools/benchmark-reference.js --verify
   reference:
     runs-on: ubuntu-latest
     steps:
@@ -23,5 +78,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install eval7 phevaluator treys scipy numpy
+      - run: pip install eval7 phevaluator treys scipy numpy scikit-learn
       - run: python3 tests/reference/cross_check.py
+      - name: ML-Referenz (scikit-learn, Test F8)
+        run: npm ci && node --test tests/unit/ml.test.js

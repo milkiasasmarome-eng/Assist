@@ -22,17 +22,31 @@ import { SCHEMA } from '../core/version.js';
 
 const TYPES = new Set(['ante', 'sb', 'bb', 'fold', 'check', 'call', 'bet', 'raise']);
 const ID_RE = /^[A-Za-z0-9_.:\-]{1,120}$/;
+/** Bekannte Felder eines Datensatzes pai.hand/1 (Prüfbericht D, M-1: Pseudonymisierung und Löschung behalten nur diese). */
+export const HAND_KEYS = Object.freeze(['schema', 'id', 'source', 'ts', 'game', 'button', 'seats', 'hero', 'heroCards', 'actions', 'board', 'shown', 'result']);
+export const SEAT_KEYS = Object.freeze(['seat', 'player', 'name', 'stack']);
+/** Kopie nur mit bekannten Feldern (freie Zusatzfelder können Klarnamen enthalten). */
+export function knownFieldsOnly(h, { keepFile = true } = {}) {
+  const out = {};
+  for (const k of HAND_KEYS) if (k in h) out[k] = structuredClone(h[k]);
+  if (out.seats) out.seats = out.seats.map((s) => Object.fromEntries(SEAT_KEYS.filter((k) => k in s).map((k) => [k, s[k]])));
+  if (out.source && !keepFile) delete out.source.file;
+  return out;
+}
 const PLAYER_RE = /^[A-Za-z0-9_.\-]{1,64}$/;
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 const BOARD_LEN = [0, 3, 4, 5];
 
 /**
  * Prüft einen Datensatz vollständig (Struktur, Karten, Regeln, Abrechnung).
- * @returns {{ok:boolean, errors:string[]}}
+ * Ergebnis dreiwertig (0.6.0, Befund D1): status 'valid' (ok), 'invalid' (Widerspruch gefunden) oder 'undecidable' (die Prüfung
+ * konnte innerhalb ihrer Grenzen nicht abgeschlossen werden). Nur 'valid' hat ok = true; nicht abschließend geprüfte Hände gelten
+ * nie als geprüft.
+ * @returns {{ok:boolean, status:'valid'|'invalid'|'undecidable', errors:string[]}}
  */
-export function validateHand(h, { allowTombstones = false } = {}) {
+export function validateHand(h, { allowTombstones = false, payoutBudget = PAYOUT_BUDGET } = {}) {
   const errors = [];
-  const fail = (m) => { errors.push(m); return { ok: false, errors }; };
+  const fail = (m) => { errors.push(m); return { ok: false, status: 'invalid', errors }; };
   if (!h || typeof h !== 'object' || Array.isArray(h)) return fail('kein Objekt');
   if (h.schema !== SCHEMA.hand) return fail(`unbekanntes Schema ${h.schema}`);
   if (typeof h.id !== 'string' || !ID_RE.test(h.id)) return fail('ungültige ID');
@@ -107,6 +121,8 @@ export function validateHand(h, { allowTombstones = false } = {}) {
   if (sumC + (r.rake ?? 0) !== st.potTotal()) return fail(`Chips nicht erhalten: ausgezahlt ${sumC} + Rake ${r.rake ?? 0} ≠ Pot ${st.potTotal()}`);
   const live = st.players.filter((p) => !p.folded).map((p) => p.seat);
   if (Boolean(r.showdown) !== live.length > 1) return fail('Showdown-Kennzeichen widerspricht dem Verlauf');
+  // Aufgedeckte Karten nur von Spielern, die den Showdown erreicht haben (Grundsatz 3; Prüfrunde 3, M-5)
+  for (const x of h.shown) if (!r.showdown || !live.includes(x.seat)) return fail(`Aufgedeckte Karten von Platz ${x.seat} ohne Showdown-Teilnahme`);
   // Abrechnung prüfen. Ohne Showdown ist die Auszahlung eindeutig; mit Showdown werden Pot-Zerlegung,
   // Rückgabe und Berechtigung geprüft und – wenn alle Karten bekannt sind – die Gewinner exakt.
   const rake = r.rake ?? 0;
@@ -126,6 +142,10 @@ export function validateHand(h, { allowTombstones = false } = {}) {
       const maxWin = skeleton.pots.filter((p) => p.eligible.includes(s.seat)).reduce((a, p) => a + p.amount, 0);
       if (c < own || c - own > maxWin) return fail(`Auszahlung an Platz ${s.seat} liegt außerhalb der berechtigten Pots`);
     }
+    // Gibt es eine Rangfolge der lebenden Spieler (mit Gleichständen), die genau diese Auszahlung ergibt? (Prüfbefund P2-M1)
+    const real = payoutRealizable(st, skeleton, live, r.collected, rake, h.seats, payoutBudget);
+    if (real === 'undecidable') { errors.push(`nicht abschließend validierbar: Zuordnung der Auszahlung zu den Pots nach ${payoutBudget} Prüfschritten offen`); return { ok: false, status: 'undecidable', errors }; }
+    if (real === 'no') return fail('Auszahlung lässt sich keiner möglichen Gewinnerverteilung der Pots zuordnen');
     if (h.board.length === 5) {
       const cards = new Map(h.shown.map((x) => [x.seat, x.cards]));
       if (h.heroCards != null) cards.set(h.hero, h.heroCards);
@@ -145,7 +165,49 @@ export function validateHand(h, { allowTombstones = false } = {}) {
       }
     }
   }
-  return { ok: true, errors };
+  return { ok: true, status: 'valid', errors };
+}
+
+/**
+ * Sucht eine mit einer Rangfolge verträgliche Gewinnerkette über die (geschachtelten) Pots und prüft, ob
+ * st.settle für diese Rangfolge genau die gemeldete Auszahlung liefert (ohne Rake) bzw. ob die Abweichung genau
+ * dem Rake entspricht und niemand mehr erhält als ihm zusteht (mit Rake).
+ * Verträglichkeit: Pots nach Berechtigtenkreis absteigend; enthält Pot j einen Gewinner von Pot j−1, sind seine
+ * Gewinner genau diese; sonst beliebige nichtleere Teilmenge seiner Berechtigten (dann niedriger eingestuft).
+ * Ergebnis: 'yes' | 'no' | 'undecidable' (Prüfschritte erschöpft; früher fälschlich als 'yes' gewertet, Befund D1).
+ */
+export const PAYOUT_BUDGET = 200000; // Schutz gegen Pathologien (höchstens 9 Spieler)
+function payoutRealizable(st, skeleton, live, collected, rake, seats, maxSteps = PAYOUT_BUDGET) {
+  const pots = skeleton.pots;
+  const want = new Map(seats.map((s) => [s.seat, collected[s.seat] ?? 0]));
+  const subsets = (arr) => { const out = []; for (let m = 1; m < 1 << arr.length; m++) out.push(arr.filter((_, i) => m & (1 << i))); return out; };
+  const chain = [];
+  let budget = maxSteps, exhausted = false;
+  const leaf = () => {
+    const BIG = 1000;
+    const score = new Map(live.map((s) => [s, 0]));
+    chain.forEach((W, j) => { for (const s of W) if (score.get(s) === 0) score.set(s, BIG - j); });
+    const got = st.settle(score).collected;
+    if (rake === 0) return seats.every((s) => (got[s.seat] ?? 0) === want.get(s.seat));
+    let diff = 0;
+    for (const s of seats) { const d = (got[s.seat] ?? 0) - want.get(s.seat); if (d < 0) return false; diff += d; }
+    return diff === rake;
+  };
+  const dfs = (j) => {
+    if (--budget < 0) { exhausted = true; return true; } // Abbruch der Suche; Ergebnis unten als 'undecidable'
+    if (j === pots.length) return leaf();
+    const E = pots[j].eligible;
+    const prev = j > 0 ? chain[j - 1].filter((s) => E.includes(s)) : [];
+    const options = prev.length ? [prev] : subsets(E);
+    for (const W of options) {
+      chain.push(W);
+      if (dfs(j + 1)) return true;
+      chain.pop();
+    }
+    return false;
+  };
+  const found = dfs(0);
+  return exhausted ? 'undecidable' : found ? 'yes' : 'no';
 }
 
 /**

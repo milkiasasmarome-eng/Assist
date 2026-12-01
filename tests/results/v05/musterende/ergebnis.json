@@ -1,0 +1,125 @@
+{
+ "criteria": "docs/MUSTERENDE_KRITERIEN_0.5.md",
+ "date": "2026-11-28T21:18:37.736Z",
+ "crit": {
+  "E-F1": {
+   "M1": 0.0012,
+   "flatM1": 0.00395,
+   "M0": 0.021,
+   "result": "bestanden"
+  },
+  "E-F2": {
+   "M1": 0,
+   "M0": 0,
+   "result": "bestanden"
+  },
+  "E-D1": {
+   "M1": {
+    "median": 33,
+    "q95": 33,
+    "notDetected": 0,
+    "beforeEnd": 0,
+    "within300": 1
+   },
+   "M0": {
+    "median": 121,
+    "q95": 141,
+    "notDetected": 0
+   },
+   "result": "bestanden"
+  },
+  "E-D2": {
+   "M1": {
+    "median": 33,
+    "q95": 33,
+    "notDetected": 0,
+    "beforeEnd": 0,
+    "within300": 1
+   },
+   "M0": {
+    "median": 510,
+    "q95": 556,
+    "notDetected": 0
+   },
+   "result": "bestanden"
+  },
+  "E-D3": {
+   "M1": {
+    "median": 81,
+    "q95": 142,
+    "notDetected": 0,
+    "beforeEnd": 0,
+    "within300": 1
+   },
+   "M0": {
+    "median": 195,
+    "q95": 256,
+    "notDetected": 0
+   },
+   "result": "bestanden"
+  },
+  "E-D4": {
+   "M1": {
+    "median": 301,
+    "q95": 599,
+    "notDetected": 12,
+    "beforeEnd": 0,
+    "within300": 0.496
+   },
+   "M0": {
+    "median": 461,
+    "q95": 686,
+    "notDetected": 0
+   },
+   "result": "nur berichtet"
+  },
+  "O-1": {
+   "M1": {
+    "median": 11,
+    "q95": 33,
+    "beforeOnset": 0
+   },
+   "M0": {
+    "median": 196,
+    "q95": 249,
+    "detected": 5000
+   },
+   "result": "bestanden"
+  },
+  "H-T9": {
+   "M1": 15,
+   "M0": 0,
+   "concludedBeforeEnd": 16,
+   "of": 16,
+   "result": "bestanden"
+  },
+  "H-F1": {
+   "M1": 0,
+   "M0": 0,
+   "of": 16,
+   "result": "bestanden"
+  },
+  "H-T8-0.85": {
+   "M1B": 16,
+   "M0": 16,
+   "of": 16,
+   "result": "bestanden"
+  },
+  "H-T8-0.5": {
+   "M1B": 15,
+   "M0": 0,
+   "of": 16,
+   "result": "bestanden"
+  },
+  "H-F2": {
+   "M1B": 0,
+   "M0": 0,
+   "of": 30,
+   "result": "bestanden"
+  }
+ },
+ "adoption": {
+  "endDetector": "ecusum wird Standard",
+  "onset": "bleibt optional (Übernahmeregel)"
+ }
+}

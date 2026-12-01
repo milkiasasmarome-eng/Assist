@@ -1,0 +1,23 @@
+# Anforderungsabweichungen (aktueller Stand)
+
+Stand 29.11.2026, 0.5.0-dev → 0.5.1-dev. Eine Zeile je Abweichung, **aktueller** Stand (frühere Fassungen: Git-Verlauf und `PROJEKTSTAND.md`).
+Eingeschränkte Funktionen gelten nicht als umgesetzt.
+
+| Nr. | Anforderung | Stand | Grund / Nachweis | Modul | Nächster Schritt / Voraussetzung |
+|---|---|---|---|---|---|
+| AW-1 | (Aufträge 2.0/4.0) Live-Bildschirmauslesung beliebiger Clients mit Echtzeitempfehlungen | **abgelehnt** | nicht auf Trainingssimulationen begrenzbar; Echtzeit-Hilfsprogramm für Echtgeld-Plattformen | 06, 11 | keine Erweiterung vorgesehen |
+| AW-2 | Lokale Aufnahme und Offline-Auswertung autorisierter Trainer | **umgesetzt, auf Windows ungeprüft** | `app/offline.html`: Aufnahme (Quellwahl-Dialog), Import Bild/Video, grafischer Kalibrierungsassistent, Karten/Zahlen/Namen, Rekonstruktion; synthetisch V1–V9 und N1–N6 erfüllt | 06, 07 | FAT A2 unter Windows |
+| AW-3 | Nachweis an einem unabhängigen Trainer | **teilweise erfüllt** | PokerTH R7 (Kriterien vorab, Profil fest aus R6): Karten 1,000, Stacks 1,000/1,000, 28/40 Hände vollständig übernommen (0,70), 0 Abweichungen vom Protokoll, Profile gleich der Referenz; nicht bestanden: Präzision des Textprotokolls 0,970 (< 0,98) und Anwendungslauf 2/14 (danach korrigiert, an R7 als Entwicklungsdaten 11/14) | 06, 07 | Korrekturen nach R7 an einer neuen Aufnahme (R8) bewerten |
+| AW-4 | Betriebsart B in der Windows-Anwendung | **umgesetzt** | Menü „Eigenen PokerTrainer öffnen“, Trainer unter `app://pai/trainer/`; Desktop-Test 5/5 mit Build 2.1 (db0e80f). PokerTrainer 2.3.0 enthält die Schnittstelle **nicht** | 10, 11 | Schnittstelle nach 2.3 portieren (PokerTrainer-Repository, eigener Auftrag) |
+| AW-5 | Getestete Windows-Ausführung | **offen** | kein Windows-Rechner; Linux-Build desselben Codes getestet (ersetzt keinen Windows-Test) | 10, 12 | FAT W1–W6 durch den Nutzer |
+| AW-6 | Qualität ≥ 9,0; strategischer Mehrwert gegenüber 0.2.0 | **offen** | test6 nach Plan: `pai-050` +12,6 BB/100 [7,3; 18,0] über Tische (H1, N1 bestanden), aber nicht über Besetzungen gesichert (H1L p = 0,18) ⇒ `pai-040` bleibt Standard; Mehrwert gegenüber 0.2.0 nicht gezeigt | 01–03 | Ursache der Besetzungsabhängigkeit untersuchen, neue Kalibrierung nur mit neuer Validierungsgruppe |
+| AW-7 | Profilabruf ≤ 5 ms (100k), Test mit 1 Mio. Händen | **erfüllt** | 100k Median 1,66 ms; 1 Mio. Median 2,07 ms / P95 11,9 ms (mit begrenztem Zwischenspeicher 1,94 / 8,0 ms), Stichprobe 0 Abweichungen | 05 | – |
+| AW-8 | Mehrtisch 2–4 Tische | **gesperrt** | Kern mit Grenze 4 und Stufe 1 (`src/tables/manager.js`); Erweiterung erst nach Einzeltisch-FAT und Freigabe | 09 | Freigabe |
+| AW-9 | Externe Recherche | **erfüllt** | MODULARCHITEKTUR.md (Lizenzen geprüft); offen nur Zenodo-/IRC-Datenlizenzen | alle | – |
+| AW-10 | Einheitliche Versionen | **erfüllt** | `VERSIONEN.md`, Test V5-V1–V3 | alle | – |
+| AW-11 | Bilderkennung im ausgelieferten Paket | **erfüllt** | JS-Module im Paket, Paketprüfung im Build; Python-Modul B bleibt Forschungswerkzeug | 06, 10 | – |
+| AW-12 | Spielhandlungen aus Bildern | **teilweise erfüllt** | über das sichtbare Textprotokoll: Aktionen mit Beträgen Präzision 0,970 / Abdeckung 0,932 (R7); Platzbeschriftungen allein bleiben unzureichend (0,13) | 07, 04 | wie AW-3 |
+| AW-13 | Gegnerprofile aus Bildauswertung | **teilweise erfüllt** | R7: 28 Hände in SQLite, Profile aller 6 Spieler gleich der Referenz; Abdeckung 70 % der Hände | 04, 07 | wie AW-3 |
+| AW-14 | Desktop-Datenbank SQLite | **umgesetzt, auf Windows ungeprüft** | SQLite im Hauptprozess, schmale IPC-Brücke mit Methodenliste; Übernahme aus IndexedDB mit Sicherung, IndexedDB bleibt Rückweg; Rauchtest 23/23, SIGKILL 10/10; Spitzen-RSS 1 Mio. 1,45 GB (vorher 5,1 GB) – `DATENBANK_BERICHT_0.5.md` | 05, 10 | 8-GB-Rechner und Windows real prüfen |
+| AW-15 | Erkennung des Musterendes (veraltete Schlussfolgerungen) | **umgesetzt** | e-CUSUM-Überwachung Standard; vorab festgelegte Kriterien alle bestanden: Musterende in 15/16 statt 0/16 Läufen erkannt, Fehlalarm 0,12 % (Schranke 2,5 %), Verzögerung 33 statt 121–510 Fälle (`MUSTERENDE_KRITERIEN_0.5.md`). Musterbeginn-Option bestanden, aber optional | 03, 04 | Beginn-Option erst nach Strategieprüfung; Wiederkehr eines Musters nach „verändert“ nicht erkannt |
+| AW-16 | Alternative Offline-Datenquelle: regulär exportierte Handhistorien unabhängiger Trainer | **umgesetzt (PokerTH)** | Import des PokerTH-Protokolls (*.pdb) in der Desktop-Anwendung: nur sichtbare Inhalte, jede Hand regelgeprüft, Herkunft `pokerth-log` je Hand; 134/141 Hände aus R2–R6, Endstacks = Folgehand 129/129 (V5-PT1–4) | 08, 04 | weitere Trainer-Formate (PHH) |

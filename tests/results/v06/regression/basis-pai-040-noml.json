@@ -1,0 +1,71 @@
+{
+ "tool": "tools/strategy-eval-03.js",
+ "pool": "dev03",
+ "variant": "pai-040-noml",
+ "handsPerTable": 500,
+ "tables": 2,
+ "firstTable": 0,
+ "samples": 600,
+ "date": "2026-11-29T23:23:41.522Z",
+ "info": {
+  "engine": "pai-g-0.5.1",
+  "spec": "f=030,ties=v021,roles=0,rel=1,rr=0,rule=v2,mode=robust,tgt=1,ml=none,cal=0,end=ecusum",
+  "features": {
+   "ties": "v021",
+   "preRoles": false,
+   "relevance": true
+  },
+  "mode": "robust",
+  "robustRule": "v2",
+  "ml": null,
+  "mlChecksum": null,
+  "reraise": false,
+  "targeted": true,
+  "targetedEnd": "ecusum",
+  "calibration": null,
+  "config": "pai-040-noml",
+  "variant": "pai-040-noml"
+ },
+ "hands": 1000,
+ "bb100": 16.02599999999999,
+ "technical": {
+  "decisions": 1590,
+  "invalidDecisions": 0,
+  "illegalActionAttempts": 0,
+  "chipErrors": 0,
+  "adaptedDecisions": 41,
+  "decisionMs": {
+   "median": 15.06,
+   "p95": 27.81,
+   "max": 153.3
+  }
+ },
+ "riverCallFold": {
+  "decisions": 37,
+  "errors": 10,
+  "errorRate": 0.2703
+ },
+ "foldAll": {
+  "n": 642,
+  "meanPredicted": 0.4126,
+  "observed": 0.2274,
+  "brier": 0.2186,
+  "raisePredicted": 0,
+  "raiseObserved": 0.1075
+ },
+ "perTable": [
+  {
+   "table": 0,
+   "lineup": "e1,e2,e3,e4,e5",
+   "hands": 500,
+   "bb100": -40.90799999999998
+  },
+  {
+   "table": 1,
+   "lineup": "e6,e7,e8,e9,e10",
+   "hands": 500,
+   "bb100": 72.96000000000002
+  }
+ ],
+ "seconds": 26.9
+}

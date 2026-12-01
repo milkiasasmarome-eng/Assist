@@ -1,0 +1,91 @@
+{
+  "pass": 17,
+  "total": 17,
+  "results": [
+    {
+      "name": "SE1 Trainer im eigenen Ursprung trainer://local",
+      "ok": true,
+      "detail": "trainer://local/trainer.html"
+    },
+    {
+      "name": "SE2 Trainer sieht keine PAI-Datenbanken (eigene Sitzung)",
+      "ok": true,
+      "detail": "\"Fehler: SecurityError\""
+    },
+    {
+      "name": "SE3 PAI-Dateien für den Trainer nicht abrufbar",
+      "ok": true,
+      "detail": "Fehler: TypeError"
+    },
+    {
+      "name": "SE4 Netz gesperrt",
+      "ok": true,
+      "detail": "Fehler: TypeError"
+    },
+    {
+      "name": "SE5 keine neuen Fenster",
+      "ok": true,
+      "detail": "verweigert"
+    },
+    {
+      "name": "SE6 keine Bildschirmfreigabe",
+      "ok": true,
+      "detail": "Fehler: TypeError"
+    },
+    {
+      "name": "SE7 keine Brücke zum Hauptprozess in der Seite außer dem Ereignisweiterleiter",
+      "ok": true,
+      "detail": "undefined/function"
+    },
+    {
+      "name": "SE8 Einbettung der PAI-Seite verhindert",
+      "ok": true,
+      "detail": "kein Zugriff"
+    },
+    {
+      "name": "SE9 Betriebsart unverändert (keine), Trainer-Speicher wirkt nicht auf PAI",
+      "ok": true,
+      "detail": "{\"st\":null,\"modes\":null}"
+    },
+    {
+      "name": "SE10 Ereignisflut und gefälschte Formen verworfen, nichts verarbeitet",
+      "ok": true,
+      "detail": "{\"Betriebsart B nicht aktiv\":40,\"Rate überschritten\":20}"
+    },
+    {
+      "name": "SE11 Datenintegrität: Gegnergedächtnis unverändert",
+      "ok": true,
+      "detail": "0 → 0"
+    },
+    {
+      "name": "SE12 Ablehnungen sichtbar gemeldet",
+      "ok": true,
+      "detail": "Schnittstelle: wartet auf den PokerTrainer · vom Hauptprozess verworfen: 40× Betriebsart B nicht aktiv, 20× Rate überschritten"
+    },
+    {
+      "name": "SE13 Betriebsart B nur über den Hauptprozess einschaltbar",
+      "ok": true,
+      "detail": "{\"active\":\"B\",\"recording\":\"keine\",\"liveAllowed\":true,\"trainer\":true,\"drops\":{\"Betriebsart B nicht aktiv\":40,\"Rate überschritten\":20}}"
+    },
+    {
+      "name": "SE14 in Betriebsart B: Rate begrenzt (≤ Burst angenommen)",
+      "ok": true,
+      "detail": "{\"ev\":40,\"drops\":{\"Betriebsart B nicht aktiv\":40,\"Rate überschritten\":40}}"
+    },
+    {
+      "name": "SE15 Aufnahme in Betriebsart B abgelehnt",
+      "ok": true,
+      "detail": "{\"ok\":false,\"reason\":\"Aufnahme nur in Betriebsart A\",\"status\":{\"active\":\"B\",\"recording\":\"keine\",\"liveAllowed\":true,\"trainer\":true,\"drops\":{\"Betriebsart B nicht aktiv\":40,\"Rate überschritten\":40}}}"
+    },
+    {
+      "name": "SE16 während der Aufnahme Betriebsart B gesperrt",
+      "ok": true,
+      "detail": "{\"recA\":true,\"toB\":{\"ok\":false,\"reason\":\"Aufnahme läuft – Betriebsart B gesperrt\",\"status\":{\"active\":\"A\",\"recording\":\"läuft\",\"liveAllowed\":false,\"trainer\":true,\"drops\":{\"Betriebsart B nicht aktiv\":40,\"Rate überschritten\":40}}}}"
+    },
+    {
+      "name": "SE17 Aufnahme endet mit ihrer Seite; Zustand wieder eindeutig",
+      "ok": true,
+      "detail": "{\"active\":\"A\",\"recording\":\"keine\",\"liveAllowed\":false,\"trainer\":true,\"drops\":{\"Betriebsart B nicht aktiv\":41,\"Rate überschritten\":40}}"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+ "date": "2026-11-28 00:04",
+ "checks": [
+  {
+   "id": "X1a",
+   "name": "7-Karten-Ordnung gegen phevaluator (200.000 Hände)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "0 Ordnungsverletzungen, 4728 Rangklassen"
+  },
+  {
+   "id": "X1b",
+   "name": "7-Karten-Ordnung gegen eval7 (200.000 Hände)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "0 Ordnungsverletzungen, 4728 Rangklassen"
+  },
+  {
+   "id": "X1c",
+   "name": "7-Karten-Ordnung gegen treys (50.000 Hände)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "0 Ordnungsverletzungen, 4118 Rangklassen"
+  },
+  {
+   "id": "X2a",
+   "name": "Showdown-Sieger/Split gegen eval7, phevaluator, treys (600 Fälle × 3)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "1800/1800 übereinstimmend"
+  },
+  {
+   "id": "X2b",
+   "name": "Randfälle der Rangfolge (von Hand begründet) gegen eval7 (20)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "20/20"
+  },
+  {
+   "id": "X3",
+   "name": "Exakte Equity als Bruch gegen Python-Enumeration mit eval7 (125 Fälle, davon 2 preflop; 2 preflop nicht nachgerechnet)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "125/125 exakt gleich (Bruchvergleich)"
+  },
+  {
+   "id": "X0",
+   "name": "Bibliotheksfunktion eval7.py_hand_vs_range_exact (nur Beobachtung, nicht als Referenz verwendet)",
+   "passed": null,
+   "status": "Hinweis",
+   "detail": "Board 4 Karten: Enumeration 0.844642, py_hand_vs_range_exact 0.889855; Board 5 Karten: Enumeration 0.349495, py_hand_vs_range_exact 0.349495"
+  },
+  {
+   "id": "X4",
+   "name": "Side Pots und Auszahlung gegen eigene Python-Implementierung mit eval7-Bewertung (309 Fälle)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "309/309 identisch"
+  },
+  {
+   "id": "X5",
+   "name": "Pot Odds, Break-even und MDF als Bruch (62 Fälle)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "62/62"
+  },
+  {
+   "id": "X6",
+   "name": "Exakter EV je Alternative (Bruch) gegen Python-Neuberechnung mit eval7 (150 Alternativen in 40 Fällen)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "150/150 exakt gleich"
+  },
+  {
+   "id": "X7",
+   "name": "Regelgültigkeit von Aktionen",
+   "passed": null,
+   "status": "nicht geprüft",
+   "detail": "keine Drittquelle verfügbar (keine Regel-Bibliothek installiert); geprüft gegen von Hand begründete Fälle (P1) und gegen die PAI-Regel-Engine"
+  },
+  {
+   "id": "X8a",
+   "name": "t-Quantile (A&S-Reihen + Bisektion) gegen scipy (60 Punkte, ν = 1…999)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "größter relativer Fehler 3.4e-13"
+  },
+  {
+   "id": "X8b",
+   "name": "Normalverteilung (erf-Reihe/Kettenbruch) gegen scipy (11 Punkte, z = −8…6)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "größter relativer Fehler 3.4e-14"
+  },
+  {
+   "id": "X8c",
+   "name": "Holm-Korrektur gegen eigene Python-Implementierung",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "adjustiert [0.03, 0.06, 0.06, 0.02]"
+  },
+  {
+   "id": "X9",
+   "name": "Brier, Log Loss, ECE (Blöcke gleicher Besetzung, Mindestgröße 50) gegen Python (6000 Vorhersagen)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "größte Abweichung 1.0e-15, sklearn: Brier 4.7e-16, Log Loss 1.0e-15"
+  },
+  {
+   "id": "X10a",
+   "name": "Eigene Dateien pai.benchmark/3 gegen das JSON-Schema (2420 Zeilen)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "2420/2420 gültig"
+  },
+  {
+   "id": "X10b",
+   "name": "Abwärtskompatibilität: pai.benchmark/2-Datensätze aus pai-referenz-v1 gegen das Schema /3 (65 Zeilen inkl. Kopf)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "65/65 gültig"
+  },
+  {
+   "id": "X10c",
+   "name": "Negativproben des Schemas (8 absichtlich ungültige Datensätze)",
+   "passed": true,
+   "status": "bestanden",
+   "detail": "8/8 abgelehnt"
+  }
+ ],
+ "seconds": 110.9,
+ "summary": {
+  "checks": 18,
+  "decided": 16,
+  "passed": true,
+  "passedCount": 16,
+  "notChecked": [
+   "X7"
+  ],
+  "notes": [
+   "X0"
+  ]
+ }
+}

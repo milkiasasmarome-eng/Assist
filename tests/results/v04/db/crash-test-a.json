@@ -1,0 +1,624 @@
+{
+ "tool": "tools/db-crash-test.js",
+ "date": "2026-11-27T23:18:59.411Z",
+ "node": "v22.23.5",
+ "quick": false,
+ "code": {
+  "commit": "38302c5",
+  "uncommittedChanges": false
+ },
+ "machine": {
+  "cpus": 2
+ },
+ "load": {
+  "start": [
+   10.16,
+   11.38,
+   14.33
+  ],
+  "end": [
+   3.71,
+   5.9,
+   7.69
+  ]
+ },
+ "scenarios": {
+  "ingest": {
+   "description": "Grundbestand 1500 Hände, Import von 6000 Händen in Lieferungen à 2000 (je Lieferung ein Schreibabschnitt); Abbruch an 5 festen Stellen und zu zufälligen Zeitpunkten innerhalb einer zufälligen Lieferung",
+   "trials": [
+    {
+     "kill": {
+      "point": "start",
+      "delivery": 1
+     },
+     "signal": "SIGKILL",
+     "childMs": 274457,
+     "markersSeen": 5,
+     "deliveriesReported": 1,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 3500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 3500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "committedDeliveries": 1,
+     "expectedCommitted": 1,
+     "noPartialDelivery": true,
+     "resume": {
+      "duplicates": 2000,
+      "added": 4000,
+      "finalEqualsReference": true,
+      "verifyOk": true
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "point": "hands",
+      "delivery": 1
+     },
+     "signal": "SIGKILL",
+     "childMs": 192456,
+     "markersSeen": 5,
+     "deliveriesReported": 1,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 3500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 3500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "committedDeliveries": 1,
+     "expectedCommitted": 1,
+     "noPartialDelivery": true,
+     "resume": {
+      "duplicates": 2000,
+      "added": 4000,
+      "finalEqualsReference": true,
+      "verifyOk": true
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "point": "profiles",
+      "delivery": 1
+     },
+     "signal": "SIGKILL",
+     "childMs": 42753,
+     "markersSeen": 5,
+     "deliveriesReported": 1,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 3500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 3500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "committedDeliveries": 1,
+     "expectedCommitted": 1,
+     "noPartialDelivery": true,
+     "resume": {
+      "duplicates": 2000,
+      "added": 4000,
+      "finalEqualsReference": true,
+      "verifyOk": true
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "point": "precommit",
+      "delivery": 1
+     },
+     "signal": "SIGKILL",
+     "childMs": 400711,
+     "markersSeen": 5,
+     "deliveriesReported": 1,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 3500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 3500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "committedDeliveries": 1,
+     "expectedCommitted": 1,
+     "noPartialDelivery": true,
+     "resume": {
+      "duplicates": 2000,
+      "added": 4000,
+      "finalEqualsReference": true,
+      "verifyOk": true
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "point": "postcommit",
+      "delivery": 1
+     },
+     "signal": "SIGKILL",
+     "childMs": 239850,
+     "markersSeen": 5,
+     "deliveriesReported": 1,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 5500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 5500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "committedDeliveries": 2,
+     "expectedCommitted": 2,
+     "noPartialDelivery": true,
+     "resume": {
+      "duplicates": 4000,
+      "added": 2000,
+      "finalEqualsReference": true,
+      "verifyOk": true
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "random": true,
+      "delivery": 1,
+      "fractionOfDelivery": 0.926,
+      "ms": 151408,
+      "why": "zufällig (16424 ms nach „B 1“)",
+      "afterMarker": "B 1"
+     },
+     "signal": "SIGKILL",
+     "childMs": 151601,
+     "markersSeen": 4,
+     "deliveriesReported": 1,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 3500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 3500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "committedDeliveries": 1,
+     "expectedCommitted": null,
+     "noPartialDelivery": true,
+     "resume": {
+      "duplicates": 2000,
+      "added": 4000,
+      "finalEqualsReference": true,
+      "verifyOk": true
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "random": true,
+      "delivery": 1,
+      "fractionOfDelivery": 0.991
+     },
+     "signal": null,
+     "childMs": 79469,
+     "markersSeen": 8,
+     "deliveriesReported": 3,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 7500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 7500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "committedDeliveries": 3,
+     "expectedCommitted": null,
+     "noPartialDelivery": true,
+     "resume": {
+      "duplicates": 6000,
+      "added": 0,
+      "finalEqualsReference": true,
+      "verifyOk": true
+     },
+     "passed": false,
+     "stderr": ""
+    },
+    {
+     "kill": {
+      "random": true,
+      "delivery": 0,
+      "fractionOfDelivery": 0.138,
+      "ms": 4769,
+      "why": "zufällig (3604 ms nach „B 0“)",
+      "afterMarker": "B 0"
+     },
+     "signal": "SIGKILL",
+     "childMs": 4812,
+     "markersSeen": 2,
+     "deliveriesReported": 0,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "committedDeliveries": 0,
+     "expectedCommitted": null,
+     "noPartialDelivery": true,
+     "resume": {
+      "duplicates": 0,
+      "added": 6000,
+      "finalEqualsReference": true,
+      "verifyOk": true
+     },
+     "passed": true
+    }
+   ]
+  },
+  "import": {
+   "description": "importHistory einer JSON-Lines-Datei mit 6000 Händen (intern Schreibabschnitte à 5.000 Hände in Reihenfolge Zeit/ID) in einen Bestand von 1500 Händen; SIGKILL nach zufälligem Anteil der geschätzten Dauer; danach erneuter Import derselben Datei",
+   "trials": [
+    {
+     "kill": {
+      "fractionOfEstimatedDuration": 0.086,
+      "ms": 1877,
+      "why": "zufällig (1720 ms nach „B“)",
+      "afterMarker": "B"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "storedNewHands": 0,
+     "wholeParts": true,
+     "resume": {
+      "added": 6000,
+      "duplicates": 0,
+      "finalEqualsReference": true,
+      "verifyOk": true,
+      "importLogEntries": 1
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "fractionOfEstimatedDuration": 0.608
+     },
+     "signal": null,
+     "finishedBeforeKill": true,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 7500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 7500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "storedNewHands": 6000,
+     "wholeParts": true,
+     "resume": {
+      "added": 0,
+      "duplicates": 6000,
+      "finalEqualsReference": true,
+      "verifyOk": true,
+      "importLogEntries": 2
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "fractionOfEstimatedDuration": 0.314,
+      "ms": 3606,
+      "why": "zufällig (3510 ms nach „B“)",
+      "afterMarker": "B"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "storedNewHands": 0,
+     "wholeParts": true,
+     "resume": {
+      "added": 6000,
+      "duplicates": 0,
+      "finalEqualsReference": true,
+      "verifyOk": true,
+      "importLogEntries": 1
+     },
+     "passed": true
+    },
+    {
+     "kill": {
+      "fractionOfEstimatedDuration": 0.829,
+      "ms": 9504,
+      "why": "zufällig (9267 ms nach „B“)",
+      "afterMarker": "B"
+     },
+     "signal": "SIGKILL",
+     "finishedBeforeKill": false,
+     "rawAfterKill": {
+      "quickCheck": "ok",
+      "layout1": false,
+      "hands": 1500
+     },
+     "openMeta": {
+      "needsRebuild": false,
+      "pendingDelete": null
+     },
+     "verifyAfterKill": {
+      "ok": true,
+      "hands": 1500,
+      "hashErrors": 0,
+      "invalid": 0,
+      "profileMismatches": 0,
+      "missingProfiles": 0,
+      "indexErrors": 0,
+      "populationMismatch": false,
+      "storage": {
+       "quickCheck": "ok",
+       "orphanIndex": 0,
+       "unknownPlayers": 0,
+       "orphanPlayers": 0,
+       "playersAutoincrement": true,
+       "ok": true
+      }
+     },
+     "storedNewHands": 0,
+     "wholeParts": true,
+     "resume": {
+      "added": 6000,
+      "duplicates": 0,
+      "finalEqualsReference": true,
+      "verifyOk": true,
+      "importLogEntries": 1
+     },
+     "passed": true
+    }
+   ]
+  }
+ },
+ "data": {
+  "players": 300,
+  "baseHands": 1500,
+  "importHands": 6000,
+  "delivery": 2000
+ },
+ "seconds": 5923.8,
+ "parentCpuSeconds": 267.8,
+ "summary": {
+  "trials": 12,
+  "passed": 11,
+  "sigkill": 10,
+  "longtermPassed": null,
+  "skipped": []
+ },
+ "passed": false
+}

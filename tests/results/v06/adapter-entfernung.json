@@ -1,0 +1,261 @@
+{
+ "tool": "tools/adapter-removal.mjs",
+ "date": "2026-11-30T02:30:16.941Z",
+ "commit": "223d24e976a3ff228206b6d85dadff7ce85dca35",
+ "tree": "21b3822258e13341cb42dad59418a413d6b3a1ce",
+ "source": "git archive HEAD",
+ "scenarios": {
+  "pokertrainer": {
+   "removed": [
+    "src/data/adapters/pokertrainer.js",
+    "src/data/adapters/pokertrainer-events.js"
+   ],
+   "deleted": true,
+   "unresolvedImports": [],
+   "depsCheck": true,
+   "unitTests": {
+    "files": 49,
+    "tests": 322,
+    "pass": 322,
+    "fail": 0,
+    "failures": [],
+    "excludedAdapterTests": [
+     "tests/unit/bridge.test.js",
+     "tests/unit/coach.test.js",
+     "tests/unit/data.test.js",
+     "tests/unit/memory.test.js",
+     "tests/unit/v03-review-c.test.js",
+     "tests/unit/v04-integration.test.js",
+     "tests/unit/v04-review-e.test.js"
+    ]
+   },
+   "math": {
+    "benchmarkVerify": true,
+    "out": "s\":948,\"listHash\":\"f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7\",\"manifestListHash\":\"f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7\",\"invalid\":0,\"storedErrors\":0}"
+   },
+   "browser": [
+    {
+     "name": "Hauptseite startet ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "PokerTrainer-Import: nicht verfügbar",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "PokerTH-Import: verfügbar",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Import Handhistorie (unabhängige Quelle) ins Gegnergedächtnis",
+     "ok": true,
+     "info": " 02:33:12 Import (pseudonymisiert): 80 Zeilen, 80 gültig, 0 abgelehnt, 80 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 3e55bcea88d1 [113450 Bytes erzeugt] · gespeichert: 80"
+    },
+    {
+     "name": "Gegnerprofile aus der Handhistorie",
+     "ok": true,
+     "info": "6 Profile"
+    },
+    {
+     "name": "Datenbank-Integritätsprüfung",
+     "ok": true,
+     "info": "In Ordnung: 80 Hände, Profile und Index stimmen mit den Rohdaten überein."
+    },
+    {
+     "name": "Gedächtnisansicht",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Hauptseite nach Nutzung ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Offline-Seite startet ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Textprotokoll-Grammatik: PokerTH wählbar",
+     "ok": true,
+     "info": "pokerth-1.1"
+    }
+   ],
+   "passed": true
+  },
+  "pokerth": {
+   "removed": [
+    "src/data/adapters/pokerth-log.js",
+    "src/data/adapters/pokerth-reader.js",
+    "src/data/adapters/pokerth-textlog.js"
+   ],
+   "deleted": true,
+   "unresolvedImports": [],
+   "depsCheck": true,
+   "unitTests": {
+    "files": 52,
+    "tests": 373,
+    "pass": 373,
+    "fail": 0,
+    "failures": [],
+    "excludedAdapterTests": [
+     "tests/unit/v05-pokerth-log.test.js",
+     "tests/unit/v05-textlog.test.js",
+     "tests/unit/v06-integritaet.test.js",
+     "tests/unit/v06-sicherheit.test.js"
+    ]
+   },
+   "math": {
+    "benchmarkVerify": true,
+    "out": "s\":948,\"listHash\":\"f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7\",\"manifestListHash\":\"f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7\",\"invalid\":0,\"storedErrors\":0}"
+   },
+   "browser": [
+    {
+     "name": "Hauptseite startet ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "PokerTrainer-Import: verfügbar",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "PokerTH-Import: nicht verfügbar",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Import Handhistorie (unabhängige Quelle) ins Gegnergedächtnis",
+     "ok": true,
+     "info": " 02:36:43 Import (pseudonymisiert): 80 Zeilen, 80 gültig, 0 abgelehnt, 80 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 32a9f35b2371 [113450 Bytes erzeugt] · gespeichert: 80"
+    },
+    {
+     "name": "Gegnerprofile aus der Handhistorie",
+     "ok": true,
+     "info": "6 Profile"
+    },
+    {
+     "name": "Datenbank-Integritätsprüfung",
+     "ok": true,
+     "info": "In Ordnung: 80 Hände, Profile und Index stimmen mit den Rohdaten überein."
+    },
+    {
+     "name": "Gedächtnisansicht",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Hauptseite nach Nutzung ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Offline-Seite startet ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Textprotokoll-Grammatik: keine wählbar",
+     "ok": true,
+     "info": ""
+    }
+   ],
+   "passed": true
+  },
+  "beide": {
+   "removed": [
+    "src/data/adapters/pokertrainer.js",
+    "src/data/adapters/pokertrainer-events.js",
+    "src/data/adapters/pokerth-log.js",
+    "src/data/adapters/pokerth-reader.js",
+    "src/data/adapters/pokerth-textlog.js"
+   ],
+   "deleted": true,
+   "unresolvedImports": [],
+   "depsCheck": true,
+   "unitTests": {
+    "files": 45,
+    "tests": 300,
+    "pass": 300,
+    "fail": 0,
+    "failures": [],
+    "excludedAdapterTests": [
+     "tests/unit/bridge.test.js",
+     "tests/unit/coach.test.js",
+     "tests/unit/data.test.js",
+     "tests/unit/memory.test.js",
+     "tests/unit/v03-review-c.test.js",
+     "tests/unit/v04-integration.test.js",
+     "tests/unit/v04-review-e.test.js",
+     "tests/unit/v05-pokerth-log.test.js",
+     "tests/unit/v05-textlog.test.js",
+     "tests/unit/v06-integritaet.test.js",
+     "tests/unit/v06-sicherheit.test.js"
+    ]
+   },
+   "math": {
+    "benchmarkVerify": true,
+    "out": "s\":948,\"listHash\":\"f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7\",\"manifestListHash\":\"f7d6fbababa3a9ff8c90fbaa73889d78536c31aeff5aefc91aa09fc65abdd4d7\",\"invalid\":0,\"storedErrors\":0}"
+   },
+   "browser": [
+    {
+     "name": "Hauptseite startet ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "PokerTrainer-Import: nicht verfügbar",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "PokerTH-Import: nicht verfügbar",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Import Handhistorie (unabhängige Quelle) ins Gegnergedächtnis",
+     "ok": true,
+     "info": " 02:40:09 Import (pseudonymisiert): 80 Zeilen, 80 gültig, 0 abgelehnt, 80 neu, 0 Dubletten, 0 Konflikte · Prüfsumme 9f700a119035 [113450 Bytes erzeugt] · gespeichert: 80"
+    },
+    {
+     "name": "Gegnerprofile aus der Handhistorie",
+     "ok": true,
+     "info": "6 Profile"
+    },
+    {
+     "name": "Datenbank-Integritätsprüfung",
+     "ok": true,
+     "info": "In Ordnung: 80 Hände, Profile und Index stimmen mit den Rohdaten überein."
+    },
+    {
+     "name": "Gedächtnisansicht",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Hauptseite nach Nutzung ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Offline-Seite startet ohne Laufzeitfehler",
+     "ok": true,
+     "info": ""
+    },
+    {
+     "name": "Textprotokoll-Grammatik: keine wählbar",
+     "ok": true,
+     "info": ""
+    }
+   ],
+   "passed": true
+  }
+ },
+ "passed": true
+}
