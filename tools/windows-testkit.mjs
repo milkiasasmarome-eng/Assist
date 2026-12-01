@@ -39,7 +39,7 @@ for (const d of [kitDir, image, cache]) mkdirSync(d, { recursive: true });
 
 // 1) Tests und die von ihnen benutzten Module (ganzes src/: klein, und nichts fehlt bei dynamisch geladenen Modulen)
 const tracked = git('ls-files', '--', 'src', 'tests/vision').split('\n').filter(Boolean);
-const files = [...tracked, ...['platform', 'smoke', 'instance', 'security', 'mode-b', 'capture', 'selbsttest'].map((f) => `tests/desktop/${f}.mjs`), 'tests/fixtures/trainer-feindlich.html', 'tests/fixtures/pokerth/r6-lokale-botpartie.pdb'];
+const files = [...tracked, ...['platform', 'smoke', 'instance', 'security', 'mode-b', 'capture', 'selbsttest', 'langlauf'].map((f) => `tests/desktop/${f}.mjs`), 'tests/fixtures/trainer-feindlich.html', 'tests/fixtures/pokerth/r6-lokale-botpartie.pdb'];
 for (const f of files) { const to = join(kitDir, ...f.split('/')); mkdirSync(dirname(to), { recursive: true }); copyFileSync(join(root, f), to); }
 writeFileSync(join(kitDir, 'package.json'), '{ "name": "pai-selbsttest", "private": true, "type": "module" }\n');
 
