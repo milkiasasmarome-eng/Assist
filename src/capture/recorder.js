@@ -9,7 +9,9 @@ import { newRecording, addFrame, finishRecording, MAX_FRAMES } from '../vision/r
 export const HEARTBEAT_KEY = 'pai-aufnahme-aktiv'; // vom Coach gelesen (keine Echtzeitempfehlungen während einer Aufnahme)
 
 export class ScreenRecorder {
-  constructor({ fps = 2, region = null, maxFrames = 3600, onState = () => {}, hooks = {}, sink = null } = {}) {
+  // Befund W-6: Vorgabe = Grenze des Aufzeichnungsformats (20.000 Bilder); die frühere Vorgabe 3600 beendete jede Aufnahme mit
+  // 2 Bildern/s nach 30 Minuten, obwohl 4 Stunden zugesagt sind
+  constructor({ fps = 2, region = null, maxFrames = MAX_FRAMES, onState = () => {}, hooks = {}, sink = null } = {}) {
     this.sink = sink; this.inflight = 0; this.skipped = 0; this.bytes = 0; this.failure = null;
     this.hooks = hooks; // 0.6.0: Herzschlag/Ende auch an die Betriebsartenverwaltung des Hauptprozesses (Desktop)
     this.fps = Math.min(5, Math.max(0.5, fps));

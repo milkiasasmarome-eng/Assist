@@ -114,3 +114,13 @@ test('V6-RF5 Aufnahme ohne Bildschirmfreigabe (Befund W-1): leere Aufzeichnung v
     assert.equal(asked, false);
   } finally { if (orig) Object.defineProperty(globalThis, 'navigator', orig); else delete globalThis.navigator; }
 });
+
+test('V6-RF6 Bildgrenze der Aufnahme = Grenze des Aufzeichnungsformats (Befund W-6: nicht 3600 = 30 Minuten bei 2 Bildern/s)', async () => {
+  const { ScreenRecorder } = await import('../../src/capture/recorder.js');
+  const { MAX_FRAMES } = await import('../../src/vision/recording.js');
+  assert.equal(new ScreenRecorder({}).maxFrames, MAX_FRAMES);
+  assert.equal(MAX_FRAMES, REC_LIMITS.frames);
+  assert.ok(MAX_FRAMES >= 4 * 3600, 'eine Stunde mit 4 Bildern je Sekunde muss möglich sein');
+  assert.equal(new ScreenRecorder({ maxFrames: 10 }).maxFrames, 10);
+  assert.equal(new ScreenRecorder({ maxFrames: 10 ** 9 }).maxFrames, MAX_FRAMES);
+});

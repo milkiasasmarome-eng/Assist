@@ -333,3 +333,11 @@ Windows, Ergebnis in `docs/FAT_0.6.md` eintragen.
   nicht erreichbar“ mit Grund und Rückweg, kein normaler Start, Standardordner unverändert. Ausgeführt über die Laptop-Sitzung; der
   Verweis wurde als Datei geschrieben, der Menüpunkt selbst ist nicht geklickt worden.
 - **Offen:** W7 60-min-Aufnahme, W8, A6, Menüpunkt „Datenordner wählen …“ von Hand, P7 (R9). Keine Freigabe.
+
+## Nachtrag 01.12.2026 (4) – 60-min-Lauf unter Windows fehlgeschlagen, Befund W-6
+
+- Lauf 12:48–13:34 auf dem Rechner des Nutzers abgebrochen (Exit 1). Die Aufnahme schrieb ab 13:18:36 nichts mehr (2,75 GB): Bildgrenze
+  3600 der Oberfläche (W-6), im Code behoben, noch nicht im Paket und nicht unter Windows bestätigt.
+- Währenddessen lief C: voll (1,7 GB → 0 MB). Ursache nicht gesichert; der Test schrieb nach D:, C: schrumpfte auch nach Testende weiter
+  (laut Laptop-Sitzung schreiben iCloud-Fotos/OneDrive). Die Testaufnahme `D:\PAI-Austausch\lang\l1` blieb wegen des Abbruchs liegen.
+- **Offen:** Platz auf C: schaffen (Nutzer), Testaufnahme löschen, neues Paket, 60-min-Lauf wiederholen.
