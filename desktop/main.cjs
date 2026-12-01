@@ -243,7 +243,8 @@ app.paiOpenTrainer = (p) => chooseTrainer(p);
 // Abfragen mit Zeitgrenze – die gemeinsame Abfrage lieferte ohne Fensterliste zeitweise gar keine Quelle, und ihre Reihenfolge ist nicht
 // festgelegt (bei vielen Fenstern fehlte der Bildschirm in der Auswahl). Eigene Fenster der Anwendung werden nicht angeboten.
 const MAX_CAPTURE_SOURCES = 9;
-const screenLabel = (name) => (/^entire screen$/i.test(name) ? 'Ganzer Bildschirm' : /^screen (\d+)$/i.test(name) ? `Bildschirm ${name.match(/\d+/)[0]}` : `Bildschirm: ${name}`);
+// Windows liefert die Namen in der Systemsprache („Gesamter Bildschirm“, „Bildschirm 1“): nicht doppelt beschriften
+const screenLabel = (name) => (/^(entire screen|gesamter bildschirm)$/i.test(name) ? 'Ganzer Bildschirm' : /^(screen|bildschirm) (\d+)$/i.test(name) ? `Bildschirm ${name.match(/\d+/)[0]}` : /bildschirm/i.test(name) ? name : `Bildschirm: ${name}`);
 async function captureSources() {
   const get = (type) => Promise.race([
     desktopCapturer.getSources({ types: [type], thumbnailSize: { width: 0, height: 0 } }).catch(() => []),

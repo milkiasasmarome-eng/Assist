@@ -300,3 +300,16 @@ Windows, Ergebnis in `docs/FAT_0.6.md` eintragen.
   „vom Trainer verdeckt“. **Keine Abnahme, keine Freigabe**: Handprüfungen W1, W4, W6, W7, W8, A3, A6 und P7 (R9) stehen aus.
 
 **Nächster Schritt:** Handprüfungen aus `docs/FAT_0.6.md` durch den Nutzer; R9 für L-100.
+
+## Nachtrag 01.12.2026 – Langlauf unter Windows (Rechner des Nutzers, Paket `5278f18b…c15a`)
+
+- **L1 Aufnahme hinter dem maximierten Trainerfenster, 6 min:** 720 von 720 Bildern, je Minute 120, Prüfkette bestätigt (561 MB),
+  Testaufnahme gelöscht. W-2 damit unter Windows bei wirklich verdecktem Fenster bestätigt.
+- **L2 Sicherung → neuer Datenordner:** 600/600 Hände, Profile gleich, Prüfung in Ordnung (W6, über die Programmschnittstelle).
+- **L3 100.000 Hände:** Import 347 s, Abfrage 0,9 s, Neustart 0,9 s, höchstens 984 MB Arbeitsspeicher (W7, Teil).
+- **L4 Quellwahl-Dialog:** vom Test als nicht bestanden gewertet, weil Esc den Dialog nicht erreichte (Windows-Fensterumschaltung lag
+  darüber) – Mangel des Tests. Bildschirmfoto des Nutzers: Quellen als Liste, lesbar, Bildschirm zuerst, „Abbrechen“ zuletzt (W-3
+  erledigt). Schönheitsfehler „Bildschirm: Gesamter Bildschirm“ im Code behoben (noch nicht im Paket).
+- **Normaler Start (W1, W4):** vom Nutzer selbst per Doppelklick; Fenster „PAI – Adaptive Poker Intelligence“, Datenordner
+  `%APPDATA%\Poker-Trainingsanalyse` mit `pai-gedaechtnis.sqlite` angelegt. Ob eine Windows-Warnung erschien, ist nicht festgehalten.
+- **Offen:** W7 60-min-Aufnahme, W8 (Tastatur, Sprachausgabe), A6 (volles Laufwerk), W-4 (Datenordner auf C:), P7 (R9). Keine Freigabe.
