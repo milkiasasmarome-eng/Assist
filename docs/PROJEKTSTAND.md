@@ -313,3 +313,13 @@ Windows, Ergebnis in `docs/FAT_0.6.md` eintragen.
 - **Normaler Start (W1, W4):** vom Nutzer selbst per Doppelklick; Fenster „PAI – Adaptive Poker Intelligence“, Datenordner
   `%APPDATA%\Poker-Trainingsanalyse` mit `pai-gedaechtnis.sqlite` angelegt. Ob eine Windows-Warnung erschien, ist nicht festgehalten.
 - **Offen:** W7 60-min-Aufnahme, W8 (Tastatur, Sprachausgabe), A6 (volles Laufwerk), W-4 (Datenordner auf C:), P7 (R9). Keine Freigabe.
+
+## Nachtrag 01.12.2026 (2) – Wählbarer Datenordner (W-4)
+
+- `desktop/main.cjs`: Verweis `pai-datenordner.json` im Standardordner, Auswertung vor der Einzelinstanz-Sperre; Menü Hilfe →
+  „Datenordner wählen …“ / „Standard-Datenordner verwenden“. Keine Verschiebung vorhandener Daten; fehlender Ordner ⇒ Ende mit Meldung.
+- Test `tests/desktop/datafolder.mjs` (nur Linux, Standardordner über XDG umgelenkt): 7/7 mit und ohne Bildschirm. **Unter Windows
+  nicht automatisch prüfbar** (würde den echten Standardordner verändern) – Handprüfung durch den Nutzer.
+- Neues Paket nötig (enthält auch die Beschriftung der Bildschirmquelle).
+
+**Nächster Schritt:** Nutzer wählt den Datenordner auf D:, danach 60-min-Aufnahme (W7); W8; R9.

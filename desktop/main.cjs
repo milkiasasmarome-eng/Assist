@@ -23,9 +23,66 @@ const { pathToFileURL } = require('node:url');
 const os = require('node:os');
 const { Worker } = require('node:worker_threads');
 
+// Befund W-4: wählbarer Datenordner (z. B. auf einem anderen Laufwerk). Ein Verweis im Standardordner nennt den gewählten Ordner; er
+// wird vor allem anderen ausgewertet (die Einzelinstanz-Sperre gilt je Datenordner). Vorhandene Daten werden nie still verschoben. Ist
+// der gewählte Ordner beim Start nicht erreichbar, startet das Programm nicht mit einem leeren Bestand, sondern meldet es und endet.
+// Ein ausdrücklich angegebener Ordner (--user-data-dir) hat Vorrang; der Verweis wird dann nicht gelesen.
+const DEFAULT_DATA = app.getPath('userData');
+const DATA_POINTER = path.join(DEFAULT_DATA, 'pai-datenordner.json');
+const PAI_MARKERS = ['pai-gedaechtnis.sqlite', 'aufzeichnungen', 'IndexedDB', 'Local Storage', 'Local State', 'Preferences'];
+/** Prüft einen Ordner als Datenordner: vorhanden, beschreibbar, leer oder schon ein PAI-Datenordner. */
+function checkDataFolder(dir) {
+  try {
+    if (typeof dir !== 'string' || !path.isAbsolute(dir)) return 'kein vollständiger Pfad';
+    if (!fsSync.statSync(dir).isDirectory()) return 'kein Ordner';
+    fsSync.accessSync(dir, fsSync.constants.R_OK | fsSync.constants.W_OK);
+    const entries = fsSync.readdirSync(dir);
+    if (entries.length && !entries.some((e) => PAI_MARKERS.includes(e))) return 'Ordner ist nicht leer und kein PAI-Datenordner – bitte einen eigenen, leeren Ordner wählen';
+    return null;
+  } catch (e) { return `nicht erreichbar (${e && e.code || 'Fehler'})`; }
+}
+let dataFolderProblem = null;
+if (!app.commandLine.hasSwitch('user-data-dir') && fsSync.existsSync(DATA_POINTER)) {
+  let target = null;
+  try { const j = JSON.parse(fsSync.readFileSync(DATA_POINTER, 'utf8')); if (j && j.format === 'pai.datenordner/1') target = j.ordner; } catch { /* unlesbar ⇒ Problem */ }
+  const why = target ? checkDataFolder(target) : 'Verweis unlesbar';
+  if (why) dataFolderProblem = { target, why }; else app.setPath('userData', target);
+}
+if (dataFolderProblem) {
+  const text = `Der gewählte Datenordner ist nicht nutzbar: ${dataFolderProblem.target || '(unbekannt)'} – ${dataFolderProblem.why}.\n\nDas Programm startet nicht, damit kein leerer Bestand im Standardordner entsteht. Laufwerk anschließen und erneut starten – oder die Datei\n${DATA_POINTER}\nlöschen, um wieder den Standardordner zu verwenden.`;
+  console.error(text);
+  app.whenReady().then(() => { try { dialog.showMessageBoxSync({ type: 'error', title: 'Poker-Trainingsanalyse', message: 'Datenordner nicht erreichbar', detail: text, buttons: ['Beenden'] }); } catch { /* ohne Bildschirm */ } app.exit(3); });
+}
+/** Datenordner festlegen (null = Standardordner); wirkt nach dem Neustart. Verschiebt keine Daten. */
+function setDataFolder(dir) {
+  if (dir === null) { fsSync.rmSync(DATA_POINTER, { force: true }); return { ok: true, folder: DEFAULT_DATA }; }
+  const why = checkDataFolder(dir);
+  if (why) return { ok: false, reason: why };
+  fsSync.mkdirSync(DEFAULT_DATA, { recursive: true });
+  const tmp = `${DATA_POINTER}.${process.pid}.tmp`;
+  fsSync.writeFileSync(tmp, JSON.stringify({ format: 'pai.datenordner/1', ordner: dir }, null, 2));
+  fsSync.renameSync(tmp, DATA_POINTER);
+  return { ok: true, folder: dir };
+}
+app.paiSetDataFolder = (dir) => setDataFolder(dir);
+app.paiDataFolders = () => ({ current: app.getPath('userData'), standard: DEFAULT_DATA, pointer: DATA_POINTER });
+async function chooseDataFolder() {
+  const r = await dialog.showOpenDialog(mainWin, { title: 'Datenordner wählen (eigener, leerer Ordner oder vorhandener PAI-Datenordner)', properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths.length) return;
+  const res = setDataFolder(r.filePaths[0]);
+  if (!res.ok) { dialog.showMessageBox(mainWin, { type: 'error', message: 'Datenordner nicht übernommen', detail: res.reason }); return; }
+  const a = await dialog.showMessageBox(mainWin, { type: 'info', message: 'Datenordner festgelegt', detail: `Ab dem nächsten Start: ${res.folder}\n\nVorhandene Daten werden nicht verschoben. Wer sie mitnehmen will: Programm beenden und den Inhalt von\n${app.getPath('userData')}\nin den neuen Ordner kopieren. Der bisherige Ordner bleibt unverändert erhalten.`, buttons: ['Jetzt neu starten', 'Später'], cancelId: 1 });
+  if (a.response === 0) { app.relaunch(); app.quit(); }
+}
+async function resetDataFolder() {
+  setDataFolder(null);
+  const a = await dialog.showMessageBox(mainWin, { type: 'info', message: 'Standardordner wiederhergestellt', detail: `Ab dem nächsten Start: ${DEFAULT_DATA}\nDer bisherige Ordner bleibt unverändert erhalten.`, buttons: ['Jetzt neu starten', 'Später'], cancelId: 1 });
+  if (a.response === 0) { app.relaunch(); app.quit(); }
+}
+
 // S12: nur eine Instanz je Nutzerdatenordner (eine Datenbank, ein Betriebsartenzustand)
-const singleInstance = app.requestSingleInstanceLock();
-if (!singleInstance) app.exit(0); // Prüfbefund M6: zweite Instanz endet sofort, bevor irgendetwas läuft
+const singleInstance = dataFolderProblem ? false : app.requestSingleInstanceLock();
+if (!singleInstance && !dataFolderProblem) app.exit(0); // Prüfbefund M6: zweite Instanz endet sofort, bevor irgendetwas läuft
 app.on('second-instance', () => { if (mainWin && !mainWin.isDestroyed()) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
 // S11: keine direkten UDP-Verbindungen über WebRTC (Netzsperre gilt sonst nicht für UDP)
 app.commandLine.appendSwitch('force-webrtc-ip-handling-policy', 'disable_non_proxied_udp');
@@ -355,7 +412,7 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: 'Datei', submenu: [{ label: 'Eigenen Trainer öffnen … (Betriebsart B)', click: () => chooseTrainer() }, { label: 'Zuletzt gewählten Trainer öffnen', click: () => { if (fsSync.existsSync(trainerFile())) openTrainerWindow(); } }, { type: 'separator' }, { role: 'reload', label: 'Neu laden' }, { type: 'separator' }, { role: 'quit', label: 'Beenden' }] },
     { label: 'Ansicht', submenu: [{ role: 'zoomIn', label: 'Vergrößern' }, { role: 'zoomOut', label: 'Verkleinern' }, { role: 'resetZoom', label: 'Originalgröße' }, { role: 'togglefullscreen', label: 'Vollbild' }, { role: 'toggleDevTools', label: 'Diagnose (Entwicklerwerkzeuge)' }] },
-    { label: 'Hilfe', submenu: [{ label: `Datenordner: ${app.getPath('userData')}`, click: () => shell.openPath(app.getPath('userData')) }] },
+    { label: 'Hilfe', submenu: [{ label: `Datenordner: ${app.getPath('userData')}`, click: () => shell.openPath(app.getPath('userData')) }, { label: 'Datenordner wählen … (z. B. anderes Laufwerk)', click: () => chooseDataFolder() }, { label: 'Standard-Datenordner verwenden', enabled: app.getPath('userData') !== DEFAULT_DATA, click: () => resetDataFolder() }] },
   ]));
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

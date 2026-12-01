@@ -21,6 +21,12 @@ Windows 10/11 64 Bit, ≈ 500 MB freier Speicher für das Programm, für Aufzeic
    IndexedDB bleibt unverändert erhalten. Schlägt ein Schritt fehl, arbeitet das Programm mit der IndexedDB weiter (rote Meldung auf
    der Startseite) und versucht die Übernahme beim nächsten Start erneut.
 
+## Datenordner auf einem anderen Laufwerk
+Menü Hilfe → „Datenordner wählen …“: einen eigenen, leeren Ordner wählen (z. B. `D:\\PAI-Daten`), dann neu starten. Gedächtnis, Einstellungen
+und Aufzeichnungen liegen danach dort. Vorhandene Daten werden nicht verschoben; wer sie mitnehmen will, kopiert bei beendetem Programm
+den Inhalt des bisherigen Ordners in den neuen. Ist der gewählte Ordner beim Start nicht erreichbar, startet das Programm nicht
+(kein leerer Bestand), sondern nennt den Grund. Zurück: Hilfe → „Standard-Datenordner verwenden“. Aufnahmen brauchen stets 2 GB freien Platz.
+
 ## Betriebsarten
 - **B – Echtzeit mit dem eigenen Trainer:** Menü Datei → „Eigenen Trainer öffnen …“ (HTML-Datei mit Schnittstelle `pai-events-v1`),
   dann in der Kopfzeile „Betriebsart B“ einschalten. Der Trainer läuft in einem getrennten Fenster mit eigenem Ursprung und Speicher;
