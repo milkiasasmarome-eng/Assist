@@ -444,6 +444,12 @@ export class Archive {
    * bereits zusammengeführt sein).
    */
   async confirmMerge(keys, ziel, grund, { nachweis = null } = {}) {
+    // Gegenprüfung K2 (Identität): Wer in derselben Hand gleichzeitig am Tisch saß, ist nicht dieselbe Person – starker Gegenbeleg
+    const ks0 = [...new Set(keys)], wo = new Map();
+    for (const k of ks0) {
+      for (const h of await this.memory.handsOf(k)) { const id = `h:${h.id}`; if (wo.has(id) && wo.get(id) !== k) throw new Error(`${wo.get(id)} und ${k} saßen in derselben Hand am Tisch – keine Zusammenführung`); wo.set(id, k); }
+      for (const t of this.partials({ key: k, includeReplaced: true })) { const id = `t:${t.id}`; if (wo.has(id) && wo.get(id) !== k) throw new Error(`${wo.get(id)} und ${k} saßen in derselben Hand am Tisch – keine Zusammenführung`); wo.set(id, k); }
+    }
     return this.write(() => {
       const ks = [...new Set(keys)];
       const ps = ks.map((k) => this.get('SELECT * FROM ha_spieler WHERE key = ?', k));
@@ -525,8 +531,10 @@ export class Archive {
       sessionsWithoutRecording: one('SELECT COUNT(*) AS n FROM ha_sitzungen WHERE aufnahme NOT IN (SELECT id FROM ha_aufnahmen)'),
       // H1 (Gegenprüfung): jede Sitzung gehört zu einer registrierten Umgebung (sonst wäre ihre Freigabe nicht prüfbar)
       sessionsWithoutEnvironment: one('SELECT COUNT(*) AS n FROM ha_sitzungen WHERE umgebung NOT IN (SELECT id FROM ha_umgebungen)'),
+      // Gegenprüfung K2 (Identität): Zusammenführungen ohne Selbstverweis, Kreis oder Kette
+      mergeAnomalies: (() => { const m = new Map(this.all('SELECT key, ziel FROM ha_zusammenfuehrung').map((r) => [r.key, r.ziel])); return [...m].filter(([k, z]) => k === z || m.has(z)).length; })(),
     };
-    return { ok: mem.ok && integ.ok && !ha.handsWithoutMemory && !ha.partialsWithoutSession && !ha.sessionsWithoutRecording && !ha.sessionsWithoutEnvironment, memory: { ok: mem.ok, errors: (mem.errors || []).slice(0, 20) }, integrity: integ, archive: ha };
+    return { ok: mem.ok && integ.ok && !ha.handsWithoutMemory && !ha.partialsWithoutSession && !ha.sessionsWithoutRecording && !ha.sessionsWithoutEnvironment && !ha.mergeAnomalies, memory: { ok: mem.ok, errors: (mem.errors || []).slice(0, 20) }, integrity: integ, archive: ha };
   }
 
   /**

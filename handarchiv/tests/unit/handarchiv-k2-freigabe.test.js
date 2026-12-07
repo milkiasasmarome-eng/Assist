@@ -221,9 +221,14 @@ test('HA-ID2 Zusammenführung: kein eigener Spieler mit Gegner, generisch nur mi
   const ps = a.players();
   const vera = ps.filter((p) => p.name === 'Vera').map((p) => p.key), du = ps.filter((p) => p.name === 'Du').map((p) => p.key), kalle = ps.filter((p) => p.name === 'Kalle').map((p) => p.key);
   assert.equal(vera.length, 2);
-  await assert.rejects(a.confirmMerge([du[0], vera[0]], vera[0], 't'), /eigene Spieler/);
+  const sitz = (k) => a.playerSessions(k)[0].sitzung;
+  const veraAnders = vera.find((k) => sitz(k) !== sitz(du[0])); // andere Sitzung: nicht gleichzeitig am Tisch
+  await assert.rejects(a.confirmMerge([du[0], veraAnders], veraAnders, 't'), /eigene Spieler/);
   await assert.rejects(a.confirmMerge([du[0], du[1]], du[0], 't'), /eigene Spieler|Identitätsnachweis/);
   assert.ok(!a.mergeSuggestions().some((s) => s.keys.some((k) => du.includes(k))));
+  // Gegenprüfung: gleichzeitig am Tisch (dieselbe Hand) ⇒ nie dieselbe Person
+  const kalleR1 = kalle.find((k) => a.playerSessions(k).some((x) => x.sitzung === a.playerSessions(vera[0])[0].sitzung));
+  await assert.rejects(a.confirmMerge([kalleR1, vera[0]], vera[0], 't', { nachweis: 'gleiches Spielverhalten über Wochen' }), /derselben Hand am Tisch/);
   await a.confirmMerge(vera, vera[0], 't');
   await assert.rejects(a.confirmMerge(vera, vera[1], 't'), /bereits zusammengeführt|Ziel einer anderen/, 'Zyklus Hanna→Hedda→Hanna (NEU-1) verhindert');
   await assert.rejects(a.confirmMerge([kalle[0], vera[1]], kalle[0], 't'), /bereits zusammengeführt/);
@@ -234,6 +239,8 @@ test('HA-ID2 Zusammenführung: kein eigener Spieler mit Gegner, generisch nur mi
   // Zyklus, der durch Altdaten entstanden wäre, ergibt keine Zusammenführung (merges filtert)
   a.db.prepare('INSERT INTO ha_zusammenfuehrung (key, ziel, bestaetigt, grund) VALUES (?, ?, ?, ?)').run(vera[0], vera[1], 'x', 'alt');
   assert.ok(![...a.merges()].some(([k, z]) => k === z));
+  const v = await a.verify();
+  assert.equal(v.ok, false); assert.ok(v.archive.mergeAnomalies >= 1, 'Archivprüfung meldet den Kreis');
   await a.close();
 });
 

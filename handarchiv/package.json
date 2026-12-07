@@ -1,7 +1,7 @@
 {
   "name": "pai-handarchiv",
   "productName": "Poker-Handarchiv",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0-rc.2",
   "description": "Programmunabhängiges Poker-Handarchiv: Aufzeichnung autorisierter Bot-Trainingssitzungen, nachträgliche Offline-Auswertung, Spielerarchiv und retrospektive Trainingsanalyse",
   "type": "module",
   "private": true,

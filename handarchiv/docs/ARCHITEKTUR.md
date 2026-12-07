@@ -1,6 +1,6 @@
 # Architektur und Schnittstellen
 
-Stand: 07.12.2026 · Handarchiv 0.1.0-rc.5 · Ausgangscommit `6b85b8cba6c0acae34f9d738f0547935cf2db5f4` (PAI 0.6.0-dev), Herkunft je Datei in
+Stand: 07.12.2026 · Handarchiv 0.2.0 (Korrekturrahmen K2) · Ausgangscommit `6b85b8cba6c0acae34f9d738f0547935cf2db5f4` (PAI 0.6.0-dev), Herkunft je Datei in
 `HERKUNFT.json` und `docs/UEBERNAHME.md`.
 
 ## 1. Grundprinzip
@@ -22,6 +22,11 @@ Stand: 07.12.2026 · Handarchiv 0.1.0-rc.5 · Ausgangscommit `6b85b8cba6c0acae34
   Auswertung, jeden Bildzugriff und jede Spieler-, Profil-, Hand- und Berichtsanzeige ab; eine laufende Auswertung wird angehalten und
   danach fortgesetzt (FAT 15). Statisch geprüft: Aufnahme und Oberfläche erreichen keine Erkennungs-, Statistik- oder Rückblickmodule
   (Regel R2).
+- **Freigabe vor Auswertung (K2, H1)**: Ein erkanntes Layout ist kein Nachweis. Ausgewertet, angezeigt und exportiert wird nur eine
+  Umgebung, deren Quelle nach `AGENTS.md` zulässig ist (`src/policy/quelle.js`: Quellklassen eigenes Programm, synthetisch, fremdes
+  Programm, unbekannt), für die ein Nachweis vorliegt (SHA-256 der eigenen Programmdatei und ausdrückliche Bestätigung, gebunden an die
+  Layout-Signatur, `ha_nachweise`, nur anhängen) und die der Aufzeichnung zugeordnet ist (`ha_quellen`). Gesperrte Kontexte werden
+  ohne Bild- und Texterkennung übersprungen; gesperrte Altdaten bleiben unverändert gespeichert, sind aber in keiner Abfrage sichtbar.
 - **Nichts erfinden**: Jede Angabe ist beobachtet, regelbasiert abgeleitet (gekennzeichnet), unsicher oder nicht beobachtbar. Unsichere
   Werte werden nicht geraten; eine Hand ist nur „vollständig“, wenn jede Angabe beobachtet oder eindeutig abgeleitet ist und die
   Regelprüfung (Chips, Reihenfolge, Board, Auszahlungen) besteht.
@@ -30,11 +35,13 @@ Stand: 07.12.2026 · Handarchiv 0.1.0-rc.5 · Ausgangscommit `6b85b8cba6c0acae34
 
 | Modul | Aufgabe | Dateien |
 |---|---|---|
-| 01 Aufnahme | lokale Bildschirm-/Fenster-/Bereichsaufnahme, Pause, Status, Grenzen | `src/capture/recorder.js`, `src/capture/rec-store.js`, `desktop/main.cjs` (Freigabe, Sperren) |
+| 01 Aufnahme | lokale Bildschirm-/Fenster-/Bereichsaufnahme, Pause, Status, Grenzen, verlustfreie RGB-Kodierung (K2, M7) | `src/capture/recorder.js`, `src/capture/png-rgb.js`, `src/capture/grenzen.js`, `src/capture/rec-store.js`, `desktop/main.cjs` (Freigabe, Sperren) |
 | 02 Offline-Auswertung | Bildquelle, Zwischenspeicher, OCR, Ablaufsteuerung je Aufzeichnung | `src/pipeline/*.js`, `desktop/auswertung.mjs` (Thread) |
 | 03 Trainerprofile | Layoutprofile, Grammatiken, mitgelieferte Profile | `src/layouts/grammar.js`, `src/layouts/profiles.js`, `src/layouts/<ordner>/`, `src/vision/layout.js` |
 | 04 Handrekonstruktion | Textprotokoll → Hände, Teilbeobachtungen, Regelprüfung | `src/vision/textlog.js`, `textlog-run.js`, `src/observations/partial.js`, `src/data/*.js` |
-| 05 Spieleridentität | Namensraum je Umgebung, Identitätsregeln, Zusammenführung nur auf Bestätigung | `src/identity/identity.js`, `src/archive/archive.js` |
+| 05 Spieleridentität | Namensraum je Umgebung, Identitätsregeln, eigener Spieler, Zusammenführung nur auf Bestätigung (nicht bei gemeinsamer Hand, generisch nur mit Nachweis) | `src/identity/identity.js`, `src/archive/archive.js` |
+| – Freigabe (K2) | Quellklassen nach `AGENTS.md`, Nachweis, Freigabe je Profilfassung | `src/policy/quelle.js`, `src/layouts/<ordner>/quelle.json`, `src/archive/archive.js` |
+| – Aufbewahrung (K2) | Löschvorschläge nach Frist (Vorgabe nie) | `src/archive/retention.js` |
 | 06 Bilderkennung/Archiv | Vorlagenvergleich, Bildbereiche, Kalibrierung; persistentes Archiv | `src/vision/*.js`, `src/archive/archive.js`, `src/memory/*` |
 | 07 Statistik/Profile | Kennzahlen mit Gelegenheiten, Intervalle, Stil ab Mindestdaten, Veränderungen | `src/stats/profiles.js`, `src/memory/extract.js`, `src/patterns/change.js`, `src/math/statistics.js` |
 | 08 Rückblick | retrospektive Trainingsberichte (Wissen zum Entscheidungszeitpunkt) | `src/review/retro.js`, `src/math/equity.js`, `odds.js`, `ranges.js` |
@@ -59,6 +66,12 @@ höchstens 1.000 Zeilen je Seite.
 Alle Formate sind versioniert; Änderungen nur mit Migration (`src/memory/migrate.js`) und vorheriger Sicherung.
 
 ### 4.1 Aufzeichnung `pai.aufzeichnung/2` (`<uuid>.pai-rec.sqlite`)
+
+Seit 0.2.0 (K2, M7) werden Bilder beim Erfassen verlustfrei als RGB-PNG (Filter 0, Deflate) statt als Chromium-RGBA-PNG gespeichert;
+das Format bleibt `/2` (PNG-Bytes, Prüfkette über die gespeicherten Bytes). Grenzen an einer Stelle (`src/capture/grenzen.js`):
+20.000 Bilder, 4 h, 12 GiB – die erste erreichte gilt. Eine Formatänderung mit Verweisen auf gleiche Folgebilder oder Kacheldifferenz
+(bis −94 % gemessen) ist **nicht** umgesetzt (wesentliche Formatänderung, Abstimmung mit dem Eigentümer nötig).
+
 
 Eine SQLite-Datei je Aufnahme (WAL, ein Eintrag je Bild; das Bild wird im Takt der Aufnahme synchron als PNG kodiert, L-H20): Tabelle `meta (k, v JSON)` und `frames (seq, t, w, h, sha256, chain, png)`.
 - `meta`: `format`, `id`, `trainer`, `source` (`bildschirm|bilddateien|video`), `region`, `fps`, `created` (Anlegen der Datei, vor dem
@@ -103,7 +116,17 @@ Spieler und Plätze, Button, Blinds, Startstacks, Aktionen mit ganzzahligen Betr
 Auszahlungen, `source` (Herkunft: Aufzeichnung, Sitzung, Umgebung, `via`, `buttonFrom`, `stackFrom`), `method: "model"`.
 Das Feld `oracle` (verdeckte Karten synthetischer Hände) wird bei der Übernahme entfernt und nie angezeigt.
 
-### 4.5 Archiv `pai.handarchiv/1` (`handarchiv.sqlite`)
+### 4.5 Archiv `pai.handarchiv/2` (`handarchiv.sqlite`)
+
+**Seit 0.2.0 (K2): Format `/2`**, additiv aus `/1` migriert (`ARCHIVE_MIGRATIONS` in `src/memory/migrate.js`). Die Migration läuft nur
+mit Sicherungsordner und legt vorher eine geprüfte Sicherung `…_vor-Migration-2.sqlite` an. Neu: `ha_nachweise` (Nachweise je
+Umgebung und Layout-Signatur, nur anhängen, Widerruf als eigener Eintrag), `ha_quellen` (Zuordnung Aufzeichnung → freigegebene
+Umgebung), Spalten `ha_umgebungen.quelle/eigener_name/eigener_bestaetigt`, `ha_haende.anwesend/situation` (Abdeckung, H3),
+`ha_zusammenfuehrung.nachweis`. `ha_meta.aufbewahrungTage` (Aufbewahrungsfrist, Vorgabe null). Wiederherstellung nimmt `/1`- und
+`/2`-Sicherungen an. `verify()` prüft zusätzlich Sitzungen ohne registrierte Umgebung und Kreise in Zusammenführungen.
+Berichtsfassung `ha-rueckblick/4`.
+
+Bisheriger Aufbau (gilt weiter):
 
 Gedächtnistabellen (`meta`, `hands`, `players`, `hand_players`, `profiles`, `hypotheses`, `log`) und Archivtabellen `ha_*`: Umgebungen,
 Aufnahmen (Prüfkette eindeutig ⇒ kein Doppelimport), Auswertungen, Sitzungen, Hände mit Status und Gründen, Teilbeobachtungen,
@@ -116,14 +139,19 @@ Version des Berichtsteils (`REVIEW_VERSION`, derzeit `ha-rueckblick/2`); nach je
 
 Je Kontext (zusammenhängender Bildabschnitt mit erkanntem Layout): Hände, Teilbeobachtungen (Zeilen mit Sicherheitsstufe, Straßen,
 geprüfte/ungeprüfte Beträge), verworfene Segmente mit Gründen, Spieler, Qualität (Bildabdeckung von Karten/Stacks/Button,
-Protokolllücken, OCR-Zähler `runs/reused/cached`), Hinweise. Status `ausgewertet` oder `kalibrierung-erforderlich` (dann keine Daten).
+Protokolllücken, OCR-Zähler `runs/reused/cached`), Hinweise. Status `ausgewertet`, `kalibrierung-erforderlich`,
+`quelle-nicht-freigegeben` oder `ohne-handuebernahme` (dann keine Hände). Seit K2 je Hand `anwesend` (sicher gelesene Spieler) und
+`situation` des eigenen Spielers; gesperrte Kontexte mit `gesperrt: true` ohne Daten. Die Auswertung verlangt die Freigabeliste
+(`freigabe`), sonst bricht sie ab.
 
 ### 4.7 IPC der Oberfläche (`window.handarchiv.call(bereich, auftrag, argumente)`)
 
 Bereiche `aufnahme` (create, append, finish, list, info, verify, recover, remove, times, frame, importFile), `system` (status, auswerten,
-auswertungAbbrechen, exportXlsx, exportCsv, sicherung, wiederherstellen, Datenordner, Lizenzen) und `archiv` (Übersicht, Umgebungen,
+auswertungAbbrechen, exportXlsx, exportCsv, sicherung, wiederherstellen, Datenordner, Lizenzen, seit K2 quelleNachweisen,
+nachweisWiderrufen, quellenZuordnen, speicherUebersicht, aufbewahrungSetzen, aufbewahrungLoeschen) und `archiv` (Übersicht, Umgebungen,
 Sitzungen, Hände, Teilbeobachtungen, Spieler, Profile, Zusammenführung, Berichte, Protokoll, Löschungen, Prüfung). Jeder Auftrag ist in
-einer festen Liste mit Sperrvermerk für laufende Aufnahmen eingetragen (`ARCHIVE_OPS` in `desktop/main.cjs`).
+einer festen Liste mit Sperrvermerk für laufende Aufnahmen eingetragen (`ARCHIVE_OPS` in `desktop/main.cjs`) und zusätzlich in der
+Liste des Preloads (`desktop/preload.cjs`); Test HA-K2-OP1 gleicht beide mit den Aufrufen der Oberfläche ab (L-H27).
 
 ## 5. Neue Entwicklungen gegenüber dem Ausgangsprojekt
 
