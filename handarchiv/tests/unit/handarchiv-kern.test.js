@@ -281,14 +281,20 @@ test('HA-K1 Offline-Kette: unbekanntes Layout erzeugt keine Daten; bekanntes Lay
   const n = log.length;
   const times = Array.from({ length: n }, (_, i) => i * 1000);
   const window = (i) => log.slice(Math.max(0, i - 5), Math.max(6, i + 1)); // Protokollfenster mit 6 Zeilen
-  const ocrFactory = async () => ({ read: async (img, rect) => { assert.deepEqual(rect, env.layout.regions.log); return window(cur); }, close: async () => {} });
-  let cur = 0;
-  const getFrame = async (seq) => { cur = seq; return tableImg; };
+  const ocrFactory = async () => ({ read: async (img, rect) => { assert.deepEqual(rect, env.layout.regions.log); ocrCalls++; return window(cur); }, close: async () => {} });
+  let cur = 0, ocrCalls = 0;
+  // Protokollinhalt steht im Bild: je Protokollfenster ein anderer Pixel im Protokollbereich (L-H14 vergleicht die Ausschnitte)
+  const { toPixels } = await import('../../src/vision/image.js');
+  const lp = toPixels(tableImg, env.layout.regions.log);
+  const getFrame = async (seq) => { cur = seq; const im = { ...tableImg, data: new Uint8ClampedArray(tableImg.data) }; im.data[((lp.y0 + 1) * im.width + lp.x0 + 1 + Math.max(5, seq)) * 4] ^= 0xff; return im; };
   const r = await analyzeRecording({ recording: { id: 'y', chain: 'e'.repeat(64), created: '2026-12-07T12:00:00.000Z', times }, getFrame, environments: [env], ocrFactory });
   assert.equal(r.status, 'ausgewertet');
   assert.equal(r.contexts.length, 1);
   const c = r.contexts[0];
   assert.equal(c.hands.length, 0, 'ohne Dealer-Marke keine vollständige Hand');
+  // L-H14: Bilder 0–5 zeigen dasselbe Protokollfenster ⇒ eine Texterkennung, fünf Übernahmen
+  assert.deepEqual(c.quality.ocr, { runs: n - 5, reused: 5, cached: 0 });
+  assert.equal(ocrCalls, n - 5);
   assert.equal(c.partials.length, 2);
   assert.deepEqual(c.partials.map((p) => p.quality), ['aktionen', 'aktionen']);
   assert.ok(c.rejected.every((x) => x.reasons.some((q) => /Dealer-Marke/.test(q))));

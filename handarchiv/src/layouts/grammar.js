@@ -123,13 +123,28 @@ export function compileGrammar(g) {
     id: g.id, label: String(g.label || g.id).slice(0, 80), street, streetOf: (w) => streetOf(String(w)),
     actionWords: rx(g.aktionswoerter, 'Aktionswörter'), rules: Object.freeze(rules), timing: Object.freeze(timing), table,
   };
+  // L-H15: protokoll.zeilennummer – Muster mit einer Gruppe für die laufende Nummer jeder Protokollzeile (unabhängige Lückenprüfung:
+  // Nummern einer Hand müssen lückenlos aufeinander folgen); protokoll.neuJeHand – der Trainer beginnt den Verlauf mit jeder Hand neu
+  // bei Nummer 1 (ein Fenster, das mit „1. Handkopf“ beginnt, ist dann eine Handgrenze und keine Lücke). neuJeHand verlangt zeilennummer.
+  const P = g.protokoll;
+  if (P !== undefined) {
+    const bad = !P || typeof P !== 'object' || Object.keys(P).some((k) => !['zeilennummer', 'neuJeHand'].includes(k))
+      || (P.neuJeHand !== undefined && typeof P.neuJeHand !== 'boolean') || (P.neuJeHand === true && P.zeilennummer === undefined);
+    if (bad) throw new Error('Grammatik: Angabe „protokoll“ ungültig (zeilennummer: Muster mit einer Gruppe, neuJeHand: true|false; neuJeHand verlangt zeilennummer)');
+    if (P.zeilennummer !== undefined) {
+      const re = rx(P.zeilennummer, 'Zeilennummer');
+      if (new RegExp(`${re.source}|`).exec('').length < 2) throw new Error('Zeilennummer: Muster braucht eine Gruppe für die Nummer');
+      out.lineNo = re;
+    }
+    out.perHand = P.neuJeHand === true;
+  }
   if (g.strasseErsatz) out.streetFallback = rx(g.strasseErsatz, 'Straßenzeile (Ersatz)');
   // Handarchiv (L-H09): Zeilen, die im Protokollbereich stehen können, aber nicht zum Protokoll gehören (z. B. Fußzeile unter einem
   // noch kurzen Verlauf), werden vor dem Zusammenführen entfernt
   if (g.ausblenden) out.drop = rx(g.ausblenden, 'Ausblenden');
   if (g.keineStrasse) out.notStreet = rx(g.keineStrasse, 'Ausschluss Straßenzeile');
   // Längenbegrenzung der Zeilen für alle Muster (siehe Kopf)
-  for (const k of ['street', 'actionWords', 'streetFallback', 'notStreet', 'drop']) if (out[k]) out[k] = limited(out[k]);
+  for (const k of ['street', 'actionWords', 'streetFallback', 'notStreet', 'drop', 'lineNo']) if (out[k]) out[k] = limited(out[k]);
   out.rules = Object.freeze(out.rules.map(([re, f]) => [limited(re), (m) => f(m)]));
   return Object.freeze(out);
 }

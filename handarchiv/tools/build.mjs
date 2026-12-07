@@ -1,5 +1,6 @@
 // Reproduzierbarer Build des portablen Desktop-Pakets „Poker-Handarchiv“. Kostenlos: Electron (MIT) und @electron/packager
-// (BSD-2-Clause) über npx, keine Codesignierung, keine Installation. Aufruf: node tools/build.mjs [win32|linux] [x64] [--allow-dirty]
+// (BSD-2-Clause) über „npm exec“, keine Codesignierung, keine Installation. Aufruf: node tools/build.mjs [win32|linux] [x64] [--allow-dirty]
+// Läuft unter Windows (PowerShell, docs/BUILD-ANLEITUNG.md) und Linux; ZIP unter Windows mit tar.exe, sonst mit zip.
 // Ergebnis in dist/: Poker-Handarchiv-<plattform>-<arch>/ (Programmordner), Poker-Handarchiv-<version>-<plattform>-<arch>.zip,
 // SHA256SUMS.txt und BUILD.json (auch im Programmordner).
 // Ins Paket kommen nur: desktop/ (Hauptprozess, Preload, Threads), app/ (Oberfläche), die von einem Einstiegspunkt erreichten Module
@@ -20,6 +21,14 @@ const arch = process.argv[3] || 'x64';
 const out = join(root, 'dist');
 const stage = join(out, 'stage');
 const run = (cmd, args, o = {}) => execFileSync(cmd, args, { encoding: 'utf8', ...o });
+const isWin = process.platform === 'win32';
+// npm ohne Shell aufrufen (unter Windows ist npx eine .cmd-Datei, die execFile nicht direkt starten kann): npm-cli.js über node
+function npmCli() {
+  const cands = [process.env.npm_execpath, join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'), join(dirname(process.execPath), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')];
+  const f = cands.find((c) => c && /npm-cli\.js$/.test(c) && existsSync(c));
+  if (!f) throw new Error('npm-cli.js nicht gefunden (Node.js mit npm installieren oder über „npm run build:windows“ starten)');
+  return f;
+}
 
 // 1. Ausgangslage: Architekturprüfung bestanden, Arbeitsbaum sauber (eindeutiger Build-Commit)
 const deps = JSON.parse(run(process.execPath, [join(root, 'tools', 'deps.mjs'), '--json']));
@@ -69,7 +78,7 @@ writeFileSync(join(stage, 'BUILD.json'), JSON.stringify(build, null, 2));
 
 // 3. Verpacken (ohne asar: Threads und Texterkennung laden Dateien direkt)
 const name = PRODUCT;
-run('npx', ['-y', `@electron/packager@${PACKAGER}`, stage, name, `--platform=${platform}`, `--arch=${arch}`, `--electron-version=${ELECTRON}`, `--out=${out}`, '--overwrite',
+run(process.execPath, [npmCli(), 'exec', '--yes', `--package=@electron/packager@${PACKAGER}`, '--', 'electron-packager', stage, name, `--platform=${platform}`, `--arch=${arch}`, `--electron-version=${ELECTRON}`, `--out=${out}`, '--overwrite',
   `--app-version=${VERSION.replace(/-.*$/, '')}`, `--build-version=${VERSION.replace(/-.*$/, '')}`, `--app-bundle-id=${APP_ID}`, `--executable-name=${name}`,
   `--win32metadata.ProductName=${name}`, `--win32metadata.FileDescription=${name} (offline, portabel)`, `--win32metadata.CompanyName=PAI`, `--win32metadata.InternalName=${APP_ID}`, '--app-copyright=PAI'], { stdio: 'inherit' });
 const dir = join(out, `${name}-${platform}-${arch}`);
@@ -78,7 +87,9 @@ cpSync(join(stage, 'BUILD.json'), join(out, 'BUILD.json'));
 // 4. ZIP und Prüfsummen
 const zip = join(out, `${name}-${VERSION}-${platform}-${arch}.zip`);
 rmSync(zip, { force: true });
-run('zip', ['-qrX9', zip, `${name}-${platform}-${arch}`], { cwd: out });
+// Windows: tar.exe (bsdtar, ab Windows 10 1803 enthalten) erzeugt ZIP über die Endung; sonst Info-ZIP
+if (isWin) run('tar.exe', ['-a', '-c', '-f', zip, `${name}-${platform}-${arch}`], { cwd: out });
+else run('zip', ['-qrX9', zip, `${name}-${platform}-${arch}`], { cwd: out });
 const sha = (f) => new Promise((res, rej) => { const h = createHash('sha256'); createReadStream(f).on('data', (d) => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
 const exe = join(dir, platform === 'win32' ? `${name}.exe` : name);
 const sums = [[await sha(zip), relative(out, zip)], [await sha(exe), relative(out, exe).split(sep).join('/')], [await sha(join(out, 'BUILD.json')), 'BUILD.json']];
@@ -103,7 +114,8 @@ function listProgramSources() {
       for (const m of s.matchAll(/\\bimport\\(\\s*['"]([^'"]+)['"]\\s*\\)/g)) add(m[1]);
       for (const m of s.matchAll(/\\b(?:R|modUrl)\\(\\s*['"](src\\/[^'"]+)['"]\\s*\\)/g)) add(m[1]);
     }
-    console.log(JSON.stringify([...seen].filter((f) => f.startsWith('src/')).sort()));
+    const isFile = (f) => { try { return statSync(join(ROOT, f)).isFile(); } catch { return false; } }; // Ordnerverweise (R('src/layouts/')) sind keine Module
+    console.log(JSON.stringify([...seen].filter((f) => f.startsWith('src/') && isFile(f)).sort()));
   `]);
   return JSON.parse(code);
 }

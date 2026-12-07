@@ -448,6 +448,64 @@ export function learnName(img, r, text, L) {
   return added;
 }
 
+/**
+ * L-H16: Board als Kartenreihe in regions.boardBand suchen (thresholds.boardSearch). Für Oberflächen, die die Kartenreihe zentrieren
+ * (Flop auf den mittleren Plätzen, Turn um eine halbe Karte versetzt) oder je nach Anzeige in der Höhe verschieben. Karten sind
+ * zusammenhängende Spaltenläufe mit Vorderseitenfarbe; jede muss Breite und Höhe einer Board-Karte haben (Platz regions.board[0],
+ * Karte 70–105 % davon). Ein Lauf anderer Größe (Animation, verdeckte Karte, Überlagerung) macht die ganze Reihe unsicher.
+ * @returns {{rects:object[]}|{unsicher:string}} rects: Kartenbereiche (relativ, mit Rand wie ein Platz), von links nach rechts
+ */
+export function boardRow(img, L) {
+  const band = L.regions.boardBand, slot = toPixels(img, L.regions.board[0]);
+  if (!L.card.face) return { unsicher: 'Kartenfarbe nicht kalibriert' };
+  const p = toPixels(img, band), tol = L.card.faceTol;
+  const near = (x, y) => { const i = (y * img.width + x) * 4; return colorDist([img.data[i], img.data[i + 1], img.data[i + 2]], L.card.face) <= tol; };
+  const minH = 0.7 * slot.h, maxH = 1.05 * slot.h, minW = 0.7 * slot.w, maxW = 1.05 * slot.w;
+  const cols = new Array(p.w).fill(0);
+  for (let x = 0; x < p.w; x++) for (let y = 0; y < p.h; y++) if (near(p.x0 + x, p.y0 + y)) cols[x]++;
+  const runs = []; let a = -1;
+  for (let x = 0; x <= p.w; x++) { const on = x < p.w && cols[x] >= 0.3 * minH; if (on && a < 0) a = x; if (!on && a >= 0) { runs.push([a, x]); a = -1; } }
+  const rects = [];
+  for (const [x0, x1] of runs) {
+    const w = x1 - x0;
+    if (w < 0.25 * minW) continue; // einzelne helle Spalten (Kanten, Schrift) sind keine Karte
+    if (w < minW || w > maxW) return { unsicher: `Kartenreihe: Breite ${w} px passt nicht zur Kartengröße` };
+    if (x0 === 0 || x1 === p.w) return { unsicher: 'Kartenreihe: Karte am Rand des Suchbereichs' };
+    const rows = new Array(p.h).fill(0);
+    for (let y = 0; y < p.h; y++) for (let x = x0; x < x1; x++) if (near(p.x0 + x, p.y0 + y)) rows[y]++;
+    // längster zusammenhängender Zeilenlauf: helle Schrift darüber (z. B. Pot-Schild) ist durch Filz getrennt und zählt nicht mit
+    let y0 = -1, y1 = -1;
+    for (let y = 0, s = -1; y <= p.h; y++) {
+      const on = y < p.h && rows[y] >= 0.3 * w;
+      if (on && s < 0) s = y;
+      if (!on && s >= 0) { if (y - s > y1 - y0) { y0 = s; y1 = y; } s = -1; }
+    }
+    if (y0 < 0) return { unsicher: 'Kartenreihe: keine Kartenzeilen' };
+    const h = y1 - y0;
+    if (y0 <= 0 || y1 >= p.h) return { unsicher: 'Kartenreihe: Karte am Rand des Suchbereichs' };
+    if (h < minH || h > maxH) return { unsicher: `Kartenreihe: Höhe ${h} px passt nicht zur Kartengröße` };
+    // Bereich wie ein Platz: Karte mittig mit dem Rand des kalibrierten Platzes
+    const px = Math.round((slot.w - w) / 2), py = Math.round((slot.h - h) / 2);
+    rects.push({ x: (p.x0 + x0 - px) / img.width, y: (p.y0 + y0 - py) / img.height, w: slot.w / img.width, h: slot.h / img.height });
+  }
+  if (rects.length > 5) return { unsicher: 'Kartenreihe: mehr als fünf Karten' };
+  return { rects };
+}
+
+/** Board eines Bildes: feste Plätze oder (L-H16) gesuchte Kartenreihe, immer so viele Einträge wie Plätze. */
+export function recognizeBoard(img, L) {
+  const card = (r) => recognizeCard(img, r, L);
+  if (!(L.thresholds.boardSearch && L.regions.boardBand)) return L.regions.board.map(card);
+  const row = boardRow(img, L), n = L.regions.board.length;
+  if (row.unsicher) return Array.from({ length: n }, () => ({ card: null, state: 'unsicher', reason: row.unsicher, confidence: 0 }));
+  const found = (r) => {
+    // gefundene Kartenform, aber Randstreifen nicht in Kartenfarbe (z. B. abgedunkelt): nie „leer“ melden
+    const c = card(r);
+    return c.state === 'leer' ? { card: null, state: 'unsicher', reason: 'Kartenform gefunden, Kartenfarbe abweichend', confidence: 0 } : c;
+  };
+  return Array.from({ length: n }, (_, i) => (i < row.rects.length ? found(row.rects[i]) : { card: null, state: 'leer', confidence: 1 }));
+}
+
 /** Passt das Bild zum Profil? (Prüfpunkte mit kalibrierter Farbe, z. B. Filz) */
 export function layoutMatches(img, L) {
   if (!L.checks.length) return { ok: false, reason: 'keine Prüfpunkte' };
@@ -463,7 +521,7 @@ export function recognizeFrame(img, L) {
   const num = (r) => (r ? recognizeNumber(img, r, L) : null);
   return {
     layout: 'passend', method: 'model',
-    board: L.regions.board.map(card), hero: L.regions.hero.map(card),
+    board: recognizeBoard(img, L), hero: L.regions.hero.map(card),
     pot: num(L.regions.pot), stacks: L.regions.seats.map((s) => num(s.stack)),
     names: L.regions.seats.map((s) => (s.name ? recognizeName(img, s.name, L) : null)),
     actions: L.regions.seats.map((s) => (s.action ? recognizeAction(img, s.action, L) : null)),

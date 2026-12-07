@@ -20,6 +20,25 @@ export function prepLog(img, rect, { scale = LOG_SCALE, lo = 100, gain = 2.2 } =
   return { width: W, height: H, data: d };
 }
 
+/**
+ * Rohpixel (RGB) des Protokollbereichs – Vergleichsschlüssel: Ist der Ausschnitt eines Bildes byte-gleich mit dem des vorigen Bildes,
+ * übernimmt die Auswertung dessen Texterkennung, statt sie erneut auszuführen (gleiche Eingabe ⇒ gleiche Zeilen, L-H14).
+ * @returns {Uint8Array}
+ */
+export function logCrop(img, rect) {
+  const p = toPixels(img, rect), out = new Uint8Array(p.w * p.h * 3);
+  let o = 0;
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const k = ((p.y0 + y) * img.width + p.x0 + x) * 4; out[o++] = img.data[k]; out[o++] = img.data[k + 1]; out[o++] = img.data[k + 2]; }
+  return out;
+}
+
+/** Byte-Gleichheit zweier Ausschnitte. */
+export function sameCrop(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
 /** Unkomprimiertes 24-Bit-BMP (für tesseract.js in Node, das Rohpixel nicht direkt annimmt). */
 export function toBmp(im) {
   const rowLen = im.width * 3, pad = (4 - (rowLen % 4)) % 4, size = 54 + (rowLen + pad) * im.height, b = new Uint8Array(size), v = new DataView(b.buffer);

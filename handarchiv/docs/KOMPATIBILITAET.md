@@ -45,7 +45,14 @@ Bildschirmaufnahmen für eigene Trainingszwecke. Ausgeschlossen sind Clients fre
   Browserhinweise rechts oben stören nicht (keine Prüfpunkte dort).
 - Grammatik (`pokertrainer-2.1/grammatik.json`): deutsche Zeilen („Udo postet Small Blind 0,50“, „Hanna: Raise auf 2,50“, „Nicht
   gecallter Einsatz 1,00 zurück an Udo“, „Hand #66 · Button: Yara“), Beträge mit Dezimalkomma (0,50 = 50 Einheiten), nummerierte
-  Liste. Die Fußzeile der Seite unter einem kurzen Verlauf wird ausgeblendet (`ausblenden`).
+  Liste. Die Fußzeile der Seite unter einem kurzen Verlauf wird ausgeblendet (`ausblenden`). Texterkennungs-Lesarten von „zurück“
+  („zuriick“, „zurlck“, „zurick“) werden in der Rückgabezeile toleriert (L-H16), Namen und Beträge nie.
+- **Protokoll je Hand neu nummeriert** (`protokoll {zeilennummer, neuJeHand: true}`, L-H15): Der Trainer beginnt den Verlauf mit jeder
+  Hand bei „1. Hand #N“. Der Neubeginn ist eine Handgrenze; ein Sprung der Zeilennummern (z. B. 6 → 9 beim Vorspulen nach eigenem
+  Fold) ist eine nachgewiesene Lücke.
+- **Board**: Der Trainer zentriert die Kartenreihe (Flop auf den mittleren Plätzen, Turn um eine halbe Karte versetzt) und schiebt
+  sie bei sichtbarem Pot-Schild rund 18 px tiefer. Das Profil sucht das Board deshalb als Kartenreihe im Band `regions.boardBand`
+  (`thresholds.boardSearch`, L-H16). Abgedunkelte Karten am Handende und vom Ergebnisbanner überdeckte Reihen gelten als unsicher.
 - **Button**: aus Protokollreihenfolge und festem eigenem Platz abgeleitet (`tisch.eigenerName: "Du"`, eigener Platz unten), geprüft
   gegen die Kopfzeile „Button: NAME“; gekennzeichnet als `buttonFrom: "Protokollreihenfolge und eigener Platz"` (L-H11). Die
   Dealer-Marke des Trainers ist im Bild nicht zuverlässig lesbar (wandert mit der Boxhöhe, weiß auf weiß).
@@ -62,7 +69,10 @@ Bildschirmaufnahmen für eigene Trainingszwecke. Ausgeschlossen sind Clients fre
 - Gezeigte Karten werden nicht gelesen.
 - Profil erzeugt mit `tests/praxis/kalibrierung-pokertrainer.mjs` aus der Entwicklungsaufnahme D2b (Geometrie
   `tests/praxis/pokertrainer-2.1-geometrie.json`); Prüfung auf denselben Bildern: Karten 819 richtig, 0 falsch, 9 unsicher; Stacks
-  458 richtig, 0 falsch, 6 unsicher.
+  458 richtig, 0 falsch, 6 unsicher; Board-Suche auf allen 840 Bildern: 311 Boards richtig, 0 falsch, 26 unsicher.
+- Gesamtauswertung der Entwicklungsaufnahme D2b (Abgleich mit der Trainer-Sicherung, nur Entwicklung – keine Abnahmemessung): 40
+  vollständige Hände, alle richtig; 8 Teilbeobachtungen, alle verträglich; eigene Karten 38 richtig, 2 fehlend, 0 falsch; 22 Hände
+  abgelehnt (häufigste Gründe: Dealer-Marke nicht sicher, nachgewiesene Protokolllücke, Handende fehlt).
 
 ## PyPokerGUI 0.0.6
 

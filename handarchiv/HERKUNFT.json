@@ -5,10 +5,28 @@
  "hinweis": "Übernommene Dateien; „angepasst“ = im Handarchiv verändert, „neu geschrieben“ = gleicher Pfad, Inhalt neu (Gründe: docs/UEBERNAHME.md). Neue Dateien sind nicht aufgeführt.",
  "dateien": [
   {
+   "datei": "docs/ARCHITEKTUR.md",
+   "quelle": "docs/ARCHITEKTUR.md",
+   "quellBlob": "3e4717fd7b824d9ea886f84ab19b79612846f7f9",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": ".gitignore",
+   "quelle": ".gitignore",
+   "quellBlob": "7400cef9582bb10ee846adf466b9f413e4d7bc02",
+   "zustand": "angepasst"
+  },
+  {
    "datei": "app/app.css",
    "quelle": "app/app.css",
    "quellBlob": "bb4de8b85a23ab132990e58ed6f56deb99b4d1aa",
    "zustand": "neu geschrieben"
+  },
+  {
+   "datei": "app/calibrate-ui.js",
+   "quelle": "app/calibrate-ui.js",
+   "quellBlob": "e466a97dfcb1c5b23273208b1a07db8b3fd27b0c",
+   "zustand": "angepasst"
   },
   {
    "datei": "app/index.html",
@@ -101,15 +119,15 @@
    "zustand": "neu geschrieben"
   },
   {
-   "datei": ".gitignore",
-   "quelle": ".gitignore",
-   "quellBlob": "7400cef9582bb10ee846adf466b9f413e4d7bc02",
+   "datei": "docs/ABNAHMEKRITERIEN.md",
+   "quelle": "docs/ABNAHMEKRITERIEN.md",
+   "quellBlob": "aa89d41ee5ba0cfc6dbd05fc5da91b8a527440cf",
    "zustand": "angepasst"
   },
   {
-   "datei": "app/calibrate-ui.js",
-   "quelle": "app/calibrate-ui.js",
-   "quellBlob": "e466a97dfcb1c5b23273208b1a07db8b3fd27b0c",
+   "datei": "docs/LERNPROTOKOLL.md",
+   "quelle": "docs/LERNPROTOKOLL.md",
+   "quellBlob": "a6b852a9695470966056e7fb6712f2d6f296c634",
    "zustand": "angepasst"
   },
   {
@@ -128,7 +146,7 @@
    "datei": "src/capture/rec-store.js",
    "quelle": "src/capture/rec-store.js",
    "quellBlob": "4cfbcecc67088abcad04b2e05e2a667f00cc0bfb",
-   "zustand": "unverändert"
+   "zustand": "angepasst"
   },
   {
    "datei": "src/capture/recorder.js",
@@ -314,13 +332,13 @@
    "datei": "src/vision/layout.js",
    "quelle": "src/vision/layout.js",
    "quellBlob": "c9218fa7510b51c35d3a848886e8f0357f8e0a47",
-   "zustand": "unverändert"
+   "zustand": "angepasst"
   },
   {
    "datei": "src/vision/ocr-log.js",
    "quelle": "src/vision/ocr-log.js",
    "quellBlob": "ba9aae23eada8234be18ead5e4d1b050a21399a4",
-   "zustand": "unverändert"
+   "zustand": "angepasst"
   },
   {
    "datei": "src/vision/png.js",
@@ -332,7 +350,7 @@
    "datei": "src/vision/recognize.js",
    "quelle": "src/vision/recognize.js",
    "quellBlob": "ae4ec8854756f67e4bf02fa39ba8cbe801b9450c",
-   "zustand": "unverändert"
+   "zustand": "angepasst"
   },
   {
    "datei": "src/vision/reconstruct.js",

@@ -14,6 +14,7 @@
 // Ergebnisse tragen method: 'model' (Bilderkennung/OCR sind Schätzverfahren); Hände gelten erst nach validateHand als vollständig.
 import { recognizeFrame, layoutMatches } from '../vision/recognize.js';
 import { handsFromTextlog } from '../vision/textlog-run.js';
+import { logCrop, sameCrop } from '../vision/ocr-log.js';
 import { validateHand } from '../data/hand.js';
 import { assignIdentities, identify, nsOf } from '../identity/identity.js';
 import { partialFromSegment } from '../observations/partial.js';
@@ -93,10 +94,16 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
       }
       if (!ocr && ocrFactory) ocr = await ocrFactory();
       if (!ocr) { ctx.notes.push('Texterkennung nicht verfügbar – keine Aktionen auswertbar.'); ctx.quality = imageQuality(frames); continue; }
+      let prev = null, ocrRuns = 0, ocrReused = 0, ocrCached = 0; // L-H14: unveränderter Protokollbereich ⇒ Ergebnis des vorigen Bildes
       for (const [k, f] of frames.entries()) {
         check();
         let lines = cache && cache.get('ocr', f.seq);
-        if (!lines) { lines = await ocr.read(await getFrame(f.seq), log); if (cache) cache.put('ocr', f.seq, lines); }
+        if (lines) { ocrCached++; prev = null; } else {
+          const img = await getFrame(f.seq), crop = logCrop(img, log);
+          if (prev && sameCrop(prev.crop, crop)) { lines = prev.lines; ocrReused++; } else { lines = await ocr.read(img, log); ocrRuns++; }
+          prev = { crop, lines };
+          if (cache) cache.put('ocr', f.seq, lines);
+        }
         f.lines = lines;
         if (k % 10 === 0) onProgress({ phase: 'textprotokoll', done: k + 1, total: frames.length, text: `Kontext ${ci + 1}: Textprotokoll Bild ${k + 1} von ${frames.length}` });
       }
@@ -126,7 +133,7 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
       // eigener Spieler: Name auf dem eigenen Platz (Layoutprofil) in vollständigen Händen
       const selfNames = new Set(ctx.hands.map((x) => x.hand.seats.find((q) => q.seat === x.hand.hero)?.name).filter(Boolean));
       ctx.players = [...seen.values()].map((p) => ({ ...p, self: selfNames.has(p.name) }));
-      ctx.quality = { ...imageQuality(frames), handsInLog: tl.handsInLog, logLines: tl.lines, logGaps: tl.gaps, complete: ctx.hands.length, partial: ctx.partials.length, rejected: ctx.rejected.length };
+      ctx.quality = { ...imageQuality(frames), handsInLog: tl.handsInLog, logLines: tl.lines, logGaps: tl.gaps, ocr: { runs: ocrRuns, reused: ocrReused, cached: ocrCached }, complete: ctx.hands.length, partial: ctx.partials.length, rejected: ctx.rejected.length };
       // Sitzplatzwechsel: Name je Platz über die Hände (nur vollständige Hände kennen Plätze sicher)
       ctx.seatChanges = seatChanges(ctx.hands.map((x) => x.hand));
     }

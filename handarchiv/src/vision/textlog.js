@@ -50,17 +50,28 @@ export function parseLine(line, grammar) {
 /** Vergleichsform einer Zeile: Straßenzeilen nur über den Straßennamen, sonst Buchstaben, Ziffern und $. */
 // Vergleichsform: bekannte Straßen über ihre Nummer, tolerant erkannte Straßenzeilen (Nummer unbekannt) wie normaler Text
 function canon(l, grammar) { const p = parseLine(l, grammar); return p && p.kind === 'street' && p.street != null ? `STRASSE:${p.street}` : l.replace(/[^A-Za-z0-9$]/g, ''); }
+/** L-H15: laufende Nummer einer Protokollzeile laut Grammatik (protokoll.zeilennummer), sonst null. */
+export function lineNumber(line, grammar) {
+  const G = resolveGrammar(grammar);
+  if (!G.lineNo) return null;
+  const m = G.lineNo.exec(line);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isInteger(n) ? n : null;
+}
 const same = (a, b, g) => { const x = canon(a, g), y = canon(b, g); if (x === y) return true; if (x.startsWith('STRASSE') || y.startsWith('STRASSE')) return false; return lev(x, y) <= Math.max(1, Math.floor(0.15 * Math.max(x.length, y.length))); };
 
 /**
  * Fenster je Bild ([{frame, lines}], zeitlich geordnet) zu einer Zeilenfolge zusammenführen. Jedes Fenster ist ein zusammenhängender
  * Ausschnitt des wachsenden Protokolls; Ausrichtung mit der größten Überlappung, bei der ≥ 75 % der Zeilen unscharf gleich sind.
  * Ohne Ausrichtung (z. B. nach einer Lücke zwischen zwei Bildern) wird eine Lücke vermerkt; die Hand mit Lücke ist unvollständig.
- * @returns {{lines:{text:string, frame:number}[], gaps:number[]}}
+ * L-H15: Beginnt der Trainer den Verlauf mit jeder Hand neu (Grammatik protokoll.neuJeHand), ist ein nicht anschließendes Fenster, das mit
+ * dem Handkopf Nummer 1 beginnt, eine Handgrenze (boundaries) und keine Lücke; ob die vorige Hand vollständig gesehen wurde, prüfen die
+ * Zeilennummern (segmentHands) und die Chip-Bilanz der Regelprüfung.
+ * @returns {{lines:{text:string, frame:number}[], gaps:number[], boundaries:number[]}}
  */
 export function mergeWindows(perFrame, { grammar } = {}) {
   grammar = resolveGrammar(grammar);
-  const seq = [], gaps = [];
+  const seq = [], gaps = [], boundaries = [];
   for (const { frame, lines: raw } of perFrame) {
     const lines = grammar.drop ? raw.filter((l) => !grammar.drop.test(l)) : raw; // L-H09: nicht zum Protokoll gehörende Zeilen
     if (!lines.length) continue;
@@ -89,7 +100,12 @@ export function mergeWindows(perFrame, { grammar } = {}) {
         if (m / k >= 0.75 && (!best || end > best.end || (end === best.end && (e > best.e || (e === best.e && (m > best.m || (m === best.m && k < best.k))))))) best = { k, m, e, s0, j, end };
       }
     }
-    if (!best) { gaps.push(seq.length); for (const l of lines) seq.push({ text: l, frame, variants: [l] }); continue; }
+    if (!best) {
+      const p0 = grammar.perHand ? parseLine(lines[0], grammar) : null;
+      if (p0 && p0.kind === 'hand' && lineNumber(lines[0], grammar) === 1) boundaries.push(seq.length); else gaps.push(seq.length);
+      for (const l of lines) seq.push({ text: l, frame, variants: [l] });
+      continue;
+    }
     const j0 = best.j;
     for (let i = 0; i < best.k; i++) if (same(lines[best.s0 + i], seq[j0 + i].text, grammar)) seq[j0 + i].variants.push(lines[best.s0 + i]);
     if (best.end) for (const l of lines.slice(best.s0 + best.k)) seq.push({ text: l, frame, variants: [l] });
@@ -102,7 +118,7 @@ export function mergeWindows(perFrame, { grammar } = {}) {
     const parsed = ranked.find(([v]) => parseLine(v, grammar));
     l.text = (parsed || ranked[0])[0]; l.readings = l.variants ? l.variants.length : 1; delete l.variants; delete l.canon;
   }
-  return { lines: seq, gaps };
+  return { lines: seq, gaps, boundaries };
 }
 
 /** Zeilenfolge → Hände (an den Handköpfen getrennt), mit Bild des Kopfes, Lückenkennzeichen und Lesungen je Zeile. */
@@ -111,12 +127,23 @@ export function segmentHands(merged, { grammar } = {}) {
   const hands = []; let cur = null, street = 0;
   merged.lines.forEach((l, idx) => {
     const p = parseLine(l.text, G);
+    // L-H15: Zeilennummern einer Hand müssen lückenlos aufeinander folgen (Zeilen ohne Nummer, z. B. umbrochene Fortsetzungen, zählen
+    // nicht); beim Neubeginn je Hand trägt der Handkopf die Nummer 1
+    const no = G.lineNo ? lineNumber(l.text, G) : null;
+    if (G.lineNo && cur && no != null && p?.kind !== 'hand') {
+      if (cur.lastNo == null || no !== cur.lastNo + 1) { cur.gap = true; cur.gapStreets.push(street); if (p && p.kind === 'street') cur.gapStreets.push(p.street ?? Math.min(3, street + 1)); cur.numberJumps.push([cur.lastNo, no]); }
+      cur.lastNo = no;
+    }
     // Handarchiv: Straße jeder Lücke bzw. nicht lesbaren Zeile vermerken (Teilbeobachtungen nutzen nur lückenlose Straßen). Eine Lücke
     // liegt vor dieser Zeile; sie kann die laufende und – bei einer Straßenzeile – die neue Straße betreffen.
     if (merged.gaps.includes(idx) && cur) { cur.gap = true; cur.gapStreets.push(street); if (p && p.kind === 'street') cur.gapStreets.push(p.street ?? Math.min(3, street + 1)); }
     // nicht lesbar zählt nur, wenn die Zeile ein Aktionswort enthält (Showdown-Beschreibungen, umbrochene Zeilen u. Ä. sind ohne Belang)
     if (!p) { if (cur && G.actionWords.test(l.text)) { cur.unparsed++; cur.unparsedStreets.push(street); } return; }
-    if (p.kind === 'hand') { cur = { game: p.game, hand: p.hand, startFrame: l.frame, endFrame: l.frame, rows: [], unparsed: 0, gap: false, gapStreets: [], unparsedStreets: [], maxStreet: 0, ...(p.button ? { button: p.button } : {}) }; hands.push(cur); street = 0; return; }
+    if (p.kind === 'hand') {
+      cur = { game: p.game, hand: p.hand, startFrame: l.frame, endFrame: l.frame, rows: [], unparsed: 0, gap: false, gapStreets: [], unparsedStreets: [], maxStreet: 0, lastNo: no, numberJumps: [], ...(p.button ? { button: p.button } : {}) };
+      if (G.perHand && no !== 1) { cur.gap = true; cur.gapStreets.push(0); cur.numberJumps.push([null, no]); }
+      hands.push(cur); street = 0; return;
+    }
     if (!cur) return;
     cur.endFrame = l.frame;
     if (p.kind === 'street') { street = p.street ?? Math.min(3, street + 1); cur.maxStreet = Math.max(cur.maxStreet, street); return; }
@@ -192,7 +219,7 @@ export function buttonFromSelf(seg, img, { seatMap = null, heroSeat, selfName })
 
 function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seatMap = null, pendingSeats = null, heroSeat = null, selfName = null, recordingStart = 0, blindLevel = null }) {
   const reasons = [];
-  if (seg.gap) reasons.push('Lücke im Textprotokoll');
+  if (seg.gap) reasons.push(seg.numberJumps && seg.numberJumps.length ? `Lücke im Textprotokoll (Zeilennummer ${seg.numberJumps.map(([a, b]) => `${a ?? '–'} → ${b ?? '–'}`).join(', ')})` : 'Lücke im Textprotokoll');
   if (seg.unparsed) reasons.push(`${seg.unparsed} Protokollzeile(n) nicht lesbar`);
   let buttonFrom = 'Dealer-Marke';
   if (img.button == null && selfName && Number.isInteger(heroSeat) && !reasons.length) {

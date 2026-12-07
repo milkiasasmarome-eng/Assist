@@ -65,6 +65,8 @@ export function validateLayout(x) {
   L.regions.pot = R.pot ? rect(R.pot, 'pot') : null;
   // 0.5.1: sichtbares Textprotokoll des Trainers (optional) und seine Grammatik (src/vision/textlog.js GRAMMARS)
   if (R.log) L.regions.log = rect(R.log, 'log');
+  // L-H16: Band, in dem das Board als Kartenreihe gesucht wird (thresholds.boardSearch), für zentrierte bzw. höhenverschobene Boards
+  if (R.boardBand) L.regions.boardBand = rect(R.boardBand, 'boardBand');
   if (!Array.isArray(R.seats) || R.seats.length > MAX_SEATS) throw new Error(`regions.seats: höchstens ${MAX_SEATS}`);
   L.regions.seats = R.seats.map((s, i) => ({ name: s && s.name ? rect(s.name, `seats[${i}].name`) : null, stack: s && s.stack ? rect(s.stack, `seats[${i}].stack`) : null,
     // 0.5.0: sichtbare Aktionsbeschriftung und Dealer-Button je Sitz (optional)
@@ -128,6 +130,11 @@ export function validateLayout(x) {
   if (th.numberGap !== undefined) { if (typeof th.numberGap !== 'number' || !(th.numberGap > 0 && th.numberGap < 5)) throw new Error('thresholds.numberGap: Wert zwischen 0 und 5 erwartet'); L.thresholds.numberGap = th.numberGap; }
   // Handarchiv (L-H10): Zeilensuche im Zahlenbereich und feste Zahl der Nachkommastellen (beides optional)
   if (th.numberLineSearch !== undefined) { if (typeof th.numberLineSearch !== 'boolean') throw new Error('thresholds.numberLineSearch: true/false erwartet'); L.thresholds.numberLineSearch = th.numberLineSearch; }
+  if (th.boardSearch !== undefined) {
+    if (typeof th.boardSearch !== 'boolean') throw new Error('thresholds.boardSearch: true/false erwartet');
+    if (th.boardSearch && !(R.boardBand && R.board.length)) throw new Error('thresholds.boardSearch verlangt regions.boardBand und regions.board (Kartengröße)');
+    L.thresholds.boardSearch = th.boardSearch;
+  }
   if (th.numberDecimals !== undefined) { if (!Number.isInteger(th.numberDecimals) || th.numberDecimals < 1 || th.numberDecimals > 3) throw new Error('thresholds.numberDecimals: 1–3 erwartet'); L.thresholds.numberDecimals = th.numberDecimals; }
 
   return L;

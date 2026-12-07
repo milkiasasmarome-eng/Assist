@@ -37,6 +37,12 @@
     "h": 0.06429
    }
   ],
+  "boardBand": {
+   "x": 0.23125,
+   "y": 0.32857,
+   "w": 0.23125,
+   "h": 0.09286
+  },
   "hero": [
    {
     "x": 0.30547,
@@ -123716,7 +123722,8 @@
   "nameMinMargin": 0.03,
   "numberGap": 0.3,
   "numberLineSearch": true,
-  "numberDecimals": 2
+  "numberDecimals": 2,
+  "boardSearch": true
  },
  "logGrammar": "pokertrainer-2.1",
  "heroSeat": 0

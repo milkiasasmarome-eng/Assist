@@ -5,6 +5,8 @@
 // Bildschirm) statt des Auswahldialogs; sonst läuft alles wie im Programm.
 // Aufruf: DISPLAY=:99 node tests/praxis/kette-aufnahme.mjs --electron <electron> --daten <ordner> --trainer <name> --bereich "x,y,b,h"
 //         --fenster x,y,b,h --sekunden <n> --vorlauf <ms> --spieler "<befehl>" --ergebnis <datei.json> [--fps 2] [--nachlauf <ms>] [--ohne-warten]
+//         [--festlegung <layoutId>=stabil,autorisiert]  (Nutzerfestlegung der Umgebung vor der Aufnahme)
+//         [--ohne-pruefung]  (sonst nach 60 s: Sperren während der Aufnahme, zweite Aufnahme, Pause/Fortsetzen – FAT 2 und 15)
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -29,6 +31,19 @@ const [x, y, w, h] = arg('fenster', '0,600,1280,200').split(',').map(Number);
 await app.evaluate(({ BrowserWindow }, b) => BrowserWindow.getAllWindows()[0].setBounds(b), { x, y, width: w, height: h });
 const status = () => app.evaluate(({ app }) => app.haStatus());
 
+// Festlegungen des Nutzers vor der Aufnahme (Bereich 10, „Festlegungen je Trainingsumgebung“): --festlegung <layoutId>=stabil[,autorisiert]
+const festlegungen = [];
+if (arg('festlegung')) {
+  const [lid, what] = arg('festlegung').split('=');
+  const envs = await win.evaluate(() => window.handarchiv.call('archiv', 'umgebungen', {}));
+  const env = (envs.result || []).find((e) => e.layout && e.layout.id === lid);
+  if (!env) throw new Error(`Umgebung mit Layout ${lid} nicht gefunden`);
+  const flags = what.split(',');
+  const r = await win.evaluate(([id, f]) => window.handarchiv.call('archiv', 'umgebungFestlegung', { id, identitaet: f.includes('stabil') ? 'stabil' : 'sitzung', autorisiert: f.includes('autorisiert') }), [env.id, flags]);
+  if (!r.ok) throw new Error(`Festlegung abgelehnt: ${r.reason}`);
+  festlegungen.push({ umgebung: env.id, layout: lid, identitaet: flags.includes('stabil') ? 'stabil' : 'sitzung', autorisiert: flags.includes('autorisiert') });
+  log('Festlegung:', JSON.stringify(festlegungen.at(-1)));
+}
 // vorhandene Auswertungen (mitgelieferte Umgebungen, Altbestand) abwarten, damit die Aufnahme nichts unterbricht
 for (let s = await status(); s.analysis.job || s.analysis.queue.length; s = await status()) await sleep(2000);
 log('Spielskript starten:', arg('spieler'));
@@ -47,8 +62,33 @@ await sleep(3000);
 let s = await status();
 if (!s.recording) throw new Error(`Aufnahme nicht gestartet: ${await win.textContent('#recInfo')}`);
 log('Aufnahme läuft', JSON.stringify(s.recording));
+const call = (area, op, a = {}) => win.evaluate(([ar, o, aa]) => window.handarchiv.call(ar, o, aa), [area, op, a]);
 const t0 = Date.now(), secs = Number(arg('sekunden', 420));
-while (Date.now() - t0 < secs * 1000) { await sleep(30000); log((await win.textContent('#recIndicator')).slice(0, 90)); }
+// FAT 2 und 15 (einmal nach 60 s): Sperren während der Aufnahme (Hauptprozess), zweite Aufnahme abgelehnt, Pause und Fortsetzen
+let waehrend = null;
+const pruefeWaehrend = async () => {
+  const id = s.recording.id, sperren = {};
+  for (const [ar, op, a] of [['archiv', 'uebersicht'], ['archiv', 'spieler'], ['archiv', 'profil', { key: 'x' }], ['archiv', 'profile'], ['archiv', 'haende'], ['archiv', 'teilhaende'],
+    ['archiv', 'sitzungsstatistik'], ['archiv', 'berichte'], ['archiv', 'bericht', { id: 'x' }], ['archiv', 'zusammenfuehren', { a: 'x', b: 'y' }], ['system', 'auswerten', { id }],
+    ['system', 'exportXlsx'], ['system', 'exportCsv'], ['system', 'wiederherstellen'], ['aufnahme', 'times', { id }], ['aufnahme', 'frame', { id, seq: 0 }], ['aufnahme', 'importFile'],
+    ['aufnahme', 'create', { trainer: 'zweite Aufnahme' }]]) {
+    const r = await call(ar, op, a || {});
+    sperren[`${ar}.${op}`] = r.ok ? 'NICHT GESPERRT' : r.reason;
+  }
+  const ind = async () => (await win.textContent('#recIndicator')) || '';
+  const vor = await ind();
+  await win.click('#bRecPause'); await sleep(2500);
+  const p1 = await ind(); await sleep(8000); const p2 = await ind();
+  await win.click('#bRecResume'); await sleep(4000);
+  const nach = await ind();
+  waehrend = { sperren, alleGesperrt: Object.values(sperren).every((x) => x !== 'NICHT GESPERRT'), pause: { vor, pausiert1: p1, pausiert2: p2, fortgesetzt: nach } };
+  log('Prüfung während der Aufnahme:', JSON.stringify(waehrend).slice(0, 400));
+};
+while (Date.now() - t0 < secs * 1000) {
+  await sleep(30000);
+  if (!waehrend && !has('ohne-pruefung') && Date.now() - t0 >= 60000) await pruefeWaehrend();
+  log((await win.textContent('#recIndicator')).slice(0, 90));
+}
 await win.click('#bRecStop');
 await sleep(3000);
 const recInfo = await win.textContent('#recInfo');
@@ -73,8 +113,7 @@ if (!has('ohne-warten')) {
   }
   history = s.analysis.history;
 }
-const call = (area, op, a = {}) => win.evaluate(([ar, o, aa]) => window.handarchiv.call(ar, o, aa), [area, op, a]);
-const out = { data, trainer: arg('trainer'), bereich: arg('bereich'), recording: (await call('aufnahme', 'list')).result, recInfo, history,
+const out = { festlegungen, waehrend, data, trainer: arg('trainer'), bereich: arg('bereich'), recording: (await call('aufnahme', 'list')).result, recInfo, history,
   uebersicht: (await call('archiv', 'uebersicht')).result, auswertungen: (await call('archiv', 'auswertungen')).result, spieler: playerOut.trim(), seitenfehler: errors };
 writeFileSync(arg('ergebnis', join(data, 'kette-ergebnis.json')), JSON.stringify(out, null, 1));
 log('Ergebnis:', JSON.stringify(out.uebersicht));

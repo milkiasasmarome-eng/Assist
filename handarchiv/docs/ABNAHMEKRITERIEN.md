@@ -51,26 +51,29 @@ Grenzwerte für Laufzeit und Ressourcen (Betriebsgrenzen, keine Bestehenskriteri
 ## 3. Werksabnahme (FAT): 16 Kernprüffälle
 
 Bewertung je Fall: **bestanden** / **fehlgeschlagen** / **nicht durchführbar** (mit Grund). Ein Fall ist nur bestanden, wenn er in
-dieser Fassung tatsächlich ausgeführt wurde.
+dieser Fassung tatsächlich ausgeführt wurde. Nummerierung und Reihenfolge = die besonders wichtigen Abnahmefälle des Auftrags (§ 28).
 
-| FAT | Prüffall | Kriterien |
-|---|---|---|
-| 01 | Portable Windows-EXE startet ohne Installation und ohne Administratorrechte, Datenbereich getrennt | K15 |
-| 02 | Aufnahme Bildschirm/Fenster/Bereich: Start, Pause, Fortsetzen, Stopp, Status | – |
-| 03 | Technische Trennung Aufnahme ↔ Auswertung | K7 |
-| 04 | Aufnahmeverwaltung: Import, Prüfen, Löschen, Doppelimport verhindert | K6 |
-| 05 | Automatische Offline-Auswertung nach Aufnahmeende; unterbrechbar und fortsetzbar | K7 |
-| 06 | Unbekanntes Layout ⇒ „Kalibrierung erforderlich“, keine erfundenen Daten | K5 |
-| 07 | Kalibrierung eines zweiten Trainers (PokerTrainer 2.1) nur über Daten (Profil + Grammatik), ohne Kernänderung | R1, HA-M1 |
-| 08 | Handrekonstruktion PokerTH (E1) | K1, K2, K3, K4, K10 |
-| 09 | Handrekonstruktion PokerTrainer (E2) | K1, K2, K3, K4, K10 |
-| 10 | Spieleridentität: sitzungsübergreifend je Umgebung; gleiche Namen in verschiedenen Trainern getrennt; generische Namen nicht zusammengeführt | K2 |
-| 11 | Profile mit Stichprobe, Gelegenheiten, Intervall, Abdeckung, Aktualisierung; Stilkategorie erst ab Mindestdaten | – |
-| 12 | Retrospektiver Trainingsbericht: nur Wissen zum Entscheidungszeitpunkt, getrennte Kategorien, `method`-Kennzeichnung, keine Optimalitätsaussage | K11 |
-| 13 | Excel-Export (9 Blätter) und CSV | K8 |
-| 14 | Sicherung, Wiederherstellung, Archivprüfung, kontrollierte Löschung | K9 |
-| 15 | Modularität: Trainerprofil entfernbar ohne Kernänderung; Architekturprüfung R1–R7 | HA-M1, HA-M2 |
-| 16 | Paket: ZIP, SHA-256, BUILD.json, keine ausgeschlossenen Laufzeitbestandteile, kein Netz | K12, K13 |
+| FAT | Prüffall (§ 28) | Kriterien | Nachweis in dieser Umgebung |
+|---|---|---|---|
+| 1 | Anwendung unter Windows starten (portable EXE, ohne Installation und ohne Administratorrechte, eigener Datenbereich) | K15 | nur auf einem Windows-Rechner |
+| 2 | Autorisierte Trainingsaufzeichnung starten und beenden (Bildschirm/Fenster/Bereich; Start, Pause, Fortsetzen, Stopp, Status) | – | Desktop-Anwendung (Linux-Build) mit Bedienung über die Oberfläche: E1, E2, E3 |
+| 3 | Automatische nachträgliche Auswertung durchführen (startet nach Aufnahmeende, unterbrechbar und fortsetzbar) | K7 | E1/E2 in der Anwendung; Unterbrechung/Fortsetzung |
+| 4 | Spielerprofile aus validierten Beobachtungen erstellen (Stichprobe, Gelegenheiten, Intervall, Abdeckung, Aktualisierung; Stil erst ab Mindestdaten) | K1, K4 | Archiv nach E1/E2 |
+| 5 | Erneute Trainingssitzung desselben Spielers auswerten | K2 | PokerTrainer: Gegner mit eigenem Namen in D2b und E2 (zwei Sitzungen derselben Umgebung) |
+| 6 | Vorhandenes Spielerprofil korrekt erweitern (Zählwerte = Summe beider Sitzungen, keine Doppelzählung, Aktualisierungszeit) | K2, K6 | wie 5 |
+| 7 | Gleichnamige Spieler verschiedener Trainer getrennt behandeln; generische Namen nicht automatisch zusammenführen | K2 | Archiv mit PokerTH- und PokerTrainer-Daten; Test HA-I* |
+| 8 | Unterschiedliches Trainingsprogramm auswerten | K1–K4, K10 | E1 (PokerTH) und E2 (PokerTrainer) |
+| 9 | Unbekanntes Layout korrekt erkennen oder kalibrieren | K5 | E3 |
+| 10 | Programmneustart ohne Datenverlust | K9 (Zählwerte) | Anwendung beenden und neu starten, Zählwerte und Archivprüfung vergleichen |
+| 11 | Dieselbe Aufnahme erneut importieren, ohne Daten zu verdoppeln | K6 | E1 ein zweites Mal importieren |
+| 12 | Fehlerhafte oder unvollständige Aufzeichnung sicher behandeln (abgebrochene Aufnahme, beschädigte Datei, fremde Datei) | – | Import beschädigter/fremder Dateien, abgebrochene Aufnahme; keine Daten übernommen, klare Meldung |
+| 13 | Excel-Datei exportieren (9 Blätter, CSV) | K8 | Export aus dem Archiv, Gegenprobe openpyxl |
+| 14 | Datenbank sichern und wiederherstellen (Archivprüfung, kontrollierte Löschung) | K9 | Sicherung → Änderung → Wiederherstellung → Vergleich |
+| 15 | Nachweisen, dass während der Aufnahme keine strategische Analyse stattfindet | K7, K11, K12 | Sperren während der Aufnahme (Oberfläche und Hauptprozess), Architekturprüfung (Aufnahme ohne Analyse) |
+| 16 | Nachweisen, dass der ursprüngliche Entwicklungsstand unverändert ist | K14 | `git ls-remote` gegen die Sicherung, `git diff --stat` |
+
+Zusätzlich berichtet (keine eigenen FAT-Nummern): Modularität (Trainerprofil entfernbar, Architekturprüfung R1–R7, HA-M1/HA-M2),
+Kalibrierung des zweiten Trainers nur über Daten, retrospektiver Bericht (K11), Paketinhalt und Netz (K12, K13).
 
 ## 4. Gesamtbewertung
 
@@ -88,3 +91,4 @@ Alle Änderungen vor der ersten Bewertungsaufnahme; Grenzwerte und Kriterien K1�
 | 07.12.2026 | Entwicklungsaufnahme D2 ersetzt durch **D2b** (PokerTrainer 2.1, Seite **1280×1120**). E2 wird in derselben Größe aufgezeichnet; E3 in einer anderen Größe (1100×900), für die kein Profil existiert | Bei 1280×1000 erscheint mit wachsendem Handverlauf eine Bildlaufleiste der Seite, die das Layout während der Aufnahme verschiebt (D2 für die Kalibrierung unbrauchbar). D2 wird nicht verwendet |
 | 07.12.2026 | Referenz für E2: **„Vollständige Sicherung“ des PokerTrainers (JSON)** statt Textexport der Handhistorie; übernommen werden nur am Tisch sichtbare Inhalte (Umsetzer `tests/reference/pokertrainer-sicherung.js`) | Gleicher Inhalt maschinenlesbar mit Zeitstempeln; der Textexport müsste erst mit einem eigenen Leser zurückgewandelt werden (zusätzliche Fehlerquelle) |
 | 07.12.2026 | Zuordnung Archivhand ↔ Referenzhand über Handnummer und Zeitstempel (±3 min); Messung am Archiv der Anwendung mit `tests/praxis/messung.mjs` | Der Trainer nummeriert Hände je Sitzung; die Sicherung enthält alle Sitzungen |
+| 07.12.2026 | FAT-Liste auf die 16 besonders wichtigen Abnahmefälle des Auftrags (§ 28) umgestellt (Nummern 1–16 in dessen Reihenfolge); die bisherigen Prüffälle (Modularität, Kalibrierung über Daten, Rückblick, Paket) werden als Zusatznachweise berichtet | Abgleich mit dem Auftrag: Die Abnahme soll genau dessen 16 Fälle bewerten; Kriterien K1–K15 und Grenzwerte unverändert |
