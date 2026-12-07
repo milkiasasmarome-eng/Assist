@@ -57,7 +57,7 @@ const OPS = {
   aufnahmeNachKette: (a) => { const r = archive.recordingByChain(str(a.chain, 64)); return r ? { id: r.id, status: r.status } : null; },
   auswertungen: (a) => (a.id ? archive.analyses(str(a.id, 40)) : archive.all('SELECT a.*, r.trainer FROM ha_auswertungen a LEFT JOIN ha_aufnahmen r ON r.id = a.aufnahme ORDER BY a.nr DESC LIMIT 100').map((r) => ({ ...r, zusammenfassung: r.zusammenfassung ? JSON.parse(r.zusammenfassung) : null }))),
   beginAnalysis: (a) => archive.beginAnalysis(a.info, 'ha-auswertung/1'),
-  failAnalysis: (a) => archive.failAnalysis(str(a.id, 40), int(a.nr, 0, 1e9, 0), str(a.error, 2000), a.status === 'abgebrochen' ? 'abgebrochen' : 'fehlgeschlagen'),
+  failAnalysis: (a) => archive.failAnalysis(str(a.id, 40), int(a.nr, 0, 1e9, 0), a.error == null ? null : str(a.error, 2000), ['abgebrochen', 'unterbrochen', 'gesperrt'].includes(a.status) ? a.status : 'fehlgeschlagen'),
   ingest: (a) => archive.ingestAnalysis(a.res, int(a.nr, 0, 1e9, 0)),
   berichteErstellen: () => missingReports(),
   // nur beim Programmstart vor dem Einreihen (Hauptprozess, keine Auswertung aktiv): verwaiste „läuft“-Einträge schließen (L-H25)
@@ -138,7 +138,7 @@ const OPS = {
     if (!existsSync(file)) throw new Error('Sicherungsdatei nicht gefunden');
     await archive.close();
     try { return await restoreArchive(file, workerData.file, workerData.backups); }
-    finally { archive = await Archive.open(workerData.file, { sicherungen: workerData.backups }); await syncBuiltins(); await archive.closeInterruptedAnalyses('Sicherung während einer Auswertung erstellt'); }
+    finally { archive = await Archive.open(workerData.file, { sicherungen: workerData.backups }); await syncBuiltins(); await archive.closeInterruptedAnalyses('Sicherung stammt aus einer laufenden Auswertung'); }
   },
   // Zwischenstand einer Aufzeichnung löschen (nach Übernahme, Sperre oder Löschung; abgeleitete Daten)
   zwischenstandLoeschen: async (a) => {

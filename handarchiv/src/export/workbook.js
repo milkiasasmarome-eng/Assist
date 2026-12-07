@@ -1,7 +1,10 @@
 // Modul 09 – Excel- und CSV-Export des Archivs (abgeleitet, jederzeit neu erzeugbar). Neun Blätter in fester Reihenfolge; dieselben
 // Tabellen als CSV-Dateien (Semikolon, UTF-8 mit BOM). Rohdaten werden nur gelesen. Raten werden immer mit Treffern und Gelegenheiten
 // ausgegeben; jede abgeleitete Angabe trägt ihre Methode (exact | monte-carlo | model).
-import { writeFileSync, mkdirSync, renameSync } from 'node:fs';
+import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { basename } from 'node:path';
+import { renameRetry, RM_RETRY } from '../memory/backends/fs-retry.js';
+import { lockError } from '../archive/archive.js';
 import { join } from 'node:path';
 import { buildXlsx } from './xlsx.js';
 import { toCsv } from './csv.js';
@@ -147,8 +150,10 @@ export async function buildSheets(archive, { now = Date.now, reports = true } = 
 export async function exportXlsx(archive, file, o = {}) {
   const sheets = await buildSheets(archive, o);
   const bytes = buildXlsx(sheets, { creator: 'Poker-Handarchiv', created: new Date((o.now || Date.now)()) });
-  const tmp = `${file}.tmp`;
-  writeFileSync(tmp, bytes); renameSync(tmp, file);
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, bytes);
+  try { renameRetry(tmp, file); }
+  catch (e) { try { rmSync(tmp, RM_RETRY); } catch { /* Rest */ } throw lockError(e, `Die Datei ${basename(file)} ist in einem anderen Programm geöffnet (z. B. Excel) oder gesperrt – dort schließen oder einen anderen Namen wählen`); }
   return { file, bytes: bytes.length, sheets: sheets.map((s) => ({ name: s.name, rows: s.rows.length })) };
 }
 

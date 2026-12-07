@@ -278,7 +278,7 @@ renderers.status = async () => {
       { h: 'Gestartet', v: (r) => dt(r.gestartet) }, { h: 'Beendet', v: (r) => dt(r.beendet) }, { h: 'Status', v: (r) => r.status },
       { h: 'Vollständig', num: true, v: (r) => r.zusammenfassung && r.zusammenfassung.complete }, { h: 'Teilbeob.', num: true, v: (r) => r.zusammenfassung && r.zusammenfassung.partial },
       { h: 'Verworfen', num: true, v: (r) => r.zusammenfassung && r.zusammenfassung.rejected }, { h: 'Dubletten', num: true, v: (r) => r.zusammenfassung && r.zusammenfassung.duplicates },
-      { h: 'Fehler', v: (r) => r.fehler },
+      { h: 'Fehler / Hinweis', v: (r) => r.fehler || (r.zusammenfassung && r.zusammenfassung.hinweis) || (r.status === 'unterbrochen' ? 'angehalten – wird fortgesetzt' : '') },
     ], rows, { empty: 'Noch keine Auswertungen.' });
   } catch (e) { table($('anaTable'), [{ h: 'Hinweis', v: () => e.message }], [{}]); }
 };

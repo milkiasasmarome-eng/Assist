@@ -296,15 +296,16 @@ test('HA-A3 nach Programmende während der Auswertung: Eintrag „läuft“ wird
   a = await Archive.open(file);
   assert.equal(a.get('SELECT status FROM ha_auswertungen WHERE nr = ?', b1.nr).status, 'läuft');
   assert.equal(await a.closeInterruptedAnalyses(), 1);
-  const r1 = a.get('SELECT status, beendet, fehler FROM ha_auswertungen WHERE nr = ?', b1.nr);
-  assert.equal(r1.status, 'abgebrochen'); assert.ok(r1.beendet); assert.match(r1.fehler, /Programm während der Auswertung beendet/);
-  assert.equal(a.get('SELECT status FROM ha_aufnahmen WHERE id = ?', 'rec7').status, 'abgebrochen'); // wird beim Start wieder eingereiht
+  // K2 (M5/M6/M8): Unterbrechung ist kein Fehler – „unterbrochen“ ohne Fehlertext, Grund als Hinweis
+  const r1 = a.get('SELECT status, beendet, fehler, zusammenfassung FROM ha_auswertungen WHERE nr = ?', b1.nr);
+  assert.equal(r1.status, 'unterbrochen'); assert.ok(r1.beendet); assert.equal(r1.fehler, null); assert.match(JSON.parse(r1.zusammenfassung).hinweis, /Programm während der Auswertung beendet/);
+  assert.equal(a.get('SELECT status FROM ha_aufnahmen WHERE id = ?', 'rec7').status, 'unterbrochen'); // wird beim Start wieder eingereiht
   assert.equal(await a.closeInterruptedAnalyses(), 0); // wiederholbar ohne Wirkung
   // Fortsetzung: neuer Lauf, Abschluss; der alte Eintrag bleibt als abgebrochen stehen, nichts steht mehr auf „läuft“
   const b2 = await a.beginAnalysis({ id: 'rec7', chain }, 't');
   assert.equal(b2.duplicate, false);
   await a.ingestAnalysis(result('rec7', chain, { hands: [completeHand(1, 1, Date.UTC(2026, 11, 7, 12))] }), b2.nr);
-  assert.deepEqual(a.all('SELECT nr, status FROM ha_auswertungen ORDER BY nr').map((r) => [r.nr, r.status]), [[b1.nr, 'abgebrochen'], [b2.nr, 'abgeschlossen']]);
+  assert.deepEqual(a.all('SELECT nr, status FROM ha_auswertungen ORDER BY nr').map((r) => [r.nr, r.status]), [[b1.nr, 'unterbrochen'], [b2.nr, 'abgeschlossen']]);
   assert.equal(await a.closeInterruptedAnalyses(), 0);
   assert.equal(a.get('SELECT status FROM ha_aufnahmen WHERE id = ?', 'rec7').status, 'übernommen');
   assert.ok((await a.verify()).ok);

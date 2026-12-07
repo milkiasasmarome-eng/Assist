@@ -40,11 +40,21 @@ if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', PORTABL
 const DEFAULT_DATA = app.getPath('userData');
 const DATA_POINTER = path.join(DEFAULT_DATA, 'handarchiv-datenordner.json');
 const MARKERS = ['handarchiv.sqlite', 'aufzeichnungen', 'Sicherungen', 'Local State', 'Preferences'];
+/** Umbenennen mit Wiederholung bei vorübergehender Windows-Sperre (wie src/memory/backends/fs-retry.js renameRetry). */
+function renameWithRetry(from, to) {
+  for (let i = 1; ; i++) {
+    try { return fsSync.renameSync(from, to); }
+    catch (e) { if (i >= 8 || !['EBUSY', 'EPERM', 'EACCES'].includes(e && e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.min(800, 25 * 2 ** i)); }
+  }
+}
 function checkDataFolder(dir) {
   try {
     if (typeof dir !== 'string' || !path.isAbsolute(dir)) return 'kein vollständiger Pfad';
     if (!fsSync.statSync(dir).isDirectory()) return 'kein Ordner';
     fsSync.accessSync(dir, fsSync.constants.R_OK | fsSync.constants.W_OK);
+    // Windows: accessSync prüft keine Zugriffsrechte (ACL) – deshalb eine echte Schreibprobe (K2, Windows NEU-4)
+    const probe = path.join(dir, `.handarchiv-schreibprobe-${process.pid}.tmp`);
+    fsSync.writeFileSync(probe, 'probe'); fsSync.rmSync(probe, { force: true, maxRetries: 6, retryDelay: 100 });
     const entries = fsSync.readdirSync(dir);
     if (entries.length && !entries.some((e) => MARKERS.includes(e))) return 'Ordner ist nicht leer und kein Datenordner des Handarchivs – bitte einen eigenen, leeren Ordner wählen';
     return null;
@@ -69,7 +79,7 @@ function setDataFolder(dir) {
   fsSync.mkdirSync(DEFAULT_DATA, { recursive: true });
   const tmp = `${DATA_POINTER}.${process.pid}.tmp`;
   fsSync.writeFileSync(tmp, JSON.stringify({ format: 'handarchiv.datenordner/1', ordner: dir }, null, 2));
-  fsSync.renameSync(tmp, DATA_POINTER);
+  renameWithRetry(tmp, DATA_POINTER);
   return { ok: true, folder: dir };
 }
 
@@ -269,9 +279,21 @@ function note(id, text) { analysis.history.push({ ts: new Date().toISOString(), 
 function stopJob(reason, requeue) {
   const j = analysis.job;
   if (!j) return;
-  j.stopped = reason;
+  // Übernahme und Berichte sind keine Auswertung mehr: zu Ende führen, nicht erneut einreihen (Berichte brechen über das Flag ab)
+  if (requeue && !['vorbereitung', 'auswertung'].includes(j.phase)) return;
+  j.stopped = reason; j.paused = !!requeue;
   if (j.worker) j.worker.terminate().catch(() => {});
   if (requeue && !analysis.queue.includes(j.id)) analysis.queue.unshift(j.id);
+}
+/**
+ * Angehaltene (Aufnahme) bzw. vom Nutzer abgebrochene Auswertung vermerken (K2, M5/M6/M8): „unterbrochen“ ohne Fehlertext und kein
+ * Fehlversuch; Nutzerabbruch „abgebrochen“. Die Auswertung setzt danach aus dem Zwischenstand fort.
+ */
+async function interrupted(job, nr) {
+  const paused = job.paused || !!capture.id;
+  await archive('failAnalysis', { id: job.id, nr, error: paused ? null : job.stopped, status: paused ? 'unterbrochen' : 'abgebrochen' });
+  if (paused && !analysis.queue.includes(job.id)) analysis.queue.unshift(job.id);
+  note(job.id, paused ? 'angehalten (Aufnahme) – wird nach der Aufnahme aus dem Zwischenstand fortgesetzt' : job.stopped);
 }
 async function pump() {
   if (analysis.job || capture.id || restoring || !analysis.queue.length) return;
@@ -307,6 +329,7 @@ async function runJob(job) {
   }
   const envs = await archive('aktiveUmgebungen');
   if (!envs.ok) { await archive('failAnalysis', { id: job.id, nr, error: envs.reason }); fehlversuch(job.id); note(job.id, envs.reason); return; }
+  if (job.stopped || capture.id) { await interrupted(job, nr); return; } // Aufnahme begann während der Vorbereitung: kein Thread (Windows NEU-1)
   job.phase = 'auswertung'; pushStatus();
   const res = await new Promise((resolve) => {
     const w = job.worker = new Worker(path.join(__dirname, 'auswertung.mjs'), {
@@ -325,18 +348,13 @@ async function runJob(job) {
     w.once('exit', (code) => finish({ ok: false, reason: job.stopped || `Auswertungsthread beendet (${code})` }));
   });
   if (!res.ok) {
-    const aborted = !!job.stopped;
-    if (!aborted) fehlversuch(job.id);
-    await archive('failAnalysis', { id: job.id, nr, error: res.reason, status: aborted ? 'abgebrochen' : 'fehlgeschlagen' });
-    note(job.id, aborted ? job.stopped : `Auswertung fehlgeschlagen: ${res.reason}`);
+    if (job.stopped) { await interrupted(job, nr); return; }
+    fehlversuch(job.id);
+    await archive('failAnalysis', { id: job.id, nr, error: res.reason, status: 'fehlgeschlagen' });
+    note(job.id, `Auswertung fehlgeschlagen: ${res.reason}`);
     return;
   }
-  if (capture.id) { // Aufnahme hat inzwischen begonnen: Übernahme später (Zwischenstand bleibt erhalten)
-    await archive('failAnalysis', { id: job.id, nr, error: 'Aufnahme gestartet', status: 'abgebrochen' });
-    if (!analysis.queue.includes(job.id)) analysis.queue.unshift(job.id);
-    note(job.id, 'Übernahme verschoben (Aufnahme läuft)');
-    return;
-  }
+  if (capture.id) { await interrupted(job, nr); return; } // Aufnahme hat inzwischen begonnen: Übernahme später (Zwischenstand bleibt)
   job.phase = 'übernahme'; job.progress = 'Übernahme ins Archiv'; pushStatus();
   const ing = await archive('ingest', { res: res.res, nr });
   if (!ing.ok) { fehlversuch(job.id); await archive('failAnalysis', { id: job.id, nr, error: ing.reason }); note(job.id, `Übernahme fehlgeschlagen: ${ing.reason}`); return; }
@@ -364,7 +382,7 @@ async function resumePending() {
     for (const r of st.list()) {
       if (!['abgeschlossen', 'wiederhergestellt'].includes(r.status)) continue;
       const k = byChain.get(r.chain);
-      if (!k || k.status === 'in Auswertung' || k.status === 'abgebrochen') enqueue(r.id, k ? 'unterbrochene Auswertung fortsetzen' : 'noch nicht ausgewertet');
+      if (!k || ['in Auswertung', 'abgebrochen', 'unterbrochen'].includes(k.status)) enqueue(r.id, k ? 'unterbrochene Auswertung fortsetzen' : 'noch nicht ausgewertet');
     }
     const rep = await archive('berichteErstellen', {});
     if (rep.ok && (rep.result.erstellt || rep.result.erneuert)) note(null, `${rep.result.erstellt} fehlende Trainingsbericht(e) erstellt, ${rep.result.erneuert} veraltete erneuert`);

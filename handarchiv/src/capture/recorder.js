@@ -75,7 +75,9 @@ export class ScreenRecorder {
     if (this.state !== 'läuft' || !this.video.videoWidth) return;
     const W = this.video.videoWidth, H = this.video.videoHeight;
     const r = this.region || { x: 0, y: 0, w: 1, h: 1 };
-    const sx = Math.round(r.x * W), sy = Math.round(r.y * H), sw = Math.max(1, Math.round(r.w * W)), sh = Math.max(1, Math.round(r.h * H));
+    // Kanten runden statt Ursprung und Breite getrennt (sonst ragt der Ausschnitt bis zu 1 px über den Rand ⇒ transparente Spalte/Zeile)
+    const sx = Math.min(W - 1, Math.round(r.x * W)), sy = Math.min(H - 1, Math.round(r.y * H));
+    const sw = Math.max(1, Math.min(W, Math.round((r.x + r.w) * W)) - sx), sh = Math.max(1, Math.min(H, Math.round((r.y + r.h) * H)) - sy);
     this.canvas.width = sw; this.canvas.height = sh;
     this.canvas.getContext('2d').drawImage(this.video, sx, sy, sw, sh, 0, 0, sw, sh);
     const t = Math.round(performance.now() - this.t0);

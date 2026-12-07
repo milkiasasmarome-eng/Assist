@@ -13,6 +13,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { OpponentMemory } from '../memory/memory.js';
 import { SqliteBackend } from '../memory/backends/sqlite.js';
 import { ARCHIVE_MIGRATIONS } from '../memory/migrate.js';
+import { renameRetry, RM_RETRY } from '../memory/backends/fs-retry.js';
+
+const LOCKED = new Set(['EBUSY', 'EPERM', 'EACCES']);
+/** Dauerhaft gesperrte Datei (anderes Programm hält sie offen) ⇒ verständliche Meldung; sonst Fehler unverändert (Windows M5/M6/M8). */
+export const lockError = (e, text) => (e && LOCKED.has(e.code) ? Object.assign(new Error(`${text} (${e.code})`, { cause: e }), { code: e.code }) : e);
 import { normalizeQuelle, pruefeAngebot, freigabe, layoutSignatur } from '../policy/quelle.js';
 
 // Format /2 (Korrekturrahmen K2): Nachweise und Quellenzuordnung (H1), Anwesenheit und Situation je Hand (H3), Herkunft und eigener
@@ -250,9 +255,10 @@ export class Archive {
     return this.write(() => {
       const open = this.all("SELECT nr, aufnahme FROM ha_auswertungen WHERE status = 'läuft'");
       const ts = new Date(this.now()).toISOString();
+      // K2 (M5/M6/M8): eine Unterbrechung ist kein Fehler – Status „unterbrochen“, kein Fehlertext; der Grund steht als Hinweis
       for (const r of open) {
-        this.db.prepare("UPDATE ha_auswertungen SET status = 'abgebrochen', beendet = ?, fehler = ? WHERE nr = ? AND status = 'läuft'").run(ts, String(reason).slice(0, 2000), r.nr);
-        this.db.prepare("UPDATE ha_aufnahmen SET status = 'abgebrochen' WHERE id = ? AND status = 'in Auswertung'").run(r.aufnahme);
+        this.db.prepare("UPDATE ha_auswertungen SET status = 'unterbrochen', beendet = ?, fehler = NULL, zusammenfassung = ? WHERE nr = ? AND status = 'läuft'").run(ts, J({ hinweis: String(reason).slice(0, 500) }), r.nr);
+        this.db.prepare("UPDATE ha_aufnahmen SET status = 'unterbrochen' WHERE id = ? AND status = 'in Auswertung'").run(r.aufnahme);
       }
       return open.length;
     });
@@ -263,9 +269,9 @@ export class Archive {
    * Zuordnung erneut eingereiht).
    */
   async failAnalysis(id, nr, error, status = 'fehlgeschlagen') {
-    const auf = { abgebrochen: 'abgebrochen', gesperrt: 'Quelle nicht freigegeben' }[status] || 'Auswertung fehlgeschlagen';
+    const auf = { abgebrochen: 'abgebrochen', unterbrochen: 'unterbrochen', gesperrt: 'Quelle nicht freigegeben' }[status] || 'Auswertung fehlgeschlagen';
     return this.write(() => {
-      this.db.prepare('UPDATE ha_auswertungen SET status = ?, beendet = ?, fehler = ? WHERE nr = ?').run(status, new Date(this.now()).toISOString(), String(error).slice(0, 2000), nr);
+      this.db.prepare('UPDATE ha_auswertungen SET status = ?, beendet = ?, fehler = ? WHERE nr = ?').run(status, new Date(this.now()).toISOString(), error == null ? null : String(error).slice(0, 2000), nr);
       this.db.prepare('UPDATE ha_aufnahmen SET status = ? WHERE id = ? AND status <> ?').run(auf, id, 'übernommen');
     });
   }
@@ -525,10 +531,10 @@ export class Archive {
         try { src.exec('PRAGMA busy_timeout = 60000'); src.prepare('VACUUM INTO ?').run(tmp); } finally { src.close(); }
         const counts = checkCopy(tmp, this.db, [format]);
         const fd = openSync(tmp, 'r+'); try { fsyncSync(fd); } finally { closeSync(fd); }
-        renameSync(tmp, target);
+        renameRetry(tmp, target); // frisch geschriebene Datei kann unter Windows kurz gesperrt sein
         this._log('sicherung', { datei: name, tabellen: Object.keys(counts).length });
         return { file: target, name, bytes: statSync(target).size, counts };
-      } catch (e) { rmSync(tmp, { force: true }); throw e; }
+      } catch (e) { try { rmSync(tmp, RM_RETRY); } catch { /* bleibt liegen, wird nie als Sicherung gezählt */ } throw lockError(e, 'Sicherungsdatei ist von einem anderen Programm gesperrt – bitte später erneut versuchen'); }
     });
   }
 
@@ -565,11 +571,16 @@ export async function restoreArchive(backupFile, archiveFile, safetyDir) {
     try { safety = await a.backup(safetyDir, 'vor-Wiederherstellung'); } finally { await a.close(); }
   }
   const tmp = `${archiveFile}.wiederherstellung.tmp`;
-  copyFileSync(backupFile, tmp);
-  checkCopy(tmp);
-  const fd = openSync(tmp, 'r+'); try { fsyncSync(fd); } finally { closeSync(fd); }
-  for (const s of ['-wal', '-shm']) rmSync(archiveFile + s, { force: true });
-  renameSync(tmp, archiveFile);
+  try {
+    renameRetry(backupFile, tmp, { rename: copyFileSync }); // Kopie mit denselben Wiederholungen wie das Umbenennen
+    checkCopy(tmp);
+    const fd = openSync(tmp, 'r+'); try { fsyncSync(fd); } finally { closeSync(fd); }
+    for (const s of ['-wal', '-shm']) rmSync(archiveFile + s, RM_RETRY);
+    renameRetry(tmp, archiveFile);
+  } catch (e) {
+    try { rmSync(tmp, RM_RETRY); } catch { /* Rest */ }
+    throw lockError(e, `Archiv oder Sicherung ist von einem anderen Programm geöffnet oder gesperrt – das Archiv ist unverändert${safety ? `, vorheriger Stand zusätzlich gesichert: ${safety.file}` : ''}. Andere Programme schließen und erneut versuchen`);
+  }
   const a = await Archive.open(archiveFile, { sicherungen: safetyDir }); // Sicherung älteren Formats ⇒ Migration mit eigener Sicherung
   try { const v = await a.verify(); return { ok: v.ok, counts, safety: safety && safety.file, verify: v }; } finally { await a.close(); }
 }
