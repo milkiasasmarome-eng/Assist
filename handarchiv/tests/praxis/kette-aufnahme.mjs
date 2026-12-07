@@ -6,6 +6,7 @@
 // Aufruf: DISPLAY=:99 node tests/praxis/kette-aufnahme.mjs --electron <electron> --daten <ordner> --trainer <name> --bereich "x,y,b,h"
 //         --fenster x,y,b,h --sekunden <n> --vorlauf <ms> --spieler "<befehl>" --ergebnis <datei.json> [--fps 2] [--nachlauf <ms>] [--ohne-warten]
 //         [--festlegung <layoutId>=stabil,autorisiert]  (Nutzerfestlegung der Umgebung vor der Aufnahme)
+//         [--paket <exe>]  (gebautes Paket statt --electron)
 //         [--ohne-pruefung]  (sonst nach 60 s: Sperren während der Aufnahme, zweite Aufnahme, Pause/Fortsetzen – FAT 2 und 15)
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -23,7 +24,8 @@ mkdirSync(data, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
-const app = await pw._electron.launch({ executablePath: arg('electron'), args: [join(ROOT, 'desktop', 'main.cjs'), '--no-sandbox', `--user-data-dir=${data}`],
+// --paket <ausführbare Datei>: gebautes Paket (startet seine eigene main.cjs) statt Entwicklungsstand mit --electron
+const app = await pw._electron.launch({ executablePath: arg('paket') || arg('electron'), args: [...(arg('paket') ? [] : [join(ROOT, 'desktop', 'main.cjs')]), '--no-sandbox', `--user-data-dir=${data}`],
   env: { ...process.env, NODE_OPTIONS: '', HA_TEST_QUELLE: '1' } });
 const win = await app.firstWindow();
 const errors = []; win.on('pageerror', (e) => errors.push(e.message));
@@ -113,7 +115,7 @@ if (!has('ohne-warten')) {
   }
   history = s.analysis.history;
 }
-const out = { festlegungen, waehrend, data, trainer: arg('trainer'), bereich: arg('bereich'), recording: (await call('aufnahme', 'list')).result, recInfo, history,
+const out = { programm: arg('paket') ? `Paket ${resolve(arg('paket'))}` : `Entwicklungsstand ${ROOT}`, festlegungen, waehrend, data, trainer: arg('trainer'), bereich: arg('bereich'), recording: (await call('aufnahme', 'list')).result, recInfo, history,
   uebersicht: (await call('archiv', 'uebersicht')).result, auswertungen: (await call('archiv', 'auswertungen')).result, spieler: playerOut.trim(), seitenfehler: errors };
 writeFileSync(arg('ergebnis', join(data, 'kette-ergebnis.json')), JSON.stringify(out, null, 1));
 log('Ergebnis:', JSON.stringify(out.uebersicht));

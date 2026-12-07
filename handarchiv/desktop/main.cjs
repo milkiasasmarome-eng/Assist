@@ -327,6 +327,9 @@ async function runJob(job) {
 /** Beim Start: abgeschlossene, noch nicht übernommene Aufzeichnungen (auch unterbrochene Auswertungen) einreihen. */
 async function resumePending() {
   try {
+    // Beim Start läuft keine Auswertung: Einträge „läuft“ stammen aus einem Programmende während der Auswertung (L-H25)
+    const closed = await archive('unterbrocheneSchliessen', {});
+    if (closed.ok && closed.result) note(null, `${closed.result} unterbrochene Auswertung(en) als abgebrochen vermerkt`);
     const st = await recordings();
     const known = await archive('aufnahmen');
     const byChain = new Map((known.ok ? known.result : []).map((r) => [r.chain, r]));

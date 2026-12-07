@@ -132,6 +132,22 @@ export class Archive {
       return { duplicate: false, nr: Number(r.lastInsertRowid) };
     });
   }
+  /**
+   * Auswertungen, die noch als „läuft“ eingetragen sind, als „abgebrochen“ schließen (L-H25). Nur aufrufen, wenn sicher keine Auswertung
+   * läuft: beim Programmstart vor dem Einreihen und nach einer Wiederherstellung. Die Aufzeichnung bleibt zur Fortsetzung vorgemerkt.
+   * @returns {Promise<number>} Anzahl geschlossener Einträge
+   */
+  async closeInterruptedAnalyses(reason = 'Programm während der Auswertung beendet') {
+    return this.write(() => {
+      const open = this.all("SELECT nr, aufnahme FROM ha_auswertungen WHERE status = 'läuft'");
+      const ts = new Date(this.now()).toISOString();
+      for (const r of open) {
+        this.db.prepare("UPDATE ha_auswertungen SET status = 'abgebrochen', beendet = ?, fehler = ? WHERE nr = ? AND status = 'läuft'").run(ts, String(reason).slice(0, 2000), r.nr);
+        this.db.prepare("UPDATE ha_aufnahmen SET status = 'abgebrochen' WHERE id = ? AND status = 'in Auswertung'").run(r.aufnahme);
+      }
+      return open.length;
+    });
+  }
   async failAnalysis(id, nr, error, status = 'fehlgeschlagen') {
     return this.write(() => {
       this.db.prepare('UPDATE ha_auswertungen SET status = ?, beendet = ?, fehler = ? WHERE nr = ?').run(status, new Date(this.now()).toISOString(), String(error).slice(0, 2000), nr);

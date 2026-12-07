@@ -2,7 +2,7 @@
 // Schema: MAJOR.MINOR.PATCH[-dev|-rc.N] (rc = Freigabekandidat; Freigabe nur nach Abnahme und ausdrücklicher Nutzerfreigabe).
 // Abgeleitet aus PAI 0.6.0-dev (Ausgangscommit 6b85b8c); SCHEMA.hand und SCHEMA.store bleiben die Formate des übernommenen
 // Gegnergedächtnisses (Änderungen nur mit Migration, src/memory/migrate.js).
-export const VERSION = '0.1.0-rc.3';
+export const VERSION = '0.1.0-rc.4';
 export const PRODUCT = 'Poker-Handarchiv';
 export const APP_ID = 'de.pai.handarchiv';
 export const SCHEMA = {

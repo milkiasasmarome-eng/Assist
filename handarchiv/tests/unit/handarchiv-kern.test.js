@@ -251,6 +251,30 @@ test('HA-A2 Zusammenführung nur auf Bestätigung und nur innerhalb einer Umgebu
   await a.close();
 });
 
+test('HA-A3 nach Programmende während der Auswertung: Eintrag „läuft“ wird als abgebrochen geschlossen, Fortsetzung bleibt möglich (L-H25)', async () => {
+  const dir = tmp(), file = join(dir, 'h.sqlite');
+  let a = await Archive.open(file);
+  const chain = '7'.repeat(64);
+  const b1 = await a.beginAnalysis({ id: 'rec7', chain, trainer: 'Test' }, 't');
+  await a.close(); // Programmende mitten in der Auswertung: kein failAnalysis, kein ingest
+  a = await Archive.open(file);
+  assert.equal(a.get('SELECT status FROM ha_auswertungen WHERE nr = ?', b1.nr).status, 'läuft');
+  assert.equal(await a.closeInterruptedAnalyses(), 1);
+  const r1 = a.get('SELECT status, beendet, fehler FROM ha_auswertungen WHERE nr = ?', b1.nr);
+  assert.equal(r1.status, 'abgebrochen'); assert.ok(r1.beendet); assert.match(r1.fehler, /Programm während der Auswertung beendet/);
+  assert.equal(a.get('SELECT status FROM ha_aufnahmen WHERE id = ?', 'rec7').status, 'abgebrochen'); // wird beim Start wieder eingereiht
+  assert.equal(await a.closeInterruptedAnalyses(), 0); // wiederholbar ohne Wirkung
+  // Fortsetzung: neuer Lauf, Abschluss; der alte Eintrag bleibt als abgebrochen stehen, nichts steht mehr auf „läuft“
+  const b2 = await a.beginAnalysis({ id: 'rec7', chain }, 't');
+  assert.equal(b2.duplicate, false);
+  await a.ingestAnalysis(result('rec7', chain, { hands: [completeHand(1, 1, Date.UTC(2026, 11, 7, 12))] }), b2.nr);
+  assert.deepEqual(a.all('SELECT nr, status FROM ha_auswertungen ORDER BY nr').map((r) => [r.nr, r.status]), [[b1.nr, 'abgebrochen'], [b2.nr, 'abgeschlossen']]);
+  assert.equal(await a.closeInterruptedAnalyses(), 0);
+  assert.equal(a.get('SELECT status FROM ha_aufnahmen WHERE id = ?', 'rec7').status, 'übernommen');
+  assert.ok((await a.verify()).ok);
+  await a.close();
+});
+
 test('HA-S1 Stilkategorie erst ab ausreichender Datenmenge und nur bei eindeutigem Intervall; Einsatzgröße relativ zum Pot', () => {
   assert.equal(styleOf([5, 20], [4, 20]).category, null);
   assert.equal(styleOf([12, 100], [11, 100]).category, 'tight-aggressiv');

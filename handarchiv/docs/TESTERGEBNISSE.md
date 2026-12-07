@@ -55,19 +55,20 @@ aussagekräftig geprüft (PokerTH protokolliert eigene Karten nur bei Showdown).
 
 | Kriterium | Ergebnis | Nachweis |
 |---|---|---|
-| K6 Doppelimport | ⟨K6⟩ | `tests/praxis/fat-app.mjs` Fall 11 auf Kopien von E1 und E2; Unit-Test HA-A1 |
+| K6 Doppelimport | ✔ E1 und E2 je zweimal importiert (gleiche Kennung; gleiche Prüfkette unter neuer Kennung): beide abgewiesen, 0 zusätzliche Hände/Spieler/Sitzungen, keine zusätzliche Aufzeichnungsdatei | `tests/praxis/fat-app.mjs` Fall 11 auf Kopien von E1 und E2; Unit-Test HA-A1 |
 | K7 Trennung Aufnahme ↔ Auswertung | ✔ in E1, E2, E3 und E1′: 18 Aufträge während der Aufnahme abgewiesen (Archivanzeigen, Auswertung, Export, Bildzugriff, Import, zweite Aufnahme); Pause hält die Bildzahl (120 → 120), Fortsetzen nimmt weiter auf | `kette-aufnahme.mjs` (Prüfung während der Aufnahme); Architekturprüfung R2/R3 |
-| K8 Excel-Export | ⟨K8⟩ | Export der Anwendung, unabhängige Gegenprobe `tests/reference/xlsx_check.py` (openpyxl 3.1.5) |
-| K9 Sicherung/Wiederherstellung | ⟨K9⟩ | FAT 14 |
-| K11 verbotene Aussagen | ⟨K11⟩ | Suche in Oberfläche, Programmtexten, Berichten und Export |
-| K12 kein Netzzugriff | ⟨K12⟩ | Architekturprüfung R5; `tests/praxis/netzpruefung.mjs` (Chromium-Netzprotokoll + strace) |
-| K13 Paketinhalt | ⟨K13⟩ | `tests/praxis/paketpruefung.mjs` |
+| K8 Excel-Export | ✔ Export des Pakets rc.3 aus E1 und E2: 9 Blätter in fester Reihenfolge, openpyxl 3.1.5 liest beide, ZIP in Ordnung; Zeilen „Handhistorien“ = Hände im Archiv (E1 22 = 22, E2 ⟨K8_E2⟩); 9 CSV-Dateien je Export | Export der Anwendung, unabhängige Gegenprobe `tests/reference/xlsx_check.py` (openpyxl 3.1.5) |
+| K9 Sicherung/Wiederherstellung | ✔ E1 und E2: Sicherung → kontrollierte Löschung (Zählwerte ändern sich, Prüfung „ok“) → Wiederherstellung → Zählwerte aller Tabellen gleich, Prüfung „ok“ | FAT 14 |
+| K11 verbotene Aussagen | ✔ Paket rc.3: 0 Treffer für „GTO“, „Solver“, „optimal“, „garantiert“ in Oberfläche, Programmtexten, gespeicherten Berichten (E1, E2 und neu erstellte), Excel und CSV. Weitere Treffer geprüft und zulässig: „keine Empfehlungen“ (verneinender Hinweis, 3×), „empfohlen, eine Sicherung zu erstellen“ (Datensicherung, keine Spielhandlung), „autorisierte Bot-Trainingsumgebung (Ihre Angabe)“ und „feste Bot-Identität (Umgebung)“ (Nutzerangabe, nicht aus dem Bild), Profilname „lokale Bot-Partie“ (nur Beschreibung der Kalibrieraufnahme, wird nicht angezeigt). Funde in rc.1/rc.2: L-H23, L-H24 | Suche in Oberfläche, Programmtexten, Berichten und Export |
+| K12 kein Netzzugriff | ✔ Paket rc.3, zwei Programmstarts mit Besuch aller Bereiche, Aufnahme, Auswertung, Excel- und CSV-Export: 0 externe Anfragen, 0 Verbindungen, 0 Namensauflösungen (Chromium-Netzprotokoll), 0 IP-Verbindungsaufrufe außer Loopback (strace); `fetch` der Oberfläche an eine externe Adresse abgewiesen. In den Ständen bis `06897c3` nicht erfüllt (L-H21) | Architekturprüfung R5; `tests/praxis/netzpruefung.mjs` (Chromium-Netzprotokoll + strace) |
+| K13 Paketinhalt | ✔ Pakete rc.3 (win32-x64, linux-x64): 0 Verstöße, Prüfsummen richtig, 52 Programmmodule wie in `BUILD.json`, nur freigegebene Abhängigkeiten (tesseract.js, Daten, 6 Hilfspakete), kein `app.asar`, keine Tests/Werkzeuge/Aufzeichnungen. Gegenprobe: künstliches Paket mit 7 Verstoßarten vollständig abgelehnt (L-H22) | `tests/praxis/paketpruefung.mjs` |
 | K14 Ausgangsprojekt unverändert | ✔ alle 11 Referenzen des Ausgangs-Repositorys identisch mit `ls-remote.txt` der Sicherung (einzige neue Referenz: Arbeitszweig `claude/dazzling-cori-vevulu`); `main..HEAD`: 0 Dateien außerhalb `handarchiv/`, nur Hinzufügungen; Sicherung laut `SHA256SUMS` unversehrt | `git ls-remote`, `git diff --name-only`, `sha256sum -c` |
 | K15 Windows-Lauf | **nicht durchführbar** (kein Windows in dieser Umgebung) | – |
 
 ## 4. Automatische Tests
 
-⟨TESTS⟩
+`npm run check` am Build-Commit `ed7ab10` (Architekturprüfung `tools/deps.mjs` R1–R7, Herkunftsprüfung: 88 Einträge ohne Abweichung gegenüber `6b85b8c`, dann 128 Tests mit `node:test`): **128 bestanden, 0 fehlgeschlagen, 0 übersprungen**, Testdauer 132 s. Mit `XLSX_PYTHON=python3` läuft die openpyxl-Gegenprobe im Test mit; ohne Python wird sie übersprungen und gilt als nicht geprüft.
+Neu in dieser Abnahme: HA-C1–C3 (Aufnahme ohne Leerlaufabhängigkeit, L-H20), HA-X2 (verbotene Begriffe in Oberfläche und Hauptprozess, L-H23), HA-X3 (veraltete Berichte erneuern, L-H24). Die Referenztests des Ausgangsprojekts (`npm run test:reference`) gehören nicht zum Handarchiv; sie wurden hier nicht ausgeführt.
 
 ## 5. Entwicklungsaufnahmen (Regression, keine Abnahmemessung)
 

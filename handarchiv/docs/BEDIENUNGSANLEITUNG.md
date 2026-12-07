@@ -71,6 +71,8 @@ Die Auswertung läuft im Hintergrund in einem eigenen Arbeitsthread, Bild für B
 rekonstruieren, regelprüfen, Spieler zuordnen. Gemessene Dauer auf einem Linux-Testrechner (4 Kerne, 16 GB): PokerTH 0,20 s je Bild
 (15 Minuten Aufnahme = 1.809 Bilder in rund 6 Minuten), PokerTrainer 1,08 s je Bild (1.209 Bilder in 22 Minuten, mit paralleler
 Last); Werte unter Windows liegen noch nicht vor. Sie lässt sich abbrechen und setzt beim nächsten Start aus dem Zwischenstand fort. Startet eine Aufnahme, wird eine laufende Auswertung angehalten und danach fortgesetzt.
+Wurde das Programm während einer Auswertung beendet, steht dieser Lauf in der Liste der Auswertungen als „abgebrochen“ (Programm während
+der Auswertung beendet); die Fortsetzung erscheint als neuer Lauf.
 
 Ergebnisse je Aufzeichnung:
 - **vollständig**: Hand vollständig beobachtet und regelgeprüft (Spieler, Plätze, Button, Blinds, alle Aktionen mit Beträgen, Board,
@@ -131,7 +133,7 @@ Trainingsberichte, Datenqualität und Abdeckung). „CSV-Dateien erstellen …�
 ## 11. Prüfsumme kontrollieren (PowerShell)
 
 ```powershell
-Get-FileHash .\Poker-Handarchiv-0.1.0-rc.3-win32-x64.zip -Algorithm SHA256
+Get-FileHash .\Poker-Handarchiv-0.1.0-rc.4-win32-x64.zip -Algorithm SHA256
 ```
 
 Der Wert muss mit der Zeile in `SHA256SUMS.txt` übereinstimmen.

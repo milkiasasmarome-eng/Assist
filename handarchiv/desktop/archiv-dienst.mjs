@@ -55,6 +55,8 @@ const OPS = {
   failAnalysis: (a) => archive.failAnalysis(str(a.id, 40), int(a.nr, 0, 1e9, 0), str(a.error, 2000), a.status === 'abgebrochen' ? 'abgebrochen' : 'fehlgeschlagen'),
   ingest: (a) => archive.ingestAnalysis(a.res, int(a.nr, 0, 1e9, 0)),
   berichteErstellen: () => missingReports(),
+  // nur beim Programmstart vor dem Einreihen (Hauptprozess, keine Auswertung aktiv): verwaiste „läuft“-Einträge schließen (L-H25)
+  unterbrocheneSchliessen: () => archive.closeInterruptedAnalyses(),
   // Umgebungen
   umgebungen: () => archive.environments().map((e) => ({ ...e, layout: { id: e.layout.id, trainer: e.layout.trainer, seats: (e.layout.regions && e.layout.regions.seats || []).length, logGrammar: e.layout.logGrammar || null, heroSeat: e.layout.heroSeat ?? null }, grammatik: e.grammatik ? { id: e.grammatik.id, label: e.grammatik.label || e.grammatik.id } : null })),
   umgebungVoll: (a) => { const e = archive.environments().find((x) => x.id === str(a.id, 80)); if (!e) throw new Error('Umgebung unbekannt'); return e; },
@@ -122,7 +124,7 @@ const OPS = {
     if (!existsSync(file)) throw new Error('Sicherungsdatei nicht gefunden');
     await archive.close();
     try { return await restoreArchive(file, workerData.file, workerData.backups); }
-    finally { archive = await Archive.open(workerData.file); await syncBuiltins(); }
+    finally { archive = await Archive.open(workerData.file); await syncBuiltins(); await archive.closeInterruptedAnalyses('Sicherung während einer Auswertung erstellt'); }
   },
   schliessen: async () => { await archive.close(); archive = null; return true; },
 };

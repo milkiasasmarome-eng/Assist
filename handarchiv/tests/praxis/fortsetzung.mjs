@@ -1,5 +1,6 @@
 // Testgerüst (nicht Teil der Anwendung): FAT 3 – nachträgliche Auswertung unterbrechbar und fortsetzbar, mit der echten Anwendung auf
 // einer KOPIE eines Datenordners, in dem eine Auswertung durch Programmende unterbrochen wurde (Archiv: Auswertung „läuft“).
+//   Nach dem Abschluss darf kein Eintrag mehr „läuft“ (L-H25).
 //   a) Programmstart ⇒ unterbrochene Auswertung wird von selbst eingereiht und aus dem Zwischenstand fortgesetzt
 //   b) während sie läuft, startet eine Aufnahme (über die Oberfläche) ⇒ Auswertung angehalten und wieder eingereiht
 //   c) Aufnahme endet ⇒ Auswertung setzt aus dem Zwischenstand fort und wird abgeschlossen
@@ -94,7 +95,9 @@ await watch((s) => !s.recording, 60e3);
 const sC = await watch((s) => !s.recording && !s.analysis.job && !s.analysis.queue.includes(recId) && (s.analysis.history || []).length > 0, 3 * 3600e3);
 const done = runs().filter((r) => r.aufnahme === recId);
 out.schritte.c = { fortsetzungGemeldet: [...seen].some((x) => /Fortsetzung aus Zwischenstand/.test(x)), meldungen: [...seen].filter((x) => /Fortsetzung|angehalten|fortsetzen|abgeschlossen|übernommen/i.test(x)).slice(0, 12),
-  auswertungen: done, abgeschlossen: done.some((r) => r.status === 'abgeschlossen'), letzte: sC.analysis.last };
+  auswertungen: done, abgeschlossen: done.some((r) => r.status === 'abgeschlossen'), letzte: sC.analysis.last,
+  // L-H25: nach dem Abschluss steht kein Eintrag mehr auf „läuft“ (der durch Programmende unterbrochene ist als abgebrochen geschlossen)
+  nochLaufend: runs().filter((r) => r.status === 'läuft') };
 log('c)', JSON.stringify(out.schritte.c).slice(0, 600));
 await app.close();
 
@@ -106,6 +109,6 @@ if (arg('vergleich')) {
   out.vergleich = { archiv: resolve(arg('vergleich')), anzahl: ref.length, gleich: JSON.stringify(ref) === JSON.stringify(mine) };
 }
 out.bestanden = out.schritte.a.fortsetzungGemeldet && out.schritte.b.auswertungAngehalten && out.schritte.b.wiederEingereiht && out.schritte.b.waehrendAufnahmeKeineAuswertung
-  && out.schritte.c.fortsetzungGemeldet && out.schritte.c.abgeschlossen && mine.length > 0 && (!out.vergleich || out.vergleich.gleich);
+  && out.schritte.c.fortsetzungGemeldet && out.schritte.c.abgeschlossen && out.schritte.c.nochLaufend.length === 0 && mine.length > 0 && (!out.vergleich || out.vergleich.gleich);
 if (arg('ergebnis')) writeFileSync(arg('ergebnis'), JSON.stringify(out, null, 1));
 log('Ergebnis:', out.bestanden, JSON.stringify(out.haende), JSON.stringify(out.vergleich || {}));
