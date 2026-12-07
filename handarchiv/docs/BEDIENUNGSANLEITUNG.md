@@ -78,8 +78,9 @@ Ergebnisse je Aufzeichnung:
 - **vollständig**: Hand vollständig beobachtet und regelgeprüft (Spieler, Plätze, Button, Blinds, alle Aktionen mit Beträgen, Board,
   Auszahlungen).
 - **teilweise** (Teilbeobachtung): verwertbare Aktionen bis zu einer Lücke; geht nur mit ihren tatsächlich beobachteten Gelegenheiten
-  in die Statistik ein.
-- **verworfen**: mit Gründen (z. B. „Handende (Auszahlung) fehlt“, „Startstack unsicher“).
+  in die Statistik ein. Ist der gelesene Ablauf widersprüchlich (z. B. eine Aktion nach abgeschlossener Setzrunde, weil eine
+  Straßenzeile fehlt), entsteht keine Teilbeobachtung; es wird nichts ergänzt.
+- **verworfen**: mit Gründen (z. B. „Handende (Auszahlung) fehlt“, „Startstack unsicher“, „Teilbeobachtung nicht verwertbar: …“).
 - **Kalibrierung erforderlich**: Kein bekanntes Tischlayout erkannt – es werden **keine** Daten übernommen. Dann Bereich 4.
 
 ## 6. Neues Trainingsprogramm einrichten (Bereich 4)
@@ -133,7 +134,7 @@ Trainingsberichte, Datenqualität und Abdeckung). „CSV-Dateien erstellen …�
 ## 11. Prüfsumme kontrollieren (PowerShell)
 
 ```powershell
-Get-FileHash .\Poker-Handarchiv-0.1.0-rc.4-win32-x64.zip -Algorithm SHA256
+Get-FileHash .\Poker-Handarchiv-0.1.0-rc.5-win32-x64.zip -Algorithm SHA256
 ```
 
 Der Wert muss mit der Zeile in `SHA256SUMS.txt` übereinstimmen.

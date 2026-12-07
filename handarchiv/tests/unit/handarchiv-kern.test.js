@@ -122,6 +122,35 @@ test('HA-I1 Identität: Namensraum je Umgebung, generische Namen nie sitzungsüb
 
 const rowsOf = (spec) => spec.map(([name, act, amount, street]) => ({ name, act, amount: amount ?? null, street, readings: 2 }));
 
+test('HA-P2 fehlende Straßenzeile: Aktion nach abgeschlossener Setzrunde ⇒ keine Teilbeobachtung, nichts ergänzt (L-H26, echte Zeilen p4)', () => {
+  const seg = (spec, extra = {}) => ({ game: 1, hand: 2, rows: rowsOf(spec), gap: false, unparsed: 0, gapStreets: [], unparsedStreets: [], maxStreet: 0, ...extra });
+  const pre2 = [['Player 5', 'sb', 10, 0], ['Human Player', 'bb', 20, 0], ['Player 1', 'call', 20, 0], ['Player 2', 'call', 20, 0], ['Player 3', 'call', 20, 0],
+    ['Player 4', 'call', 20, 0], ['Player 5', 'call', 10, 0], ['Human Player', 'fold', null, 0]];
+  // Hand 2: Flop-Zeile in keinem Lesebild als Straße erkannt („~- Flop —- (84.64.49)“) ⇒ Flop-Bet stünde als Preflop-Raise da
+  const lost = seg([...pre2, ['Player 5', 'put', 140, 0], ['Player 1', 'fold', null, 0], ['Player 2', 'fold', null, 0], ['Player 3', 'fold', null, 0], ['Player 4', 'fold', null, 0], ['Player 5', 'win', 260, 4]]);
+  const why = [];
+  assert.equal(partialFromSegment(lost, why), null);
+  assert.match(why.join(' '), /Player 5 nach abgeschlossener Setzrunde/);
+  assert.equal(analyzeRows(lost.rows).ok, false);
+  // dieselbe Hand mit gelesener Flop-Zeile ⇒ gültig, Bet auf dem Flop
+  const read = seg([...pre2, ['Player 5', 'put', 140, 1], ['Player 1', 'fold', null, 1], ['Player 2', 'fold', null, 1], ['Player 3', 'fold', null, 1], ['Player 4', 'fold', null, 1], ['Player 5', 'win', 260, 4]], { maxStreet: 1 });
+  const ok = partialFromSegment(read);
+  assert.equal(ok.quality, 'aktionen');
+  assert.deepEqual(analyzeRows(ok.rows).actions.filter((x) => x.name === 'Player 5' && x.street === 1).map((x) => x.type), ['bet']);
+  // Hand 4: Flop-Zeile fehlt, Handende fehlt ⇒ Stufe „preflop“ würde Flop-Checks und -Bet als Preflop zählen ⇒ abgelehnt
+  const h4 = seg([['Player 1', 'sb', 10, 0], ['Player 2', 'bb', 20, 0], ['Player 3', 'call', 20, 0], ['Player 4', 'call', 20, 0], ['Player 5', 'call', 20, 0], ['Human Player', 'fold', null, 0],
+    ['Player 1', 'call', 10, 0], ['Player 2', 'check', null, 0], ['Player 1', 'check', null, 0], ['Player 2', 'check', null, 0], ['Player 3', 'check', null, 0], ['Player 4', 'check', null, 0],
+    ['Player 5', 'put', 20, 0], ['Player 1', 'fold', null, 0], ['Player 2', 'fold', null, 0], ['Player 3', 'call', 20, 0], ['Player 4', 'call', 20, 0], ['Player 3', 'check', null, 2]], { maxStreet: 3 });
+  assert.equal(partialFromSegment(h4), null);
+  // gültige Folgen bleiben gültig: Short-All-in-Call, Walk im Big Blind, Heads-up
+  assert.ok(analyzeRows(rowsOf([['A', 'sb', 50, 0], ['B', 'bb', 100, 0], ['C', 'put', 300, 0], ['A', 'call', 50, 0], ['B', 'call', 200, 0], ['B', 'check', null, 1], ['C', 'put', 400, 1], ['B', 'fold', null, 1]])).ok);
+  assert.ok(analyzeRows(rowsOf([['A', 'sb', 50, 0], ['B', 'bb', 100, 0], ['C', 'fold', null, 0], ['A', 'fold', null, 0]])).ok);
+  assert.ok(analyzeRows(rowsOf([['A', 'sb', 50, 0], ['B', 'bb', 100, 0], ['A', 'call', 50, 0], ['B', 'check', null, 0], ['B', 'check', null, 1], ['A', 'put', 100, 1], ['B', 'call', 100, 1]])).ok);
+  // Walk: danach handelt niemand mehr; Aktion nach eigenem Fold ist ebenso unmöglich
+  assert.match(analyzeRows(rowsOf([['A', 'sb', 50, 0], ['B', 'bb', 100, 0], ['C', 'fold', null, 0], ['A', 'fold', null, 0], ['B', 'check', null, 0]])).reason, /abgeschlossener Setzrunde/);
+  assert.match(analyzeRows(rowsOf([['A', 'sb', 50, 0], ['B', 'bb', 100, 0], ['C', 'fold', null, 0], ['C', 'call', 100, 0]])).reason, /nach Fold/);
+});
+
 test('HA-P1 Teilbeobachtungen: Sicherheitsstufen, Widersprüche und unsichere Namen', () => {
   const pre = [['A', 'sb', 50, 0], ['B', 'bb', 100, 0], ['C', 'put', 300, 0], ['A', 'fold', null, 0], ['B', 'put', 200, 0]];
   const full = { game: 1, hand: 1, rows: rowsOf([...pre, ['B', 'check', null, 1], ['C', 'put', 400, 1], ['B', 'fold', null, 1], ['C', 'win', 650, 4]]), gap: false, unparsed: 0, gapStreets: [], unparsedStreets: [], maxStreet: 1 };
@@ -129,7 +158,8 @@ test('HA-P1 Teilbeobachtungen: Sicherheitsstufen, Widersprüche und unsichere Na
   // Lesefehler im Betrag (Prüfsumme Einsätze/Auszahlungen stimmt nicht) ⇒ nur Preflop-Aktionsarten
   const misread = structuredClone(full); misread.rows.find((r) => r.name === 'B' && r.act === 'put' && r.street === 0).amount = 150;
   assert.equal(partialFromSegment(misread).quality, 'preflop');
-  assert.match(partialFromSegment(misread).note, /Prüfsumme/);
+  // B erscheint durch den Lesefehler als All-in-Call und handelt danach weiter ⇒ Widerspruch wird benannt (vor L-H26: Prüfsumme)
+  assert.match(partialFromSegment(misread).note, /B nach All-in-Call/);
   // nicht gecallter letzter Einsatz: Prüfsumme gilt nur mit Abzug ⇒ dieser Betrag ist als ungeprüft markiert
   assert.equal(partialFromSegment(full).rows.find((r) => r.name === 'C' && r.street === 1).unchecked, true);
   // Lücke auf dem Flop ⇒ nur Preflop verwertbar

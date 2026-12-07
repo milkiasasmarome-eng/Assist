@@ -89,3 +89,4 @@ Neu in dieser Abnahme: HA-C1–C3 (Aufnahme ohne Leerlaufabhängigkeit, L-H20), 
 | L-H23 | Oberfläche enthielt „optimal“ in einem verneinenden Satz (rc.1) | K11 in rc.1 nicht erfüllt; behoben in rc.2 |
 | L-H24 | gespeicherter Bericht älterer Fassung blieb sichtbar (rc.2) | K11 in rc.2 nicht erfüllt; behoben in rc.3 (Berichte werden erneuert) |
 | L-H25 | Auswertungseintrag blieb nach Programmende dauerhaft „läuft“ (rc.3, gefunden in FAT 3) | falsche Statusanzeige in Bereich 3, keine Auswirkung auf Hände oder Profile; behoben in rc.4, alle Paketläufe mit rc.4 wiederholt |
+| L-H26 | Teilbeobachtung mit fehlender Flop-Zeile: Flop-Aktionen als Preflop gezählt (Paketaufnahme p4 mit rc.4: 2 von 4 Teilbeobachtungen unverträglich) | betrifft nur p4; alle gespeicherten Teilbeobachtungen von E1, E2, E1′ und den übrigen Archiven bestehen die neue Prüfung (keine Änderung ihrer Messwerte); behoben in rc.5, alle Paketläufe mit rc.5 wiederholt |

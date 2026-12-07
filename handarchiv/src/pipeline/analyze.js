@@ -124,8 +124,8 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
           if (!v.ok) { ctx.rejected.push({ ...base, reasons: v.errors.map((e) => `Regelprüfung nach Identitätszuordnung: ${e}`) }); continue; }
           ctx.hands.push({ ...base, hand: h });
         } else {
-          ctx.rejected.push({ ...base, reasons: s.reasons });
-          const p = partialFromSegment(s.seg);
+          const rej = { ...base, reasons: [...s.reasons] }; ctx.rejected.push(rej);
+          const p = partialFromSegment(s.seg, rej.reasons);
           if (!p) continue;
           const players = new Map();
           for (const name of new Set(p.rows.map((r) => r.name))) { const r = identify(env, name, sessionId); const key = `${ns}/${r.player}`; players.set(name, key); seen.set(key, { key, name, ...r }); }

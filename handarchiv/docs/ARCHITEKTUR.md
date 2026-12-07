@@ -1,6 +1,6 @@
 # Architektur und Schnittstellen
 
-Stand: 07.12.2026 · Handarchiv 0.1.0-rc.4 · Ausgangscommit `6b85b8cba6c0acae34f9d738f0547935cf2db5f4` (PAI 0.6.0-dev), Herkunft je Datei in
+Stand: 07.12.2026 · Handarchiv 0.1.0-rc.5 · Ausgangscommit `6b85b8cba6c0acae34f9d738f0547935cf2db5f4` (PAI 0.6.0-dev), Herkunft je Datei in
 `HERKUNFT.json` und `docs/UEBERNAHME.md`.
 
 ## 1. Grundprinzip

@@ -23,10 +23,28 @@ const VOLUNTARY = new Set(['fold', 'check', 'call', 'bet', 'raise']);
  */
 export function analyzeRows(rows) {
   const actions = []; let street = 0, cur = 0, pot = 0; const commit = new Map();
+  // Setzrunde (L-H26): Wer noch in der Hand ist, wer seit dem letzten Einsatz gehandelt hat, wer sicher all-in ist (Call unter dem
+  // offenen Betrag). Eine Aktion nach abgeschlossener Setzrunde derselben Straße ist unmöglich – dann fehlt eine Straßenzeile oder sie
+  // wurde falsch gelesen, und die Straßenzuordnung der folgenden Aktionen wäre erfunden. Unsicherheit (z. B. unbekanntes All-in nach
+  // einem Raise) lässt eine Runde nur länger offen erscheinen; sie führt nie dazu, dass eine gültige Folge abgelehnt wird.
+  const inHand = new Set(), allIn = new Set(); let acted = new Set(), voluntary = false;
+  const roundClosed = () => {
+    if (!voluntary) return false;
+    if (inHand.size <= 1) return true; // alle anderen haben gefoldet: Hand beendet
+    const open = [...inHand].filter((n) => !allIn.has(n));
+    return open.length > 0 && open.every((n) => acted.has(n) && (commit.get(n) || 0) === cur);
+  };
+  const folded = new Set();
   for (const r of rows) {
     if (!['sb', 'bb', 'fold', 'check', 'call', 'put'].includes(r.act)) continue;
     if (r.street < street) return { ok: false, reason: 'Straßen in falscher Reihenfolge' };
-    if (r.street > street) { street = r.street; commit.clear(); cur = 0; }
+    if (r.street > street) { street = r.street; commit.clear(); cur = 0; acted = new Set(); }
+    if (r.act !== 'sb' && r.act !== 'bb') {
+      if (folded.has(r.name)) return { ok: false, reason: `Aktion von ${r.name} nach Fold` };
+      if (allIn.has(r.name)) return { ok: false, reason: `Aktion von ${r.name} nach All-in-Call (Betrag unter dem offenen Einsatz – falsch gelesen?)` };
+      if (roundClosed()) return { ok: false, reason: `Aktion von ${r.name} nach abgeschlossener Setzrunde (Straßenzeile fehlt oder unlesbar)` };
+    }
+    inHand.add(r.name);
     const mine = commit.get(r.name) || 0, toCall = Math.max(0, cur - mine), potBefore = pot;
     let type = r.act, amount = r.amount ?? 0;
     if (r.act === 'sb' || r.act === 'bb') {
@@ -40,6 +58,12 @@ export function analyzeRows(rows) {
       type = mine + amount <= cur ? 'call' : cur === 0 ? 'bet' : 'raise';
     }
     commit.set(r.name, mine + amount); pot += amount;
+    if (r.act === 'fold') { folded.add(r.name); inHand.delete(r.name); }
+    if (r.act !== 'sb' && r.act !== 'bb') {
+      voluntary = true; acted.add(r.name);
+      if (type === 'call' && mine + amount < cur) allIn.add(r.name); // Call unter dem offenen Betrag: All-in
+      if (mine + amount > cur) acted = new Set([r.name]); // Bet/Raise: alle anderen müssen erneut handeln
+    }
     if (mine + amount > cur) cur = mine + amount;
     actions.push({ street, name: r.name, type, amount, to: mine + amount, potBefore, toCall, ...(r.unchecked ? { unchecked: true } : {}) });
   }
@@ -48,9 +72,10 @@ export function analyzeRows(rows) {
 
 /**
  * Sicherheitsstufe und Rohdatensatz einer nicht vollständig übernommenen Hand (Segment aus segmentHands).
+ * @param {string[]} [why] nimmt den Grund auf, wenn eine sonst verwertbare Teilhand an der Aktionsprüfung scheitert
  * @returns {null | {quality:'aktionen'|'preflop', rows:object[], maxStreet:number, reasons:string[]}}
  */
-export function partialFromSegment(seg) {
+export function partialFromSegment(seg, why = []) {
   const rows = seg.rows || [];
   const sb = rows.find((r) => r.act === 'sb'), bb = rows.find((r) => r.act === 'bb');
   if (!sb || !bb) return null;
@@ -72,7 +97,7 @@ export function partialFromSegment(seg) {
   if (!quality) return null;
   const use = quality === 'aktionen' ? rows : rows.filter((r) => r.street === 0);
   const a = analyzeRows(use);
-  if (!a.ok) return null;
+  if (!a.ok) { why.push(`Teilbeobachtung nicht verwertbar: ${a.reason}`); return null; }
   const unchecked = quality === 'aktionen' ? checksum(rows).uncheckedRow : null;
   return { quality, rows: use.map((r) => ({ name: r.name, act: r.act, amount: r.amount ?? null, street: r.street, ...(r === unchecked ? { unchecked: true } : {}) })), allRows: rows.map((r) => ({ name: r.name, act: r.act, street: r.street })), maxStreet, ...(note ? { note } : {}) };
 }
