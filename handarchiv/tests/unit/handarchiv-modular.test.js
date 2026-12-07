@@ -17,14 +17,19 @@ test('HA-M1 Trainerprofil entfernbar: Kern unverändert lauffähig, keine Umgebu
   cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
   cpSync(join(ROOT, 'package.json'), join(dir, 'package.json'));
   const before = readdirSync(join(dir, 'src', 'layouts')).filter((d) => existsSync(join(dir, 'src', 'layouts', d, 'profil.json')));
-  assert.ok(before.includes('pokerth-1.1'));
+  assert.ok(before.includes('pokerth-1.1') && before.includes('pokertrainer-2.1'));
   // Kern-Dateien vor dem Entfernen (Prüfsummen) – sie dürfen sich durch das Entfernen nicht ändern
-  const coreHash = () => execFileSync('sh', ['-c', `cd "${dir}/src" && find . -name '*.js' -not -path './layouts/pokerth-1.1/*' | sort | xargs sha256sum`]).toString();
+  const excl = before.map((d) => `-not -path './layouts/${d}/*'`).join(' ');
+  const coreHash = () => execFileSync('sh', ['-c', `cd "${dir}/src" && find . -name '*.js' ${excl} | sort | xargs sha256sum`]).toString();
   const h0 = coreHash();
-  rmSync(join(dir, 'src', 'layouts', 'pokerth-1.1'), { recursive: true });
-  assert.equal(coreHash(), h0, 'Entfernen des Profilordners berührt keine Programmdatei');
   const U = (p) => pathToFileURL(join(dir, p)).href;
   const { builtinProfileDirs } = await import(U('src/layouts/profiles.js'));
+  // ein Trainer entfernt: der andere bleibt unverändert verfügbar
+  rmSync(join(dir, 'src', 'layouts', 'pokertrainer-2.1'), { recursive: true });
+  assert.deepEqual(builtinProfileDirs().map((p) => p.split(/[\\/]/).pop()), before.filter((d) => d !== 'pokertrainer-2.1'));
+  // alle Trainer entfernt
+  for (const d of before) rmSync(join(dir, 'src', 'layouts', d), { recursive: true, force: true });
+  assert.equal(coreHash(), h0, 'Entfernen der Profilordner berührt keine Programmdatei');
   assert.deepEqual(builtinProfileDirs(), []);
   // alle Programmmodule laden ohne den Profilordner
   for (const m of ['src/pipeline/analyze.js', 'src/archive/archive.js', 'src/stats/profiles.js', 'src/review/retro.js', 'src/export/workbook.js', 'src/capture/rec-store.js']) await import(U(m));

@@ -81,4 +81,10 @@ Freigabe durch den Nutzer.
 
 ## Änderungen
 
-(keine)
+Alle Änderungen vor der ersten Bewertungsaufnahme; Grenzwerte und Kriterien K1–K15 unverändert.
+
+| Datum | Änderung | Grund |
+|---|---|---|
+| 07.12.2026 | Entwicklungsaufnahme D2 ersetzt durch **D2b** (PokerTrainer 2.1, Seite **1280×1120**). E2 wird in derselben Größe aufgezeichnet; E3 in einer anderen Größe (1100×900), für die kein Profil existiert | Bei 1280×1000 erscheint mit wachsendem Handverlauf eine Bildlaufleiste der Seite, die das Layout während der Aufnahme verschiebt (D2 für die Kalibrierung unbrauchbar). D2 wird nicht verwendet |
+| 07.12.2026 | Referenz für E2: **„Vollständige Sicherung“ des PokerTrainers (JSON)** statt Textexport der Handhistorie; übernommen werden nur am Tisch sichtbare Inhalte (Umsetzer `tests/reference/pokertrainer-sicherung.js`) | Gleicher Inhalt maschinenlesbar mit Zeitstempeln; der Textexport müsste erst mit einem eigenen Leser zurückgewandelt werden (zusätzliche Fehlerquelle) |
+| 07.12.2026 | Zuordnung Archivhand ↔ Referenzhand über Handnummer und Zeitstempel (±3 min); Messung am Archiv der Anwendung mit `tests/praxis/messung.mjs` | Der Trainer nummeriert Hände je Sitzung; die Sicherung enthält alle Sitzungen |

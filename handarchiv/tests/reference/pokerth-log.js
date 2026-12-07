@@ -57,6 +57,8 @@ export function handFromRows(h, A, names, { ns = POKERTH_NS, handId, via = 'hand
   catch (e) { return { ok: false, reasons: [`Regelprüfung: ${e.message}`] }; }
 }
 
+// Handarchiv (nur Messung): eigene Karten des Testspielers aus dem Protokoll – für den Abgleich der im Bild erkannten eigenen Karten
+const ownCards = (h, seat) => { const a = pokerthCard(h[`Seat_${seat + 1}_Card_1`]), b = pokerthCard(h[`Seat_${seat + 1}_Card_2`]); return a && b ? a + b : null; };
 const KIND = { folds: 'fold', checks: 'check', calls: 'call', bets: 'put', 'is all in with': 'put' };
 
 function convert(h, A, names, { fileSha256, ts, ns = POKERTH_NS, handId: hid = null, via = 'handprotokoll', method = 'exact', extra = null, selfName = null, time = null }) {
@@ -91,5 +93,5 @@ function convert(h, A, names, { fileSha256, ts, ns = POKERTH_NS, handId: hid = n
   const src = extra ? { ...extra } : { file: fileSha256, game: h.UniqueGameID, hand: h.HandID };
   if (time) src.time = time;
   return buildHand({ seats, button, blinds: { sb: h.Sb_Amount, bb: h.Bb_Amount, ante: 0 }, forced, actions, board, shows, wins,
-    runout: A.some((a) => a.BeRo >= 4), hero: self ? self.seat : null }, { ns, handId, via, method, ts, extra: src });
+    runout: A.some((a) => a.BeRo >= 4), hero: self ? self.seat : null, heroCards: self ? ownCards(h, self.seat) : null }, { ns, handId, via, method, ts, extra: src });
 }

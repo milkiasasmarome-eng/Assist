@@ -102,17 +102,34 @@ export function compileGrammar(g) {
       return out;
     }];
   });
+  // Handarchiv (L-H07): tisch.nachkaufZwischenHaenden = true – der Trainer verändert Stacks zwischen Händen ohne Protokollzeile
+  // (z. B. automatischer Nachkauf); dann keine Fortschreibung der Endstacks, Startstacks nur aus dem Bild
+  // L-H11: tisch.eigenerName – Name, unter dem der Trainer den eigenen Spieler im Protokoll nennt (fester eigener Platz laut Layoutprofil)
+  const T = g.tisch;
+  if (T !== undefined && (!T || typeof T !== 'object' || Object.keys(T).some((k) => !['nachkaufZwischenHaenden', 'eigenerName'].includes(k))
+    || (T.nachkaufZwischenHaenden !== undefined && typeof T.nachkaufZwischenHaenden !== 'boolean')
+    || (T.eigenerName !== undefined && !(typeof T.eigenerName === 'string' && T.eigenerName.trim() === T.eigenerName && T.eigenerName.length >= 1 && T.eigenerName.length <= 40)))) {
+    throw new Error('Grammatik: Angabe „tisch“ ungültig (nachkaufZwischenHaenden: true|false, eigenerName: Text 1–40 Zeichen)');
+  }
+  const table = Object.freeze({ carry: !(T && T.nachkaufZwischenHaenden === true), selfName: T && T.eigenerName ? T.eigenerName : null });
   const t = g.zeitfenster || {};
-  const timing = { stackWindowMs: Number(t.stackWindowMs ?? 3000), dealerFrames: Number(t.dealerFrames ?? 6) };
-  if (!(timing.stackWindowMs >= 0 && timing.stackWindowMs <= 30000) || !(Number.isInteger(timing.dealerFrames) && timing.dealerFrames >= 1 && timing.dealerFrames <= 50)) throw new Error('Grammatik: Zeitfenster ungültig');
+  // L-H13: startstacks – 'vorHandkopf' (Standard: letztes Bild vor dem Handkopf) oder 'ersteHandbilder' (Trainer zeigen Nachkauf und
+  // Gegnertausch erst mit dem neuen Handkopf: Startstack = angezeigter Stack + bis zu diesem Bild protokollierte Einsätze − Auszahlungen,
+  // mindestens zwei übereinstimmende Bilder unter den ersten dealerFrames Bildern der Hand)
+  const timing = { stackWindowMs: Number(t.stackWindowMs ?? 3000), dealerFrames: Number(t.dealerFrames ?? 6), stacks: t.startstacks ?? 'vorHandkopf' };
+  if (!(timing.stackWindowMs >= 0 && timing.stackWindowMs <= 30000) || !(Number.isInteger(timing.dealerFrames) && timing.dealerFrames >= 1 && timing.dealerFrames <= 50)
+    || !['vorHandkopf', 'ersteHandbilder'].includes(timing.stacks)) throw new Error('Grammatik: Zeitfenster ungültig');
   const out = {
     id: g.id, label: String(g.label || g.id).slice(0, 80), street, streetOf: (w) => streetOf(String(w)),
-    actionWords: rx(g.aktionswoerter, 'Aktionswörter'), rules: Object.freeze(rules), timing: Object.freeze(timing),
+    actionWords: rx(g.aktionswoerter, 'Aktionswörter'), rules: Object.freeze(rules), timing: Object.freeze(timing), table,
   };
   if (g.strasseErsatz) out.streetFallback = rx(g.strasseErsatz, 'Straßenzeile (Ersatz)');
+  // Handarchiv (L-H09): Zeilen, die im Protokollbereich stehen können, aber nicht zum Protokoll gehören (z. B. Fußzeile unter einem
+  // noch kurzen Verlauf), werden vor dem Zusammenführen entfernt
+  if (g.ausblenden) out.drop = rx(g.ausblenden, 'Ausblenden');
   if (g.keineStrasse) out.notStreet = rx(g.keineStrasse, 'Ausschluss Straßenzeile');
   // Längenbegrenzung der Zeilen für alle Muster (siehe Kopf)
-  for (const k of ['street', 'actionWords', 'streetFallback', 'notStreet']) if (out[k]) out[k] = limited(out[k]);
+  for (const k of ['street', 'actionWords', 'streetFallback', 'notStreet', 'drop']) if (out[k]) out[k] = limited(out[k]);
   out.rules = Object.freeze(out.rules.map(([re, f]) => [limited(re), (m) => f(m)]));
   return Object.freeze(out);
 }

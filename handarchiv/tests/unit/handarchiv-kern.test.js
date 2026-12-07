@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { compileGrammar, numberParser } from '../../src/layouts/grammar.js';
 import { buildEnvironment } from '../../src/layouts/profiles.js';
-import { parseLine, segmentHands } from '../../src/vision/textlog.js';
+import { parseLine, segmentHands, mergeWindows } from '../../src/vision/textlog.js';
 import { GRAMMAR as CODE_GRAMMAR } from '../fixtures/grammatik-code-pokerth.js';
 import { identify, isGenericName, assignIdentities, nsOf } from '../../src/identity/identity.js';
 import { partialFromSegment, analyzeRows } from '../../src/observations/partial.js';
@@ -26,6 +26,21 @@ const tmp = () => mkdtempSync(join(tmpdir(), 'ha-kern-'));
 
 // Verglichen werden Art, Name, Aktionsart, Betrag, Straße und Handnummern; die Anzeigebezeichnung („posts small blind“ vs. „sb“) ist
 // reine Beschriftung und wird nicht verglichen.
+test('HA-G4 Zeilenzusammenführung: keine verschobene Ausrichtung bei fast gleichen Zeilen (echte OCR-Fenster, L-H06)', () => {
+  const g = compileGrammar(POKERTH_G);
+  const fx = JSON.parse(readFileSync(here('../fixtures/pokerth-ocr-fenster-d1b.json'), 'utf8'));
+  const m = mergeWindows(fx.fenster.map((f) => ({ frame: f.bild, lines: f.zeilen })), { grammar: g });
+  assert.deepEqual(m.gaps, []);
+  const t = m.lines.map((l) => l.text);
+  const flop = t.findIndex((x) => parseLine(x, g)?.kind === 'street');
+  assert.ok(flop > 0);
+  // Referenz (PokerTH-Protokoll der Entwicklungsaufnahme): Flop – alle fünf Bots checken, Human Player setzt, alle callen
+  assert.deepEqual(t.slice(flop + 1, flop + 12), ['Player 1 checks.', 'Player 2 checks.', 'Player 3 checks.', 'Player 4 checks.', 'Player 5 checks.',
+    'Human Player bets $20.', 'Player 1 calls $20.', 'Player 2 calls $20.', 'Player 3 calls $20.', 'Player 4 calls $20.', 'Player 5 calls $20.']);
+  // vor dem Flop: Blinds, drei Calls, Raise, fünf Calls – keine Zeile doppelt oder verloren
+  assert.deepEqual(t.slice(1, flop).map((x) => parseLine(x, g)?.act), ['sb', 'bb', 'call', 'call', 'call', 'put', 'call', 'call', 'call', 'call', 'call']);
+});
+
 test('HA-G1 PokerTH-Grammatik als Daten liefert dieselben Lesarten wie die frühere Code-Grammatik (R8-OCR-Zeilen)', () => {
   const G = compileGrammar(POKERTH_G);
   const { zeilen } = JSON.parse(readFileSync(here('../fixtures/pokerth-r8-ocr-zeilen.json'), 'utf8'));
@@ -278,4 +293,259 @@ test('HA-K1 Offline-Kette: unbekanntes Layout erzeugt keine Daten; bekanntes Lay
   assert.deepEqual(c.partials.map((p) => p.quality), ['aktionen', 'aktionen']);
   assert.ok(c.rejected.every((x) => x.reasons.some((q) => /Dealer-Marke/.test(q))));
   assert.ok(c.partials[0].rows.every((x) => x.player && x.player.startsWith(`${nsOf(env.id)}/`)));
+  // L-H12: ohne start (älteres Format) Bezug created mit Hinweis; mit start zählen die Bildzeiten ab start
+  assert.ok(c.notes.some((x) => /Zeitbezug ungenau/.test(x)));
+  assert.equal(c.partials[0].absMs, Date.parse('2026-12-07T12:00:00.000Z') + c.partials[0].tMs);
+  const r2 = await analyzeRecording({ recording: { id: 'y', chain: 'e'.repeat(64), created: '2026-12-07T12:00:00.000Z', start: '2026-12-07T12:00:04.250Z', times }, getFrame, environments: [env], ocrFactory });
+  const c2 = r2.contexts[0];
+  assert.ok(!c2.notes.some((x) => /Zeitbezug/.test(x)));
+  assert.equal(c2.partials[0].absMs, Date.parse('2026-12-07T12:00:04.250Z') + c2.partials[0].tMs);
+});
+
+// ---- L-H12: Zeitbezug der Aufzeichnung = Beginn der Bildübernahme (nicht Anlegen der Datei vor dem Freigabedialog) ----------------
+test('HA-Z1 Aufzeichnung: start = Eingang des ersten Bildes − t, liegt nach created um die Dialogdauer; nur einmal gesetzt', async () => {
+  const { RecordingStore } = await import('../../src/capture/rec-store.js');
+  const { encodePng } = await import('../../src/vision/png.js');
+  const { storeSource } = await import('../../src/pipeline/source.js');
+  const st = new RecordingStore(tmp());
+  const { id } = st.create({ trainer: 'Test' });
+  await new Promise((r) => setTimeout(r, 400)); // „Freigabedialog“
+  const px = (k) => encodePng({ width: 4, height: 4, data: new Uint8ClampedArray(64).fill(k) });
+  const before = Date.now();
+  assert.ok(st.append(id, { t: 120, png: px(1), w: 4, h: 4 }).ok);
+  const after = Date.now();
+  assert.ok(st.append(id, { t: 620, png: px(2), w: 4, h: 4 }).ok);
+  const info = st.finish(id);
+  const created = Date.parse(info.created), start = Date.parse(info.start);
+  assert.ok(start >= before - 120 && start <= after - 120, 'start = Eingang − t');
+  assert.ok(start - created >= 250, 'Dialogdauer nicht in den Bildzeiten');
+  assert.equal(storeSource(st, id).recording.start, info.start);
+  st.closeReaders();
+});
+
+// ---- L-H07: Spielerwechsel zwischen Händen (Bestätigung durch die Folgehand) und Profilangabe „Nachkauf zwischen Händen“ ----------
+test('HA-G5 Spielerwechsel: erste Hand mit neuem Namen zurückgestellt, Folgehand bestätigt; einmalige Fehllesung kostet nur ihre Hand; ohne Fortschreibung bei Nachkauf-Profil', async () => {
+  const { compileGrammar } = await import('../../src/layouts/grammar.js');
+  const { handsFromTextlog } = await import('../../src/vision/textlog-run.js');
+  const { readFileSync } = await import('node:fs');
+  const json = JSON.parse(readFileSync(new URL('../../src/layouts/pokerth-1.1/grammatik.json', import.meta.url), 'utf8'));
+  const G0 = compileGrammar(json), GN = compileGrammar({ ...json, tisch: { nachkaufZwischenHaenden: true } });
+  assert.equal(G0.table.carry, true); assert.equal(GN.table.carry, false);
+  assert.throws(() => compileGrammar({ ...json, tisch: { anders: 1 } }), /tisch/);
+  const hand = (n, p5) => [`## Game: 1 | Hand: ${n} ##`, 'Player 3 posts small blind ($20)', 'Player 4 posts big blind ($40)', `${p5} folds.`, 'Human Player folds.', 'Player 1 folds.', 'Player 2 folds.', 'Player 3 folds.', 'Player 4 wins $60'];
+  const run = (names, G, stacksFor = () => [5000, 4000, 3000, 2000, 6000, 7000]) => {
+    const lines = names.flatMap((p5, i) => hand(7 + i, p5));
+    const res = (k) => ({ layout: 'passend', board: [], hero: [], stacks: stacksFor(k).map((v) => (v < 0 ? { state: 'unsicher' } : { state: 'erkannt', value: v })), button: 2 });
+    // ein Bild je zwei neue Zeilen (Fenster 6 Zeilen), Bild davor ohne Protokoll ⇒ Startstacks; Handindex je Bild für die Stacks
+    const frames = [{ t: 0, lines: [], res: res(0) }];
+    for (let end = 2, f = 1; end <= lines.length + 1; end += 2, f++) frames.push({ t: 1000 * f, lines: lines.slice(Math.max(0, end - 6), Math.min(end, lines.length)), res: res(Math.floor((end + 1) / 9)) }); // Bild unmittelbar vor dem Kopf der Hand k zeigt deren Startstacks
+    return handsFromTextlog(frames, { trainer: 'x', recording: 'rec', grammar: G });
+  };
+  // Wechsel auf Platz 6 (Index 5): Hand 8 zurückgestellt, Hand 9 und 10 übernommen
+  let r = run(['Player 5', 'Neu 9', 'Neu 9', 'Neu 9'], GN);
+  assert.deepEqual(r.segments.map((s) => s.ok), [true, false, true, true], JSON.stringify(r.rejected));
+  assert.match(r.rejected[0].reasons[0], /möglicher Spielerwechsel/);
+  assert.equal(r.accepted[1].seats.find((s) => s.seat === 5).name, 'Neu 9');
+  // einmalige Fehllesung: nur Hand 8 zurückgestellt, Hand 9 mit dem bisherigen Namen wieder übernommen
+  r = run(['Player 5', 'Player S', 'Player 5'], GN);
+  assert.deepEqual(r.segments.map((s) => s.ok), [true, false, true]);
+  // zwei verschiedene neue Namen nacheinander bestätigen sich nicht gegenseitig
+  r = run(['Player 5', 'Neu 9', 'Neu 8'], GN);
+  assert.deepEqual(r.segments.map((s) => s.ok), [true, false, false]);
+  // Fortschreibung: mit Standardprofil widerspricht das (unveränderte) Bild der Bilanz der Vorhand ⇒ abgelehnt; Nachkauf-Profil nutzt nur
+  // das Bild; fehlt der Bildwert, wird beim Nachkauf-Profil nicht fortgeschrieben ⇒ abgelehnt statt erfunden
+  assert.match(run(['Player 5', 'Player 5'], G0).rejected[0].reasons[0], /Fortschreibung/);
+  assert.deepEqual(run(['Player 5', 'Player 5'], GN).segments.map((s) => s.ok), [true, true]);
+  r = run(['Player 5', 'Player 5'], GN, (k) => (k === 1 ? [5000, 4000, 3000, -1, 6000, 7000] : [5000, 4000, 3000, 2000, 6000, 7000]));
+  assert.match(r.rejected[0].reasons[0], /Startstack unsicher/);
+});
+
+test('HA-G6 Zeilenzusammenführung: sich wiederholende Hände ⇒ Fenster liegt am Protokollende an, keine Zeile geht verloren (L-H08)', async () => {
+  const { compileGrammar } = await import('../../src/layouts/grammar.js');
+  const { readFileSync } = await import('node:fs');
+  const G = compileGrammar(JSON.parse(readFileSync(new URL('../../src/layouts/pokerth-1.1/grammatik.json', import.meta.url), 'utf8')));
+  const lines = [7, 8, 9, 10].flatMap((n) => [`## Game: 1 | Hand: ${n} ##`, 'Player 3 posts small blind ($20)', 'Player 4 posts big blind ($40)', 'Player 5 folds.', 'Human Player folds.', 'Player 1 folds.', 'Player 2 folds.', 'Player 3 folds.', 'Player 4 wins $60']);
+  const frames = [];
+  for (let end = 2, f = 1; end <= lines.length + 1; end += 2, f++) frames.push({ frame: 1000 * f, lines: lines.slice(Math.max(0, end - 6), Math.min(end, lines.length)) });
+  const m = mergeWindows(frames, { grammar: G });
+  assert.deepEqual(m.gaps, []);
+  assert.deepEqual(m.lines.map((l) => l.text), lines);
+  // letzte Zeile des Vorbilds fehlt im Folgebild (nur kurz sichtbar): keine Lücke, nichts verdoppelt
+  const flicker = [{ frame: 1, lines: lines.slice(0, 6) }, { frame: 2, lines: lines.slice(0, 5) }, { frame: 3, lines: lines.slice(2, 9) }];
+  const m2 = mergeWindows(flicker, { grammar: G });
+  assert.deepEqual(m2.gaps, []); assert.deepEqual(m2.lines.map((l) => l.text), lines.slice(0, 9));
+});
+
+// ---- L-H09: Lückenschwelle für Zahlen (Beschriftung hinter dem Stack) und auszublendende Zeilen im Protokollbereich --------------
+test('HA-V1 thresholds.numberGap: Zahl endet an der ersten breiten Lücke; ohne Angabe würde die Beschriftung dahinter mitgelesen', async () => {
+  const { STYLES } = await import('../vision/synth.js');
+  const { newLayout, validateLayout } = await import('../../src/vision/layout.js');
+  const { learnNumber, recognizeNumber } = await import('../../src/vision/recognize.js');
+  const F = STYLES.A.font;
+  const canvas = (W, H) => ({ width: W, height: H, data: new Uint8ClampedArray(W * H * 4).fill(250) });
+  const draw = (img, txt, x, y, s) => {
+    for (const ch of txt) {
+      F[ch].forEach((row, ry) => [...row].forEach((c, rx) => { if (c !== '#') return; for (let yy = 0; yy < s; yy++) for (let xx = 0; xx < s; xx++) { const i = ((y + ry * s + yy) * img.width + x + rx * s + xx) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 20; } }));
+      x += (ch === ',' ? 3 : 6) * s;
+    }
+    return x;
+  };
+  const L = newLayout({ id: 't', trainer: 't' });
+  const learnImg = canvas(260, 40); draw(learnImg, '1234567890', 4, 6, 3);
+  learnNumber(learnImg, { x: 0, y: 0, w: 1, h: 1 }, '1234567890', L);
+  // „93,50“ groß, Lücke, „94“ kleiner (wie „93,50 94 BB“ am Platz)
+  const img = canvas(220, 40); const x1 = draw(img, '93,50', 4, 6, 3); draw(img, '94', x1 + 14, 12, 2);
+  const r = { x: 0, y: 0, w: 1, h: 1 };
+  const ohne = recognizeNumber(img, r, L);
+  assert.notEqual(ohne.value, 9350, 'ohne Schwelle gehört die Beschriftung zur Zahl (falsch gelesen oder unsicher)');
+  L.thresholds.numberGap = 0.6;
+  assert.deepEqual([recognizeNumber(img, r, L).state, recognizeNumber(img, r, L).value], ['erkannt', 9350]);
+  // Rundreise über die Profilprüfung; ungültige Werte abgelehnt
+  assert.equal(validateLayout(JSON.parse(JSON.stringify({ ...L, templates: { rank: {}, suit: {}, digit: Object.fromEntries(Object.entries(L.templates.digit).map(([k, v]) => [k, v.map((a) => Array.from(a))])), name: {} } }))).thresholds.numberGap, 0.6);
+  assert.throws(() => validateLayout({ ...L, templates: { rank: {}, suit: {}, digit: {}, name: {} }, thresholds: { numberGap: 9 } }), /numberGap/);
+});
+
+test('HA-G7 Grammatik „ausblenden“: Fußzeile unter kurzem Protokoll verdrängt keine Protokollzeile', async () => {
+  const { compileGrammar } = await import('../../src/layouts/grammar.js');
+  const { readFileSync } = await import('node:fs');
+  const json = JSON.parse(readFileSync(new URL('../../src/layouts/pokerth-1.1/grammatik.json', import.meta.url), 'utf8'));
+  const log = ['## Game: 1 | Hand: 7 ##', 'Player 3 posts small blind ($20)', 'Player 4 posts big blind ($40)', 'Player 5 folds.', 'Human Player folds.', 'Player 1 folds.'];
+  const footer = 'Datenschutz & Rechtliches';
+  const frames = [{ frame: 1, lines: [...log.slice(0, 3), footer] }, { frame: 2, lines: [...log.slice(0, 4), footer] }, { frame: 3, lines: log.slice(0, 6) }];
+  const G = compileGrammar({ ...json, ausblenden: 'Datenschutz|Rechtliches' });
+  assert.deepEqual(mergeWindows(frames, { grammar: G }).lines.map((l) => l.text), log);
+  assert.throws(() => compileGrammar({ ...json, ausblenden: '(' }), /Ausblenden/);
+});
+
+// ---- L-H11: Button ohne Dealer-Marke aus Protokollreihenfolge und festem eigenem Platz (Grammatik tisch.eigenerName) --------------
+test('HA-G8 Button aus eigenem Platz: abgeleitet und gekennzeichnet; ohne eigenen Namen abgelehnt; Marke gegen eigenen Platz geprüft', async () => {
+  const { handsFromTextlog } = await import('../../src/vision/textlog-run.js');
+  const { buttonFromSelf } = await import('../../src/vision/textlog.js');
+  // Startstacks hier aus dem Bild vor dem Handkopf (der Test prüft die Button-Ableitung; Rückrechnung aus den Handbildern: HA-G10)
+  const json0 = JSON.parse(readFileSync(here('../../src/layouts/pokertrainer-2.1/grammatik.json'), 'utf8'));
+  const json = { ...json0, zeitfenster: { ...json0.zeitfenster, startstacks: 'vorHandkopf' } };
+  const G = compileGrammar(json);
+  assert.equal(G.table.selfName, 'Du'); assert.equal(G.table.carry, false);
+  assert.throws(() => compileGrammar({ ...json, tisch: { eigenerName: '' } }), /tisch/);
+  assert.throws(() => compileGrammar({ ...json, tisch: { eigenerName: 7 } }), /tisch/);
+  const log = ['1. Hand #5 · Button: Yara', '2. Udo postet Small Blind 0,50', '3. Du postet Big Blind 1,00', '4. Hedda: Fold', '5. Vivi: Fold', '6. Hanna: Fold',
+    '7. Yara: Fold', '8. Udo: Call 0,50', '9. Du: Check', '10. Flop: 2♣ 3♦ 4♥', '11. Udo: Bet 1,00', '12. Du: Fold', '13. Nicht gecallter Einsatz 1,00 zurück an Udo', '14. Udo gewinnt Pot 2,00'];
+  const card = (c) => ({ state: 'erkannt', card: c });
+  // stacks: Bild unmittelbar vor dem Handkopf (Startstacks); in der Hand gelesene Stacks spielen keine Rolle
+  const run = (G, { button = null, heroSeat = 0, stacks = [10000, 10000, 10000, 10000, 10000, 10000] } = {}) => {
+    const res = (pre) => ({ layout: 'passend', board: pre ? [] : [card('2c'), card('3d'), card('4h')], hero: [], button: pre ? null : button,
+      stacks: (pre ? stacks : [9900, 10000, 10000, 10000, 10000, 9950]).map((v) => (v < 0 ? { state: 'unsicher' } : { state: 'erkannt', value: v })) });
+    const frames = [{ t: 0, lines: [], res: res(true) }];
+    for (let end = 3, f = 1; end <= log.length + 1; end += 2, f++) frames.push({ t: 1000 * f, lines: log.slice(Math.max(0, end - 8), Math.min(end, log.length)), res: res(false) });
+    return handsFromTextlog(frames, { trainer: 'pokertrainer-2.1', recording: 'rec', grammar: G, heroSeat });
+  };
+  // ohne Marke, mit eigenem Namen: Button = Platz 5 (Index 4), Namen im Uhrzeigersinn ab dem eigenen Platz
+  let r = run(G);
+  assert.equal(r.accepted.length, 1, JSON.stringify(r.rejected));
+  const h = r.accepted[0];
+  assert.equal(h.button, 4);
+  assert.deepEqual(h.seats.map((s) => [s.seat, s.name]), [[0, 'Du'], [1, 'Hedda'], [2, 'Vivi'], [3, 'Hanna'], [4, 'Yara'], [5, 'Udo']]);
+  assert.equal(h.source.buttonFrom, 'Protokollreihenfolge und eigener Platz');
+  assert.equal(h.hero, 0);
+  // ohne Angabe des eigenen Namens: wie bisher keine Hand ohne Marke
+  const G0 = compileGrammar({ ...json, tisch: { nachkaufZwischenHaenden: true } });
+  r = run(G0);
+  assert.equal(r.accepted.length, 0); assert.match(r.rejected[0].reasons[0], /Dealer-Marke nicht sicher erkannt/);
+  // erkannte Marke stimmt ⇒ übernommen (Quelle Marke); Profil mit falschem eigenem Platz ⇒ abgelehnt statt falsch zugeordnet
+  r = run(G, { button: 4 });
+  assert.equal(r.accepted.length, 1); assert.equal(r.accepted[0].source.buttonFrom, 'Dealer-Marke');
+  r = run(G, { button: 4, heroSeat: 1 });
+  assert.equal(r.accepted.length, 0); assert.match(r.rejected[0].reasons[0], /eigener Name „Du“ nicht auf dem eigenen Platz/);
+  // Stack eines Platzes unsicher ⇒ Plätze nicht eindeutig ⇒ keine Ableitung
+  r = run(G, { stacks: [10000, 10000, -1, 10000, 10000, 10000] });
+  assert.equal(r.accepted.length, 0); assert.match(r.rejected[0].reasons[0], /Button nicht ableitbar/);
+  // Heads-up: Button = Small Blind
+  const seg = { rows: [{ name: 'Du', act: 'sb', street: 0 }, { name: 'Gegner', act: 'bb', street: 0 }] };
+  assert.deepEqual(buttonFromSelf(seg, { stacks: [100, -1, 0, 200, 0, 0] }, { heroSeat: 0, selfName: 'Du' }), { seat: 0 });
+  assert.deepEqual(buttonFromSelf({ rows: [...seg.rows].reverse().map((x, i) => ({ ...x, act: i ? 'bb' : 'sb' })) }, { stacks: [100, -1, 0, 200, 0, 0] }, { heroSeat: 0, selfName: 'Du' }), { seat: 3 });
+  assert.match(buttonFromSelf(seg, { stacks: [100, 0, 0, 200, 0, 0] }, { heroSeat: 0, selfName: 'Ich' }).reason, /nicht im Protokoll/);
+});
+
+// ---- L-H10: Zeilensuche im Zahlenbereich (Boxhöhe wechselt) und Dezimalform -------------------------------------------------
+test('HA-V2 numberLineSearch/numberDecimals: nur vollständige Zeilen zählen, genau eine Betragszeile; „86“ ohne Dezimalteil ist kein Betrag', async () => {
+  const { STYLES } = await import('../vision/synth.js');
+  const { newLayout, validateLayout } = await import('../../src/vision/layout.js');
+  const { learnNumber, recognizeNumber, lineBands } = await import('../../src/vision/recognize.js');
+  const F = STYLES.A.font;
+  const canvas = (W, H) => ({ width: W, height: H, data: new Uint8ClampedArray(W * H * 4).fill(250) });
+  const draw = (img, txt, x, y, s) => { for (const ch of txt) { F[ch].forEach((row, ry) => [...row].forEach((c, rx) => { if (c !== '#') return; for (let yy = 0; yy < s; yy++) for (let xx = 0; xx < s; xx++) { const i = ((y + ry * s + yy) * img.width + x + rx * s + xx) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 20; } })); x += (ch === ',' ? 3 : 6) * s; } };
+  const L = newLayout({ id: 't', trainer: 't' });
+  const learnImg = canvas(260, 40); draw(learnImg, '1234567890', 4, 6, 3);
+  learnNumber(learnImg, { x: 0, y: 0, w: 1, h: 1 }, '1234567890', L);
+  // Box: Zeile „AKQ“ (Name), „93,50“ (Stack), „86“ (HUD); Zeilenhöhe 7·3 = 21 px (Komma bis Zeile 8)
+  const box = canvas(200, 120); draw(box, 'AKQ', 4, 4, 3); draw(box, '93,50', 4, 34, 3); draw(box, '86', 4, 66, 3);
+  const bands = lineBands(box, { x: 0, y: 0, w: 1, h: 1 });
+  assert.equal(bands.length, 3);
+  const R = (y0, y1) => ({ x: 0, y: y0 / 120, w: 1, h: (y1 - y0) / 120 });
+  const stackBand = bands[1], hudBand = bands[2];
+  L.thresholds.numberLineSearch = true;
+  // Bereich enthält Stack vollständig, Name und HUD nur angeschnitten ⇒ 9350
+  let r = recognizeNumber(box, R(stackBand.y0 - 8, hudBand.y0 + 5), L);
+  assert.deepEqual([r.state, r.value], ['erkannt', 9350]);
+  // Stack und HUD vollständig: ohne Dezimalform zwei Zahlenzeilen ⇒ unsicher; mit numberDecimals 2 ist „86“ kein Betrag ⇒ 9350
+  r = recognizeNumber(box, R(stackBand.y0 - 4, hudBand.y1 + 4), L);
+  assert.equal(r.state, 'unsicher'); assert.match(r.reason, /mehrere Zahlenzeilen/);
+  L.thresholds.numberDecimals = 2;
+  r = recognizeNumber(box, R(stackBand.y0 - 4, hudBand.y1 + 4), L);
+  assert.deepEqual([r.state, r.value], ['erkannt', 9350]);
+  // Stack am Rand abgeschnitten ⇒ keine vollständige Zeile ⇒ unsicher (nie die angeschnittene Zeile lesen)
+  r = recognizeNumber(box, R(stackBand.y0 + 3, stackBand.y1 + 4), L);
+  assert.equal(r.state, 'unsicher');
+  // leerer Bereich ⇒ leer
+  assert.equal(recognizeNumber(box, R(100, 118), L).state, 'leer');
+  // Lernen: die eine vollständige Zeile mit passender Ziffernzahl; passt keine Zeile zur Beschriftung ⇒ abgelehnt statt falsch gelernt
+  const L3 = newLayout({ id: 't', trainer: 't' }); L3.thresholds.numberLineSearch = true; L3.thresholds.numberDecimals = 2;
+  learnNumber(box, R(stackBand.y0 - 8, hudBand.y0 + 5), '93,50', L3);
+  assert.equal(L3.templates.digit['9'].length, 1);
+  assert.throws(() => learnNumber(box, R(stackBand.y0 - 8, hudBand.y0 + 5), '1.234,50', L3), /Keine eindeutige Zahlenzeile/);
+  // Profilprüfung
+  const T = { rank: {}, suit: {}, digit: {}, name: {} };
+  const P = validateLayout({ ...L, templates: T });
+  assert.equal(P.thresholds.numberLineSearch, true); assert.equal(P.thresholds.numberDecimals, 2);
+  assert.throws(() => validateLayout({ ...L, templates: T, thresholds: { numberDecimals: 5 } }), /numberDecimals/);
+  assert.throws(() => validateLayout({ ...L, templates: T, thresholds: { numberLineSearch: 'ja' } }), /numberLineSearch/);
+});
+
+// ---- L-H13: Startstacks aus den ersten Bildern der Hand (Nachkauf/Gegnertausch erst mit dem Handkopf sichtbar) ------------------
+test('HA-G10 Startstacks „ersteHandbilder“: angezeigt + sichtbare Einsätze − Auszahlungen, zwei Bilder übereinstimmend; Nachkauf richtig', async () => {
+  const { handsFromTextlog } = await import('../../src/vision/textlog-run.js');
+  const json = JSON.parse(readFileSync(here('../../src/layouts/pokertrainer-2.1/grammatik.json'), 'utf8'));
+  const G = compileGrammar(json);
+  assert.equal(G.timing.stacks, 'ersteHandbilder');
+  assert.throws(() => compileGrammar({ ...json, zeitfenster: { startstacks: 'irgendwann' } }), /Zeitfenster/);
+  const seatOf = { Du: 0, Hedda: 1, Vivi: 2, Hanna: 3, Yara: 4, Udo: 5 };
+  const log = ['1. Hand #5 · Button: Yara', '2. Udo postet Small Blind 0,50', '3. Du postet Big Blind 1,00', '4. Hedda: Fold', '5. Vivi: Fold', '6. Hanna: Fold',
+    '7. Yara: Fold', '8. Udo: Call 0,50', '9. Du: Check', '10. Flop: 2♣ 3♦ 4♥', '11. Udo: Bet 1,00', '12. Du: Fold', '13. Nicht gecallter Einsatz 1,00 zurück an Udo', '14. Udo gewinnt Pot 2,00'];
+  // Wirkung jeder Zeile auf den angezeigten Stack (Einsatz −, Auszahlung +)
+  const eff = [null, ['Udo', -50], ['Du', -100], null, null, null, null, ['Udo', -50], null, null, ['Udo', -100], null, ['Udo', 100], ['Udo', 200]];
+  const start = [10000, 10000, 10000, 10000, 10000, 9950];
+  const card = (c) => ({ state: 'erkannt', card: c });
+  const run = (G, { pre = [10000, 10000, 0, 10000, 10000, 9950], misread = null } = {}) => {
+    const shown = (visible) => { const v = start.slice(); for (let i = 0; i < visible; i++) if (eff[i]) v[seatOf[eff[i][0]]] += eff[i][1]; return v; };
+    const res = (vals, f) => ({ layout: 'passend', board: [card('2c'), card('3d'), card('4h')], hero: [], button: null,
+      stacks: vals.map((v, s) => (misread && misread.f === f && misread.s === s ? { state: 'erkannt', value: misread.v } : { state: 'erkannt', value: v })) });
+    const frames = [{ t: 0, lines: [], res: res(pre, 0) }];
+    for (let end = 3, f = 1; end <= log.length + 1; end += 2, f++) { const vis = Math.min(end, log.length); frames.push({ t: 1000 * f, lines: log.slice(Math.max(0, vis - 8), vis), res: res(shown(vis), f) }); }
+    return handsFromTextlog(frames, { trainer: 'pokertrainer-2.1', recording: 'rec', grammar: G, heroSeat: 0 });
+  };
+  // Vor dem Handkopf zeigt der Trainer bei Vivi noch 0,00 (Nachkauf erst mit dem neuen Handkopf): aus den ersten Handbildern richtig
+  let r = run(G);
+  assert.equal(r.accepted.length, 1, JSON.stringify(r.rejected));
+  const h = r.accepted[0];
+  assert.deepEqual(h.seats.map((s) => s.stack), start);
+  assert.ok(!h.source.fields.derived.includes('seats.2.stack'), 'Vivi: Anzeige ohne Einsatz = beobachtet');
+  assert.ok(h.source.fields.derived.includes('seats.5.stack') && h.source.fields.derived.includes('seats.0.stack'), 'Blinds: zurückgerechnet = abgeleitet');
+  // Standard „vorHandkopf“ mit demselben Bild: Vivis Platz zeigt 0,00 und gilt als leer ⇒ abgelehnt statt 0 oder erfunden; mit
+  // Dealer-Marke scheitert dieselbe Hand am fehlenden Startstack
+  const GV = compileGrammar({ ...json, zeitfenster: { ...json.zeitfenster, startstacks: 'vorHandkopf' } });
+  r = run(GV);
+  assert.equal(r.accepted.length, 0); assert.match(r.rejected[0].reasons[0], /Plätze mit Stack \(5\) passen nicht zu den Namen \(6\)/);
+  // einmalige Fehllesung in einem der ersten Bilder ⇒ Rückrechnungen widersprechen sich ⇒ abgelehnt
+  r = run(G, { misread: { f: 2, s: 3, v: 9000 } });
+  assert.equal(r.accepted.length, 0); assert.match(r.rejected[0].reasons[0], /Startstack Hanna unsicher/);
 });

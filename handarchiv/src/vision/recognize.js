@@ -116,22 +116,47 @@ export function recognizeCard(img, r, L) {
   return { card: rk.label + suit, state: 'erkannt', confidence: conf };
 }
 
-/** Glyphen einer Zahlenzeile über Spaltenprojektion trennen (Trennzeichen = kleine Glyphen ohne Ziffernhöhe). */
-export function segmentLine(img, r) {
+/** Tintenfunktion eines Bereichs (Otsu; dunkle Schrift auf hellem Grund oder umgekehrt – die Minderheit ist Tinte). */
+function inkOf(img, r) {
   const g = grayCrop(img, r);
-  if (g.w < 3 || g.h < 3) return { glyphs: [], darkInk: true };
+  if (g.w < 3 || g.h < 3) return null;
   const th = otsu(g.v);
   let dark = 0; for (const v of g.v) if (v < th) dark++;
   const darkInk = dark <= g.v.length / 2;
-  const ink = (x, y) => (darkInk ? g.v[y * g.w + x] < th : g.v[y * g.w + x] > th);
-  const cols = []; for (let x = 0; x < g.w; x++) { let c = 0; for (let y = 0; y < g.h; y++) if (ink(x, y)) c++; cols.push(c); }
+  return { g, darkInk, ink: (x, y) => (darkInk ? g.v[y * g.w + x] < th : g.v[y * g.w + x] > th) };
+}
+
+/**
+ * Handarchiv (L-H10): Textzeilen eines Bereichs (Zeilen mit Tinte, durch tintenfreie Zeilen getrennt). touches: berührt den oberen
+ * oder unteren Rand (Zeile möglicherweise abgeschnitten).
+ */
+export function lineBands(img, r) {
+  const k = inkOf(img, r);
+  if (!k) return [];
+  const { g, ink } = k, bands = [];
+  let s = -1;
+  for (let y = 0; y <= g.h; y++) {
+    let on = false; if (y < g.h) for (let x = 0; x < g.w && !on; x++) on = ink(x, y);
+    if (on && s < 0) s = y;
+    if (!on && s >= 0) { bands.push({ y0: s, y1: y, touches: s === 0 || y === g.h }); s = -1; }
+  }
+  return bands;
+}
+
+/** Glyphen einer Zahlenzeile über Spaltenprojektion trennen (Trennzeichen = kleine Glyphen ohne Ziffernhöhe). band: nur diese Zeilen. */
+export function segmentLine(img, r, band = null) {
+  const k = inkOf(img, r);
+  if (!k) return { glyphs: [], darkInk: true };
+  const { g, darkInk, ink } = k;
+  const Y0 = band ? band.y0 : 0, Y1 = band ? band.y1 : g.h;
+  const cols = []; for (let x = 0; x < g.w; x++) { let c = 0; for (let y = Y0; y < Y1; y++) if (ink(x, y)) c++; cols.push(c); }
   const segs = []; let s = -1;
   for (let x = 0; x <= g.w; x++) { const on = x < g.w && cols[x] > 0; if (on && s < 0) s = x; if (!on && s >= 0) { segs.push([s, x]); s = -1; } }
   // Zeilenhöhe über alle Tintenpixel
-  let ly0 = g.h, ly1 = -1;
-  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (ink(x, y)) { if (y < ly0) ly0 = y; if (y > ly1) ly1 = y; }
+  let ly0 = Y1, ly1 = Y0 - 1;
+  for (let y = Y0; y < Y1; y++) for (let x = 0; x < g.w; x++) if (ink(x, y)) { if (y < ly0) ly0 = y; if (y > ly1) ly1 = y; }
   const LH = ly1 - ly0 + 1;
-  const lowOnly = (x) => { for (let y = 0; y < g.h; y++) if (ink(x, y) && y < ly0 + 0.65 * LH) return false; return true; };
+  const lowOnly = (x) => { for (let y = Y0; y < Y1; y++) if (ink(x, y) && y < ly0 + 0.65 * LH) return false; return true; };
   const pieces = [];
   for (let [x0, x1] of segs) {
     // An eine Ziffer angrenzende Trennzeichen (Komma, Punkt) abtrennen: Randspalten mit Tinte nur im unteren Drittel
@@ -142,8 +167,8 @@ export function segmentLine(img, r) {
     if (b < x1) pieces.push([b, x1]);
   }
   const glyphs = pieces.map(([x0, x1]) => {
-    let y0 = g.h, y1 = -1;
-    for (let y = 0; y < g.h; y++) for (let x = x0; x < x1; x++) if (ink(x, y)) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    let y0 = Y1, y1 = Y0 - 1;
+    for (let y = Y0; y < Y1; y++) for (let x = x0; x < x1; x++) if (ink(x, y)) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
     return { x0, x1, y0, y1: y1 + 1 };
   }).filter((q) => q.y1 > q.y0);
   const H = Math.max(0, ...glyphs.map((q) => q.y1 - q.y0));
@@ -157,10 +182,25 @@ const glyphVec = (seg, q) => {
   return normalize(v);
 };
 
-/** Zahl erkennen (Pot, Stack): { value: Zahl | null, state, confidence, text } */
-export function recognizeNumber(img, r, L) {
-  const seg = segmentLine(img, r);
-  const digits = seg.glyphs.filter((q) => !q.separator);
+/**
+ * Glyphen einer Zahl. Handarchiv (L-H09): Ist im Profil eine Lückenschwelle gesetzt (thresholds.numberGap, relativ zur Ziffernhöhe),
+ * endet die Zahl an der ersten so breiten Lücke – eine dahinter stehende Beschriftung (z. B. „94 BB“ neben dem Stack) gehört nicht
+ * zur Zahl. Ohne Angabe wie bisher alle Glyphen des Bereichs.
+ */
+function numberGlyphs(seg, L) {
+  const gap = L && L.thresholds && L.thresholds.numberGap;
+  if (!gap) return seg.glyphs;
+  const qs = [...seg.glyphs].sort((a, b) => a.x0 - b.x0);
+  const H = Math.max(1, ...qs.filter((q) => !q.separator).map((q) => q.y1 - q.y0));
+  const out = [];
+  for (const q of qs) { if (out.length && q.x0 - out[out.length - 1].x1 >= gap * H) break; out.push(q); }
+  return out;
+}
+
+/** Zahl aus einer segmentierten Zeile lesen; numberDecimals (Profil): genau so viele Ziffern nach dem letzten Trennzeichen. */
+function readNumber(seg, L) {
+  const qs = numberGlyphs(seg, L);
+  const digits = qs.filter((q) => !q.separator);
   if (!digits.length) return { value: null, state: 'leer', confidence: 1 };
   let text = '', conf = 1;
   for (const q of digits) {
@@ -168,8 +208,30 @@ export function recognizeNumber(img, r, L) {
     if (!c.label) return { value: null, state: 'unsicher', confidence: c.score, text: text + '?' };
     text += c.label; conf = Math.min(conf, c.score);
   }
-  if (text.length > 1 && text[0] === '0') return { value: null, state: 'unsicher', confidence: conf, text, reason: 'führende Null' };
+  if (text.length > 1 && text[0] === '0' && !L.thresholds.numberDecimals) return { value: null, state: 'unsicher', confidence: conf, text, reason: 'führende Null' };
+  const dec = L.thresholds && L.thresholds.numberDecimals;
+  if (dec) { // Handarchiv (L-H10): Form „…,NN“ verlangt – eine Zeile ohne Dezimaltrenner (z. B. „86 H“) ist keine Betragsangabe
+    const sorted = [...qs].sort((a, b) => a.x0 - b.x0), last = sorted.map((q) => q.separator).lastIndexOf(true);
+    const after = last < 0 ? -1 : sorted.slice(last + 1).filter((q) => !q.separator).length;
+    if (after !== dec || last === 0) return { value: null, state: 'unsicher', confidence: conf, text, reason: 'Zahlform passt nicht zum Profil' };
+    if (text.length - dec > 1 && text[0] === '0') return { value: null, state: 'unsicher', confidence: conf, text, reason: 'führende Null' };
+  }
   return { value: Number(text), state: 'erkannt', confidence: conf, text };
+}
+
+/**
+ * Zahl erkennen (Pot, Stack): { value: Zahl | null, state, confidence, text }.
+ * Handarchiv (L-H10): Mit thresholds.numberLineSearch darf der Bereich mehrere Textzeilen enthalten (Beschriftung springt je nach
+ * Boxhöhe um einige Pixel). Gewertet werden nur Zeilen, die vollständig im Bereich liegen; genau eine muss eine Zahl ergeben, sonst
+ * „unsicher“ (nie die erste beste Zeile).
+ */
+export function recognizeNumber(img, r, L) {
+  if (!(L.thresholds && L.thresholds.numberLineSearch)) return readNumber(segmentLine(img, r), L);
+  const bands = lineBands(img, r);
+  if (!bands.length) return { value: null, state: 'leer', confidence: 1 };
+  const hits = bands.filter((b) => !b.touches).map((b) => readNumber(segmentLine(img, r, b), L)).filter((x) => x.state === 'erkannt');
+  if (hits.length === 1) return hits[0];
+  return { value: null, state: 'unsicher', confidence: 0, reason: hits.length ? 'mehrere Zahlenzeilen im Bereich' : 'keine vollständige Zahlenzeile im Bereich' };
 }
 
 // ---- Spielernamen (Glyphenvorlagen, ohne Texterkennungsbibliothek) ---------------------------------------------------------
@@ -487,8 +549,13 @@ export function learnCheck(img, r, L, tol = 40) {
 /** Zahl lernen: Bereich r zeigt text (Ziffern, optional Trennzeichen). Lehnt ab, wenn die Glyphen nicht zur Ziffernzahl passen. */
 export function learnNumber(img, r, text, L) {
   const digits = String(text).replace(/[^0-9]/g, '');
-  const seg = segmentLine(img, r);
-  const qs = seg.glyphs.filter((q) => !q.separator);
+  let seg = segmentLine(img, r);
+  if (L.thresholds && L.thresholds.numberLineSearch) { // L-H10: die eine vollständige Zeile mit passender Ziffernzahl
+    const fit = lineBands(img, r).filter((b) => !b.touches).map((b) => segmentLine(img, r, b)).filter((sg) => numberGlyphs(sg, L).filter((q) => !q.separator).length === digits.length);
+    if (fit.length !== 1) throw new Error(`Keine eindeutige Zahlenzeile für "${text}" im Bereich (${fit.length} passende Zeilen) – Bereich prüfen`);
+    seg = fit[0];
+  }
+  const qs = numberGlyphs(seg, L).filter((q) => !q.separator);
   if (qs.length !== digits.length) throw new Error(`Glyphen (${qs.length}) passen nicht zu "${text}" (${digits.length} Ziffern) – Bereich prüfen`);
   qs.forEach((q, i) => pushT(L, 'digit', digits[i], glyphVec(seg, q)));
   return true;

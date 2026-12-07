@@ -61,22 +61,38 @@ const same = (a, b, g) => { const x = canon(a, g), y = canon(b, g); if (x === y)
 export function mergeWindows(perFrame, { grammar } = {}) {
   grammar = resolveGrammar(grammar);
   const seq = [], gaps = [];
-  for (const { frame, lines } of perFrame) {
+  for (const { frame, lines: raw } of perFrame) {
+    const lines = grammar.drop ? raw.filter((l) => !grammar.drop.test(l)) : raw; // L-H09: nicht zum Protokoll gehörende Zeilen
     if (!lines.length) continue;
     if (!seq.length) { for (const l of lines) seq.push({ text: l, frame, variants: [l] }); continue; }
+    // Handarchiv (L-H06): Ausrichtung zuerst nach der Zahl EXAKT gleicher Zeilen (Vergleichsform) wählen, dann nach unscharfer
+    // Gleichheit, dann nach der kürzeren Überlappung. Vorher gewann die längste Überlappung mit ≥ 75 % unscharfer Gleichheit – bei
+    // Zeilen, die sich nur in einer Ziffer unterscheiden („Player 1 checks.“/„Player 2 checks.“), gewann so eine um eine Zeile
+    // verschobene Ausrichtung, und eine Zeile ging ohne Lückenvermerk verloren.
+    // L-H08: Das Fenster muss am ENDE der bisherigen Folge anliegen (das Protokoll wächst unten). Eine Ausrichtung, die mehr als zwei
+    // Zeilen vor dem Ende endet, legte bei sich wiederholenden Händen („… folds.“) das Fenster auf eine ältere, gleich lautende Stelle –
+    // die neuen Zeilen gingen ohne Lückenvermerk verloren. Bis zu zwei Zeilen vor dem Ende sind zulässig (letzte Zeile im Vorbild nur
+    // kurz sichtbar); Ausrichtungen bis zum Ende haben Vorrang.
     let best = null;
+    const lc = lines.map((l) => canon(l, grammar));
     for (let s0 = 0; s0 < Math.min(3, lines.length); s0++) {
       for (let j = Math.max(0, seq.length - 16); j < seq.length; j++) {
         const k = Math.min(seq.length - j, lines.length - s0);
-        if (k < 2) continue;
-        let m = 0; for (let i = 0; i < k; i++) if (same(lines[s0 + i], seq[j + i].text, grammar)) m++;
-        if (m / k >= 0.75 && (!best || k > best.k || (k === best.k && m > best.m))) best = { k, m, s0 };
+        if (k < 2 || seq.length - (j + k) > 2) continue;
+        let m = 0, e = 0;
+        for (let i = 0; i < k; i++) {
+          const a = seq[j + i];
+          if (a.canon === undefined) a.canon = canon(a.text, grammar);
+          if (lc[s0 + i] === a.canon) { e++; m++; } else if (same(lines[s0 + i], a.text, grammar)) m++;
+        }
+        const end = j + k === seq.length ? 1 : 0;
+        if (m / k >= 0.75 && (!best || end > best.end || (end === best.end && (e > best.e || (e === best.e && (m > best.m || (m === best.m && k < best.k))))))) best = { k, m, e, s0, j, end };
       }
     }
     if (!best) { gaps.push(seq.length); for (const l of lines) seq.push({ text: l, frame, variants: [l] }); continue; }
-    const j0 = seq.length - best.k;
+    const j0 = best.j;
     for (let i = 0; i < best.k; i++) if (same(lines[best.s0 + i], seq[j0 + i].text, grammar)) seq[j0 + i].variants.push(lines[best.s0 + i]);
-    for (const l of lines.slice(best.s0 + best.k)) seq.push({ text: l, frame, variants: [l] });
+    if (best.end) for (const l of lines.slice(best.s0 + best.k)) seq.push({ text: l, frame, variants: [l] });
   }
   // Lesart je Zeile: häufigste Variante, die der Grammatik entspricht (sonst häufigste überhaupt); die oberste Zeile eines Fensters ist
   // oft halb verdeckt, dieselbe Zeile steht in anderen Bildern vollständig
@@ -84,7 +100,7 @@ export function mergeWindows(perFrame, { grammar } = {}) {
     const count = new Map(); for (const v of l.variants || [l.text]) count.set(v, (count.get(v) || 0) + 1);
     const ranked = [...count].sort((a, b) => b[1] - a[1]);
     const parsed = ranked.find(([v]) => parseLine(v, grammar));
-    l.text = (parsed || ranked[0])[0]; l.readings = l.variants ? l.variants.length : 1; delete l.variants;
+    l.text = (parsed || ranked[0])[0]; l.readings = l.variants ? l.variants.length : 1; delete l.variants; delete l.canon;
   }
   return { lines: seq, gaps };
 }
@@ -112,7 +128,7 @@ export function segmentHands(merged, { grammar } = {}) {
       if (!(amount > before)) { cur.unparsed++; cur.unparsedStreets.push(street); return; }
       act = 'put'; amount -= before;
     }
-    cur.rows.push({ name: p.name, action: p.action, act, amount, street: ['win', 'show'].includes(act) ? 4 : street, readings: l.readings ?? 1 });
+    cur.rows.push({ name: p.name, action: p.action, act, amount, street: ['win', 'show'].includes(act) ? 4 : street, readings: l.readings ?? 1, frame: l.frame });
   });
   return hands;
 }
@@ -131,11 +147,14 @@ const winnings = (seg, nm) => seg.rows.filter((x) => x.name === nm && x.act === 
  * @param {{trainer:string, recording:string, carry?:Map<string,number>, seatMap?:Map<string,number>, heroSeat?:number|null,
  *          recordingStart?:number|null}} o
  *        carry: Endstacks der Vorhand je Name (Fortschreibung); seatMap: Platz je Name innerhalb der Partie (Spieler behalten ihren Platz;
- *        jede Hand wird dagegen geprüft); heroSeat: Platz des eigenen Spielers laut Layoutprofil
+ *        jede Hand wird dagegen geprüft); pendingSeats: Platz → neuer Name aus der Vorhand (unbestätigter Spielerwechsel, L-H07);
+ *        heroSeat: Platz des eigenen Spielers laut Layoutprofil; selfName: Name des eigenen Spielers im Protokoll (Grammatik
+ *        tisch.eigenerName, L-H11) – mit beiden wird der Button ohne sichere Dealer-Marke aus Protokollreihenfolge und eigenem Platz
+ *        abgeleitet und eine erkannte Marke gegengeprüft
  * @returns {{ok:true, hand}|{ok:false, reasons:string[]}}
  */
-export function handFromTextlog(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null, recordingStart = 0, blindLevel = null }) {
-  const out = handFromTextlogInner(seg, img, { trainer, recording, carry, seatMap, heroSeat, recordingStart, blindLevel });
+export function handFromTextlog(seg, img, { trainer, recording, carry = null, seatMap = null, pendingSeats = null, heroSeat = null, selfName = null, recordingStart = 0, blindLevel = null }) {
+  const out = handFromTextlogInner(seg, img, { trainer, recording, carry, seatMap, pendingSeats, heroSeat, selfName, recordingStart, blindLevel });
   // Fortschreibung auch für abgelehnte Hände: Endstack je Name = Start (Bild oder Vorhand) − Einsätze + Auszahlung, sofern das
   // Protokoll der Hand vollständig ist (keine Lücke, keine unlesbare Aktionszeile) und alle Startwerte bekannt sind –
   // nur wenn allein Bildangaben fehlten (Dealer-Marke, Button-Platz, Board), nicht bei Regelverstoß oder Widerspruch (Lesefehler, R7)
@@ -152,11 +171,35 @@ export function handFromTextlog(seg, img, { trainer, recording, carry = null, se
   return out;
 }
 
-function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seatMap = null, heroSeat = null, recordingStart = 0, blindLevel = null }) {
+/**
+ * Handarchiv (L-H11): Button-Platz ohne Dealer-Marke. Die Protokollreihenfolge vor dem Flop (erste Nennung: Small Blind, Big Blind, …,
+ * Button) legt die Plätze im Uhrzeigersinn fest; sitzt der eigene Spieler (Name laut Grammatik) auf dem festen eigenen Platz des
+ * Layoutprofils, ist die Drehung und damit der Button bestimmt. Beteiligte Plätze wie in der Handbildung: bekannte Plätze der Partie
+ * oder Plätze mit erkanntem Stack. Liefert { seat } oder { reason }.
+ */
+export function buttonFromSelf(seg, img, { seatMap = null, heroSeat, selfName }) {
+  const firstPre = namesInOrder(seg), i = firstPre.indexOf(selfName);
+  if (i < 0) return { reason: `eigener Name „${selfName}“ nicht im Protokoll der Hand` };
+  const n = img.stacks.length;
+  const known = seatMap && firstPre.every((nm) => seatMap.has(nm)) ? new Set(firstPre.map((nm) => seatMap.get(nm))) : null;
+  const A = []; for (let s = 0; s < n; s++) if (known ? known.has(s) : img.stacks[s] > 0) A.push(s);
+  if (!A.includes(heroSeat)) return { reason: 'eigener Platz ohne erkannten Stack' };
+  if (A.length !== firstPre.length) return { reason: `Plätze mit Stack (${A.length}) passen nicht zu den Namen (${firstPre.length})` };
+  if (A.length === 2) return { seat: i === 0 ? heroSeat : A.find((s) => s !== heroSeat) }; // Heads-up: Button = Small Blind
+  const m = A.length, sb = (A.indexOf(heroSeat) - i + m) % m;
+  return { seat: A[(sb - 1 + m) % m] };
+}
+
+function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seatMap = null, pendingSeats = null, heroSeat = null, selfName = null, recordingStart = 0, blindLevel = null }) {
   const reasons = [];
   if (seg.gap) reasons.push('Lücke im Textprotokoll');
   if (seg.unparsed) reasons.push(`${seg.unparsed} Protokollzeile(n) nicht lesbar`);
-  if (img.button == null) reasons.push('Dealer-Marke nicht sicher erkannt');
+  let buttonFrom = 'Dealer-Marke';
+  if (img.button == null && selfName && Number.isInteger(heroSeat) && !reasons.length) {
+    const d = buttonFromSelf(seg, img, { seatMap, heroSeat, selfName });
+    if (d.seat != null) { img = { ...img, button: d.seat }; buttonFrom = 'Protokollreihenfolge und eigener Platz'; }
+    else reasons.push(`Dealer-Marke nicht sicher erkannt, Button nicht ableitbar (${d.reason})`);
+  } else if (img.button == null) reasons.push('Dealer-Marke nicht sicher erkannt');
   const sb = seg.rows.find((r) => r.act === 'sb'), bb = seg.rows.find((r) => r.act === 'bb');
   if (!sb || !bb) reasons.push('Blinds im Textprotokoll fehlen');
   if (!seg.rows.some((r) => r.act === 'win')) reasons.push('Handende (Auszahlung) fehlt');
@@ -172,23 +215,50 @@ function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seat
   if (firstPre.length !== order.length) return { ok: false, reasons: [`Sitzzuordnung unsicher (${firstPre.length} Namen, ${order.length} Plätze mit Stack)`] };
   const seatOf = new Map(firstPre.map((nm, i) => [nm, order[i]]));
   // Handarchiv: nennt der Handkopf den Button (z. B. „Button: Name“), muss er zur Dealer-Marke passen
-  if (seg.button && [...seatOf].find(([, st]) => st === img.button)?.[0] !== seg.button) return { ok: false, reasons: [`Button laut Protokoll („${seg.button}“) passt nicht zur Dealer-Marke`] };
+  if (seg.button && [...seatOf].find(([, st]) => st === img.button)?.[0] !== seg.button) return { ok: false, reasons: [`Button laut Protokoll („${seg.button}“) passt nicht zur ${buttonFrom === 'Dealer-Marke' ? 'Dealer-Marke' : 'Ableitung über den eigenen Platz'}`] };
+  // L-H11: Der eigene Name muss auf dem eigenen Platz sitzen (prüft eine erkannte Dealer-Marke gegen Protokoll und Profil)
+  if (selfName && Number.isInteger(heroSeat) && seatOf.has(selfName) && seatOf.get(selfName) !== heroSeat) return { ok: false, reasons: [`eigener Name „${selfName}“ nicht auf dem eigenen Platz (Platz ${seatOf.get(selfName) + 1} statt ${heroSeat + 1}) – Dealer-Marke oder Profil passt nicht`] };
+  const seatChange = [];
   if (seatMap) {
     for (const [nm, st] of seatOf) if (seatMap.has(nm) && seatMap.get(nm) !== st) return { ok: false, reasons: [`Platz von ${nm} widerspricht der Partie (${seatMap.get(nm) + 1} statt ${st + 1})`] };
     // 0.6.0 (OCR-Namensunsicherheit): ein anderer Name auf einem in der Partie bereits belegten Platz ist unsicher (Fehllesung oder
-    // Platzwechsel) – nicht raten, Hand zurückstellen
-    for (const [nm, st] of seatOf) for (const [old, s2] of seatMap) if (s2 === st && old !== nm) return { ok: false, reasons: [`Name auf Platz ${st + 1} unsicher („${nm}“, in der Partie „${old}“)`] };
+    // Platzwechsel) – nicht raten, Hand zurückstellen.
+    // Handarchiv (L-H07): Trainer, die zwischen Händen einzelne Gegner austauschen, würden so jede weitere Hand der Partie sperren. Ein
+    // Wechsel gilt deshalb als bestätigt, wenn der bisherige Name in der Hand gar nicht vorkommt und die VORHAND denselben neuen Namen
+    // auf demselben Platz zeigte (pendingSeats, vom Aufrufer geführt). Die erste Hand mit dem neuen Namen bleibt zurückgestellt; eine
+    // einmalige Fehllesung kostet wie bisher nur ihre eigene Hand.
+    const conflicts = [];
+    for (const [nm, st] of seatOf) for (const [old, s2] of seatMap) if (s2 === st && old !== nm) conflicts.push({ nm, st, old, oldInHand: seg.rows.some((r) => r.name === old) });
+    const open = conflicts.filter((c) => c.oldInHand || !(pendingSeats && pendingSeats.get(c.st) === c.nm));
+    if (open.length) {
+      const c = open[0], cand = conflicts.filter((x) => !x.oldInHand).map((x) => ({ seat: x.st, name: x.nm }));
+      return { ok: false, reasons: [`Name auf Platz ${c.st + 1} unsicher („${c.nm}“, in der Partie „${c.old}“)${c.oldInHand ? '' : ' – möglicher Spielerwechsel, Bestätigung durch die Folgehand nötig'}`], ...(cand.length ? { seatCandidates: cand } : {}) };
+    }
+    for (const c of conflicts) seatChange.push({ seat: c.st, from: c.old, to: c.nm });
   }
   // Ein Name, dessen Zeilen in dieser Hand nur je einmal gelesen wurden, gilt als unsicher (kein zweites Bild bestätigt die Lesart)
   for (const nm of seatOf.keys()) if (!seg.rows.some((r) => r.name === nm && r.readings >= 2)) return { ok: false, reasons: [`Name „${nm}“ unsicher gelesen (nur eine Lesung)`] };
   // Startstack je Sitz: Bildwert, sonst Fortschreibung aus der Vorhand (Start − Einsätze + Auszahlung); beide vorhanden ⇒ müssen gleich sein
   const seats = [];
   for (const [nm, s] of seatOf) {
-    const v = img.stacks[s] > 0 ? img.stacks[s] : null, c = carry ? carry.get(nm) ?? null : null;
+    let v = img.stacks[s] > 0 ? img.stacks[s] : null, direct = true;
+    if (img.stackFrames) { // L-H13: aus den ersten Bildern der Hand zurückgerechnet, mindestens zwei Bilder übereinstimmend
+      const vals = [];
+      for (const f of img.stackFrames) {
+        const shown = f.stacks[s];
+        if (!(shown >= 0)) continue; // unsicher gelesen
+        const seen = seg.rows.filter((r) => r.name === nm && r.frame != null && r.frame <= f.t);
+        const put = seen.filter((r) => PUT.has(r.act)).reduce((q, r) => q + (r.amount || 0), 0), won = seen.filter((r) => r.act === 'win').reduce((q, r) => q + (r.amount || 0), 0);
+        vals.push({ v: shown + put - won, direct: put === 0 && won === 0 });
+      }
+      if (vals.length < 2 || vals.some((x) => x.v !== vals[0].v) || !(vals[0].v > 0)) return { ok: false, reasons: [`Startstack ${nm} unsicher (erste Bilder der Hand: ${vals.length < 2 ? 'weniger als zwei Lesungen' : `zurückgerechnet ${[...new Set(vals.map((x) => x.v))].join(' / ')}`})`] };
+      v = vals[0].v; direct = vals.some((x) => x.direct);
+    }
+    const c = carry ? carry.get(nm) ?? null : null;
     if (v != null && c != null && v !== c) return { ok: false, reasons: [`Startstack ${nm}: Bild ${v} ≠ Fortschreibung ${c}`] };
     const stack = v ?? c;
     if (stack == null) return { ok: false, reasons: ['Startstack unsicher (weder Bild noch Fortschreibung)'] };
-    seats.push({ seat: s, name: nm, stack, stackFrom: v != null ? 'beobachtet' : 'abgeleitet' });
+    seats.push({ seat: s, name: nm, stack, stackFrom: v != null && direct ? 'beobachtet' : 'abgeleitet' });
   }
   for (const r of seg.rows) if (!seatOf.has(r.name)) return { ok: false, reasons: [`unbekannter Name „${r.name}“`] };
   // Blindstufe (R8, L-100): Das Protokoll zeigt nur den gesetzten Betrag. Setzt ein Blind all-in weniger als die Stufe, ist die Stufe
@@ -216,14 +286,14 @@ function handFromTextlogInner(seg, img, { trainer, recording, carry = null, seat
   const time = { kind: 'recording-relative', offsetMs: seg.startFrame, game: seg.game, hand: seg.hand, ...(recordingStart ? { recordingStart: new Date(recordingStart).toISOString() } : {}) };
   const derived = seats.filter((s) => s.stackFrom === 'abgeleitet').map((s) => `seats.${s.seat}.stack`);
   const r = buildHand(neutral, { ns, handId, via: 'bildauswertung-textprotokoll', method: 'model', ts: (Number.isFinite(recordingStart) ? recordingStart : 0) + seg.startFrame,
-    extra: { recording, game: seg.game, hand: seg.hand, time, fields: { observed: ['actions', 'result', ...(levelDerived ? [] : ['blinds']), ...(neutral.heroCards ? ['heroCards'] : [])], derived: ['button', ...derived, ...(levelDerived ? [levelDerived] : [])], unknown: [...(neutral.heroCards ? [] : ['heroCards']), 'shownCards'] } } });
+    extra: { recording, game: seg.game, hand: seg.hand, time, buttonFrom, fields: { observed: ['actions', 'result', ...(levelDerived ? [] : ['blinds']), ...(neutral.heroCards ? ['heroCards'] : [])], derived: ['button', ...derived, ...(levelDerived ? [levelDerived] : [])], unknown: [...(neutral.heroCards ? [] : ['heroCards']), 'shownCards'] } } });
   // Endstacks aus der Bilanz des vollständigen Protokolls (unabhängig vom Board), für die Fortschreibung in die Folgehand
   const end = new Map();
   for (const s of seats) end.set(s.name, s.stack - balance(seg, s.name) + winnings(seg, s.name));
   // nach R7: abgelehnte Hände geben Endstacks nur weiter, wenn allein Bildangaben fehlten (Board), nicht bei Regelverstoß (Lesefehler)
   const imageOnly = !r.ok && r.reasons.every((x) => /Board/.test(x));
   const lv = sbAllIn || bbAllIn ? null : level; // nur sicher gesehene Stufen weitergeben
-  return r.ok ? { ...r, seatMap: seatsUsed, end, level: lv } : { ...r, seatMap: seatsUsed, level: lv, ...(imageOnly ? { end } : {}) };
+  return r.ok ? { ...r, seatMap: seatsUsed, seatChange, end, level: lv } : { ...r, seatMap: seatsUsed, seatChange, level: lv, ...(imageOnly ? { end } : {}) };
 }
 
 /** Endstacks einer gebildeten Hand je Name (Start − Einsätze + Auszahlung) – Startwerte der Folgehand (Fortschreibung). */

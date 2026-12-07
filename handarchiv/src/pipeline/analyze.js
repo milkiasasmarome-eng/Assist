@@ -26,7 +26,8 @@ class Abbruch extends Error { constructor(m) { super(m); this.name = 'Abbruch'; 
 
 /**
  * @param {object} o
- * @param {{id:string, chain:string, created:string|null, times:number[]}} o.recording abgeschlossene Aufzeichnung (Zeit je Bild in ms)
+ * @param {{id:string, chain:string, created:string|null, start?:string|null, times:number[]}} o.recording abgeschlossene Aufzeichnung (Zeit je Bild in
+ *   ms ab start; fehlt start – ältere Aufzeichnungen –, dient created als Bezug, der um die Dauer des Freigabedialogs zu früh liegt, L-H12)
  * @param {(seq:number)=>Promise<{width:number,height:number,data:Uint8ClampedArray}>} o.getFrame
  * @param {{id:string, name:string, layout:object, grammar:object|null, identitaet?:string, generischStabil?:boolean}[]} o.environments
  * @param {(()=>Promise<{read:(img:object, rect:object)=>Promise<string[]>, close:()=>Promise<void>}>)|null} o.ocrFactory
@@ -39,7 +40,8 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
   const n = recording.times.length;
   if (n > LIMITS.maxFrames) throw new Error(`Aufzeichnung zu groß (${n} Bilder, höchstens ${LIMITS.maxFrames})`);
   const check = () => { if (shouldAbort()) throw new Abbruch('Auswertung abgebrochen'); if (now() - t0 > LIMITS.maxRuntimeMs) throw new Abbruch('Zeitgrenze der Auswertung überschritten'); };
-  const recStart = recording.created ? Date.parse(recording.created) : NaN;
+  const recStart = recording.start ? Date.parse(recording.start) : recording.created ? Date.parse(recording.created) : NaN;
+  const startNote = recording.start ? null : 'Zeitbezug ungenau: Aufzeichnung ohne Beginn der Bildübernahme (älteres Format) – Uhrzeiten der Hände liegen um die Dauer des Freigabedialogs zu früh; Reihenfolge und Abstände sind korrekt.';
 
   // 1. Layoutzuordnung und Erkennung je Bild (eine Umgebung je Bild; zuerst die des Vorbilds)
   const perFrame = new Array(n);
@@ -81,6 +83,7 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
       const ctx = { index: ci + 1, sessionId, env: env.id, envName: env.name, firstFrame: c.first, lastFrame: c.last, frames: c.frames.length,
         startMs: perFrame[c.first].t, endMs: perFrame[c.last].t, absStart: Number.isFinite(recStart) ? recStart : null, hands: [], partials: [], rejected: [], players: [], quality: {}, notes: [] };
       out.contexts.push(ctx);
+      if (startNote) ctx.notes.push(startNote);
       const frames = c.frames.map((i) => ({ t: perFrame[i].t, res: perFrame[i].res, seq: i }));
       const log = env.layout.regions && env.layout.regions.log;
       if (!(env.grammar && log)) {

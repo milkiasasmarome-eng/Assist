@@ -1,8 +1,9 @@
 // Werkzeug: Offline-Auswertung einer abgeschlossenen Aufzeichnung mit denselben Modulen wie die Anwendung (Layoutzuordnung,
 // Bilderkennung, Texterkennung, Rekonstruktion, Regelprüfung, Identität, Teilbeobachtungen). Optionaler Abgleich mit dem regulären
-// PokerTH-Protokoll (.pdb) als unabhängige Referenz – nur für Messungen, nicht Teil der Anwendung.
+// PokerTH-Protokoll (.pdb) oder der Sicherung des PokerTrainers (JSON) als unabhängige Referenz – nur für Messungen, nicht Teil der
+// Anwendung.
 // Aufruf: node tools/auswerten.mjs <aufzeichnungsordner> <aufzeichnungs-id> [--profil <ordner>]… [--cache <datei>] [--ausgabe <datei>]
-//         [--referenz-pokerth <ordner mit .pdb>] [--identitaet stabil|sitzung]
+//         [--referenz-pokerth <ordner mit .pdb> | --referenz-pokertrainer <sicherung.json>] [--identitaet stabil|sitzung]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RecordingStore } from '../src/capture/rec-store.js';
@@ -40,6 +41,13 @@ const summary = {
 
 const refDir = opt('--referenz-pokerth');
 if (refDir) summary.referenz = await compareWithPokerTh(res, refDir);
+if (opt('--referenz-pokertrainer')) {
+  // nur Hände aus dem Zeitraum der Aufnahme (die Sicherung enthält alle Sitzungen des Trainers; Handnummern wiederholen sich)
+  const { handsFromBackup } = await import('../tests/reference/pokertrainer-sicherung.js');
+  const t0 = Date.parse(recording.start || recording.created), t1 = t0 + recording.times[recording.times.length - 1];
+  const conv = handsFromBackup(readFileSync(opt('--referenz-pokertrainer'), 'utf8'), { von: t0 - 300000, bis: t1 + 300000 });
+  summary.referenz = compareWith(res, { games: 1, accepted: conv.accepted, rejected: conv.rejected });
+}
 console.log(JSON.stringify(summary, null, 1));
 if (opt('--ausgabe')) writeFileSync(opt('--ausgabe'), JSON.stringify({ summary, result: res }, null, 1));
 
@@ -57,6 +65,12 @@ async function compareWithPokerTh(res, ref) {
   const rows = readPokerThLog(new Uint8Array(readFileSync(join(ref, ld))));
   const games = new Set(rows.hands.map((h) => h.UniqueGameID));
   const conv = fromPokerThLog(rows, { fileSha256: rows.fileSha256, selfName: process.env.REF_SELF || 'Human Player' });
+  return compareWith(res, { games: games.size, accepted: conv.accepted, rejected: conv.rejected });
+}
+
+/** Vergleich mit einer Referenzliste pai.hand/1 (source.hand = Handnummer, source.game = Partie, falls mehrere). */
+function compareWith(res, { games: nGames, accepted, rejected }) {
+  const games = { size: nGames }, conv = { accepted, rejected };
   const byHand = new Map(conv.accepted.map((h) => [`${h.source.game ?? ''}|${h.source.hand}`, h]));
   const byHandOnly = new Map(conv.accepted.map((h) => [h.source.hand, h]));
   const find = (game, hand) => (games.size === 1 ? byHandOnly.get(hand) : byHand.get(`${game}|${hand}`));

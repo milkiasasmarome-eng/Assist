@@ -24,5 +24,5 @@ export function storeSource(store, id) {
     last = { seq, img };
     return img;
   };
-  return { recording: { id, chain: v.chain, created: info.created || null, times, trainer: info.trainer }, getFrame };
+  return { recording: { id, chain: v.chain, created: info.created || null, start: info.start || null, times, trainer: info.trainer }, getFrame };
 }

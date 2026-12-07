@@ -1,0 +1,916 @@
+{
+"herkunft": "Entwicklungsaufnahme D1b (PokerTH 1.1.2, Aufnahme mit dem Handarchiv selbst, 07.12.2026): OCR-Zeilen des Protokollfensters je Bild, Bilder 0–60 (nur Text)",
+"fenster": [
+{
+"bild": 0,
+"zeilen": [
+"## Game: 1 | Hand: 1 ##",
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20."
+]
+},
+{
+"bild": 1,
+"zeilen": [
+"## Game: 1 | Hand: 1 ##",
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20."
+]
+},
+{
+"bild": 2,
+"zeilen": [
+"## Game: 1 | Hand: 1 ##",
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20."
+]
+},
+{
+"bild": 3,
+"zeilen": [
+"## Game: 1 | Hand: 1 ##",
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20."
+]
+},
+{
+"bild": 4,
+"zeilen": [
+"## Game: 1 | Hand: 1 ##",
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20."
+]
+},
+{
+"bild": 5,
+"zeilen": [
+"## Game: 1 | Hand: 1 ##",
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20."
+]
+},
+{
+"bild": 6,
+"zeilen": [
+"## Game: 1 | Hand: 1 ##",
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20."
+]
+},
+{
+"bild": 7,
+"zeilen": [
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20."
+]
+},
+{
+"bild": 8,
+"zeilen": [
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20."
+]
+},
+{
+"bild": 9,
+"zeilen": [
+"Player 1 posts small blind ($10)",
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20."
+]
+},
+{
+"bild": 10,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 11,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 12,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 13,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 14,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 15,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 16,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 17,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 18,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 19,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 20,
+"zeilen": [
+"Player 2 posts big blind ($20)",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 21,
+"zeilen": [
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]"
+]
+},
+{
+"bild": 22,
+"zeilen": [
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Hop [1& 29 4)",
+"Player 1 checks."
+]
+},
+{
+"bild": 23,
+"zeilen": [
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Hop [1& 29 4)",
+"Player 1 checks."
+]
+},
+{
+"bild": 24,
+"zeilen": [
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Hop [1& 29 4)",
+"Player 1 checks."
+]
+},
+{
+"bild": 25,
+"zeilen": [
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks."
+]
+},
+{
+"bild": 26,
+"zeilen": [
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks."
+]
+},
+{
+"bild": 27,
+"zeilen": [
+"Player 5 calls $20.",
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks."
+]
+},
+{
+"bild": 28,
+"zeilen": [
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Hop [J& 2% [4]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks."
+]
+},
+{
+"bild": 29,
+"zeilen": [
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Hop [J& 2% [4]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks."
+]
+},
+{
+"bild": 30,
+"zeilen": [
+"Human Player bets $40.",
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Hop [J& 2% [4]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks."
+]
+},
+{
+"bild": 31,
+"zeilen": [
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks."
+]
+},
+{
+"bild": 32,
+"zeilen": [
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks."
+]
+},
+{
+"bild": 33,
+"zeilen": [
+"Player 1 calls $30.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks."
+]
+},
+{
+"bild": 34,
+"zeilen": [
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [Jd 2w 14)",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks."
+]
+},
+{
+"bild": 35,
+"zeilen": [
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [Jd 2w 14)",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks."
+]
+},
+{
+"bild": 36,
+"zeilen": [
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20."
+]
+},
+{
+"bild": 37,
+"zeilen": [
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20."
+]
+},
+{
+"bild": 38,
+"zeilen": [
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20."
+]
+},
+{
+"bild": 39,
+"zeilen": [
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [Jd 2w 14)",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20."
+]
+},
+{
+"bild": 40,
+"zeilen": [
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [Jd 2w 14)",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20."
+]
+},
+{
+"bild": 41,
+"zeilen": [
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Flop [Jd 2w 14)",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20."
+]
+},
+{
+"bild": 42,
+"zeilen": [
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20."
+]
+},
+{
+"bild": 43,
+"zeilen": [
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20."
+]
+},
+{
+"bild": 44,
+"zeilen": [
+"Player 5 calls $20.",
+"Flop [J& 2% Te]",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20."
+]
+},
+{
+"bild": 45,
+"zeilen": [
+"Flop [Jd 2 [4",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20."
+]
+},
+{
+"bild": 46,
+"zeilen": [
+"Flop [Jd 2 [4",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20."
+]
+},
+{
+"bild": 47,
+"zeilen": [
+"Flop [Jd 2 [4",
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20."
+]
+},
+{
+"bild": 48,
+"zeilen": [
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20."
+]
+},
+{
+"bild": 49,
+"zeilen": [
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20."
+]
+},
+{
+"bild": 50,
+"zeilen": [
+"Player 1 checks.",
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20."
+]
+},
+{
+"bild": 51,
+"zeilen": [
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 52,
+"zeilen": [
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 53,
+"zeilen": [
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 54,
+"zeilen": [
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 55,
+"zeilen": [
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 56,
+"zeilen": [
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 57,
+"zeilen": [
+"Player 2 checks.",
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20."
+]
+},
+{
+"bild": 58,
+"zeilen": [
+"Player 3 checks.",
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Tum [J&2% Te vw"
+]
+},
+{
+"bild": 59,
+"zeilen": [
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Tum [Jew Tew",
+"Player 1 checks."
+]
+},
+{
+"bild": 60,
+"zeilen": [
+"Player 4 checks.",
+"Player 5 checks.",
+"Human Player bets $20.",
+"Player 1 calls $20.",
+"Player 2 calls $20.",
+"Player 3 calls $20.",
+"Player 4 calls $20.",
+"Player 5 calls $20.",
+"Tum [Jew Tew",
+"Player 1 checks."
+]
+}
+]
+}

@@ -5,7 +5,12 @@
 // Aufzeichnung, Bild für Bild (begrenzter Lesepuffer beim Aufrufer).
 //
 // Format pai.aufzeichnung/2: Tabelle meta (k, v JSON) mit format, id, trainer, source, region, fps, created, status
-// ('läuft' | 'abgeschlossen' | 'wiederhergestellt'), finished, frames, bytes, chain; Tabelle frames (seq, t, w, h, sha256, chain, png).
+// ('läuft' | 'abgeschlossen' | 'wiederhergestellt'), finished, frames, bytes, chain und (seit 0.1.0 des Handarchivs, optional) start;
+// Tabelle frames (seq, t, w, h, sha256, chain, png).
+// Zeitbezug (L-H12): created ist der Zeitpunkt, an dem die Datei angelegt wurde – VOR dem Freigabedialog. Die Bildzeiten t zählen ab
+// Beginn der Bildübernahme (nach dem Dialog). start = Wanduhrzeit von t = 0, geschätzt beim Eintreffen des ersten Bildes (Eingang − t;
+// höchstens um die Kodier-/Übertragungszeit des ersten Bildes zu spät). Ältere Aufzeichnungen ohne start: Bezug created (zu früh um die
+// Dauer des Dialogs); die Auswertung kennzeichnet das.
 // Integrität: sha256 je Bild und Kette chain_i = SHA-256(chain_{i-1} ‖ seq ‖ t ‖ sha256_i); die Kopfdaten tragen den letzten Wert.
 // Nach Abbruch oder Absturz (status bleibt 'läuft') stellt recover() alle vollständig geschriebenen Bilder bis zur ersten
 // Unstimmigkeit wieder her und kennzeichnet die Aufzeichnung als 'wiederhergestellt'.
@@ -68,6 +73,7 @@ export class RecordingStore {
     try {
       r.db.exec('BEGIN IMMEDIATE');
       r.ins.run(seq, t, w | 0, h | 0, hsh, chain, b);
+      if (seq === 0) { r.meta.start = new Date(Date.now() - t).toISOString(); r.put.run('start', JSON.stringify(r.meta.start)); }
       r.meta.frames++; r.meta.bytes += b.length; r.meta.chain = chain; r.lastT = t;
       r.put.run('frames', JSON.stringify(r.meta.frames)); r.put.run('bytes', JSON.stringify(r.meta.bytes)); r.put.run('chain', JSON.stringify(chain));
       r.db.exec('COMMIT');

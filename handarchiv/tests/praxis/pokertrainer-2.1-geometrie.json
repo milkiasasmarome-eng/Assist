@@ -1,0 +1,28 @@
+{
+ "hinweis": "Geometrie für tests/praxis/kalibrierung-pokertrainer.mjs (Testgerüst). Pixel im Aufnahmebild 1280×1120 (Browserfenster 1280×1120, ganze Seite ohne Bildlaufleiste, Aufnahmebereich ohne Fensterleiste). Gemessen an der Entwicklungsaufnahme D2b: Karten über Kanten der Kartenflächen, Stack-Bereiche über die Häufigkeit der Textzeilen je Sitzbox über alle Bilder (L-H10), Prüfpunkte über die Farbstreuung über alle Bilder.",
+ "W": 1280,
+ "H": 1120,
+ "name": "PokerTrainer 2.1 – Seite 1280×1120, Tisch, deutsch",
+ "board": [[303, 375, 56, 72], [359, 375, 56, 72], [415, 375, 56, 72], [471, 375, 56, 72], [527, 375, 56, 72]],
+ "hero": [[391, 530, 52, 70], [443, 530, 52, 70]],
+ "card": {
+  "rank": { "x": 0.08, "y": 0, "w": 0.84, "h": 0.42 },
+  "suit": { "x": 0.12, "y": 0.43, "w": 0.76, "h": 0.47 },
+  "faceStrip": { "x": 0.1, "y": 0.88, "w": 0.8, "h": 0.08 }
+ },
+ "seats": [
+  { "stack": [364, 629, 95, 26] },
+  { "stack": [44, 514, 95, 24] },
+  { "stack": [44, 313, 95, 24] },
+  { "stack": [364, 212, 95, 24] },
+  { "stack": [685, 313, 95, 24] },
+  { "stack": [685, 514, 95, 24] }
+ ],
+ "log": [900, 652, 332, 316],
+ "checks": [[24, 22, 20, 20], [140, 425, 30, 30], [101, 425, 5, 20], [895, 630, 100, 18], [430, 722, 120, 6]],
+ "checkTol": 40,
+ "thresholds": { "numberGap": 0.3, "numberLineSearch": true, "numberDecimals": 2 },
+ "handwechsel": { "zeile": 765, "x0": 905, "x1": 1250, "farbe": [230, 229, 222], "toleranz": 8, "anteil": 0.95 },
+ "musterbild": 30,
+ "schritt": 3
+}

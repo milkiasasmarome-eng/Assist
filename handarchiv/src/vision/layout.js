@@ -124,6 +124,11 @@ export function validateLayout(x) {
   const th = x.thresholds || {};
   for (const k of ['minScore', 'nameMinScore']) if (typeof th[k] === 'number' && th[k] > 0 && th[k] < 1) L.thresholds[k] = th[k];
   for (const k of ['minMargin', 'nameMinMargin']) if (typeof th[k] === 'number' && th[k] >= 0 && th[k] < 1) L.thresholds[k] = th[k];
+  // Handarchiv (L-H09): optionale Lückenschwelle für Zahlen (relativ zur Ziffernhöhe); fehlt sie, gilt der ganze Bereich als Zahl
+  if (th.numberGap !== undefined) { if (typeof th.numberGap !== 'number' || !(th.numberGap > 0 && th.numberGap < 5)) throw new Error('thresholds.numberGap: Wert zwischen 0 und 5 erwartet'); L.thresholds.numberGap = th.numberGap; }
+  // Handarchiv (L-H10): Zeilensuche im Zahlenbereich und feste Zahl der Nachkommastellen (beides optional)
+  if (th.numberLineSearch !== undefined) { if (typeof th.numberLineSearch !== 'boolean') throw new Error('thresholds.numberLineSearch: true/false erwartet'); L.thresholds.numberLineSearch = th.numberLineSearch; }
+  if (th.numberDecimals !== undefined) { if (!Number.isInteger(th.numberDecimals) || th.numberDecimals < 1 || th.numberDecimals > 3) throw new Error('thresholds.numberDecimals: 1–3 erwartet'); L.thresholds.numberDecimals = th.numberDecimals; }
 
   return L;
 }
