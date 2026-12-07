@@ -11,7 +11,7 @@
 //  - Veränderungen über die Zeit: Bernoulli-GLR mit simulierten Schwellen (src/patterns/change.js), nur vollständige Hände.
 //    e-CUSUM (src/patterns/targeted.js) wird hier nicht verwendet: Es prüft gezielte Hypothesen über aufgedeckte Karten, die im
 //    Bildprotokoll nicht zuverlässig lesbar sind (siehe docs).
-import { wilson, reliability } from '../math/statistics.js';
+import { wilson, fisherOneSided } from '../math/statistics.js';
 import { STAT_DEFS } from '../memory/extract.js';
 import { outcomeSequences, detectChanges } from '../patterns/change.js';
 import { analyzeRows } from '../observations/partial.js';
@@ -28,12 +28,72 @@ export const SIZE_BUCKETS = [
 ];
 const bucketOf = (f) => SIZE_BUCKETS.find((b) => f <= b.max).id;
 
-/** Kennzahl mit Intervall und Belastbarkeit. */
-export function rate(x, n) {
+// ---------------------------------------------------------------------------------------------------------------- Abdeckung (K2, H3)
+// Fehlende Beobachtungen sind keine Zufallsstichprobe: Trainer zeigen z. B. nach dem eigenen Fold die übrigen Aktionen so schnell, dass
+// lange Hände verloren gehen. Je Spieler wird deshalb gezählt, in wie vielen erkannten Händen er sicher anwesend war (Name ≥ 2× gelesen)
+// und wie viele davon beobachtet wurden – getrennt nach der Situation des eigenen Spielers. Weicht die Abdeckung je Situation deutlich ab,
+// gilt das Fehlen als selektiv; Belastbarkeit, Stil und Muster werden dann nicht vergeben.
+const SIT = ['fold-preflop', 'im-pot', 'unbekannt'];
+/** Index Spielerschlüssel → Anwesenheit/Beobachtung je Situation (aus ha_haende der freigegebenen Umgebungen). */
+export function coverageIndex(archive) {
+  const idx = new Map(); let ohne = 0;
+  for (const r of archive.handStatus()) {
+    if (!Array.isArray(r.anwesend)) { ohne++; continue; }
+    const obs = ['vollständig', 'Dublette', 'teilweise'].includes(r.status), full = r.status === 'vollständig' || r.status === 'Dublette';
+    const sit = SIT.includes(r.situation) ? r.situation : 'unbekannt';
+    for (const k of r.anwesend) {
+      if (!idx.has(k)) idx.set(k, Object.fromEntries(SIT.map((x) => [x, { anw: 0, beob: 0, voll: 0 }])));
+      const c = idx.get(k)[sit]; c.anw++; if (obs) c.beob++; if (full) c.voll++;
+    }
+  }
+  idx.ohneAngabe = ohne;
+  return idx;
+}
+const share = (a, b) => (b ? a / b : null);
+/** Abdeckung einer Spielergruppe (Schlüssel einer Zusammenführung). */
+export function coverageOf(idx, keys) {
+  const sum = Object.fromEntries(SIT.map((x) => [x, { anw: 0, beob: 0, voll: 0 }]));
+  for (const k of keys) { const c = idx.get(k); if (c) for (const x of SIT) for (const f of ['anw', 'beob', 'voll']) sum[x][f] += c[x][f]; }
+  const tot = SIT.reduce((q, x) => ({ anw: q.anw + sum[x].anw, beob: q.beob + sum[x].beob, voll: q.voll + sum[x].voll }), { anw: 0, beob: 0, voll: 0 });
+  const sel = (f) => {
+    const fp = sum['fold-preflop'], ip = sum['im-pot'];
+    if (fp.anw < 10 || ip.anw < 10) return { selektiv: null, grund: 'nicht prüfbar (je Situation < 10 anwesende Hände)' };
+    const a = fp[f] / fp.anw, b = ip[f] / ip.anw;
+    const p = Math.min(fisherOneSided(fp[f], fp.anw, ip[f], ip.anw, false), fisherOneSided(fp[f], fp.anw, ip[f], ip.anw, true));
+    return { selektiv: Math.abs(a - b) > 0.1 || p < 0.05, grund: `Abdeckung nach eigenem Fold preflop ${Math.round(a * 100)} %, sonst ${Math.round(b * 100)} % (Fisher p = ${p.toFixed(3)})` };
+  };
+  const bekannt = tot.anw > 0;
+  return {
+    bekannt, anwesend: tot.anw, beobachtet: tot.beob, vollstaendig: tot.voll, anteil: share(tot.beob, tot.anw), anteilVollstaendig: share(tot.voll, tot.anw),
+    nachSituation: Object.fromEntries(SIT.map((x) => [x, { ...sum[x], anteil: share(sum[x].beob, sum[x].anw) }])),
+    selektion: bekannt ? sel('beob') : { selektiv: null, grund: 'keine Anwesenheitsangaben (Daten vor Format /2)' },
+    selektionVollstaendig: bekannt ? sel('voll') : { selektiv: null, grund: 'keine Anwesenheitsangaben (Daten vor Format /2)' },
+  };
+}
+const pctTxt = (v) => `${Math.round(v * 100)} %`;
+/**
+ * Beurteilung einer Rate aus Stichprobe, Abdeckung und Selektion (K2, M2/N1). „belastbar“ nur bei Abdeckung ≥ 90 %, ohne selektives Fehlen,
+ * mit mindestens 5 Treffern und 5 Nicht-Treffern und relativer Genauigkeit (halbe Intervallbreite ≤ 25 % des kleineren Anteils).
+ * cov: {bekannt, anteil, selektiv}; abhaengig: Zählung über Entscheidungen (mehrere je Hand) ⇒ nur beschreibend.
+ */
+export function beurteilung(x, n, cov, { abhaengig = false } = {}) {
+  if (!n) return 'keine Daten';
+  if (abhaengig) return 'beschreibend (Entscheidungen, nicht unabhängig)';
+  if (!cov || !cov.bekannt || cov.anteil == null) return 'unsicher (Abdeckung unbekannt)';
+  if (cov.selektiv) return 'unsicher (selektiv fehlend)';
+  if (cov.anteil < 0.9) return `unsicher (Abdeckung ${pctTxt(cov.anteil)})`;
+  if (x < 5 || n - x < 5) return 'schwache Tendenz (seltenes Ereignis – Intervall beachten)';
+  const w = wilson(x, n), p = x / n, rel = (w.hi - w.lo) / 2 / Math.min(p, 1 - p);
+  return rel <= 0.25 ? 'belastbar' : rel <= 0.5 ? 'mittel' : 'schwache Tendenz';
+}
+/** Kennzahl mit Intervall und Beurteilung (ohne cov: Abdeckung unbekannt ⇒ höchstens „unsicher“). */
+export function rate(x, n, cov = null, o = {}) {
   if (!n) return { x, n: 0, rate: null, ci95: null, reliability: 'keine Daten' };
   const w = wilson(x, n);
-  return { x, n, rate: x / n, ci95: { lo: w.lo, hi: w.hi }, reliability: reliability(x, n).level };
+  return { x, n, rate: x / n, ci95: { lo: w.lo, hi: w.hi }, reliability: beurteilung(x, n, cov, o) };
 }
+/** Schranken bei fehlenden anwesenden Händen (jede könnte Treffer oder Nicht-Treffer sein); nur VPIP/PFR, jede anwesende Hand ist Gelegenheit. */
+const bounds = (x, n, cov) => (cov && cov.bekannt && cov.anwesend > cov.beobachtet ? { lo: x / (n + cov.anwesend - cov.beobachtet), hi: (x + cov.anwesend - cov.beobachtet) / (n + cov.anwesend - cov.beobachtet), fehlend: cov.anwesend - cov.beobachtet } : null);
 
 /**
  * Einheitlicher Aktionsstrom: [{street, who, type, amount}] → mit potBefore, toCall, to (Gesamteinsatz der Straße danach) und der Größe
@@ -75,7 +135,8 @@ export function streamOfPartial(p) {
 
 function emptyAgg() {
   return { hands: 0, vpip: [0, 0], pfr: [0, 0], streets: [0, 1, 2, 3].map(() => ({ fold: 0, check: 0, call: 0, bet: 0, raise: 0 })), af: [0, 0], afq: [0, 0],
-    sizes: [[], [], [], []], preRaiseBB: [], reaction: Object.fromEntries(SIZE_BUCKETS.map((b) => [b.id, { fold: 0, call: 0, raise: 0, n: 0 }])) };
+    sizes: [[], [], [], []], preRaiseBB: [], reaction: Object.fromEntries(SIZE_BUCKETS.map((b) => [b.id, { fold: 0, call: 0, raise: 0, n: 0 }])),
+    opp: [0, 1, 2, 3].map(() => ({ offen: 0, gegen: 0, checkOffen: 0, betOffen: 0, fold: 0, call: 0, raiseGegen: 0 })) };
 }
 
 /** Beobachtungen eines Spielers aus einem Aktionsstrom zu den Zählern addieren. streets: beobachtete Straßen (Teilhand 'preflop' ⇒ [0]). */
@@ -92,6 +153,9 @@ function addStream(agg, stream, who, { streets = [0, 1, 2, 3], bb = null, sizes 
   for (const x of mine) {
     if (!TYPES.includes(x.type)) continue;
     agg.streets[x.street][x.type]++;
+    // echte Gelegenheiten (M3): check/bet nur ohne offenen Einsatz, fold/call/raise nur gegen einen Einsatz
+    const o = agg.opp[x.street];
+    if (x.toCall > 0) { o.gegen++; if (x.type === 'raise') o.raiseGegen++; else if (x.type === 'fold' || x.type === 'call') o[x.type]++; } else { o.offen++; if (x.type === 'check') o.checkOffen++; else if (x.type === 'bet' || x.type === 'raise') o.betOffen++; }
     if (x.street > 0) {
       if (x.type === 'bet' || x.type === 'raise') { agg.af[0]++; agg.afq[0]++; agg.afq[1]++; }
       else if (x.type === 'call') { agg.af[1]++; agg.afq[1]++; }
@@ -113,9 +177,13 @@ const quant = (xs) => {
 };
 
 /** Stilkategorie aus VPIP und PFR-Anteil (heuristisch, nur mit eindeutigem Intervall). */
-export function styleOf(vpip, pfr) {
+export function styleOf(vpip, pfr, cov = null) {
   const base = { method: 'model', basis: `VPIP ${vpip[0]}/${vpip[1]}, PFR ${pfr[0]}/${pfr[1]}` };
   if (vpip[1] < STYLE_MIN_HANDS) return { ...base, category: null, text: `keine Einordnung (zu wenige Daten: ${vpip[1]} von mindestens ${STYLE_MIN_HANDS} Gelegenheiten)` };
+  // K2 (H3/M2): keine Einordnung, solange Beobachtungen in unbekanntem Umfang oder selektiv fehlen
+  if (cov && (!cov.bekannt || cov.anteil == null)) return { ...base, category: null, text: 'keine Einordnung (Abdeckung unbekannt)' };
+  if (cov && cov.selektiv) return { ...base, category: null, text: 'keine Einordnung (Beobachtungen fehlen selektiv)' };
+  if (cov && cov.anteil < 0.9) return { ...base, category: null, text: `keine Einordnung (Abdeckung ${pctTxt(cov.anteil)})` };
   const v = wilson(vpip[0], vpip[1]);
   const tight = v.hi < 0.22 ? 'tight' : v.lo > 0.30 ? 'loose' : v.lo >= 0.22 && v.hi <= 0.30 ? 'mittel' : null;
   if (!vpip[0]) return { ...base, category: tight === 'tight' ? 'tight-passiv' : null, text: tight === 'tight' ? 'tight-passiv (kein freiwilliger Einsatz beobachtet)' : 'keine Einordnung' };
@@ -128,21 +196,29 @@ export function styleOf(vpip, pfr) {
 }
 
 /** Verhaltensmuster mit Belegen (nur eindeutige Intervalle). */
-function patternsOf(view) {
+function patternsOf(view, covBasic = null, covFull = null) {
   const out = [];
-  const consider = [['VPIP', view.basic.vpip], ['PFR', view.basic.pfr], ...Object.entries(view.advanced).map(([, s]) => [s.label, s])];
-  for (const [label, s] of consider) {
-    if (!s || s.n < 20 || !s.ci95) continue;
-    if (s.ci95.lo > 0.65) out.push({ art: 'Neigung', text: `${label} häufig`, beleg: `${s.x}/${s.n}, 95 %: ${pct(s.ci95.lo)}–${pct(s.ci95.hi)}`, method: 'model' });
-    else if (s.ci95.hi < 0.2) out.push({ art: 'Neigung', text: `${label} selten`, beleg: `${s.x}/${s.n}, 95 %: ${pct(s.ci95.lo)}–${pct(s.ci95.hi)}`, method: 'model' });
+  const ok = (c) => c && c.bekannt && c.anteil != null && !c.selektiv && c.anteil >= 0.9;
+  // K2 (N1): Mehrfachprüfung je Spieler ⇒ Bonferroni-Intervalle (Familienniveau 95 %) statt einzelner 95-%-Intervalle
+  const consider = [['VPIP', view.basic.vpip, covBasic], ['PFR', view.basic.pfr, covBasic], ...Object.entries(view.advanced).map(([, s]) => [s.label, s, covFull])]
+    .filter(([, s]) => s && s.n >= 20 && s.x != null);
+  const tests = consider.length * 2 + SIZE_BUCKETS.length * 2;
+  const level = 1 - 0.05 / Math.max(1, tests);
+  for (const [label, s, c] of consider) {
+    if (!ok(c)) continue;
+    const w = wilson(s.x, s.n, level);
+    const beleg = `${s.x}/${s.n}, Intervall (Bonferroni, ${tests} Prüfungen): ${pct(w.lo)}–${pct(w.hi)}`;
+    if (w.lo > 0.65) out.push({ art: 'Neigung', text: `${label} häufig`, beleg, method: 'model' });
+    else if (w.hi < 0.2) out.push({ art: 'Neigung', text: `${label} selten`, beleg, method: 'model' });
   }
+  if (!ok(covBasic)) return out;
   view.basic.sizes.forEach((q, st) => {
     if (st > 0 && q.n >= 10 && q.q1 > 0 && q.q3 / q.q1 <= 1.5) out.push({ art: 'Einsatzgröße', text: `${STREETS[st]}: einheitliche Einsatzgröße um ${pct(q.median)} des Pots`, beleg: `${q.n} Einsätze, mittlere Hälfte ${pct(q.q1)}–${pct(q.q3)}`, method: 'model' });
   });
   for (const b of SIZE_BUCKETS) {
     const r = view.basic.reaction[b.id];
     if (r.n < 10) continue;
-    const f = rate(r.fold, r.n);
+    const fw = wilson(r.fold, r.n, level), f = { ci95: { lo: fw.lo, hi: fw.hi } };
     if (f.ci95.lo > 0.6) out.push({ art: 'Reaktion', text: `foldet häufig gegen Einsätze ${b.label}`, beleg: `${r.fold}/${r.n} Folds`, method: 'model' });
     else if (f.ci95.hi < 0.25) out.push({ art: 'Reaktion', text: `foldet selten gegen Einsätze ${b.label}`, beleg: `${r.fold}/${r.n} Folds`, method: 'model' });
   }
@@ -155,7 +231,7 @@ const pct = (v) => `${Math.round(v * 100)} %`;
  * @param {import('../archive/archive.js').Archive} archive
  * @param {string} key Spielerschlüssel (bei Zusammenführung der Zielschlüssel)
  */
-export async function playerProfile(archive, key, { changes = true } = {}) {
+export async function playerProfile(archive, key, { changes = true, coverageIdx = null } = {}) {
   const merged = archive.merges();
   const group = [...new Set([key, ...[...merged].filter(([, z]) => z === key).map(([k]) => k)])];
   const rows = group.map((k) => archive.get('SELECT * FROM ha_spieler WHERE key = ?', k)).filter(Boolean);
@@ -189,42 +265,50 @@ export async function playerProfile(archive, key, { changes = true } = {}) {
     sizes: complete.sizes.map((s, i) => [...s, ...partial.sizes[i]]), preRaiseBB: [...complete.preRaiseBB, ...partial.preRaiseBB],
     reaction: Object.fromEntries(SIZE_BUCKETS.map((b) => [b.id, Object.fromEntries(['fold', 'call', 'raise', 'n'].map((t) => [t, complete.reaction[b.id][t] + partial.reaction[b.id][t]]))])),
   };
+  // Abdeckung (H3): anwesende gegen beobachtete Hände, je Situation des eigenen Spielers
+  const cov = coverageOf(coverageIdx || coverageIndex(archive), group);
+  const covBasic = { bekannt: cov.bekannt, anteil: cov.anteil, selektiv: cov.selektion.selektiv };
+  const covFull = { bekannt: cov.bekannt, anteil: cov.anteilVollstaendig, selektiv: cov.selektionVollstaendig.selektiv };
   const advanced = {};
   for (const d of STAT_DEFS) {
     if (['vpip', 'pfr'].includes(d.key)) continue;
     const [x, n] = raw.stats[d.key] || [0, 0];
-    advanced[d.key] = d.kind === 'ratio' ? { key: d.key, label: d.label, kind: 'ratio', x, n, value: n > 0 ? x / n : null, reliability: null } : { key: d.key, label: d.label, kind: 'rate', ...rate(x, n) };
+    advanced[d.key] = d.kind === 'ratio' ? { key: d.key, label: d.label, kind: 'ratio', x, n, value: n > 0 ? x / n : null, reliability: null } : { key: d.key, label: d.label, kind: 'rate', ...rate(x, n, covFull) };
   }
   const byPosition = {};
-  for (const [k, [x, n]] of Object.entries(raw.stats)) { const [b, pos] = k.split('@'); if (pos && ['vpip', 'pfr', 'threeBet', 'cbetFlop', 'wtsd'].includes(b)) (byPosition[pos] || (byPosition[pos] = {}))[b] = rate(x, n); }
+  for (const [k, [x, n]] of Object.entries(raw.stats)) { const [b, pos] = k.split('@'); if (pos && ['vpip', 'pfr', 'threeBet', 'cbetFlop', 'wtsd'].includes(b)) (byPosition[pos] || (byPosition[pos] = {}))[b] = rate(x, n, covFull); }
+  const opp = complete.opp.map((o, i) => Object.fromEntries(Object.keys(o).map((k) => [k, o[k] + partial.opp[i][k]])));
   const view = {
     key, keys: group, version: STATS_VERSION, method: 'model',
     names: [...new Set(rows.map((r) => r.name))], eigener: rows.some((r) => r.eigener), umgebung: rows[0] ? rows[0].umgebung : null, art: rows[0] ? rows[0].art : null, generisch: rows.some((r) => r.generisch),
     pruefung: rows.map((r) => r.pruefung).filter(Boolean)[0] || null,
     sessions: group.flatMap((k) => archive.playerSessions(k)).length,
     hands: { complete: complete.hands, partial: partial.hands, total: complete.hands + partial.hands },
-    coverage: { partialShare: complete.hands + partial.hands ? partial.hands / (complete.hands + partial.hands) : null },
+    coverage: { partialShare: complete.hands + partial.hands ? partial.hands / (complete.hands + partial.hands) : null, ...cov },
     firstSeen: rows.reduce((m, r) => (r.erstmals != null && (m == null || r.erstmals < m) ? r.erstmals : m), Number.isFinite(firstSeen) ? firstSeen : null),
     lastSeen: rows.reduce((m, r) => (r.zuletzt != null && (m == null || r.zuletzt > m) ? r.zuletzt : m), lastSeen),
     basic: {
-      vpip: { label: 'VPIP', ...rate(...total.vpip), quellen: { vollstaendig: complete.vpip, teilweise: partial.vpip } },
-      pfr: { label: 'PFR', ...rate(...total.pfr), quellen: { vollstaendig: complete.pfr, teilweise: partial.pfr } },
+      vpip: { label: 'VPIP', ...rate(...total.vpip, covBasic), schranken: bounds(...total.vpip, cov), quellen: { vollstaendig: complete.vpip, teilweise: partial.vpip } },
+      pfr: { label: 'PFR', ...rate(...total.pfr, covBasic), schranken: bounds(...total.pfr, cov), quellen: { vollstaendig: complete.pfr, teilweise: partial.pfr } },
       af: { label: 'Aggression Factor (postflop)', bets: total.af[0], calls: total.af[1], value: total.af[1] ? total.af[0] / total.af[1] : total.af[0] ? Infinity : null },
-      afq: { label: 'Aggression Frequency (postflop)', ...rate(...total.afq) },
-      streets: total.streets.map((s, i) => { const n = TYPES.reduce((q, t) => q + s[t], 0); return { street: STREETS[i], decisions: n, ...Object.fromEntries(TYPES.map((t) => [t, rate(s[t], n)])) }; }),
+      afq: { label: 'Aggression Frequency (postflop)', ...rate(...total.afq, covBasic, { abhaengig: true }) },
+      // Aktionshäufigkeiten mit echten Gelegenheiten (M3): check/bet ohne offenen Einsatz, fold/call/raise gegen einen Einsatz
+      streets: total.streets.map((s, i) => { const o = opp[i], A = { abhaengig: true };
+        return { street: STREETS[i], decisions: TYPES.reduce((q, t) => q + s[t], 0), ohneEinsatz: o.offen, gegenEinsatz: o.gegen,
+          check: rate(o.checkOffen, o.offen, covBasic, A), bet: rate(o.betOffen, o.offen, covBasic, A), fold: rate(o.fold, o.gegen, covBasic, A), call: rate(o.call, o.gegen, covBasic, A), raise: rate(o.raiseGegen, o.gegen, covBasic, A) }; }),
       sizes: total.sizes.map(quant), preflopRaiseBB: quant(total.preRaiseBB),
       reaction: total.reaction,
     },
     advanced, byPosition,
   };
-  view.style = styleOf(total.vpip, total.pfr);
+  view.style = styleOf(total.vpip, total.pfr, covBasic);
   if (changes) {
     const all = handsAll.sort((a, b) => a.h.ts - b.h.ts || String(a.h.id).localeCompare(String(b.h.id)));
     const seqs = {};
     for (const { h, k } of all) for (const [s, q] of Object.entries(outcomeSequences([h], k))) (seqs[s] || (seqs[s] = [])).push(...q);
     view.changes = { method: 'model', verfahren: 'Bernoulli-GLR (simulierte Schwellen, Mindesteffekt 8 Prozentpunkte, je Abschnitt ≥ 30 Gelegenheiten)', basis: 'nur vollständige Hände', results: detectChanges(seqs) };
   }
-  view.patterns = patternsOf(view);
+  view.patterns = patternsOf(view, covBasic, covFull);
   return view;
 }
 
@@ -232,7 +316,8 @@ export async function playerProfile(archive, key, { changes = true } = {}) {
 export async function allProfiles(archive, o = {}) {
   const merged = archive.merges();
   const out = [];
-  for (const p of archive.players()) if (!merged.has(p.key)) out.push(await playerProfile(archive, p.key, o));
+  const coverageIdx = coverageIndex(archive); // einmal für alle Profile
+  for (const p of archive.players()) if (!merged.has(p.key)) out.push(await playerProfile(archive, p.key, { ...o, coverageIdx }));
   return out;
 }
 

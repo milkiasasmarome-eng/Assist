@@ -43,7 +43,7 @@ const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : `${nf(v * 
 const dt = (v) => { if (v == null || v === '') return '–'; const d = new Date(typeof v === 'number' ? v : String(v)); return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }); };
 const mb = (b) => (b == null ? '–' : b < 1048576 ? `${nf(b / 1024, 0)} KB` : `${nf(b / 1048576, 1)} MB`);
 const badge = (s) => el('span', { class: `badge b-${s}` }, s);
-const rateTxt = (r) => (!r || !r.n ? 'keine Gelegenheit' : `${pct(r.rate)} (${r.x}/${r.n}; 95 %: ${pct(r.ci95.lo, 0)}–${pct(r.ci95.hi, 0)})`);
+const rateTxt = (r) => (!r || !r.n ? 'keine Gelegenheit' : `${pct(r.rate)} (${r.x}/${r.n}; 95 %: ${pct(r.ci95.lo, 0)}–${pct(r.ci95.hi, 0)})${r.reliability ? ` · ${r.reliability}` : ''}`);
 const btn = (text, fn, props = {}) => el('button', { type: 'button', ...props, onclick: async (e) => { e.stopPropagation(); const b = e.currentTarget; b.disabled = true; try { await fn(); } finally { b.disabled = false; } } }, text);
 function say(id, text, cls = '') { const n = $(id); n.textContent = text; n.className = cls || n.className.replace(/\b(err|ok)\b/g, '').trim(); }
 const fail = (id) => (e) => say(id, e.gesperrt ? e.message : `Fehler: ${e.message}`, 'err');
@@ -425,15 +425,18 @@ async function showProfile(key) {
     el('dt', {}, 'Trainingsumgebung'), el('dd', {}, p.umgebung || '–'),
     el('dt', {}, 'Identität'), el('dd', {}, `${p.art === 'stabil' ? 'fester Name über Sitzungen' : 'je Sitzung'}${p.generisch ? ' · generischer Name' : ''}${p.keys.length > 1 ? ` · ${p.keys.length} bestätigt zusammengeführte Identitäten` : ''}`),
     el('dt', {}, 'Stichprobe'), el('dd', {}, `${p.hands.complete} vollständige Hände, ${p.hands.partial} Teilbeobachtungen (Anteil ${pct(p.coverage.partialShare, 0)}), ${p.sessions} Sitzungen`),
+    // K2 (H3): Abdeckung = beobachtete von sicher anwesenden Händen; fehlen Hände selektiv, gibt es keine Belastbarkeit und keinen Stil
+    el('dt', {}, 'Abdeckung'), el('dd', {}, p.coverage.bekannt ? `${pct(p.coverage.anteil, 0)} beobachtet von ${p.coverage.anwesend} anwesenden Händen (vollständig ${pct(p.coverage.anteilVollstaendig, 0)}) · ${p.coverage.selektion.grund}${p.coverage.selektion.selektiv ? ' – selektiv fehlend: Kennzahlen nur unter Vorbehalt' : ''}` : 'unbekannt (Daten vor Format /2) – Kennzahlen nur unter Vorbehalt'),
     el('dt', {}, 'Beobachtungszeitraum'), el('dd', {}, `${dt(p.firstSeen)} – ${dt(p.lastSeen)}`),
     el('dt', {}, 'Stilkategorie'), el('dd', {}, p.style ? `${p.style.text} (Methode ${p.style.method}; ${p.style.basis})` : '–'),
     el('dt', {}, 'Prüfhinweis'), el('dd', {}, p.pruefung || '–'),
     el('dt', {}, 'Methode'), el('dd', {}, `${p.method} · ${p.version} · Intervalle: Wilson 95 %`))));
   const g = el('div', { class: 'grid2' });
   const basic = el('table');
+  const sch = (x) => (x.schranken ? ` · Schranken ${pct(x.schranken.lo, 0)}–${pct(x.schranken.hi, 0)} (${x.schranken.fehlend} Hände nicht beobachtet)` : '');
   table(basic, [{ h: 'Kennzahl', v: (r) => r.l }, { h: 'Wert (Gelegenheiten, 95 %-Intervall)', v: (r) => r.v }, { h: 'davon aus vollst. / teilw. Händen', v: (r) => r.q }], [
-    { l: 'VPIP', v: rateTxt(b.vpip), q: `${b.vpip.quellen.vollstaendig.join('/')} · ${b.vpip.quellen.teilweise.join('/')}` },
-    { l: 'PFR', v: rateTxt(b.pfr), q: `${b.pfr.quellen.vollstaendig.join('/')} · ${b.pfr.quellen.teilweise.join('/')}` },
+    { l: 'VPIP', v: `${rateTxt(b.vpip)}${sch(b.vpip)}`, q: `${b.vpip.quellen.vollstaendig.join('/')} · ${b.vpip.quellen.teilweise.join('/')}` },
+    { l: 'PFR', v: `${rateTxt(b.pfr)}${sch(b.pfr)}`, q: `${b.pfr.quellen.vollstaendig.join('/')} · ${b.pfr.quellen.teilweise.join('/')}` },
     { l: b.af.label, v: b.af.value == null ? 'keine Gelegenheit' : `${b.af.value === Infinity ? '∞' : nf(b.af.value, 2)} (${b.af.bets} Bets/Raises, ${b.af.calls} Calls)`, q: '' },
     { l: b.afq.label, v: rateTxt(b.afq), q: '' },
     { l: 'Preflop-Raise auf … BB (Median)', v: b.preflopRaiseBB && b.preflopRaiseBB.n ? `${nf(b.preflopRaiseBB.median, 1)} BB (n = ${b.preflopRaiseBB.n})` : '–', q: '' },
@@ -445,8 +448,10 @@ async function showProfile(key) {
   g.append(el('div', { class: 'card' }, el('h3', {}, 'Erweiterte Kennzahlen (nur vollständige Hände)'), adv,
     advAll.length > advSeen.length ? el('p', { class: 'muted' }, `Ohne Gelegenheit (nicht berechenbar): ${advAll.filter((r) => !(r.n > 0)).map((r) => r.label).join(', ')}.`) : null));
   const st = el('table');
-  table(st, [{ h: 'Straße', v: (r) => r.street }, { h: 'Entscheidungen', num: true, v: (r) => r.decisions }, ...['fold', 'check', 'call', 'bet', 'raise'].map((t) => ({ h: t, num: true, v: (r) => (r.decisions ? pct(r[t].rate, 0) : '–') }))], b.streets);
-  g.append(el('div', { class: 'card' }, el('h3', {}, 'Aktionshäufigkeiten je Straße'), st));
+  table(st, [{ h: 'Straße', v: (r) => r.street }, { h: 'ohne / gegen Einsatz', num: true, v: (r) => `${r.ohneEinsatz} / ${r.gegenEinsatz}` },
+    ...['check', 'bet'].map((t) => ({ h: `${t} (ohne Einsatz)`, num: true, v: (r) => (r.ohneEinsatz ? pct(r[t].rate, 0) : '–') })),
+    ...['fold', 'call', 'raise'].map((t) => ({ h: `${t} (gegen Einsatz)`, num: true, v: (r) => (r.gegenEinsatz ? pct(r[t].rate, 0) : '–') }))], b.streets);
+  g.append(el('div', { class: 'card' }, el('h3', {}, 'Aktionshäufigkeiten je Straße (beschreibend: Entscheidungen sind nicht unabhängig)'), st));
   const sz = el('table');
   table(sz, [{ h: 'Straße', v: (r) => r.street }, { h: 'Einsätze', num: true, v: (r) => r.n }, { h: 'Median (Anteil am Pot)', num: true, v: (r) => (r.n ? pct(r.median, 0) : '–') }, { h: 'Mittlere Hälfte', v: (r) => (r.n ? `${pct(r.q1, 0)} – ${pct(r.q3, 0)}` : '–') }],
     b.sizes.map((q, i) => ({ street: STREETS[i], ...(q || { n: 0 }) })));
