@@ -155,14 +155,38 @@ export async function buildSheets(archive, { now = Date.now, reports = true } = 
 }
 
 /** Excel-Datei schreiben (atomar: temporäre Datei, dann umbenennen). */
+/**
+ * Excel-Grenzen (K2, M11-g): Blätter mit mehr als 1.048.575 Datenzeilen werden in Folgeblätter „… (2)“, „… (3)“ aufgeteilt (direkt nach dem
+ * Hauptblatt, Reihenfolge der neun Hauptblätter bleibt); Zellen über 32.767 Zeichen werden gekürzt und gekennzeichnet statt den Export
+ * abzubrechen. Ergebnis enthält Hinweise.
+ */
+export const XLSX_MAX_DATA_ROWS = 1048575, XLSX_MAX_CELL = 32767;
+export function fitToExcel(sheets, { maxRows = XLSX_MAX_DATA_ROWS, maxCell = XLSX_MAX_CELL } = {}) {
+  const out = [], hinweise = [];
+  for (const sh of sheets) {
+    let gekuerzt = 0;
+    const rows = sh.rows.map((r) => {
+      let c = null;
+      for (const [k, v] of Object.entries(r)) if (typeof v === 'string' && v.length > maxCell) { c = c || { ...r }; c[k] = `${v.slice(0, maxCell - 12)} [gekürzt]`; gekuerzt++; }
+      return c || r;
+    });
+    if (gekuerzt) hinweise.push(`Blatt „${sh.name}“: ${gekuerzt} Zellen über ${maxCell.toLocaleString('de-DE')} Zeichen gekürzt (vollständig im CSV-Export)`);
+    if (rows.length <= maxRows) { out.push({ ...sh, rows }); continue; }
+    const teile = Math.ceil(rows.length / maxRows);
+    for (let t = 0; t < teile; t++) out.push({ ...sh, name: t ? `${sh.name.slice(0, 31 - ` (${t + 1})`.length)} (${t + 1})` : sh.name, rows: rows.slice(t * maxRows, (t + 1) * maxRows) });
+    hinweise.push(`Blatt „${sh.name}“: ${rows.length.toLocaleString('de-DE')} Zeilen auf ${teile} Blätter verteilt (Excel-Grenze ${(maxRows + 1).toLocaleString('de-DE')} Zeilen je Blatt)`);
+  }
+  return { sheets: out, hinweise };
+}
 export async function exportXlsx(archive, file, o = {}) {
-  const sheets = await buildSheets(archive, o);
+  const fitted = fitToExcel(await buildSheets(archive, o));
+  const sheets = fitted.sheets;
   const bytes = buildXlsx(sheets, { creator: 'Poker-Handarchiv', created: new Date((o.now || Date.now)()) });
   const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, bytes);
   try { renameRetry(tmp, file); }
   catch (e) { try { rmSync(tmp, RM_RETRY); } catch { /* Rest */ } throw lockError(e, `Die Datei ${basename(file)} ist in einem anderen Programm geöffnet (z. B. Excel) oder gesperrt – dort schließen oder einen anderen Namen wählen`); }
-  return { file, bytes: bytes.length, sheets: sheets.map((s) => ({ name: s.name, rows: s.rows.length })) };
+  return { file, bytes: bytes.length, sheets: sheets.map((s) => ({ name: s.name, rows: s.rows.length })), hinweise: fitted.hinweise };
 }
 
 /** CSV-Dateien (eine je Blatt) in einen Ordner schreiben. */
@@ -175,5 +199,7 @@ export async function exportCsv(archive, dir, o = {}) {
     writeFileSync(join(dir, name), toCsv(s.columns, s.rows));
     files.push({ name, rows: s.rows.length });
   }
-  return { dir, files };
+  // Excel öffnet CSV-Dateien nur bis 1.048.576 Zeilen: Hinweis statt stiller Kürzung beim Öffnen
+  const hinweise = files.filter((f) => f.rows + 1 > XLSX_MAX_DATA_ROWS + 1).map((f) => `${f.name}: ${f.rows.toLocaleString('de-DE')} Zeilen – Excel zeigt höchstens 1.048.576 Zeilen an (Datei vollständig; z. B. mit LibreOffice oder in Teilen öffnen)`);
+  return { dir, files, hinweise };
 }

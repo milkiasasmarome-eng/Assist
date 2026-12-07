@@ -364,6 +364,7 @@ async function runJob(job) {
   if (s.gesperrt) { note(job.id, `keine freigegebene Quelle in der Aufzeichnung erkannt (${s.gesperrt} Kontext(e) gesperrt) – keine Daten übernommen`); return; }
   analysis.last = { id: job.id, status: res.res.status, frames: res.res.frames, unmatched: res.res.unmatchedFrames, runtimeMs: res.res.runtimeMs, summary: s };
   note(job.id, res.res.status === 'kalibrierung-erforderlich' ? 'kein bekanntes Layout erkannt – Kalibrierung erforderlich; keine Daten übernommen'
+    : res.res.status === 'ohne-handuebernahme' ? 'Darstellung erkannt, aber ohne sichtbares Textprotokoll bzw. Texterkennung – keine Hände übernommen (nicht unterstützt)'
     : `übernommen: ${s.complete} vollständige Hände, ${s.partial} Teilbeobachtungen, ${s.rejected} verworfen, ${s.duplicates} Dubletten`);
   job.phase = 'berichte'; job.progress = 'Trainingsberichte'; pushStatus();
   const rep = await archive('berichteErstellen', {});

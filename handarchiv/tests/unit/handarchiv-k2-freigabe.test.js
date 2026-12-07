@@ -218,3 +218,25 @@ test('HA-ID2 Zusammenführung: kein eigener Spieler mit Gegner, generisch nur mi
   assert.ok(![...a.merges()].some(([k, z]) => k === z));
   await a.close();
 });
+
+test('HA-AU6 AGENTS.md Grundsatz 3: verdeckte Karten (oracle) werden bei der Übernahme entfernt; Excel-Grenzen ohne Abbruch', async () => {
+  const a = await Archive.open(join(tmp(), 'h.sqlite'));
+  const env = { id: 'synth-o', identitaet: 'stabil', freigegeben: true };
+  await freigebenSynthetisch(a, 'synth-o', ['recO'], { identitaet: 'stabil' });
+  const r = result(env, 'recO', '9'.repeat(64), 1);
+  r.contexts[0].hands[0].hand.oracle = { cards: { 1: 'QcJc', 2: '8d8c' } };
+  const b = await a.beginAnalysis({ id: 'recO', chain: '9'.repeat(64) }, 't');
+  await a.ingestAnalysis(r, b.nr);
+  const ids = a.all('SELECT id FROM hands').map((x) => x.id);
+  assert.equal(ids.length, 1);
+  const stored = JSON.parse((await a.memory.b.getHand(ids[0])).json);
+  assert.equal(stored.oracle, undefined, 'oracle nicht gespeichert');
+  assert.ok(!JSON.stringify(stored).includes('8d8c'), 'verdeckte Karten nirgends gespeichert');
+  await a.close();
+  // Excel: Blatt mit zu vielen Zeilen wird aufgeteilt, überlange Zelle gekürzt – kein Abbruch
+  const { fitToExcel } = await import('../../src/export/workbook.js');
+  const f = fitToExcel([{ name: 'Handhistorien', columns: [{ key: 'a', header: 'A' }], rows: Array.from({ length: 7 }, (_, i) => ({ a: i === 0 ? 'x'.repeat(50) : String(i) })) }], { maxRows: 3, maxCell: 20 });
+  assert.deepEqual(f.sheets.map((s) => [s.name, s.rows.length]), [['Handhistorien', 3], ['Handhistorien (2)', 3], ['Handhistorien (3)', 1]]);
+  assert.match(f.sheets[0].rows[0].a, /\[gekürzt\]$/);
+  assert.equal(f.hinweise.length, 2);
+});

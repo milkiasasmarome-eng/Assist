@@ -105,12 +105,13 @@ export async function analyzeRecording({ recording, getFrame, environments, frei
       const frames = c.frames.map((i) => ({ t: perFrame[i].t, res: perFrame[i].res, seq: i }));
       const log = env.layout.regions && env.layout.regions.log;
       if (!(env.grammar && log)) {
+        ctx.ohneHandUebernahme = true; // H6-b: ohne sichtbares Textprotokoll keine Handübernahme – als eigener Status sichtbar
         ctx.notes.push('Layoutprofil ohne Textprotokoll-Bereich oder Grammatik: Aktionen sind nicht zuverlässig beobachtbar, es werden keine Hände übernommen (nur Bildangaben).');
         ctx.quality = imageQuality(frames);
         continue;
       }
       if (!ocr && ocrFactory) ocr = await ocrFactory();
-      if (!ocr) { ctx.notes.push('Texterkennung nicht verfügbar – keine Aktionen auswertbar.'); ctx.quality = imageQuality(frames); continue; }
+      if (!ocr) { ctx.ohneHandUebernahme = true; ctx.notes.push('Texterkennung nicht verfügbar – keine Aktionen auswertbar.'); ctx.quality = imageQuality(frames); continue; }
       let prev = null, ocrRuns = 0, ocrReused = 0, ocrCached = 0; // L-H14: unveränderter Protokollbereich ⇒ Ergebnis des vorigen Bildes
       for (const [k, f] of frames.entries()) {
         check();
@@ -167,7 +168,8 @@ export async function analyzeRecording({ recording, getFrame, environments, frei
     }
   } finally { if (ocr) await ocr.close().catch(() => {}); }
   out.gesperrteKontexte = out.contexts.filter((c) => c.gesperrt).length;
-  out.status = !contexts.length ? 'kalibrierung-erforderlich' : out.gesperrteKontexte === out.contexts.length ? 'quelle-nicht-freigegeben' : 'ausgewertet';
+  const offen = out.contexts.filter((c) => !c.gesperrt);
+  out.status = !contexts.length ? 'kalibrierung-erforderlich' : !offen.length ? 'quelle-nicht-freigegeben' : offen.every((c) => c.ohneHandUebernahme) ? 'ohne-handuebernahme' : 'ausgewertet';
   if (!contexts.length) out.notes = [`Kein bekanntes Tischlayout erkannt (${n} Bilder). Bitte für diese Darstellung eine grafische Kalibrierung durchführen; es wurden keine Daten übernommen.`];
   out.runtimeMs = now() - t0;
   return out;
