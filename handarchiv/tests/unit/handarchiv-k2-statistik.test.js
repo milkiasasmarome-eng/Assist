@@ -77,6 +77,9 @@ test('HA-ST2 M2/N1: Beurteilung – 0/35 ist nie „belastbar“, Abdeckung und 
   assert.match(beurteilung(150, 300, { ...ok, selektiv: true }), /selektiv/);
   assert.match(beurteilung(150, 300, null), /Abdeckung unbekannt/);
   assert.match(beurteilung(150, 300, ok, { abhaengig: true }), /beschreibend/);
+  // Gegenprüfung: Selektion nicht prüfbar und etwas fehlt ⇒ nie „belastbar“; vollständige Abdeckung ⇒ keine Selektion möglich
+  assert.match(beurteilung(150, 300, { bekannt: true, anteil: 0.95, selektiv: null }), /Selektion nicht prüfbar/);
+  assert.equal(beurteilung(150, 300, { bekannt: true, anteil: 1, selektiv: null }), 'belastbar');
   // Stil nur mit ausreichender, nicht selektiver Abdeckung
   assert.equal(styleOf([10, 100], [8, 100], { bekannt: true, anteil: 0.6, selektiv: false }).category, null);
   // Abdeckungsindex ohne Angaben (Daten vor Format /2) ⇒ unbekannt
@@ -120,4 +123,13 @@ test('HA-ST3 N2: Bruch an der Sitzungsgrenze ⇒ möglicher Identitätswechsel, 
   const f2 = await run([{ n: 160, p: (i) => (i <= 80 ? 0.1 : 0.7) }]);
   assert.equal(f2.v.changed, true);
   assert.equal(f2.v.art, 'Verhaltensänderung innerhalb einer Sitzung');
+});
+
+test('HA-ST4 Gegenprüfung: Situation in verworfenen Händen – Blind allein ist keine Entscheidung (Fold in der Lücke ⇒ unbekannt)', async () => {
+  const { situationOf } = await import('../../src/pipeline/analyze.js');
+  const du = new Set(['Du']);
+  assert.equal(situationOf([{ name: 'Du', act: 'bb', street: 0 }, { name: 'Vera', act: 'call', street: 0 }], du), 'unbekannt', 'früher „im-pot“');
+  assert.equal(situationOf([{ name: 'Du', act: 'sb', street: 0 }, { name: 'Du', act: 'fold', street: 0 }], du), 'fold-preflop');
+  assert.equal(situationOf([{ name: 'Du', act: 'call', street: 0 }, { name: 'Du', act: 'fold', street: 1 }], du), 'im-pot');
+  assert.equal(situationOf([{ name: 'Vera', act: 'put', street: 0 }], du), 'unbekannt');
 });

@@ -19,10 +19,12 @@ import { wilson } from '../math/statistics.js';
 // /3 (K2): gewinnbarer Pot und Seitentöpfe (H2), effektiver Stack/SPR (H2-c), kein Call/Fold-Vergleich bei noch handelnden Gegnern oder nur
 // gegen Blinds (MN-a), keine Handlungsrichtung aus Zufallsequity (MN-b), Vorwissen nur bei freiwilligem Einsatz (MN-e), kurzer BB (NEU-1),
 // Abdeckung der Sitzung (H3-b).
-export const REVIEW_VERSION = 'ha-rueckblick/3';
+export const REVIEW_VERSION = 'ha-rueckblick/4';
 const STREET = ['Preflop', 'Flop', 'Turn', 'River'];
 const BOARD_N = [0, 3, 4, 5];
-const EQ_OPTS = { maxMs: 250, maxSims: 30000, minSims: 2000, precision: 0.01 };
+// Gegenprüfung K2: kein Abbruch nach Rechenzeit (sonst hinge das Ergebnis vom Rechner ab); nur nach Durchgängen oder Genauigkeit,
+// gleicher Seed ⇒ gleiches Ergebnis (AGENTS.md: Zufall seedbar und reproduzierbar)
+const EQ_OPTS = { maxMs: Infinity, maxSims: 30000, minSims: 2000, precision: 0.01 };
 
 /** Gegnerinformation, die vor Beginn der Sitzung bekannt war (nur vollständige Hände früherer Sitzungen). */
 export async function priorInfo(archive, key, beforeTs) {
@@ -80,11 +82,13 @@ export function reviewHand(h, { prior = new Map(), seed = h.id } = {}) {
           method: 'exact', pot, zuZahlen: toCall,
           gewinnbarerPot: wp ? wp.gewinnbar : null, nichtGewinnbar: wp ? wp.nichtGewinnbar : null, toepfe: wp ? wp.schichten : null,
           // Break-even nur bei einem einzigen Topf; bei Seitentöpfen keine einzelne Schwelle (siehe hypothetisch)
-          potOdds: wp && single ? { ratio: (wp.gewinnbar - toCall) / toCall, breakEven: toCall / wp.gewinnbar } : null,
+          zurueck: wp ? wp.zurueck : null, wirksamerCall: wp ? wp.callEff : null,
+          potOdds: wp && single && wp.callEff > 0 ? { ratio: (wp.gewinnbar - wp.callEff) / wp.callEff, breakEven: wp.callEff / wp.gewinnbar } : null,
           spr: sprStart, sprBasis: sprStart == null ? null : 'Beginn der Straße', effektiverStack: eff,
         },
         hypothetisch: null, annahmen: [],
       };
+      if (wp && wp.zurueck > 0) d.annahmen.push(`${wp.zurueck} Chips des Calls kommen ungecallt zurück (kein Gegner hat so viel gesetzt); gerechnet wird mit dem wirksamen Call ${wp.callEff}.`);
       if (wp && wp.nichtGewinnbar > 0) d.annahmen.push(`${wp.nichtGewinnbar} Chips im Pot sind mit diesem Call nicht gewinnbar (Einsatz über dem eigenen Stack bzw. Seitentopf).`);
       if (h.heroCards && live.length >= 1 && live.length <= 8) {
         const eq = equityRandom(h.heroCards, board, live.length, `${seed}-${i}`);
@@ -112,15 +116,15 @@ export function reviewHand(h, { prior = new Map(), seed = h.id } = {}) {
             schichten.push({ betrag: t.betrag, gegner: t.gegner, equity: e.wert, ci95: e.ci95 || 0 });
           }
           if (schichten.length) {
-            const ev = schichten.reduce((q, t) => q + t.equity * t.betrag, 0) - toCall;
-            const be = single ? toCall / wp.gewinnbar : null;
+            const ev = schichten.reduce((q, t) => q + t.equity * t.betrag, 0) - wp.callEff;
+            const be = single ? wp.callEff / wp.gewinnbar : null;
             const e1 = schichten[0];
             d.hypothetisch = {
               vergleich: a.type === 'fold' ? 'Call statt Fold' : 'Fold statt Call',
               modell: 'Gegnerhände zufällig, keine späteren Einsätze, nur diese Straße; gewinnbarer Pot mit Seitentöpfen',
               gewinnbarerPot: wp.gewinnbar, schichten, breakEven: be == null ? null : round(be, 6), evCall: Math.round(ev),
               rechnung: single
-                ? `Equity ${pct(e1.equity)} (gegen zufällige Hände) gegen Break-even ${pct(be)} (Call ${toCall} in gewinnbaren Pot ${wp.gewinnbar}); EV(Call) ≈ ${Math.round(ev)} Chips gegenüber Fold (0), nur diese Straße`
+                ? `Equity ${pct(e1.equity)} (gegen zufällige Hände) gegen Break-even ${pct(be)} (Call ${wp.callEff}${wp.zurueck ? ` wirksam, ${wp.zurueck} zurück` : ''} in gewinnbaren Pot ${wp.gewinnbar}); EV(Call) ≈ ${Math.round(ev)} Chips gegenüber Fold (0), nur diese Straße`
                 : `${schichten.length} Töpfe: ${schichten.map((t) => `${t.betrag} gegen ${t.gegner} Gegner (Equity ${pct(t.equity)})`).join(', ')}; EV(Call) ≈ ${Math.round(ev)} Chips gegenüber Fold (0), nur diese Straße`,
               // keine Handlungsrichtung aus Zufallsequity (MN-b): nur die robuste Aussage „selbst gegen zufällige Hände unter Break-even“
               hinweis: single && e1.equity + e1.ci95 < be ? 'Auch gegen zufällige Hände unter Break-even (Modell ohne spätere Einsätze)'
@@ -142,9 +146,11 @@ export function reviewHand(h, { prior = new Map(), seed = h.id } = {}) {
     // VPIP-Bezug: nur freiwilliges Geld PREFLOP macht die Range „stärkste Hände gemäß VPIP“ plausibel (MN-e)
     if (!['ante', 'sb', 'bb'].includes(a.type)) { acted.add(a.seat); if (street === 0 && ['call', 'bet', 'raise'].includes(a.type)) voluntary.add(a.seat); }
     if (mine + amt > levelEff && !['ante', 'sb', 'bb'].includes(a.type)) { acted = new Set([a.seat]); aggressor = a.seat; }
-    commit.set(a.seat, mine + amt); pot += amt; contrib.set(a.seat, (contrib.get(a.seat) || 0) + amt);
+    // Gegenprüfung K2: Antes sind totes Geld im Pot (Regelwerk state.js), sie zählen nicht zum Einsatz der Setzrunde
+    if (a.type !== 'ante') commit.set(a.seat, mine + amt);
+    pot += amt; contrib.set(a.seat, (contrib.get(a.seat) || 0) + amt);
     stack.set(a.seat, stack.get(a.seat) - amt);
-    if (mine + amt > level) level = mine + amt;
+    if (a.type !== 'ante' && mine + amt > level) level = mine + amt;
   }
   const heroStart = h.seats.find((s) => s.seat === h.hero).stack;
   const invested = h.actions.filter((a) => a.seat === h.hero).reduce((q, a) => q + (a.amount || 0), 0);
@@ -159,7 +165,7 @@ export function reviewHand(h, { prior = new Map(), seed = h.id } = {}) {
 function equityRandom(cards, board, n, seed) {
   try {
     const r = equity({ players: [cards, ...Array.from({ length: n }, () => 'random')].map((p) => (p === 'random' ? randomRange() : p)), board, seed, ...EQ_OPTS });
-    return { wert: round(r.equity[0], 4), ci95: round(r.ci95[0], 4), method: r.method === 'exact' ? 'exact' : 'monte-carlo', gegner: n };
+    return { wert: round(r.equity[0], 4), ci95: round(r.ci95[0], 4), method: r.method === 'exact' ? 'exact' : 'monte-carlo', gegner: n, ...(r.method === 'exact' ? {} : { durchgaenge: r.samples, abbruch: r.stoppedBy }) };
   } catch { return null; }
 }
 let ALL = null;

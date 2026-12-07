@@ -10,7 +10,8 @@ const OPS = Object.freeze({
     'spieler', 'profil', 'profile', 'sitzungsstatistik', 'vorschlaege', 'zusammenfuehrungen', 'zusammenfuehren', 'zusammenfuehrungAufheben', 'berichte', 'bericht', 'protokoll',
     'aufnahmeDatenLoeschen', 'spielerLoeschen', 'pruefen', 'grammatiken', 'freigegebeneUmgebungen', 'nachweise', 'zulaessigFuer', 'eigenerSpieler'],
   system: ['status', 'exportXlsx', 'exportCsv', 'sicherung', 'wiederherstellen', 'datenordnerOeffnen', 'datenordnerWaehlen', 'datenordnerStandard', 'jsonLaden', 'jsonSpeichern', 'lizenzen', 'auswerten', 'auswertungAbbrechen',
-    'quelleNachweisen', 'nachweisWiderrufen', 'quellenZuordnen'], // K2 (H1): Nachweis, Widerruf, Zuordnung – Prüfung im Hauptprozess und Archiv
+    'quelleNachweisen', 'nachweisWiderrufen', 'quellenZuordnen', // K2 (H1): Nachweis, Widerruf, Zuordnung – Prüfung im Hauptprozess und Archiv
+    'speicherUebersicht', 'aufbewahrungSetzen', 'aufbewahrungLoeschen'], // K2 (M7): Speicher und Aufbewahrung
 });
 const ALLOWED = new Map(Object.entries(OPS).map(([k, v]) => [k, new Set(v)]));
 

@@ -30,6 +30,15 @@ export const PIPELINE_VERSION = 'ha-auswertung/1';
 // Erkennung keine alten Bildergebnisse wiederverwendet werden (L-H18). Das Ergebnisformat bleibt PIPELINE_VERSION.
 export const RECOGNITION_VERSION = 'erkennung/2';
 export const CACHE_VERSION = `${PIPELINE_VERSION}+${RECOGNITION_VERSION}`;
+/**
+ * Situation des eigenen Spielers in einer nicht übernommenen Hand (H3). Gegenprüfung K2: Blinds sind keine Entscheidung – liegt der
+ * eigene Fold in einer Lücke, ist die Situation „unbekannt“ (nicht „im Pot“).
+ * @param {{name:string, act:string, street:number}[]} rows sichtbare Zeilen; @param {Set<string>} selfNames
+ */
+export function situationOf(rows, selfNames) {
+  const own = rows.filter((r) => selfNames.has(r.name) && ['fold', 'check', 'call', 'put'].includes(r.act));
+  return !own.length ? 'unbekannt' : own.some((r) => r.act === 'fold' && r.street === 0) ? 'fold-preflop' : 'im-pot';
+}
 export const LIMITS = Object.freeze({ maxFrames: 20000, maxContextGapMs: 60000, maxRuntimeMs: 6 * 3600 * 1000 });
 
 class Abbruch extends Error { constructor(m) { super(m); this.name = 'Abbruch'; } }
@@ -133,9 +142,7 @@ export async function analyzeRecording({ recording, getFrame, environments, frei
       const presence = (rows) => {
         const names = [...new Set(rows.filter((r) => r.act !== 'ignore' && r.readings >= 2).map((r) => r.name))];
         const anwesend = names.map((n) => { const r = identify(env, n, sessionId); seen.set(`${ns}/${r.player}`, { key: `${ns}/${r.player}`, name: n, ...r }); return `${ns}/${r.player}`; });
-        const own = rows.filter((r) => selfNames.has(r.name) && ['fold', 'check', 'call', 'put', 'sb', 'bb'].includes(r.act));
-        const situation = !own.length ? 'unbekannt' : own.some((r) => r.act === 'fold' && r.street === 0) ? 'fold-preflop' : 'im-pot';
-        return { anwesend, situation };
+        return { anwesend, situation: situationOf(rows, selfNames) };
       };
       for (const s of tl.segments) {
         const base = { game: s.seg.game, hand: s.seg.hand, tMs: s.seg.startFrame, absMs: Number.isFinite(recStart) ? recStart + s.seg.startFrame : null };

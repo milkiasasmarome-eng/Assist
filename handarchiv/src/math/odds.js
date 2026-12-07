@@ -85,10 +85,16 @@ export function ruleOf2and4(outs, cards) {
  * call: zusätzlicher Betrag des Calls (bereits auf den Reststack begrenzt); live: lebende (nicht gefoldete) Gegner.
  * Schicht ℓ zwischen den Stufen L(ℓ−1) und L(ℓ) enthält von jedem Spieler max(0, min(Beitrag, L(ℓ)) − L(ℓ−1)); berechtigt sind die
  * lebenden Gegner mit Beitrag ≥ L(ℓ). EV(Call) − EV(Fold) = Σ e(k_ℓ)·A_ℓ − call (e(0) = 1).
- * @returns {{schichten:{bis:number, betrag:number, gegner:number}[], gewinnbar:number, nichtGewinnbar:number, gesamt:number, call:number}}
+ * callEff = wirksamer Call (ohne den ungecallt zurückkommenden Teil `zurueck`); EV(Call) − EV(Fold) = Σ e(k_ℓ)·A_ℓ − callEff.
+ * @returns {{schichten:{bis:number, betrag:number, gegner:number}[], gewinnbar:number, nichtGewinnbar:number, gesamt:number, call:number, callEff:number, zurueck:number}}
  */
 export function winnablePots(contrib, hero, call, live) {
-  const T = (contrib.get(hero) || 0) + call;
+  const cH = contrib.get(hero) || 0;
+  // Gegenprüfung K2: Über dem höchsten Beitrag eines anderen Spielers kommt der eigene Einsatz ungecallt zurück (z. B. kurzer Big
+  // Blind all-in unter der Blindstufe). Dieser Teil ist weder Risiko noch gewinnbarer Pot: wirksamer Call = T − eigener Beitrag.
+  const maxOther = Math.max(0, ...[...contrib].filter(([s]) => s !== hero).map(([, v]) => v));
+  const T = Math.min(cH + call, Math.max(cH, maxOther));
+  const callEff = T - cH, zurueck = call - callEff;
   const c = new Map(contrib); c.set(hero, T);
   const levels = [...new Set([...live].map((s) => Math.min(c.get(s) || 0, T)).filter((v) => v > 0).concat([T]))].sort((a, b) => a - b);
   const schichten = []; let prev = 0;
@@ -100,5 +106,5 @@ export function winnablePots(contrib, hero, call, live) {
   }
   const gesamt = [...c.values()].reduce((q, v) => q + v, 0);
   const gewinnbar = schichten.reduce((q, s) => q + s.betrag, 0);
-  return { schichten, gewinnbar, nichtGewinnbar: gesamt - gewinnbar, gesamt, call };
+  return { schichten, gewinnbar, nichtGewinnbar: gesamt - gewinnbar, gesamt, call, callEff, zurueck };
 }

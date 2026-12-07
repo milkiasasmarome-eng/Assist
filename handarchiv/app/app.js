@@ -4,6 +4,8 @@
 // die Oberfläche zeigt das zusätzlich an.
 import { VERSION } from '../src/core/version.js';
 import { ScreenRecorder } from '../src/capture/recorder.js';
+import { encodePngLossless } from '../src/capture/png-rgb.js';
+import { restSekunden } from '../src/capture/grenzen.js';
 
 const $ = (id) => document.getElementById(id);
 const H = globalThis.handarchiv;
@@ -41,6 +43,7 @@ function table(t, cols, rows, { onRow = null, rowClass = null, empty = 'Keine Ei
 const nf = (v, d = 0) => (v == null || !Number.isFinite(Number(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : `${nf(v * 100, d)} %`);
 const dt = (v) => { if (v == null || v === '') return '–'; const d = new Date(typeof v === 'number' ? v : String(v)); return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }); };
+const dauer = (sek) => (sek >= 3600 ? `${Math.floor(sek / 3600)} h ${Math.floor((sek % 3600) / 60)} min` : `${Math.floor(sek / 60)} min`);
 const mb = (b) => (b == null ? '–' : b < 1048576 ? `${nf(b / 1024, 0)} KB` : `${nf(b / 1048576, 1)} MB`);
 const badge = (s) => el('span', { class: `badge b-${s}` }, s);
 const rateTxt = (r) => (!r || !r.n ? 'keine Gelegenheit' : `${pct(r.rate)} (${r.x}/${r.n}; 95 %: ${pct(r.ci95.lo, 0)}–${pct(r.ci95.hi, 0)})${r.reliability ? ` · ${r.reliability}` : ''}`);
@@ -108,7 +111,7 @@ const parseRegion = (txt) => {
 function recUi(st) {
   const on = st.state !== 'inaktiv';
   $('recIndicator').hidden = !on;
-  $('recIndicator').textContent = on ? `● Aufnahme ${st.state === 'pausiert' ? 'pausiert' : 'läuft'} – ${st.frames} Bilder, ${st.seconds} s, ${st.megabytes || 0} MB${st.skipped ? `, ${st.skipped} Bilder übersprungen` : ''}. Nur lokale Speicherung – keine Auswertung, keine Empfehlungen.` : '';
+  $('recIndicator').textContent = on ? `● Aufnahme ${st.state === 'pausiert' ? 'pausiert' : 'läuft'} – ${st.frames} Bilder, ${st.seconds} s, ${st.megabytes || 0} MB${st.skipped ? `, ${st.skipped} Bilder übersprungen` : ''}${st.fallbacks ? `, ${st.fallbacks} Bilder ohne Platzersparnis kodiert` : ''}${st.fps ? `, noch etwa ${dauer(restSekunden(st))} möglich` : ''}. Nur lokale Speicherung – keine Auswertung, keine Empfehlungen.` : '';
   $('bRecStart').disabled = on; $('bRecStop').disabled = !on;
   $('bRecPause').disabled = st.state !== 'läuft'; $('bRecResume').disabled = st.state !== 'pausiert';
   for (const id of ['recTrainer', 'recFps', 'recRegion', 'recAuto']) $(id).disabled = on;
@@ -152,7 +155,8 @@ renderers.aufnahme = async () => {
 };
 
 // ---------------------------------------------------------------- 2 · Aufnahmeverwaltung (inkl. Import)
-const toPng = (src, w, h) => new Promise((res, rej) => { const c = el('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0); c.toBlob((b) => (b ? b.arrayBuffer().then((x) => res(new Uint8Array(x)), rej) : rej(new Error('PNG nicht erzeugt'))), 'image/png'); });
+// K2 (M7-a): verlustfrei als RGB-PNG wie bei der Aufnahme (kleiner; kein toBlob, das auf Leerlauf der Seite wartet, L-H20)
+const toPng = (src, w, h) => { const c = el('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0); return encodePngLossless(g.getImageData(0, 0, w, h)); };
 async function importFrames(meta, frames) {
   if (ST.recording) throw new Error('Während einer Aufnahme nicht möglich');
   const sink = sqliteSink(true); await sink.open(meta);
@@ -196,12 +200,30 @@ $('bImpRec').onclick = async () => {
   catch (e) { if (e.message !== 'abgebrochen') fail('mgmtInfo')(e); }
 };
 $('bRecRefresh').onclick = () => renderers.verwaltung();
+// K2 (M7-h): Speicherübersicht und Aufbewahrung (Vorgabe: nie löschen; Löschen nur nach Bestätigung und nur vollständig übernommener Aufzeichnungen)
+const gib = (b) => (b == null ? 'unbekannt' : `${nf(b / 1073741824, 2)} GiB`);
+async function speicherZeile() {
+  try {
+    const sp = await api('system', 'speicherUebersicht');
+    const k = sp.kandidaten.length, kb = sp.kandidaten.reduce((n, x) => n + x.bytes, 0);
+    $('speicherInfo').textContent = `Aufzeichnungen: ${sp.aufzeichnungen}, ${gib(sp.bytes)} · frei: ${gib(sp.frei)} · Aufbewahrung: ${sp.tage === null ? 'nie löschen (Vorgabe)' : `${sp.tage} Tage nach Übernahme`}${sp.tage === null ? '' : ` · zum Löschen vorgeschlagen: ${k} (${gib(kb)})`}`;
+    if (document.activeElement !== $('aufbewahrungTage')) $('aufbewahrungTage').value = sp.tage === null ? '' : String(sp.tage);
+    $('bSpeicherFrei').disabled = !k || !!ST.recording;
+  } catch (e) { $('speicherInfo').textContent = e.message; }
+}
+$('bAufbewahrung').onclick = async () => {
+  try { const t = await api('system', 'aufbewahrungSetzen', { tage: $('aufbewahrungTage').value.trim() || null }); say('mgmtInfo', t === null ? 'Aufbewahrung: nie löschen.' : `Aufbewahrung: Löschvorschlag ${t} Tage nach der Übernahme ins Archiv (gelöscht wird nur nach Ihrer Bestätigung).`, 'ok'); speicherZeile(); } catch (e) { fail('mgmtInfo')(e); }
+};
+$('bSpeicherFrei').onclick = async () => {
+  try { const r = await api('system', 'aufbewahrungLoeschen'); say('mgmtInfo', `${r.geloescht} Aufzeichnung(en) gelöscht, ${gib(r.bytes)} frei geworden${r.fehler && r.fehler.length ? `; nicht gelöscht: ${r.fehler.join(', ')}` : ''}. Die Archivdaten bleiben erhalten.`, 'ok'); renderers.verwaltung(); } catch (e) { if (e.message !== 'abgebrochen') fail('mgmtInfo')(e); }
+};
 renderers.verwaltung = async () => {
   let files = [], arch = [];
   try { files = (await api('aufnahme', 'list')).list; } catch (e) { fail('mgmtInfo')(e); }
   try { arch = await api('archiv', 'aufnahmen'); } catch { /* während der Aufnahme ggf. leer */ }
   const byChain = new Map(arch.map((a) => [a.chain, a]));
   const busy = !!ST.recording;
+  speicherZeile();
   const rows = files.map((f) => ({ ...f, archiv: byChain.get(f.chain) || null })).sort((a, b) => String(b.created).localeCompare(String(a.created)));
   table($('recTable'), [
     { h: 'Beginn', v: (r) => dt(r.created) }, { h: 'Programm', v: (r) => r.trainer }, { h: 'Quelle', v: (r) => r.source },
@@ -248,7 +270,10 @@ function actionsOf(r, busy) {
     try { const x = await api('archiv', 'aufnahmeDatenLoeschen', { id: r.archiv.id }); say('mgmtInfo', `Entfernt: ${x.hands} Hände, ${x.sessions} Sitzungen.`, 'ok'); renderers.verwaltung(); } catch (e) { fail('mgmtInfo')(e); }
   }, { class: 'danger', disabled: busy }), ' ');
   out.push(btn('Datei löschen …', async () => {
-    if (!confirm('Aufzeichnungsdatei endgültig löschen? Bereits übernommene Archivdaten bleiben erhalten.')) return;
+    const fertig = r.archiv && r.archiv.status === 'übernommen';
+    // K2 (M7-h): deutliche Warnung, wenn aus der Aufzeichnung noch nichts (vollständig) ins Archiv übernommen wurde
+    if (!confirm(fertig ? 'Aufzeichnungsdatei endgültig löschen? Die übernommenen Archivdaten bleiben erhalten; eine Neuauswertung ist danach nicht mehr möglich.'
+      : `ACHTUNG: Diese Aufzeichnung ist noch nicht ausgewertet bzw. nicht übernommen (${r.archiv ? r.archiv.status : 'nicht ausgewertet'}). Beim Löschen gehen ihre Daten endgültig verloren. Trotzdem löschen?`)) return;
     try { await api('aufnahme', 'remove', { id: r.id }); renderers.verwaltung(); } catch (e) { fail('mgmtInfo')(e); }
   }, { class: 'danger', disabled: busy }));
   return out;

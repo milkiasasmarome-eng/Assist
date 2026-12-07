@@ -223,9 +223,9 @@ async function recCall(e, op, a) {
       if (fsSync.existsSync(target)) return { ok: false, reason: 'Diese Aufzeichnung ist bereits vorhanden (gleiche Kennung) – kein Doppelimport' };
       await fs.copyFile(src, target, fsSync.constants.COPYFILE_EXCL);
       let info;
-      try { info = st.info(m[1]); } catch (err) { await fs.rm(target, { force: true }); return { ok: false, reason: `keine Aufzeichnungsdatei: ${short(err)}` }; }
+      try { info = st.info(m[1]); } catch (err) { st.remove(m[1]); return { ok: false, reason: `keine Aufzeichnungsdatei: ${short(err)}` }; }
       const dup = (await archive('aufnahmeNachKette', { chain: info.chain })).result;
-      if (dup) { await fs.rm(target, { force: true }); return { ok: false, reason: `Gleiche Aufzeichnung (Prüfkette) bereits im Archiv (${dup.id}) – kein Doppelimport` }; }
+      if (dup) { st.remove(m[1]); return { ok: false, reason: `Gleiche Aufzeichnung (Prüfkette) bereits im Archiv (${dup.id}) – kein Doppelimport` }; }
       enqueue(m[1], 'Import');
       return { ok: true, id: m[1], info };
     }
@@ -378,6 +378,8 @@ async function resumePending() {
     const closed = await archive('unterbrocheneSchliessen', {});
     if (closed.ok && closed.result) note(null, `${closed.result} unterbrochene Auswertung(en) als abgebrochen vermerkt`);
     const st = await recordings();
+    const verwaist = st.removeOrphanSidecars(); // M7-g: Nebendateien ohne Aufzeichnung (z. B. abgewiesene Importe älterer Stände)
+    if (verwaist) note(null, `${verwaist} verwaiste Nebendatei(en) von Aufzeichnungen entfernt`);
     const known = await archive('aufnahmen');
     const byChain = new Map((known.ok ? known.result : []).map((r) => [r.chain, r]));
     const behalten = [];
@@ -396,11 +398,52 @@ async function resumePending() {
 
 // ---------------------------------------------------------------- Kanäle der Oberfläche
 const SYSTEM_OPS = new Set(['status', 'exportXlsx', 'exportCsv', 'sicherung', 'wiederherstellen', 'datenordnerOeffnen', 'datenordnerWaehlen', 'datenordnerStandard', 'jsonLaden', 'jsonSpeichern', 'lizenzen', 'auswerten', 'auswertungAbbrechen',
-  'quelleNachweisen', 'nachweisWiderrufen', 'quellenZuordnen']);
+  'quelleNachweisen', 'nachweisWiderrufen', 'quellenZuordnen', 'speicherUebersicht', 'aufbewahrungSetzen', 'aufbewahrungLoeschen']);
 const stamp = () => new Date().toISOString().slice(0, 19).replace('T', '_').replace(/:/g, '-');
+/** K2 (M7-h): Speicherübersicht und Löschvorschläge nach Aufbewahrungsfrist (Vorgabe: nie löschen). */
+async function speicherStand() {
+  const st = await recordings();
+  const files = st.list();
+  const tage = (await archive('aufbewahrung', {})).result ?? null;
+  // Auswahl im Archivdienst (R3: der Hauptprozess lädt keine Archivmodule)
+  const belegt = [...analysis.queue, ...(analysis.job ? [analysis.job.id] : []), ...(capture.id ? [capture.id] : [])];
+  const kr = await archive('loeschKandidaten', { dateien: files.map((f) => ({ id: f.id, chain: f.chain, status: f.status, open: f.open, fileBytes: f.fileBytes, trainer: f.trainer, created: f.created })), belegt });
+  if (!kr.ok) throw new Error(kr.reason);
+  const kandidaten = kr.result;
+  let frei = null; try { const f = fsSync.statfsSync(dataPath('aufzeichnungen')); frei = Number(f.bavail) * Number(f.bsize); } catch { /* unbekannt */ }
+  let zwischenstand = 0; try { zwischenstand = fsSync.statSync(dataPath('auswertung-zwischenstand.sqlite')).size; } catch { /* keiner */ }
+  return { tage, aufzeichnungen: files.length, bytes: files.reduce((n, f) => n + (f.fileBytes || 0), 0), frei, zwischenstand, kandidaten };
+}
 async function systemCall(op, a) {
   switch (op) {
     case 'status': return { ok: true, result: status() };
+    case 'speicherUebersicht': return { ok: true, result: await speicherStand() };
+    case 'aufbewahrungSetzen': {
+      const r = await archive('aufbewahrungSetzen', { tage: a.tage });
+      return r.ok ? { ok: true, result: r.result } : r;
+    }
+    case 'aufbewahrungLoeschen': {
+      if (capture.id) return { ok: false, reason: 'Während einer Aufnahme gesperrt' };
+      const sp = await speicherStand();
+      if (sp.tage === null) return { ok: false, reason: 'Keine Aufbewahrungsfrist eingestellt (Vorgabe: nie löschen)' };
+      if (!sp.kandidaten.length) return { ok: true, result: { geloescht: 0, bytes: 0 } };
+      const summe = sp.kandidaten.reduce((n, k) => n + k.bytes, 0);
+      const ok = await dialog.showMessageBox(mainWin, { type: 'warning', title: APP_NAME, message: `${sp.kandidaten.length} ausgewertete Aufzeichnung(en) löschen (${(summe / 1073741824).toFixed(2)} GiB)?`,
+        detail: `Gelöscht werden nur Aufzeichnungsdateien, deren Auswertung vollständig ins Archiv übernommen wurde und mindestens ${sp.tage} Tage zurückliegt. Hände, Spieler und Berichte bleiben im Archiv.\n\nDanach ist keine Neuauswertung dieser Aufzeichnungen mehr möglich (z. B. nach einer neuen Kalibrierung). Aufzeichnungen sind nicht Teil der Archivsicherung: Wer sie behalten will, kopiert vorher den Ordner „aufzeichnungen“.`,
+        buttons: ['Löschen', 'Abbrechen'], cancelId: 1, defaultId: 1 });
+      if (ok.response !== 0) return { ok: false, reason: 'abgebrochen' };
+      const st = await recordings();
+      let n = 0, bytes = 0; const fehler = [];
+      for (const k of sp.kandidaten) {
+        if (capture.id || analysis.queue.includes(k.id) || (analysis.job && analysis.job.id === k.id)) continue; // inzwischen belegt
+        try { st.closeReaders(); st.remove(k.id); } catch (e) { fehler.push(`${k.id.slice(0, 8)}: ${short(e)}`); continue; }
+        await archive('zwischenstandLoeschen', { chain: k.chain });
+        await archive('dateiGeloescht', { id: k.id, chain: k.chain, bytes: k.bytes, grund: `Aufbewahrungsfrist ${sp.tage} Tage` });
+        n++; bytes += k.bytes;
+      }
+      pushStatus();
+      return { ok: true, result: { geloescht: n, bytes, fehler } };
+    }
     case 'auswerten': {
       if (capture.id) return { ok: false, reason: 'Während einer Aufnahme wird nicht ausgewertet' };
       const id = String(a.id || '');

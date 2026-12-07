@@ -21,9 +21,9 @@ export const STYLE_MIN_HANDS = 50; // Gelegenheiten für VPIP, ab denen eine Sti
 const STREETS = ['Preflop', 'Flop', 'Turn', 'River'];
 const TYPES = ['fold', 'check', 'call', 'bet', 'raise'];
 export const SIZE_BUCKETS = [
-  { id: 'klein', label: '< 1/3 Pot', max: 1 / 3 },
-  { id: 'mittel', label: '1/3–2/3 Pot', max: 2 / 3 },
-  { id: 'gross', label: '2/3–1 Pot', max: 1 },
+  { id: 'klein', label: '≤ 1/3 Pot', max: 1 / 3 }, // Zuordnung mit ≤ (genau 1/3 Pot ist „klein“), Beschriftung angepasst
+  { id: 'mittel', label: '> 1/3 bis 2/3 Pot', max: 2 / 3 },
+  { id: 'gross', label: '> 2/3 bis 1 Pot', max: 1 },
   { id: 'ueberpot', label: '> 1 Pot', max: Infinity },
 ];
 const bucketOf = (f) => SIZE_BUCKETS.find((b) => f <= b.max).id;
@@ -82,6 +82,8 @@ export function beurteilung(x, n, cov, { abhaengig = false } = {}) {
   if (!cov || !cov.bekannt || cov.anteil == null) return 'unsicher (Abdeckung unbekannt)';
   if (cov.selektiv) return 'unsicher (selektiv fehlend)';
   if (cov.anteil < 0.9) return `unsicher (Abdeckung ${pctTxt(cov.anteil)})`;
+  // Gegenprüfung K2: Fehlt etwas und lässt sich die Selektion nicht prüfen, ist eine Verzerrung nicht ausgeschlossen (§ 8)
+  if (cov.selektiv == null && cov.anteil < 1) return 'unsicher (Selektion nicht prüfbar)';
   if (x < 5 || n - x < 5) return 'schwache Tendenz (seltenes Ereignis – Intervall beachten)';
   const w = wilson(x, n), p = x / n, rel = (w.hi - w.lo) / 2 / Math.min(p, 1 - p);
   return rel <= 0.25 ? 'belastbar' : rel <= 0.5 ? 'mittel' : 'schwache Tendenz';
@@ -106,6 +108,8 @@ export function walk(actions) {
   const out = []; let street = -1, pot = 0, level = 0, facing = null; const commit = new Map();
   for (const a of actions) {
     if (a.street !== street) { street = a.street; commit.clear(); level = 0; facing = null; }
+    // Gegenprüfung K2: Ante = totes Geld im Pot, kein Einsatz der Setzrunde (sonst „Raise auf 3 BB“ als 3,1 BB bei Ante 10)
+    if (a.type === 'ante') { pot += a.amount || 0; continue; }
     const mine = commit.get(a.who) || 0, toCall = Math.max(0, level - mine), potBefore = pot;
     const amount = a.amount || 0, to = mine + amount;
     const aggressive = (a.type === 'bet' || a.type === 'raise') && to > level;

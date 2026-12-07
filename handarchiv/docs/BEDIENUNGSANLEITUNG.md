@@ -81,7 +81,12 @@ vorliegt. Altdaten aus PokerTH bleiben dauerhaft gesperrt.
    Ausschnitt verkleinern. Übersprungene Bilder fehlen der Auswertung (weniger vollständige Hände), es werden keine erfunden.
 6. „Beenden“ schließt die Aufzeichnung ab. Ist „nach dem Ende automatisch auswerten“ angehakt, beginnt die Offline-Auswertung sofort.
 
-Grenzen je Aufzeichnung: 20.000 Bilder, 4 Stunden, 12 GB; es bleiben immer mindestens 2 GB frei (sonst kontrolliertes Ende).
+Grenzen je Aufzeichnung: 20.000 Bilder, 4 Stunden, 12 GiB – **es gilt die erste erreichte Grenze**. Bei 2 Bildern/s ist das die
+Bildzahl nach rund 2 h 46 min, nicht die Dauer von 4 h. Die rote Zeile zeigt während der Aufnahme, wie lange noch aufgenommen werden
+kann. Es bleiben immer mindestens 2 GiB frei (sonst kontrolliertes Ende).
+
+**Speicherbedarf** (seit 0.2.0 verlustfrei kompakter kodiert, jedes Bild pixelgleich): PokerTrainer (Seite 1280×1120, Ausschnitt 100 × 86 %, 2 Bilder/s) rund 1,9 GiB je Stunde, vorher 3,3 GiB (gemessen unter Linux; Windows offen). Damit begrenzt bei 2 Bildern/s die Bildzahl, nicht die Dateigröße. Ein kleinerer
+Ausschnitt oder ein einzelnes Fenster statt des ganzen Bildschirms spart zusätzlich Platz.
 Bricht das Programm während einer Aufnahme ab (Absturz, Stromausfall), bleiben alle vollständig geschriebenen Bilder erhalten:
 Bereich 2 → „Wiederherstellen“.
 
@@ -92,7 +97,16 @@ Bereich 2 → „Wiederherstellen“.
 - **Importieren**: Aufzeichnungsdatei `<Kennung>.pai-rec.sqlite` (z. B. von einem anderen Rechner), Bilddateien oder ein Video.
   Dieselbe Aufzeichnung wird **nie doppelt** übernommen (gleiche Kennung oder gleiche Prüfkette ⇒ Hinweis, nichts geändert).
   Beschädigte oder fremde Dateien werden mit Begründung abgelehnt.
-- **Löschen**: Aufzeichnungsdatei löschen. Die daraus gewonnenen Archivdaten bleiben, bis sie in Bereich 5/6 gelöscht werden.
+- **Löschen**: Aufzeichnungsdatei löschen. Die daraus gewonnenen Archivdaten bleiben, bis sie in Bereich 5/6 gelöscht werden. Ist die
+  Aufzeichnung noch nicht ausgewertet oder nicht übernommen, warnt das Programm ausdrücklich: Dann gehen ihre Daten verloren.
+- **Speicher und Aufbewahrung**: Die Zeile über der Tabelle zeigt Zahl und Größe der Aufzeichnungen und den freien Platz.
+  „Ausgewertete Aufzeichnungen löschen nach … Tagen“ ist standardmäßig leer (**nie löschen**). Mit einer Frist schlägt das Programm
+  nur Aufzeichnungen zum Löschen vor, deren Auswertung vollständig ins Archiv übernommen wurde und mindestens so viele Tage
+  zurückliegt. Nie vorgeschlagen werden laufende, eingereihte, unterbrochene, fehlgeschlagene, gesperrte („Quelle nicht
+  freigegeben“) oder nicht ausgewertete Aufzeichnungen. „Speicher freigeben …“ zeigt Anzahl und Größe und löscht erst nach Ihrer
+  Bestätigung; automatisch wird nie gelöscht. Hände, Spieler und Berichte bleiben im Archiv, eine Neuauswertung ist danach aber nicht
+  mehr möglich. Aufzeichnungen gehören nicht zur Archivsicherung: Wer sie behalten will, kopiert vorher den Ordner `aufzeichnungen\`.
+- Beim Start entfernt das Programm Nebendateien (`-wal`, `-shm`) abgewiesener Importe ohne zugehörige Aufzeichnung.
 
 ## 5. Offline-Auswertung (Bereich 3)
 

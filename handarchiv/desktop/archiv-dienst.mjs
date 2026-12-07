@@ -12,6 +12,7 @@ const { compileGrammar } = await import(R('src/layouts/grammar.js'));
 const { playerProfile, allProfiles, perSessionStats, STYLE_MIN_HANDS } = await import(R('src/stats/profiles.js'));
 const { refreshReports } = await import(R('src/review/retro.js'));
 const { exportXlsx, exportCsv } = await import(R('src/export/workbook.js'));
+const { loeschKandidaten } = await import(R('src/archive/retention.js'));
 
 const flag = workerData.flag;
 const recordingActive = () => Atomics.load(flag, 0) === 1;
@@ -54,6 +55,13 @@ function overview() {
 const OPS = {
   uebersicht: () => overview(),
   aufnahmen: () => archive.recordings(),
+  // K2 (M7-h): Aufbewahrung von Aufzeichnungsdateien (Frist, Stand je Aufzeichnung, Vermerk einer Löschung)
+  aufbewahrung: () => archive.aufbewahrung(),
+  aufbewahrungSetzen: (a) => archive.setAufbewahrung(a.tage),
+  aufbewahrungsStand: () => archive.aufbewahrungsStand(),
+  loeschKandidaten: (a) => loeschKandidaten((Array.isArray(a.dateien) ? a.dateien : []).map((f) => ({ id: str(f.id, 40), chain: str(f.chain, 64), status: str(f.status, 40), open: !!f.open, fileBytes: Number(f.fileBytes) || 0, trainer: str(f.trainer, 80), created: f.created ? str(f.created, 40) : null })),
+    archive.aufbewahrungsStand(), { tage: archive.aufbewahrung(), jetzt: Date.now(), belegt: new Set((Array.isArray(a.belegt) ? a.belegt : []).map((x) => str(x, 40))) }),
+  dateiGeloescht: (a) => archive.dateiGeloescht({ datei: str(a.id, 40), kette: str(a.chain, 64), bytes: Number(a.bytes) || 0, grund: str(a.grund, 80) }),
   aufnahmeNachKette: (a) => { const r = archive.recordingByChain(str(a.chain, 64)); return r ? { id: r.id, status: r.status } : null; },
   auswertungen: (a) => (a.id ? archive.analyses(str(a.id, 40)) : archive.all('SELECT a.*, r.trainer FROM ha_auswertungen a LEFT JOIN ha_aufnahmen r ON r.id = a.aufnahme ORDER BY a.nr DESC LIMIT 100').map((r) => ({ ...r, zusammenfassung: r.zusammenfassung ? JSON.parse(r.zusammenfassung) : null }))),
   beginAnalysis: (a) => archive.beginAnalysis(a.info, 'ha-auswertung/1'),

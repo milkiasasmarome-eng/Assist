@@ -41,7 +41,7 @@ test('HA-RM2 H2-b: Seitentöpfe – je Topf eigene Berechtigte und Equity, kein 
   assert.ok(Math.abs(d.hypothetisch.evCall - (0.801092 * 1800 + 0.89596 * 4000 - 2000)) <= 1, `${d.hypothetisch.evCall} ≈ 3026 (früher 2646)`);
   assert.equal(d.hypothetisch.breakEven, null);
   // Grundfunktion unabhängig vom Bericht
-  assert.deepEqual(winnablePots(new Map([[0, 5000], [1, 100]]), 1, 900, new Set([0])), { schichten: [{ bis: 1000, betrag: 2000, gegner: 1 }], gewinnbar: 2000, nichtGewinnbar: 4000, gesamt: 6000, call: 900 });
+  assert.deepEqual(winnablePots(new Map([[0, 5000], [1, 100]]), 1, 900, new Set([0])), { schichten: [{ bis: 1000, betrag: 2000, gegner: 1 }], gewinnbar: 2000, nichtGewinnbar: 4000, gesamt: 6000, call: 900, callEff: 900, zurueck: 0 });
 });
 
 test('HA-RM3 H2-c, NEU-1: effektiver Stack bei Gegner-All-in, kurzer Big Blind', () => {
@@ -53,6 +53,31 @@ test('HA-RM3 H2-c, NEU-1: effektiver Stack bei Gegner-All-in, kurzer Big Blind',
   const k = reviewHand(hand({ id: 'bbkurz', players: ['H', 'S', 'B'], stacks: [5000, 5000, 60], button: 0, script: [['call'], ['fold']], board: ['Kc', '9s', '4d', '3h', '2s'], cards: { 0: 'AsKs', 2: '7d2c' } }, 0, 'AsKs')).decisions[0];
   assert.equal(k.mathematisch.zuZahlen, 100);
   assert.equal(k.beobachtet.betrag, 100);
+  // Gegenprüfung: 40 der 100 kommen ungecallt zurück ⇒ wirksamer Call 60, gewinnbar 50 + 60 + 60 = 170 (nicht 210)
+  assert.deepEqual([k.mathematisch.wirksamerCall, k.mathematisch.zurueck, k.mathematisch.gewinnbarerPot], [60, 40, 170]);
+  assert.deepEqual(k.mathematisch.toepfe.map((t) => [t.betrag, t.gegner]), [[150, 2], [20, 1]]);
+  // SB foldet vorher (totes Geld), BB kurz all-in ⇒ ein Topf, Break-even = 60/170 = 35,29 % (wie Regelwerk: Gewinn 210, Rückgabe 40)
+  const w = winnablePots(new Map([[1, 50], [2, 60]]), 0, 100, new Set([2]));
+  assert.deepEqual([w.callEff, w.zurueck, w.gewinnbar, w.schichten.length], [60, 40, 170, 1]);
+  assert.ok(Math.abs(w.callEff / w.gewinnbar - 0.352941) < 1e-6);
+});
+
+test('HA-RM7 Gegenprüfung: Antes sind totes Geld (Raise auf 3 BB bleibt 3 BB); Berichtsequity hängt nicht von der Rechnergeschwindigkeit ab', () => {
+  const s = walk([{ street: 0, who: 'A', type: 'ante', amount: 10 }, { street: 0, who: 'B', type: 'ante', amount: 10 }, { street: 0, who: 'C', type: 'ante', amount: 10 },
+    { street: 0, who: 'A', type: 'sb', amount: 50 }, { street: 0, who: 'B', type: 'bb', amount: 100 }, { street: 0, who: 'C', type: 'raise', amount: 300 }, { street: 0, who: 'A', type: 'call', amount: 250 }]);
+  const r = s.find((x) => x.type === 'raise'), c = s.find((x) => x.type === 'call');
+  assert.equal(r.to / 100, 3);
+  assert.equal(r.toCall, 100); assert.equal(c.toCall, 250);
+  assert.ok(Math.abs(r.size - 200 / (180 + 100)) < 1e-9, 'Pot vor dem Raise enthält die Antes (30 + 150)');
+  // gleiche Hand, „langsamer Rechner“ (jede Zeitabfrage +50 ms): identischer Bericht
+  const mk = () => hand({ id: 'repro', players: ['V', 'H', 'X'], stacks: [10000, 10000, 10000], button: 0, script: [['raise', 300], ['fold'], ['call'], ['next'], ['bet', 400], ['call'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check']], board: ['Kh', '8d', '3c', '2s', '6h'], cards: { 0: 'AsAd', 2: 'QdJd' } }, 2, 'QdJd');
+  const schnell = reviewHand(mk());
+  const orig = Object.getOwnPropertyDescriptor(globalThis, 'performance');
+  let t = 0;
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => (t += 50) }, configurable: true, writable: true });
+  try { assert.deepEqual(reviewHand(mk()), schnell); } finally { Object.defineProperty(globalThis, 'performance', orig); }
+  const eq = schnell.decisions.map((d) => d.mathematisch.equityZufall).find((e) => e && e.method === 'monte-carlo');
+  assert.ok(eq && eq.durchgaenge >= 2000 && ['precision', 'maxSims'].includes(eq.abbruch), JSON.stringify(eq));
 });
 
 test('HA-RM4 MN-a, MN-b, MN-e: kein Vergleich bei noch handelnden Gegnern oder nur gegen Blinds, keine Handlungsrichtung aus Zufallsequity, Vorwissen nur bei freiwilligem Einsatz', () => {

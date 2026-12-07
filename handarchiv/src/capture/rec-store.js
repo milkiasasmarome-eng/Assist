@@ -18,13 +18,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, statSync, statfsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { AUFNAHME_GRENZEN } from './grenzen.js';
 
 export const REC_FORMAT = 'pai.aufzeichnung/2';
 export const REC_LIMITS = Object.freeze({
   frameBytes: 8 * 1048576,   // ein PNG-Bild
-  frames: 20000,             // Bilder je Aufzeichnung
-  durationMs: 4 * 3600000,   // Aufnahmedauer
-  fileBytes: 12 * 1024 ** 3, // Dateigröße
+  frames: AUFNAHME_GRENZEN.frames,         // Bilder je Aufzeichnung
+  durationMs: AUFNAHME_GRENZEN.durationMs, // Aufnahmedauer
+  fileBytes: AUFNAHME_GRENZEN.fileBytes,   // Dateigröße
   reserveBytes: 2 * 1024 ** 3, // freier Platz, der immer bleiben muss (kontrolliertes Ende statt vollem Datenträger)
 });
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -171,6 +172,17 @@ export class RecordingStore {
       db.exec('COMMIT');
       return { ok: true, status: 'wiederhergestellt', frames: n, changed: true };
     } finally { db.close(); }
+  }
+
+  /** Nebendateien (-wal, -shm) ohne zugehörige Aufzeichnungsdatei entfernen (Reste abgewiesener Importe, M7-g); liefert die Anzahl. */
+  removeOrphanSidecars() {
+    let n = 0;
+    for (const f of readdirSync(this.dir)) {
+      const m = /^(.+)\.pai-rec\.sqlite-(wal|shm)$/.exec(f);
+      if (!m || !SAFE_ID.test(m[1]) || this.open.has(m[1]) || existsSync(this.path(m[1]))) continue;
+      rmSync(join(this.dir, f), { force: true, maxRetries: 6, retryDelay: 100 }); n++;
+    }
+    return n;
   }
 
   remove(id) {

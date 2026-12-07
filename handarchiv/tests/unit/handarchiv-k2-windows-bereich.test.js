@@ -7,7 +7,8 @@ function grab(W, H, region) {
   const calls = [];
   const r = new ScreenRecorder({ region, sink: { append: async () => ({ ok: true, frames: 1, bytes: 1 }) } });
   Object.assign(r, { state: 'läuft', t0: performance.now(), rec: { frames: { length: 0 } }, onState: () => {}, video: { videoWidth: W, videoHeight: H },
-    canvas: { getContext: () => ({ drawImage: (...a) => calls.push(a) }), toDataURL: () => 'data:image/png;base64,iVBORw0KGgo=' } });
+    canvas: { toDataURL: () => 'data:image/png;base64,iVBORw0KGgo=' },
+    ctx: { drawImage: (...a) => calls.push(a), getImageData: (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4).fill(255) }) } });
   r.grab();
   const [, sx, sy, sw, sh] = calls[0];
   return { sx, sy, sw, sh };

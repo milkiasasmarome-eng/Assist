@@ -9,6 +9,7 @@
 // Schreibzugriffe auf ha_* laufen unter derselben Dateisperre wie das Gedächtnis (BEGIN IMMEDIATE, eine Warteschlange je Datei).
 import { existsSync, openSync, fsyncSync, closeSync, renameSync, rmSync, copyFileSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
+import { normalizeTage } from './retention.js';
 import { DatabaseSync } from 'node:sqlite';
 import { OpponentMemory } from '../memory/memory.js';
 import { SqliteBackend } from '../memory/backends/sqlite.js';
@@ -231,6 +232,18 @@ export class Archive {
   // ---------- Aufzeichnungen und Übernahme ----------
   recordingByChain(chain) { const r = this.get('SELECT * FROM ha_aufnahmen WHERE chain = ?', chain); return r ? { ...r, ergebnis: P(r.ergebnis) } : null; }
   recordings() { return this.all('SELECT id, chain, trainer, quelle, erstellt, beendet, bilder, bytes, status, uebernommen FROM ha_aufnahmen ORDER BY erstellt DESC'); }
+  /** K2 (M7-h): Stand je Aufzeichnung für die Aufbewahrung (gesperrte Kontexte zählen: solche Dateien werden nie zur Löschung vorgeschlagen). */
+  aufbewahrungsStand() {
+    return this.all('SELECT id, chain, status, uebernommen, ergebnis FROM ha_aufnahmen').map((r) => { const e = P(r.ergebnis); return { id: r.id, chain: r.chain, status: r.status, uebernommen: r.uebernommen, gesperrt: Number((e && e.summary && e.summary.gesperrt) || 0) }; });
+  }
+  /** Aufbewahrungsfrist in Tagen (null = nie löschen, Vorgabe). */
+  aufbewahrung() { const r = this.get("SELECT v FROM ha_meta WHERE k = 'aufbewahrungTage'"); return r ? JSON.parse(r.v) : null; }
+  async setAufbewahrung(tage) {
+    const t = normalizeTage(tage);
+    return this.write(() => { this._meta('aufbewahrungTage', t); this._log('aufbewahrung', { tage: t }); return t; });
+  }
+  /** Löschung einer Aufzeichnungsdatei im Änderungsprotokoll vermerken (Archivdaten bleiben). */
+  async dateiGeloescht(info) { return this.write(() => { this._log('aufzeichnung-datei-geloescht', info); return true; }); }
   analyses(id) { return this.all('SELECT * FROM ha_auswertungen WHERE aufnahme = ? ORDER BY nr', id).map((r) => ({ ...r, zusammenfassung: P(r.zusammenfassung) })); }
 
   /** Beginn einer Auswertung vermerken (für Status und Fortsetzung). Lehnt eine bereits übernommene Aufzeichnung ab (Doppelimport). */
@@ -324,7 +337,7 @@ export class Archive {
     // 2. Archiv in einem Schreibabschnitt
     return this.write(async () => {
       const ts = new Date(this.now()).toISOString();
-      const out = { complete: 0, duplicates: 0, rejected: 0, partial: 0, partialSkipped: 0, partialReplaced: 0, review: 0, players: 0, sessions: 0 };
+      const out = { complete: 0, duplicates: 0, rejected: 0, partial: 0, partialSkipped: 0, partialReplaced: 0, review: 0, players: 0, sessions: 0, gesperrt: res.contexts.filter((x) => x.gesperrt).length };
       const insHand = this.db.prepare('INSERT INTO ha_haende (sitzung, aufnahme, umgebung, spiel, hand, t_ms, abs_ms, status, hand_id, gruende, anwesend, situation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
       const cov = (x) => [x.anwesend ? J(x.anwesend) : null, ['fold-preflop', 'im-pot', 'unbekannt'].includes(x.situation) ? x.situation : null];
       const insPart = this.db.prepare(`INSERT OR IGNORE INTO ha_teilhaende (id, sitzung, aufnahme, umgebung, spiel, hand, abs_ms, qualitaet, inhalt, zeilen, alle, max_strasse, ersetzt_durch, angelegt)

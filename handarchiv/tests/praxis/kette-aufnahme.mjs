@@ -5,7 +5,8 @@
 // Bildschirm) statt des Auswahldialogs; sonst läuft alles wie im Programm.
 // Aufruf: DISPLAY=:99 node tests/praxis/kette-aufnahme.mjs --electron <electron> --daten <ordner> --trainer <name> --bereich "x,y,b,h"
 //         --fenster x,y,b,h --sekunden <n> --vorlauf <ms> --spieler "<befehl>" --ergebnis <datei.json> [--fps 2] [--nachlauf <ms>] [--ohne-warten]
-//         [--festlegung <layoutId>=stabil,autorisiert]  (Nutzerfestlegung der Umgebung vor der Aufnahme)
+//         [--festlegung <layoutId>=stabil]  (Nutzerfestlegung der Identitätsregel vor der Aufnahme)
+//         [--nachweis <layoutId> --programmdatei <datei>]  (K2/H1: Nachweis der Trainingsquelle wie ein Nutzer: Dateiwahl und Bestätigung)
 //         [--paket <exe>]  (gebautes Paket statt --electron)
 //         [--ohne-pruefung]  (sonst nach 60 s: Sperren während der Aufnahme, zweite Aufnahme, Pause/Fortsetzen – FAT 2 und 15)
 import { spawn } from 'node:child_process';
@@ -33,7 +34,8 @@ const [x, y, w, h] = arg('fenster', '0,600,1280,200').split(',').map(Number);
 await app.evaluate(({ BrowserWindow }, b) => BrowserWindow.getAllWindows()[0].setBounds(b), { x, y, width: w, height: h });
 const status = () => app.evaluate(({ app }) => app.haStatus());
 
-// Festlegungen des Nutzers vor der Aufnahme (Bereich 10, „Festlegungen je Trainingsumgebung“): --festlegung <layoutId>=stabil[,autorisiert]
+// Festlegungen des Nutzers vor der Aufnahme (Bereich 10, „Festlegungen je Trainingsumgebung“): --festlegung <layoutId>=stabil
+// (seit K2 gibt es kein Feld „autorisiert“ mehr; ausgewertet wird nur nach Nachweis, siehe --nachweis)
 const festlegungen = [];
 if (arg('festlegung')) {
   const [lid, what] = arg('festlegung').split('=');
@@ -41,10 +43,21 @@ if (arg('festlegung')) {
   const env = (envs.result || []).find((e) => e.layout && e.layout.id === lid);
   if (!env) throw new Error(`Umgebung mit Layout ${lid} nicht gefunden`);
   const flags = what.split(',');
-  const r = await win.evaluate(([id, f]) => window.handarchiv.call('archiv', 'umgebungFestlegung', { id, identitaet: f.includes('stabil') ? 'stabil' : 'sitzung', autorisiert: f.includes('autorisiert') }), [env.id, flags]);
+  const r = await win.evaluate(([id, f]) => window.handarchiv.call('archiv', 'umgebungFestlegung', { id, identitaet: f.includes('stabil') ? 'stabil' : 'sitzung' }), [env.id, flags]);
   if (!r.ok) throw new Error(`Festlegung abgelehnt: ${r.reason}`);
-  festlegungen.push({ umgebung: env.id, layout: lid, identitaet: flags.includes('stabil') ? 'stabil' : 'sitzung', autorisiert: flags.includes('autorisiert') });
+  festlegungen.push({ umgebung: env.id, layout: lid, identitaet: flags.includes('stabil') ? 'stabil' : 'sitzung' });
   log('Festlegung:', JSON.stringify(festlegungen.at(-1)));
+}
+if (arg('nachweis')) {
+  const envs = await win.evaluate(() => window.handarchiv.call('archiv', 'umgebungen', {}));
+  const env = (envs.result || []).find((e) => e.layout && e.layout.id === arg('nachweis'));
+  if (!env) throw new Error(`Umgebung mit Layout ${arg('nachweis')} nicht gefunden`);
+  // nur die beiden Dialoge des Hauptprozesses werden ersetzt (Dateiwahl: --programmdatei, Bestätigung: „Bestätigen und Nachweis anlegen“)
+  await app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); dialog.showMessageBox = async () => ({ response: 0 }); }, resolve(arg('programmdatei')));
+  const r = await win.evaluate((id) => window.handarchiv.call('system', 'quelleNachweisen', { id }), env.id);
+  if (!r.ok) throw new Error(`Nachweis abgelehnt: ${r.reason}`);
+  festlegungen.push({ umgebung: env.id, nachweis: r.result });
+  log('Nachweis:', JSON.stringify(festlegungen.at(-1)));
 }
 // vorhandene Auswertungen (mitgelieferte Umgebungen, Altbestand) abwarten, damit die Aufnahme nichts unterbricht
 for (let s = await status(); s.analysis.job || s.analysis.queue.length; s = await status()) await sleep(2000);
@@ -91,9 +104,11 @@ while (Date.now() - t0 < secs * 1000) {
   if (!waehrend && !has('ohne-pruefung') && Date.now() - t0 >= 60000) await pruefeWaehrend();
   log((await win.textContent('#recIndicator')).slice(0, 90));
 }
+const indikatorEnde = await win.textContent('#recIndicator'); // enthält „… Bilder übersprungen“, falls welche fehlen
 await win.click('#bRecStop');
 await sleep(3000);
 const recInfo = await win.textContent('#recInfo');
+const recQuellen = await win.textContent('#recQuellen').catch(() => null);
 log('Aufnahme beendet:', recInfo);
 // Nachlauf: Trainer weiterspielen lassen, damit die zuletzt aufgezeichnete Hand auch in der Referenz des Trainers abgeschlossen ist
 await Promise.race([playerDone, sleep(Number(arg('nachlauf', 0)))]);
@@ -115,7 +130,7 @@ if (!has('ohne-warten')) {
   }
   history = s.analysis.history;
 }
-const out = { programm: arg('paket') ? `Paket ${resolve(arg('paket'))}` : `Entwicklungsstand ${ROOT}`, festlegungen, waehrend, data, trainer: arg('trainer'), bereich: arg('bereich'), recording: (await call('aufnahme', 'list')).result, recInfo, history,
+const out = { programm: arg('paket') ? `Paket ${resolve(arg('paket'))}` : `Entwicklungsstand ${ROOT}`, festlegungen, waehrend, data, trainer: arg('trainer'), bereich: arg('bereich'), recording: (await call('aufnahme', 'list')).result, indikatorEnde, recInfo, recQuellen, history,
   uebersicht: (await call('archiv', 'uebersicht')).result, auswertungen: (await call('archiv', 'auswertungen')).result, spieler: playerOut.trim(), seitenfehler: errors };
 writeFileSync(arg('ergebnis', join(data, 'kette-ergebnis.json')), JSON.stringify(out, null, 1));
 log('Ergebnis:', JSON.stringify(out.uebersicht));
