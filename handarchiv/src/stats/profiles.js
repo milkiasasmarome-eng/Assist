@@ -306,7 +306,18 @@ export async function playerProfile(archive, key, { changes = true, coverageIdx 
     const all = handsAll.sort((a, b) => a.h.ts - b.h.ts || String(a.h.id).localeCompare(String(b.h.id)));
     const seqs = {};
     for (const { h, k } of all) for (const [s, q] of Object.entries(outcomeSequences([h], k))) (seqs[s] || (seqs[s] = [])).push(...q);
-    view.changes = { method: 'model', verfahren: 'Bernoulli-GLR (simulierte Schwellen, Mindesteffekt 8 Prozentpunkte, je Abschnitt ≥ 30 Gelegenheiten)', basis: 'nur vollständige Hände', results: detectChanges(seqs) };
+    // N2 (K2): Ein Bruch an einer Sitzungsgrenze kann ein anderer Computerspieler unter demselben Namen sein (Identitätswechsel) – er wird
+    // so gekennzeichnet und nicht als Verhaltensänderung ausgegeben. Maßgeblich: Sitzungswechsel innerhalb von ±5 Gelegenheiten um den Bruch.
+    const sessOf = new Map(all.map(({ h }) => [h.id, h.source && h.source.session]));
+    const results = detectChanges(seqs).map((r) => {
+      if (!r.changed || !r.changeAt) return r;
+      const seq = seqs[r.stat] || [], i = r.changeAt.index;
+      const win = seq.slice(Math.max(0, i - 5), Math.min(seq.length, i + 6)).map((q) => sessOf.get(q.hand));
+      const grenze = new Set(win.filter(Boolean)).size > 1;
+      return { ...r, art: grenze ? 'Sitzungsgrenze – möglicher Identitätswechsel (anderer Computerspieler unter demselben Namen)' : 'Verhaltensänderung innerhalb einer Sitzung' };
+    });
+    view.changes = { method: 'model', verfahren: 'Bernoulli-GLR (simulierte Schwellen, Mindesteffekt 8 Prozentpunkte, je Abschnitt ≥ 30 Gelegenheiten)', basis: 'nur vollständige Hände', results };
+    if (results.some((r) => r.changed && /Identitätswechsel/.test(r.art || ''))) view.pruefung = view.pruefung || 'Bruch an einer Sitzungsgrenze: prüfen, ob unter diesem Namen ein anderer Computerspieler saß (ggf. Identität ab dieser Sitzung trennen)';
   }
   view.patterns = patternsOf(view, covBasic, covFull);
   return view;

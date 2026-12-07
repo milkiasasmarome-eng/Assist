@@ -84,3 +84,40 @@ test('HA-ST2 M2/N1: Beurteilung – 0/35 ist nie „belastbar“, Abdeckung und 
   assert.equal(coverageOf(idx, ['x']).bekannt, false);
   assert.equal(typeof coverageIndex, 'function');
 });
+
+test('HA-ST3 N2: Bruch an der Sitzungsgrenze ⇒ möglicher Identitätswechsel, Bruch innerhalb einer Sitzung ⇒ Verhaltensänderung', async () => {
+  const { playerProfile: prof } = await import('../../src/stats/profiles.js');
+  const { Rng } = await import('../../src/core/rng.js');
+  const E = { id: 'n2', identitaet: 'stabil', freigegeben: true };
+  const FOLD = [['raise', 300], ['fold'], ['fold']];
+  const CALL = [['raise', 300], ['fold'], ['call'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check']];
+  async function run(plan) {
+    const a = await Archive.open(join(mkdtempSync(join(tmpdir(), 'ha-n2-')), 'h.sqlite'));
+    await freigebenSynthetisch(a, E.id, plan.map((_, r) => `rec${r}`), { identitaet: 'stabil' });
+    const rng = new Rng(7); let t = Date.UTC(2026, 11, 1, 12);
+    for (const [r, sess] of plan.entries()) {
+      const sid = `${String(r + 1).repeat(16)}-k1`, chain = String(r + 1).repeat(64), hands = [];
+      for (let i = 1; i <= sess.n; i++) {
+        t += 60000;
+        const h = scriptHand({ players: ['Du', 'Nils', 'Kalle'], ns: nsOf(E.id), id: `${sid}-h${i}`, ts: t, button: 0, script: rng.float() < sess.p(i) ? CALL : FOLD, board: ['Ah', 'Kd', '7c', '2s', '9h'], cards: { 0: 'QsQd', 2: 'JcTc' } });
+        h.hero = 0; h.source = { ...h.source, game: 1, hand: i, session: sid, time: { recordingStart: new Date(t - 1000).toISOString() } };
+        hands.push(h);
+      }
+      const seen = new Map(); for (const h of hands) for (const x of assignIdentities(h, E, sid)) seen.set(x.key, { ...x, self: x.name === 'Du' });
+      const b = await a.beginAnalysis({ id: `rec${r}`, chain }, 't');
+      await a.ingestAnalysis({ recording: `rec${r}`, chain, frames: 1, unmatchedFrames: 0, status: 'ausgewertet', contexts: [{ index: 1, sessionId: sid, env: E.id, startMs: 0, endMs: 1, absStart: hands[0].ts - 1000, frames: 1,
+        hands: hands.map((h) => ({ game: 1, hand: h, tMs: 0, absMs: h.ts })), partials: [], rejected: [], players: [...seen.values()], quality: {}, notes: [], seatChanges: [] }] }, b.nr);
+      t += 86400000;
+    }
+    const p = await prof(a, `${nsOf(E.id)}/Kalle`);
+    await a.close();
+    return { v: p.changes.results.find((x) => x.stat === 'vpip'), p };
+  }
+  const f1 = await run([{ n: 80, p: () => 0.1 }, { n: 80, p: () => 0.7 }]);
+  assert.equal(f1.v.changed, true);
+  assert.match(f1.v.art, /Sitzungsgrenze – möglicher Identitätswechsel/);
+  assert.match(f1.p.pruefung, /anderer Computerspieler/);
+  const f2 = await run([{ n: 160, p: (i) => (i <= 80 ? 0.1 : 0.7) }]);
+  assert.equal(f2.v.changed, true);
+  assert.equal(f2.v.art, 'Verhaltensänderung innerhalb einer Sitzung');
+});
