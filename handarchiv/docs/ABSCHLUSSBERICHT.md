@@ -93,7 +93,7 @@ Bestandteile sind frei lizenziert (`docs/LIZENZEN.md`).
 | Sicherung | Inhalt | Prüfung |
 |---|---|---|
 | `Sicherung_PAI_2026-12-07_Ausgangsstand-Handarchiv` (vor Beginn) | Git-Bündel aller Zweige des Ausgangs-Repositorys, Dateiliste des Ausgangscommits `6b85b8c`, Referenzliste (`ls-remote.txt`) | `SHA256SUMS` am Ende erneut geprüft: unversehrt |
-| ⟨AB_SICHERUNG⟩ | | |
+| `Sicherung_PAI_2026-12-07_Handarchiv-0.1.0-rc.5` (nach allen Läufen) | Git-Bündel des Arbeitszweigs bis `7f0544a` (Build-Commit `5ba9c37` und Dokumente; der Bericht-Commit selbst liegt auf GitHub), beide Pakete mit `SHA256SUMS.txt` und `BUILD.json`, Ergebnisdateien der rc.5-Läufe (FAT, Messungen, K8, K11, K13, Neuauswertung p4) und die Befehlsfolge; 24 Dateien, 335 MiB; keine Aufzeichnungen | `git bundle verify`: in Ordnung; `sha256sum -c SHA256SUMS`: 24 von 24 OK |
 | Quellstand | Arbeitszweig `claude/dazzling-cori-vevulu` im GitHub-Repository des Nutzers, jeder Commit gepusht | `git ls-remote` |
 
 Die Sicherungen liegen unter `/home/user/Sicherungen/` in der Arbeitsumgebung, die nur vorübergehend besteht. Dauerhaft ist nur der
