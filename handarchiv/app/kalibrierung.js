@@ -111,7 +111,7 @@ export function initCalibration({ $, api, el, say }) {
     const grammar = L.logGrammar ? S.grammars.get(L.logGrammar) || null : null;
     if (L.logGrammar && !grammar) { say('envInfo', `Grammatik ${L.logGrammar} nicht geladen.`, 'err'); return; }
     try {
-      const r = await api('archiv', 'umgebungSpeichern', { layout: exportLayout(L), grammar, version: $('envVersion').value.trim() || null, identitaet: $('envIdent').value, generischStabil: $('envGenStable').checked, autorisiert: $('envAuth').checked });
+      const r = await api('archiv', 'umgebungSpeichern', { layout: exportLayout(L), grammar, version: $('envVersion').value.trim() || null, identitaet: $('envIdent').value, generischStabil: $('envGenStable').checked });
       say('envInfo', `Gespeichert als Trainingsumgebung „${r.name}“ (${r.id}).${!L.regions.log || !grammar ? ' Hinweis: ohne Textprotokoll und Grammatik werden keine Hände übernommen.' : ''} Bereits ausgewertete Aufzeichnungen können in der Aufnahmeverwaltung neu ausgewertet werden.`, 'ok');
     } catch (e) { say('envInfo', `Nicht gespeichert: ${e.message}`, 'err'); }
   };
@@ -120,7 +120,7 @@ export function initCalibration({ $, api, el, say }) {
       const e = await api('archiv', 'umgebungVoll', { id });
       if (e.grammatik) S.grammars.set(e.grammatik.id, e.grammatik);
       setLayout(validateLayout(e.layout));
-      $('envVersion').value = e.version || ''; $('envIdent').value = e.identitaet; $('envGenStable').checked = e.generischStabil; $('envAuth').checked = e.autorisiert;
+      $('envVersion').value = e.version || ''; $('envIdent').value = e.identitaet; $('envGenStable').checked = e.generischStabil;
       await refreshGrammars();
     } catch (err) { say('layoutInfo', err.message, 'err'); }
   }

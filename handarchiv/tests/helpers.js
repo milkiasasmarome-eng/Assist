@@ -49,3 +49,21 @@ export function scriptHand(o) {
 }
 
 function hashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return h; }
+
+/**
+ * Synthetische Testumgebung im Archiv anlegen und freigeben (Quellklasse „synthetisch“, Nachweisart „synthetisch“, K2/H1) und die
+ * angegebenen Aufzeichnungen zuordnen. Ohne diesen Schritt übernimmt das Archiv keine Daten.
+ * @returns {Promise<object>} die Umgebung (buildEnvironment, freigegeben)
+ */
+export async function freigebenSynthetisch(archive, envId, aufnahmen = [], { identitaet = 'sitzung', generischStabil = false, layout = null, grammar = null } = {}) {
+  const { buildEnvironment } = await import('../src/layouts/profiles.js');
+  // gültiges Layout als Grundlage (Inhalt für diese Tests ohne Bedeutung), nur Kennung und Name synthetisch
+  const base = JSON.parse((await import('node:fs')).readFileSync(new URL('../src/layouts/pokertrainer-2.1/profil.json', import.meta.url), 'utf8'));
+  const L = layout || { ...base, id: envId, trainer: `Synthetisch ${envId}`, logGrammar: undefined };
+  const env = buildEnvironment(L, grammar, { identitaet, generischStabil },
+    { format: 'pai.quelle/1', quellklasse: 'synthetisch', programm: 'Testgerüst', computergegner: true, echtgeld: false, nachweis: { art: 'synthetisch', werte: [] } });
+  await archive.saveEnvironment(env, { mitgeliefert: true });
+  await archive.nachweisAnlegen(env.id, { art: 'synthetisch', bestaetigt: true });
+  for (const a of aufnahmen) await archive.quellenZuordnen(a, [env.id], 'aufnahmestart');
+  return { ...env, freigegeben: true };
+}

@@ -16,20 +16,21 @@ try {
 
   const envs = [];
   for (const e of workerData.environments) {
-    try { envs.push(buildEnvironment(e.layout, e.grammar, e.settings)); }
+    try { envs.push(buildEnvironment(e.layout, e.grammar, e.settings)); } // settings.freigegeben vom Archiv (Nachweisprüfung)
     catch (err) { send({ type: 'progress', text: `Profil ${e.layout && e.layout.id} übersprungen: ${err.message}` }); }
   }
   const store = new RecordingStore(workerData.recDir);
   send({ type: 'progress', text: 'Prüfkette der Aufzeichnung wird geprüft …' });
   const { recording, getFrame } = storeSource(store, workerData.id);
-  const scope = `${recording.chain}:${await environmentsSignature(envs, CACHE_VERSION)}`;
+  const freigabe = Array.isArray(workerData.freigabe) ? workerData.freigabe : []; // H1: zugeordnet UND freigegeben (Archiv)
+  const scope = `${recording.chain}:${await environmentsSignature(envs, CACHE_VERSION, freigabe)}`;
   const cache = new FrameCache(workerData.cacheFile, scope);
   const resumed = cache.count();
   if (Object.keys(resumed).length) send({ type: 'progress', text: `Fortsetzung aus Zwischenstand (${Object.entries(resumed).map(([k, v]) => `${k}: ${v}`).join(', ')})` });
   let lastP = 0;
   try {
     const res = await analyzeRecording({
-      recording, getFrame, environments: envs, ocrFactory: nodeOcrFactory(), cache,
+      recording, getFrame, environments: envs, freigabe, ocrFactory: nodeOcrFactory(), cache,
       onProgress: (p) => { if (Date.now() - lastP > 1000) { lastP = Date.now(); send({ type: 'progress', text: p.text }); } },
     });
     send({ type: 'result', res });

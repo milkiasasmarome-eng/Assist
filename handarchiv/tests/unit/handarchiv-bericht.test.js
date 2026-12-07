@@ -8,9 +8,9 @@ import { reviewHand, sessionReport, refreshReports, REVIEW_VERSION } from '../..
 import { Archive } from '../../src/archive/archive.js';
 import { buildSheets, exportXlsx, exportCsv, SHEETS } from '../../src/export/workbook.js';
 import { assignIdentities, nsOf } from '../../src/identity/identity.js';
-import { scriptHand } from '../helpers.js';
+import { scriptHand, freigebenSynthetisch } from '../helpers.js';
 
-const ENV = { id: 'bericht', identitaet: 'stabil' };
+const ENV = { id: 'bericht', identitaet: 'stabil', freigegeben: true }; // freigegeben über freigebenSynthetisch
 function heroHand(i, ts, script, extra = {}) {
   const h = scriptHand({ players: ['Du', 'Vera', 'Kalle'], ns: nsOf(ENV.id), id: `b-g1-h${i}`, ts, button: 0, script, board: ['Ah', 'Kd', '7c', '2s', '9h'], cards: { 0: 'AsAd', 1: 'QcJc', 2: '8d8c' }, ...extra });
   h.hero = 0; h.heroCards = 'AsAd';
@@ -47,6 +47,7 @@ test('HA-R1 Bericht: Entscheidungen nur mit Wissen zum Entscheidungszeitpunkt, g
 test('HA-X1 Export: neun Blätter in fester Reihenfolge, Excel-taugliche Namen, CSV je Blatt, Berichte enthalten', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ha-export-'));
   const a = await Archive.open(join(dir, 'h.sqlite'));
+  await freigebenSynthetisch(a, ENV.id, ['rec'], { identitaet: 'stabil' });
   const t0 = Date.UTC(2026, 11, 7, 12);
   const hands = [1, 2, 3].map((i) => heroHand(i, t0 + i * 60000, [['raise', 300], ['call'], ['fold'], ['next'], ['bet', 200], ['call'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check']]));
   const chain = 'd'.repeat(64);
@@ -99,6 +100,7 @@ test('HA-X2 K11 Oberfläche und Hauptprozess: kein „GTO“, „Solver“, „o
 test('HA-X3 veraltete Berichte (ältere Berichtsversion) werden beim Erneuern ersetzt, fehlende erstellt, aktuelle bleiben (L-H24)', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ha-erneuern-'));
   const a = await Archive.open(join(dir, 'h.sqlite'));
+  await freigebenSynthetisch(a, ENV.id, ['rec'], { identitaet: 'stabil' });
   const t0 = Date.UTC(2026, 11, 7, 12), chain = 'e'.repeat(64);
   const hands = [1, 2].map((i) => heroHand(i, t0 + i * 60000, [['raise', 300], ['call'], ['fold'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check']]));
   const players = ['Du', 'Vera', 'Kalle'].map((n, i) => ({ key: `${nsOf(ENV.id)}/${n}`, name: n, player: n, kind: 'stabil', generic: false, review: null, self: i === 0 }));

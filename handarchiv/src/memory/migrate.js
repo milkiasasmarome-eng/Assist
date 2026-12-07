@@ -73,3 +73,28 @@ export const MIGRATIONS = [
     },
   },
 ];
+
+// Migrationen der Archivtabellen des Poker-Handarchivs (ha_*, Format pai.handarchiv/N). Archive.open führt sie nach einer geprüften
+// Sicherung (Sicherung_Handarchiv_…_vor-Migration-N.sqlite) in einem Schreibabschnitt aus; ein neues Archiv durchläuft sie ohne Sicherung,
+// weil es noch keine Daten enthält. Jeder Schritt ist rein additiv (neue Tabellen und Spalten); Rohdaten bleiben unverändert.
+// Reihenfolge = Formatfolge: Eintrag i hebt ARCHIVE_FORMATS[i] auf ARCHIVE_FORMATS[i + 1].
+const hatSpalte = (db, t, c) => db.prepare(`PRAGMA table_info("${t}")`).all().some((r) => r.name === c);
+const spalte = (db, t, c, typ = 'TEXT') => { if (!hatSpalte(db, t, c)) db.exec(`ALTER TABLE "${t}" ADD COLUMN ${c} ${typ}`); };
+export const ARCHIVE_MIGRATIONS = [
+  {
+    from: 'pai.handarchiv/1', to: 'pai.handarchiv/2',
+    description: 'Korrekturrahmen K2: Nachweise und Quellenzuordnung (H1), Anwesenheit und Situation des eigenen Spielers je Hand (H3), Herkunft und eigener Spieler je Umgebung (M3), Nachweis je Zusammenführung (M2); Altdaten unverändert',
+    up(db) {
+      db.exec(`CREATE TABLE IF NOT EXISTS ha_nachweise (nr INTEGER PRIMARY KEY AUTOINCREMENT, umgebung TEXT NOT NULL, art TEXT NOT NULL, quellklasse TEXT, programm TEXT,
+          version TEXT, datei_sha256 TEXT, layout_sig TEXT, bestaetigt INTEGER NOT NULL DEFAULT 0, text TEXT, ts TEXT NOT NULL);
+        CREATE INDEX IF NOT EXISTS ha_nachweise_umgebung ON ha_nachweise (umgebung, nr);
+        CREATE TABLE IF NOT EXISTS ha_quellen (aufnahme TEXT NOT NULL, umgebung TEXT NOT NULL, art TEXT NOT NULL, ts TEXT NOT NULL, PRIMARY KEY (aufnahme, umgebung));`);
+      spalte(db, 'ha_umgebungen', 'quelle');
+      spalte(db, 'ha_umgebungen', 'eigener_name');
+      spalte(db, 'ha_umgebungen', 'eigener_bestaetigt');
+      spalte(db, 'ha_haende', 'anwesend');
+      spalte(db, 'ha_haende', 'situation');
+      spalte(db, 'ha_zusammenfuehrung', 'nachweis');
+    },
+  },
+];

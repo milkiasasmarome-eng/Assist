@@ -12,8 +12,14 @@ import { join, dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { OpponentMemory } from '../memory/memory.js';
 import { SqliteBackend } from '../memory/backends/sqlite.js';
+import { ARCHIVE_MIGRATIONS } from '../memory/migrate.js';
+import { normalizeQuelle, pruefeAngebot, freigabe, layoutSignatur } from '../policy/quelle.js';
 
-export const ARCHIVE_FORMAT = 'pai.handarchiv/1';
+// Format /2 (Korrekturrahmen K2): Nachweise und Quellenzuordnung (H1), Anwesenheit und Situation je Hand (H3), Herkunft und eigener
+// Spieler je Umgebung (M3), Nachweis je Zusammenführung (M2). Ältere Archive werden beim Öffnen mit vorheriger geprüfter Sicherung
+// migriert (src/memory/migrate.js, ARCHIVE_MIGRATIONS); ohne Sicherungsordner wird die Migration verweigert.
+export const ARCHIVE_FORMAT = 'pai.handarchiv/2';
+export const ARCHIVE_FORMATS = ['pai.handarchiv/1', ARCHIVE_FORMAT];
 export const SAME_HAND_WINDOW_MS = 60 * 1000; // gleiche Spiel-/Handnummer derselben Umgebung innerhalb ±60 s ⇒ dieselbe Hand
 
 const SCHEMA = `
@@ -47,19 +53,36 @@ const P = (s) => (s == null ? null : JSON.parse(s));
 
 export class Archive {
   /** @param {string} file Archivdatei; @param {{now?:()=>number}} [o] */
+  /** @param {string} file Archivdatei; @param {{now?:()=>number, sicherungen?:string}} [o] sicherungen: Ordner für die Sicherung vor einer Migration */
   static async open(file, o = {}) {
     mkdirSync(dirname(file), { recursive: true });
     const a = new Archive();
-    a.file = file; a.now = o.now || Date.now;
+    a.file = file; a.now = o.now || Date.now; a.migriert = null;
     a.backend = new SqliteBackend(file);
     a.memory = await OpponentMemory.open(a.backend);
     a.db = a.backend.db;
+    let von = null;
     await a.backend.withWriteLock(async () => {
       a.db.exec(SCHEMA);
       const f = a.db.prepare("SELECT v FROM ha_meta WHERE k = 'format'").get();
-      if (f && JSON.parse(f.v) !== ARCHIVE_FORMAT) throw new Error(`Archivformat ${JSON.parse(f.v)} wird von dieser Version nicht unterstützt`);
-      if (!f) { a._meta('format', ARCHIVE_FORMAT); a._meta('angelegt', new Date(a.now()).toISOString()); }
+      if (!f) { // neues Archiv: gleich im aktuellen Format anlegen
+        for (const m of ARCHIVE_MIGRATIONS) m.up(a.db);
+        a._meta('format', ARCHIVE_FORMAT); a._meta('angelegt', new Date(a.now()).toISOString());
+      } else if (JSON.parse(f.v) !== ARCHIVE_FORMAT) {
+        von = JSON.parse(f.v);
+        if (!ARCHIVE_FORMATS.includes(von)) throw new Error(`Archivformat ${von} wird von dieser Version nicht unterstützt`);
+      }
     });
+    if (von) {
+      if (!o.sicherungen) { await a.close(); throw new Error(`Archiv im Format ${von}: Migration auf ${ARCHIVE_FORMAT} ohne Sicherungsordner verweigert (AGENTS.md Grundsatz 6)`); }
+      const b = await a.backup(o.sicherungen, `vor-Migration-${ARCHIVE_FORMAT.split('/')[1]}`, { format: von });
+      await a.write(() => {
+        for (const m of ARCHIVE_MIGRATIONS.slice(ARCHIVE_FORMATS.indexOf(von))) { m.up(a.db); a._log('migration', { von: m.from, nach: m.to, beschreibung: m.description, sicherung: b.name }); }
+        a._meta('format', ARCHIVE_FORMAT);
+      });
+      a.migriert = { von, nach: ARCHIVE_FORMAT, sicherung: b.file };
+    }
+    await a._ladeFreigaben();
     return a;
   }
 
@@ -76,13 +99,21 @@ export class Archive {
     return this.write(() => {
       const ts = new Date(this.now()).toISOString();
       const old = this.get('SELECT * FROM ha_umgebungen WHERE id = ?', env.id);
-      this.db.prepare(`INSERT OR REPLACE INTO ha_umgebungen (id, name, layout_id, version, identitaet, generisch_stabil, autorisiert, mitgeliefert, aktiv, layout, grammatik, angelegt, geaendert)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(env.id, env.name, env.layoutId, env.version, env.identitaet, env.generischStabil ? 1 : 0, env.autorisiert ? 1 : 0,
-        mitgeliefert ? 1 : 0, old ? old.aktiv : 1, JSON.stringify(env.layoutSource), J(env.grammarSource), old ? old.angelegt : ts, ts);
-      this._log(old ? 'umgebung-geaendert' : 'umgebung-angelegt', { id: env.id, identitaet: env.identitaet, generischStabil: env.generischStabil, autorisiert: env.autorisiert });
-    });
+      // NEU-2 (Identität): eine vorhandene Umgebungskennung eines ANDEREN Layouts wird nie still überschrieben
+      if (old && old.layout_id !== env.layoutId) throw new Error(`Umgebungskennung „${env.id}“ ist bereits von „${old.name}“ (Layout ${old.layout_id}) belegt – bitte eine andere Kennung wählen`);
+      // Herkunft (quelle.json) gibt es nur bei mitgelieferten Profilen; eigene Kalibrierungen sind immer „unbekannt“ (H1)
+      const quelle = mitgeliefert ? normalizeQuelle(env.quelleSource ?? null) : normalizeQuelle(null);
+      this.db.prepare(`INSERT OR REPLACE INTO ha_umgebungen (id, name, layout_id, version, identitaet, generisch_stabil, autorisiert, mitgeliefert, aktiv, layout, grammatik, angelegt, geaendert,
+        quelle, eigener_name, eigener_bestaetigt) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(env.id, env.name, env.layoutId, env.version, env.identitaet, env.generischStabil ? 1 : 0,
+        mitgeliefert ? 1 : 0, old ? old.aktiv : 1, JSON.stringify(env.layoutSource), J(env.grammarSource), old ? old.angelegt : ts, ts, JSON.stringify(quelle),
+        old ? old.eigener_name : null, old ? old.eigener_bestaetigt : null);
+      this._log(old ? 'umgebung-geaendert' : 'umgebung-angelegt', { id: env.id, identitaet: env.identitaet, generischStabil: env.generischStabil, quellklasse: quelle.quellklasse });
+    }).then(() => this._ladeFreigaben());
   }
-  /** Festlegungen einer Umgebung ändern (Identitätsregel, Bestätigung „autorisierte Bot-Trainingsumgebung“, aktiv). */
+  /**
+   * Festlegungen einer Umgebung ändern (Identitätsregel, aktiv). Die frühere Bestätigung „autorisiert“ ist wirkungslos: Freigabe nur über
+   * nachweisAnlegen (H1). Das Feld bleibt aus Formatgründen bestehen und wird immer 0 geschrieben.
+   */
   async setEnvironmentSettings(id, s) {
     return this.write(() => {
       const e = this.get('SELECT * FROM ha_umgebungen WHERE id = ?', id);
@@ -90,28 +121,106 @@ export class Archive {
       const v = {
         identitaet: s.identitaet === undefined ? e.identitaet : s.identitaet === 'stabil' ? 'stabil' : 'sitzung',
         generisch_stabil: s.generischStabil === undefined ? e.generisch_stabil : s.generischStabil ? 1 : 0,
-        autorisiert: s.autorisiert === undefined ? e.autorisiert : s.autorisiert ? 1 : 0,
+        autorisiert: 0,
         aktiv: s.aktiv === undefined ? e.aktiv : s.aktiv ? 1 : 0,
         version: s.version === undefined ? e.version : String(s.version).slice(0, 40),
       };
       this.db.prepare('UPDATE ha_umgebungen SET identitaet = ?, generisch_stabil = ?, autorisiert = ?, aktiv = ?, version = ?, geaendert = ? WHERE id = ?')
         .run(v.identitaet, v.generisch_stabil, v.autorisiert, v.aktiv, v.version, new Date(this.now()).toISOString(), id);
       this._log('umgebung-festlegung', { id, ...v });
-    });
+    }).then(() => this._ladeFreigaben());
   }
   environments() {
-    return this.all('SELECT * FROM ha_umgebungen ORDER BY name').map((e) => ({
-      id: e.id, name: e.name, layoutId: e.layout_id, version: e.version, identitaet: e.identitaet, generischStabil: !!e.generisch_stabil, autorisiert: !!e.autorisiert,
-      mitgeliefert: !!e.mitgeliefert, aktiv: !!e.aktiv, layout: P(e.layout), grammatik: P(e.grammatik), angelegt: e.angelegt, geaendert: e.geaendert,
-    }));
+    return this.all('SELECT * FROM ha_umgebungen ORDER BY name').map((e) => {
+      const f = this._freigaben && this._freigaben.get(e.id);
+      let quelle; try { quelle = normalizeQuelle(P(e.quelle)); } catch { quelle = normalizeQuelle(null); }
+      return {
+        id: e.id, name: e.name, layoutId: e.layout_id, version: e.version, identitaet: e.identitaet, generischStabil: !!e.generisch_stabil,
+        mitgeliefert: !!e.mitgeliefert, aktiv: !!e.aktiv, layout: P(e.layout), grammatik: P(e.grammatik), angelegt: e.angelegt, geaendert: e.geaendert,
+        quelle, freigegeben: !!(f && f.freigegeben), freigabeGrund: f ? f.grund : 'nicht geprüft', eigenerName: e.eigener_name ?? null, eigenerBestaetigt: e.eigener_bestaetigt ?? null,
+      };
+    });
   }
+
+  // ---------- Freigabe der Quellen (H1) ----------
+  /** Freigabestand aller Umgebungen neu berechnen (nach Änderungen an Umgebungen oder Nachweisen). */
+  async _ladeFreigaben() {
+    const map = new Map();
+    for (const e of this.all('SELECT id, layout, grammatik, quelle FROM ha_umgebungen')) {
+      let quelle; try { quelle = normalizeQuelle(P(e.quelle)); } catch { quelle = normalizeQuelle(null); }
+      const layoutSig = await layoutSignatur(P(e.layout), P(e.grammatik));
+      const eintraege = this.all('SELECT * FROM ha_nachweise WHERE umgebung = ? ORDER BY nr', e.id);
+      map.set(e.id, { ...freigabe({ quelle, layoutSig }, eintraege), layoutSig });
+    }
+    this._freigaben = map;
+    return map;
+  }
+  /** Ist die Umgebung derzeit freigegeben (zulässige Quellklasse, gültiger bestätigter Nachweis, kein Widerruf)? */
+  istFreigegeben(envId) { const f = this._freigaben && this._freigaben.get(envId); return !!(f && f.freigegeben); }
+  freigegebeneUmgebungen() { return new Set([...(this._freigaben || new Map())].filter(([, f]) => f.freigegeben).map(([k]) => k)); }
+  /** Nachweisprotokoll einer Umgebung (append-only). */
+  nachweise(envId) { return this.all('SELECT * FROM ha_nachweise WHERE umgebung = ? ORDER BY nr', envId); }
+  /**
+   * Nachweis anlegen. Die Prüfsumme der Programmdatei bildet der aufrufende Hauptprozess aus der vom Nutzer gewählten Datei; bestaetigt
+   * ist die ausdrückliche Bestätigung (nur Computergegner, kein Echtgeld). Allein reicht keines davon: Quellklasse und Prüfsumme müssen zur
+   * mitgelieferten Herkunftsangabe der aktuellen Profilfassung passen.
+   */
+  async nachweisAnlegen(envId, { art = 'programmdatei-sha256', sha256 = null, bestaetigt = false, text = null } = {}) {
+    const e = this.get('SELECT * FROM ha_umgebungen WHERE id = ?', envId);
+    if (!e) throw new Error('Umgebung unbekannt');
+    if (bestaetigt !== true) throw new Error('Ohne ausdrückliche Bestätigung der Bedingungen kein Nachweis');
+    let quelle; try { quelle = normalizeQuelle(P(e.quelle)); } catch (err) { throw new Error(`Herkunftsangabe ungültig: ${err.message}`); }
+    const p = pruefeAngebot(quelle, { art, sha256 });
+    if (!p.ok) throw new Error(p.grund);
+    const layoutSig = await layoutSignatur(P(e.layout), P(e.grammatik));
+    await this.write(() => {
+      this.db.prepare('INSERT INTO ha_nachweise (umgebung, art, quellklasse, programm, version, datei_sha256, layout_sig, bestaetigt, text, ts) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)')
+        .run(envId, 'nachweis', quelle.quellklasse, quelle.programm, quelle.version, sha256 ? String(sha256).toLowerCase() : null, layoutSig, text ? String(text).slice(0, 500) : null, new Date(this.now()).toISOString());
+      this._log('nachweis', { umgebung: envId, quellklasse: quelle.quellklasse, programm: quelle.programm, version: quelle.version, datei_sha256: sha256 });
+    });
+    await this._ladeFreigaben();
+    return this._freigaben.get(envId);
+  }
+  async nachweisWiderrufen(envId, grund = 'vom Nutzer widerrufen') {
+    if (!this.get('SELECT id FROM ha_umgebungen WHERE id = ?', envId)) throw new Error('Umgebung unbekannt');
+    await this.write(() => {
+      this.db.prepare("INSERT INTO ha_nachweise (umgebung, art, bestaetigt, text, ts) VALUES (?, 'widerruf', 0, ?, ?)").run(envId, String(grund).slice(0, 500), new Date(this.now()).toISOString());
+      this._log('nachweis-widerrufen', { umgebung: envId, grund });
+    });
+    await this._ladeFreigaben();
+    return this._freigaben.get(envId);
+  }
+  /** Aufzeichnung ausdrücklich freigegebenen Umgebungen zuordnen (beim Aufnahmestart oder nachträglich). */
+  async quellenZuordnen(aufnahmeId, umgebungen, art = 'nachtraeglich') {
+    const ids = [...new Set((umgebungen || []).map(String))];
+    for (const u of ids) if (!this.istFreigegeben(u)) throw new Error(`Umgebung ${u} ist nicht freigegeben – Zuordnung nicht möglich`);
+    await this.write(() => {
+      const ts = new Date(this.now()).toISOString();
+      for (const u of ids) this.db.prepare('INSERT OR IGNORE INTO ha_quellen (aufnahme, umgebung, art, ts) VALUES (?, ?, ?, ?)').run(String(aufnahmeId).slice(0, 80), u, art === 'aufnahmestart' ? 'aufnahmestart' : 'nachtraeglich', ts);
+      this._log('quellen-zugeordnet', { aufnahme: aufnahmeId, umgebungen: ids, art });
+    });
+    return this.zugeordneteQuellen(aufnahmeId);
+  }
+  /** Eigenen Spielernamen einer Umgebung ausdrücklich festlegen (M3) oder aufheben (name null). Gilt für künftige Auswertungen. */
+  async setOwnPlayer(envId, name) {
+    if (!this.get('SELECT id FROM ha_umgebungen WHERE id = ?', envId)) throw new Error('Umgebung unbekannt');
+    const n = name == null ? null : String(name).trim().slice(0, 80);
+    if (n === '') throw new Error('Name leer');
+    await this.write(() => {
+      this.db.prepare('UPDATE ha_umgebungen SET eigener_name = ?, eigener_bestaetigt = ?, geaendert = ? WHERE id = ?').run(n, n ? new Date(this.now()).toISOString() : null, new Date(this.now()).toISOString(), envId);
+      this._log('eigener-spieler', { umgebung: envId, name: n });
+    });
+  }
+  zugeordneteQuellen(aufnahmeId) { return this.all('SELECT umgebung FROM ha_quellen WHERE aufnahme = ? ORDER BY umgebung', aufnahmeId).map((r) => r.umgebung); }
+  /** Umgebungen, für die eine Aufzeichnung ausgewertet und übernommen werden darf: zugeordnet UND derzeit freigegeben. */
+  zulaessigFuer(aufnahmeId) { return this.zugeordneteQuellen(aufnahmeId).filter((u) => this.istFreigegeben(u)); }
   async deleteEnvironment(id) {
     return this.write(() => {
       const used = this.get('SELECT COUNT(*) AS n FROM ha_sitzungen WHERE umgebung = ?', id).n;
       if (used) throw new Error(`Umgebung wird von ${used} Trainingssitzungen verwendet – zuerst deaktivieren statt löschen`);
       this.db.prepare('DELETE FROM ha_umgebungen WHERE id = ?').run(id);
       this._log('umgebung-geloescht', { id });
-    });
+    }).then(() => this._ladeFreigaben());
   }
 
   // ---------- Aufzeichnungen und Übernahme ----------
@@ -148,10 +257,16 @@ export class Archive {
       return open.length;
     });
   }
+  /**
+   * Auswertung beenden ohne Übernahme. status: 'fehlgeschlagen' (Fehler; zählt als Fehlversuch), 'abgebrochen' (Unterbrechung durch
+   * Aufnahme, Pause oder Nutzer; kein Fehlversuch) oder 'gesperrt' (keine freigegebene Quelle zugeordnet; wird erst nach Nachweis oder
+   * Zuordnung erneut eingereiht).
+   */
   async failAnalysis(id, nr, error, status = 'fehlgeschlagen') {
+    const auf = { abgebrochen: 'abgebrochen', gesperrt: 'Quelle nicht freigegeben' }[status] || 'Auswertung fehlgeschlagen';
     return this.write(() => {
       this.db.prepare('UPDATE ha_auswertungen SET status = ?, beendet = ?, fehler = ? WHERE nr = ?').run(status, new Date(this.now()).toISOString(), String(error).slice(0, 2000), nr);
-      this.db.prepare('UPDATE ha_aufnahmen SET status = ? WHERE id = ? AND status <> ?').run(status === 'abgebrochen' ? 'abgebrochen' : 'Auswertung fehlgeschlagen', id, 'übernommen');
+      this.db.prepare('UPDATE ha_aufnahmen SET status = ? WHERE id = ? AND status <> ?').run(auf, id, 'übernommen');
     });
   }
 
@@ -164,6 +279,33 @@ export class Archive {
     const head = this.get('SELECT status FROM ha_aufnahmen WHERE id = ?', id);
     if (!head) throw new Error('Aufzeichnung nicht angemeldet (beginAnalysis fehlt)');
     if (head.status === 'übernommen') return { duplicate: true };
+    // H1, zweite Sperre (unabhängig von der Auswertung): Daten nur aus Kontexten, deren Umgebung dieser Aufzeichnung zugeordnet UND derzeit
+    // freigegeben ist. Ein Verstoß bricht die ganze Übernahme ab, bevor irgendetwas geschrieben wird (auch nicht ins Gedächtnis).
+    const zulaessig = new Set(this.zulaessigFuer(id));
+    for (const c of res.contexts) {
+      const hatDaten = (c.hands && c.hands.length) || (c.partials && c.partials.length) || (c.players && c.players.length) || (c.rejected && c.rejected.length);
+      if (hatDaten && (c.gesperrt || !zulaessig.has(c.env))) throw new Error(`Übernahme abgelehnt: Umgebung „${c.env}“ ist für diese Aufzeichnung nicht freigegeben (Nachweis und Zuordnung erforderlich)`);
+    }
+    // M1: Ein Sitzungsschlüssel darf nie zu zwei Sitzungen gehören (Kollision ⇒ abbrechen statt still zusammenlegen); ebenso Sitzungskennungen
+    for (const c of res.contexts.filter((x) => !x.gesperrt)) {
+      const s0 = this.get('SELECT aufnahme FROM ha_sitzungen WHERE id = ?', c.sessionId);
+      if (s0 && s0.aufnahme !== id) throw new Error(`Sitzungskennung ${c.sessionId} gehört bereits zu Aufzeichnung ${s0.aufnahme} – Übernahme abgebrochen`);
+      for (const pl of c.players || []) {
+        if (pl.kind !== 'sitzung') continue;
+        const other = this.get('SELECT sitzung FROM ha_spieler_sitzungen WHERE key = ? AND sitzung <> ? LIMIT 1', pl.key, c.sessionId);
+        if (other) throw new Error(`Schlüsselkollision: ${pl.key} gehört bereits zu Sitzung ${other.sitzung} – Übernahme abgebrochen, nichts zusammengelegt`);
+      }
+    }
+    if (res.contexts.length && res.contexts.every((c) => c.gesperrt)) {
+      const summary = { gesperrt: res.contexts.length, complete: 0, partial: 0, rejected: 0, players: 0, sessions: 0 };
+      await this.write(() => {
+        const ts = new Date(this.now()).toISOString();
+        this.db.prepare("UPDATE ha_aufnahmen SET status = 'Quelle nicht freigegeben', ergebnis = ? WHERE id = ?").run(J({ status: res.status, frames: res.frames, unmatchedFrames: res.unmatchedFrames, summary }), id);
+        if (nr) this.db.prepare("UPDATE ha_auswertungen SET status = 'gesperrt', beendet = ?, zusammenfassung = ?, fehler = ? WHERE nr = ?").run(ts, J(summary), 'keine freigegebene Quelle – keine Daten übernommen', nr);
+        this._log('uebernahme-gesperrt', { aufnahme: id, kontexte: res.contexts.length });
+      });
+      return summary;
+    }
     // 1. vollständige Hände ins Gedächtnis (eigene Sperre; erneuter Lauf nach Absturz ⇒ Dubletten, also wiederholbar)
     const hands = res.contexts.flatMap((c) => c.hands.map((x) => x.hand));
     const mem = hands.length ? await this.memory.ingest(hands) : { added: 0, duplicates: 0, rejected: [], undecidable: [], crossDuplicates: [], review: [], conflicts: [] };
@@ -177,11 +319,12 @@ export class Archive {
     return this.write(async () => {
       const ts = new Date(this.now()).toISOString();
       const out = { complete: 0, duplicates: 0, rejected: 0, partial: 0, partialSkipped: 0, partialReplaced: 0, review: 0, players: 0, sessions: 0 };
-      const insHand = this.db.prepare('INSERT INTO ha_haende (sitzung, aufnahme, umgebung, spiel, hand, t_ms, abs_ms, status, hand_id, gruende) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+      const insHand = this.db.prepare('INSERT INTO ha_haende (sitzung, aufnahme, umgebung, spiel, hand, t_ms, abs_ms, status, hand_id, gruende, anwesend, situation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+      const cov = (x) => [x.anwesend ? J(x.anwesend) : null, ['fold-preflop', 'im-pot', 'unbekannt'].includes(x.situation) ? x.situation : null];
       const insPart = this.db.prepare(`INSERT OR IGNORE INTO ha_teilhaende (id, sitzung, aufnahme, umgebung, spiel, hand, abs_ms, qualitaet, inhalt, zeilen, alle, max_strasse, ersetzt_durch, angelegt)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`);
       const near = (abs) => (abs == null ? [-1e18, 1e18] : [abs - SAME_HAND_WINDOW_MS, abs + SAME_HAND_WINDOW_MS]);
-      for (const c of res.contexts) {
+      for (const c of res.contexts.filter((x) => !x.gesperrt)) {
         const absStart = c.absStart ?? null;
         this.db.prepare(`INSERT OR REPLACE INTO ha_sitzungen (id, aufnahme, umgebung, kontext, start_abs, ende_abs, start_ms, ende_ms, bilder, qualitaet, hinweise, sitzwechsel)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(c.sessionId, id, c.env, c.index, absStart == null ? null : absStart + c.startMs, absStart == null ? null : absStart + c.endMs,
@@ -191,7 +334,7 @@ export class Archive {
           const h = x.hand, st = memStatus.get(h.id);
           let status = 'vollständig', why = null;
           if (st) [status, why] = st; else if (!mem.addedIds || mem.addedIds.has(h.id)) status = 'vollständig';
-          insHand.run(c.sessionId, id, c.env, x.game, x.hand.source.hand ?? null, x.tMs, x.absMs, status, h.id, J(why));
+          insHand.run(c.sessionId, id, c.env, x.game, x.hand.source.hand ?? null, x.tMs, x.absMs, status, h.id, J(why), ...cov(x));
           if (status === 'vollständig' || status === 'Dublette') {
             // Teilbeobachtungen derselben Hand (frühere Aufzeichnungen) gelten ab jetzt als ersetzt
             const [lo, hi] = near(x.absMs);
@@ -202,7 +345,7 @@ export class Archive {
         }
         for (const x of c.rejected) {
           const p = c.partials.find((q) => q.game === x.game && q.hand === x.hand && q.tMs === x.tMs);
-          insHand.run(c.sessionId, id, c.env, x.game, x.hand, x.tMs, x.absMs, p ? 'teilweise' : 'verworfen', p ? p.id : null, J(x.reasons));
+          insHand.run(c.sessionId, id, c.env, x.game, x.hand, x.tMs, x.absMs, p ? 'teilweise' : 'verworfen', p ? p.id : null, J(x.reasons), ...cov(x));
           if (!p) out.rejected++;
         }
         for (const p of c.partials) {
@@ -231,26 +374,35 @@ export class Archive {
   }
 
   // ---------- Abfragen ----------
-  sessions() {
+  // Alle Abfragen für Anzeige, Profile, Berichte und Export liefern nur Daten freigegebener Umgebungen (H1: auch Altdaten aus der Zeit vor
+  // der Freigabeprüfung bleiben gespeichert – Rohdaten unverändert –, werden aber nicht mehr angezeigt, profiliert, berichtet oder exportiert).
+  // gesperrt: true liefert ausdrücklich die gesperrten Daten (nur für Zählungen in Übersicht und Prüfung).
+  _frei(env) { return this.istFreigegeben(env); }
+  sessions({ gesperrt = false } = {}) {
     return this.all('SELECT s.*, u.name AS umgebung_name FROM ha_sitzungen s LEFT JOIN ha_umgebungen u ON u.id = s.umgebung ORDER BY COALESCE(s.start_abs, 0), s.id')
+      .filter((s) => this._frei(s.umgebung) !== gesperrt)
       .map((s) => ({ ...s, qualitaet: P(s.qualitaet), hinweise: P(s.hinweise), sitzwechsel: P(s.sitzwechsel) }));
   }
   handStatus({ sitzung = null, aufnahme = null } = {}) {
     const w = sitzung ? 'WHERE sitzung = ?' : aufnahme ? 'WHERE aufnahme = ?' : '';
-    return this.all(`SELECT * FROM ha_haende ${w} ORDER BY nr`, ...(sitzung ? [sitzung] : aufnahme ? [aufnahme] : [])).map((r) => ({ ...r, gruende: P(r.gruende) }));
+    return this.all(`SELECT * FROM ha_haende ${w} ORDER BY nr`, ...(sitzung ? [sitzung] : aufnahme ? [aufnahme] : [])).filter((r) => this._frei(r.umgebung))
+      .map((r) => ({ ...r, gruende: P(r.gruende), anwesend: P(r.anwesend ?? null) }));
   }
   partials({ key = null, includeReplaced = false } = {}) {
     const rows = this.all(`SELECT * FROM ha_teilhaende ${includeReplaced ? '' : 'WHERE ersetzt_durch IS NULL'} ORDER BY COALESCE(abs_ms, 0), id`)
-      .map((r) => ({ ...r, zeilen: P(r.zeilen), alle: P(r.alle) }));
+      .filter((r) => this._frei(r.umgebung)).map((r) => ({ ...r, zeilen: P(r.zeilen), alle: P(r.alle) }));
     return key ? rows.filter((r) => r.zeilen.some((z) => z.player === key)) : rows;
   }
-  players() { return this.all('SELECT * FROM ha_spieler ORDER BY umgebung, name, key'); }
-  playerSessions(key) { return this.all('SELECT ps.*, s.start_abs, s.umgebung FROM ha_spieler_sitzungen ps JOIN ha_sitzungen s ON s.id = ps.sitzung WHERE ps.key = ? ORDER BY COALESCE(s.start_abs, 0)', key); }
+  players() { return this.all('SELECT * FROM ha_spieler ORDER BY umgebung, name, key').filter((p) => this._frei(p.umgebung)); }
+  /** Spieler (nur freigegebene Umgebung) oder null. */
+  player(key) { const p = this.get('SELECT * FROM ha_spieler WHERE key = ?', key); return p && this._frei(p.umgebung) ? p : null; }
+  playerSessions(key) { return this.all('SELECT ps.*, s.start_abs, s.umgebung FROM ha_spieler_sitzungen ps JOIN ha_sitzungen s ON s.id = ps.sitzung WHERE ps.key = ? ORDER BY COALESCE(s.start_abs, 0)', key).filter((r) => this._frei(r.umgebung)); }
   /** Bestätigte Zusammenführungen: key → Zielschlüssel (Kette aufgelöst). */
   merges() {
     const m = new Map(this.all('SELECT key, ziel FROM ha_zusammenfuehrung').map((r) => [r.key, r.ziel]));
-    const res = (k) => { const seen = new Set(); while (m.has(k) && !seen.has(k)) { seen.add(k); k = m.get(k); } return k; };
-    return new Map([...m.keys()].map((k) => [k, res(k)]));
+    // NEU-1: Zyklen und Selbstverweise ergeben keine Zusammenführung (früher: Spieler verschwanden, Hände doppelt gezählt)
+    const res = (k) => { const seen = new Set([k]); let z = k; while (m.has(z)) { z = m.get(z); if (seen.has(z)) return null; seen.add(z); } return z; };
+    return new Map([...m.keys()].map((k) => [k, res(k)]).filter(([k, z]) => z && z !== k));
   }
   /**
    * Vorschläge zur Zusammenführung: gleicher, nicht generischer Name in derselben Umgebung über verschiedene Sitzungen (Umgebung ohne
@@ -260,22 +412,38 @@ export class Archive {
     const merged = this.merges();
     const groups = new Map();
     for (const p of this.players()) {
-      if (p.generisch || p.art !== 'sitzung' || merged.has(p.key)) continue;
+      if (p.generisch || p.eigener || p.art !== 'sitzung' || merged.has(p.key)) continue;
       const g = `${p.umgebung}\u0000${p.name}`;
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(p.key);
     }
     return [...groups].filter(([, ks]) => ks.length > 1).map(([g, ks]) => { const [umgebung, name] = g.split('\u0000'); return { umgebung, name, keys: ks, grund: 'gleicher Name in derselben Trainingsumgebung, verschiedene Sitzungen' }; });
   }
-  async confirmMerge(keys, ziel, grund) {
+  /**
+   * Zusammenführung bestätigen (M2-a, NEU-1): nur innerhalb einer freigegebenen Umgebung; nie der eigene Spieler mit einem Gegner; generische
+   * Namen nur mit ausdrücklichem Identitätsnachweis (Text des Nutzers); keine Ketten oder Zyklen (Quell- und Zielschlüssel dürfen nicht
+   * bereits zusammengeführt sein).
+   */
+  async confirmMerge(keys, ziel, grund, { nachweis = null } = {}) {
     return this.write(() => {
-      const ps = keys.map((k) => this.get('SELECT * FROM ha_spieler WHERE key = ?', k));
+      const ks = [...new Set(keys)];
+      const ps = ks.map((k) => this.get('SELECT * FROM ha_spieler WHERE key = ?', k));
       if (ps.some((p) => !p)) throw new Error('Spieler unbekannt');
       if (new Set(ps.map((p) => p.umgebung)).size !== 1) throw new Error('Zusammenführung nur innerhalb derselben Trainingsumgebung');
-      if (!keys.includes(ziel)) throw new Error('Ziel muss einer der Spieler sein');
+      if (!this.istFreigegeben(ps[0].umgebung)) throw new Error('Umgebung nicht freigegeben');
+      if (!ks.includes(ziel) || ks.length < 2) throw new Error('Ziel muss einer der (mindestens zwei) Spieler sein');
+      if (ps.some((p) => p.eigener || p.art === 'eigener')) throw new Error('Der eigene Spieler wird nicht zusammengeführt (eigene Identität über „Eigener Spielername“ festlegen)');
+      const nw = nachweis == null ? '' : String(nachweis).trim();
+      if (ps.some((p) => p.generisch) && nw.length < 10) throw new Error('Generischer Name: Zusammenführung nur mit Identitätsnachweis (Beschreibung, woran dieselbe Identität erkennbar ist)');
+      const vorhanden = new Set(this.all('SELECT key FROM ha_zusammenfuehrung').map((r) => r.key));
+      const ziele = new Set(this.all('SELECT ziel FROM ha_zusammenfuehrung').map((r) => r.ziel));
+      for (const k of ks) {
+        if (vorhanden.has(k)) throw new Error(`${k} ist bereits zusammengeführt – zuerst aufheben`);
+        if (k !== ziel && ziele.has(k)) throw new Error(`${k} ist Ziel einer anderen Zusammenführung – nur dieser Schlüssel kann Ziel sein`);
+      }
       const ts = new Date(this.now()).toISOString();
-      for (const k of keys) if (k !== ziel) this.db.prepare('INSERT OR REPLACE INTO ha_zusammenfuehrung (key, ziel, bestaetigt, grund) VALUES (?, ?, ?, ?)').run(k, ziel, ts, String(grund || 'vom Nutzer bestätigt').slice(0, 200));
-      this._log('zusammenfuehrung', { keys, ziel });
+      for (const k of ks) if (k !== ziel) this.db.prepare('INSERT INTO ha_zusammenfuehrung (key, ziel, bestaetigt, grund, nachweis) VALUES (?, ?, ?, ?, ?)').run(k, ziel, ts, String(grund || 'vom Nutzer bestätigt').slice(0, 200), nw ? nw.slice(0, 500) : null);
+      this._log('zusammenfuehrung', { keys: ks, ziel, nachweis: nw || null });
     });
   }
   async undoMerge(key) { return this.write(() => { this.db.prepare('DELETE FROM ha_zusammenfuehrung WHERE key = ?').run(key); this._log('zusammenfuehrung-aufgehoben', { key }); }); }
@@ -283,7 +451,10 @@ export class Archive {
   async saveReport(r) {
     return this.write(() => { this.db.prepare('INSERT OR REPLACE INTO ha_berichte (id, sitzung, erstellt, version, inhalt) VALUES (?, ?, ?, ?, ?)').run(r.id, r.sitzung, r.erstellt, r.version, JSON.stringify(r)); });
   }
-  reports(sitzung = null) { return this.all(`SELECT inhalt FROM ha_berichte ${sitzung ? 'WHERE sitzung = ?' : ''} ORDER BY erstellt`, ...(sitzung ? [sitzung] : [])).map((r) => JSON.parse(r.inhalt)); }
+  reports(sitzung = null) {
+    const frei = new Set(this.sessions().map((x) => x.id));
+    return this.all(`SELECT inhalt FROM ha_berichte ${sitzung ? 'WHERE sitzung = ?' : ''} ORDER BY erstellt`, ...(sitzung ? [sitzung] : [])).map((r) => JSON.parse(r.inhalt)).filter((r) => frei.has(r.sitzung));
+  }
   log(limit = 200) { return this.all('SELECT * FROM ha_protokoll ORDER BY nr DESC LIMIT ?', limit).map((r) => ({ ...r, daten: P(r.daten) })); }
 
   // ---------- Kontrollierte Löschung ----------
@@ -341,7 +512,7 @@ export class Archive {
    * Geprüfte Sicherung der gesamten Archivdatei in einen Ordner: Sicherung_Handarchiv_<Datum>_<Inhalt>.sqlite. VACUUM INTO (enthält
    * auch die WAL-Inhalte), quick_check, Zeilenzahl jeder Tabelle gegen das Original, fsync, atomares Umbenennen. Nie überschreiben.
    */
-  async backup(dir, inhalt = 'Vollsicherung') {
+  async backup(dir, inhalt = 'Vollsicherung', { format = ARCHIVE_FORMAT } = {}) {
     mkdirSync(dir, { recursive: true });
     const stamp = new Date(this.now()).toISOString().replace(/[:]/g, '-').replace(/\..*$/, '').replace('T', '_');
     const name = `Sicherung_Handarchiv_${stamp}_${String(inhalt).replace(/[^A-Za-z0-9ÄÖÜäöüß-]+/g, '-').slice(0, 40)}.sqlite`;
@@ -352,7 +523,7 @@ export class Archive {
       try {
         const src = new DatabaseSync(this.file);
         try { src.exec('PRAGMA busy_timeout = 60000'); src.prepare('VACUUM INTO ?').run(tmp); } finally { src.close(); }
-        const counts = checkCopy(tmp, this.db);
+        const counts = checkCopy(tmp, this.db, [format]);
         const fd = openSync(tmp, 'r+'); try { fsyncSync(fd); } finally { closeSync(fd); }
         renameSync(tmp, target);
         this._log('sicherung', { datei: name, tabellen: Object.keys(counts).length });
@@ -365,13 +536,13 @@ export class Archive {
 }
 
 /** Kopie prüfen: quick_check, Archivformat, Zeilenzahl je Tabelle wie im Original (ref = offene Verbindung) bzw. Rückgabe der Zahlen. */
-export function checkCopy(file, ref = null) {
+export function checkCopy(file, ref = null, formate = ARCHIVE_FORMATS) {
   const chk = new DatabaseSync(file, { readOnly: true });
   try {
     const qc = chk.prepare('PRAGMA quick_check').all().map((r) => Object.values(r)[0]);
     if (qc.length !== 1 || qc[0] !== 'ok') throw new Error(`Sicherung beschädigt: ${qc.slice(0, 3).join('; ')}`);
     const f = chk.prepare("SELECT v FROM ha_meta WHERE k = 'format'").get();
-    if (!f || JSON.parse(f.v) !== ARCHIVE_FORMAT) throw new Error('Datei ist keine Sicherung des Handarchivs');
+    if (!f || !formate.includes(JSON.parse(f.v))) throw new Error('Datei ist keine Sicherung des Handarchivs (oder in einem nicht unterstützten Format)');
     const tables = chk.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((r) => r.name);
     const counts = {};
     for (const t of tables) {
@@ -390,7 +561,7 @@ export async function restoreArchive(backupFile, archiveFile, safetyDir) {
   const counts = checkCopy(backupFile);
   let safety = null;
   if (existsSync(archiveFile)) {
-    const a = await Archive.open(archiveFile);
+    const a = await Archive.open(archiveFile, { sicherungen: safetyDir });
     try { safety = await a.backup(safetyDir, 'vor-Wiederherstellung'); } finally { await a.close(); }
   }
   const tmp = `${archiveFile}.wiederherstellung.tmp`;
@@ -399,6 +570,6 @@ export async function restoreArchive(backupFile, archiveFile, safetyDir) {
   const fd = openSync(tmp, 'r+'); try { fsyncSync(fd); } finally { closeSync(fd); }
   for (const s of ['-wal', '-shm']) rmSync(archiveFile + s, { force: true });
   renameSync(tmp, archiveFile);
-  const a = await Archive.open(archiveFile);
+  const a = await Archive.open(archiveFile, { sicherungen: safetyDir }); // Sicherung älteren Formats ⇒ Migration mit eigener Sicherung
   try { const v = await a.verify(); return { ok: v.ok, counts, safety: safety && safety.file, verify: v }; } finally { await a.close(); }
 }

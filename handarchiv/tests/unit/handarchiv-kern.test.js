@@ -15,7 +15,7 @@ import { farApart } from '../../src/memory/dedup.js';
 import { Archive, restoreArchive } from '../../src/archive/archive.js';
 import { playerProfile, styleOf, walk } from '../../src/stats/profiles.js';
 import { analyzeRecording } from '../../src/pipeline/analyze.js';
-import { scriptHand } from '../helpers.js';
+import { scriptHand, freigebenSynthetisch } from '../helpers.js';
 import { render, calibrateSynthetic } from '../vision/synth.js';
 import { Rng } from '../../src/core/rng.js';
 import { exportLayout } from '../../src/vision/layout.js';
@@ -104,7 +104,10 @@ test('HA-G3 ungültige Grammatiken werden vollständig abgelehnt', () => {
 test('HA-I1 Identität: Namensraum je Umgebung, generische Namen nie sitzungsübergreifend, stabile Umgebung nur auf Festlegung', () => {
   assert.ok(isGenericName('Player 3') && isGenericName('Spieler 2') && isGenericName('Bot 1') && isGenericName('CPU') && isGenericName('Seat 5') && isGenericName('7'));
   assert.ok(!isGenericName('Vera') && !isGenericName('Player Bob'));
-  const sitzung = { id: 'a', identitaet: 'sitzung' }, stabil = { id: 'b', identitaet: 'stabil' };
+  const sitzung = { id: 'a', identitaet: 'sitzung' }, stabil = { id: 'b', identitaet: 'stabil', freigegeben: true };
+  // H1-d: 'stabil' nur in einer freigegebenen Umgebung – ohne Freigabe je Sitzung getrennt
+  assert.notEqual(identify({ id: 'b', identitaet: 'stabil' }, 'Vera', 's1').player, identify({ id: 'b', identitaet: 'stabil' }, 'Vera', 's2').player);
+  assert.equal(identify({ id: 'b', identitaet: 'stabil' }, 'Vera', 's1').kind, 'sitzung');
   // Standard: je Sitzung getrennt
   assert.notEqual(identify(sitzung, 'Vera', 's1').player, identify(sitzung, 'Vera', 's2').player);
   assert.equal(identify(sitzung, 'Vera', 's1').player, identify(sitzung, 'Vera', 's1').player);
@@ -115,7 +118,7 @@ test('HA-I1 Identität: Namensraum je Umgebung, generische Namen nie sitzungsüb
   assert.equal(identify({ ...stabil, generischStabil: true }, 'Player 1', 's1').player, identify({ ...stabil, generischStabil: true }, 'Player 1', 's2').player);
   // gleicher Name in zwei Trainern: verschiedene Namensräume
   const h = scriptHand({ players: ['x', 'y'], script: [['fold']] });
-  const k1 = assignIdentities(structuredClone(h), stabil, 's1')[0].key, k2 = assignIdentities(structuredClone(h), { id: 'c', identitaet: 'stabil' }, 's1')[0].key;
+  const k1 = assignIdentities(structuredClone(h), stabil, 's1')[0].key, k2 = assignIdentities(structuredClone(h), { id: 'c', identitaet: 'stabil', freigegeben: true }, 's1')[0].key;
   assert.notEqual(k1, k2);
   assert.ok(k1.startsWith(`${nsOf('b')}/`));
 });
@@ -187,7 +190,7 @@ test('HA-D1 Dublettenprüfung: gleiche Handnummer derselben Umgebung > 10 min au
 });
 
 // Hilfen für Archivtests: Auswertungsergebnis wie analyzeRecording es liefert
-const ENV = { id: 'test-trainer', name: 'Test', identitaet: 'stabil' };
+const ENV = { id: 'test-trainer', name: 'Test', identitaet: 'stabil', freigegeben: true }; // freigegebene Umgebung (Nachweis im Archiv, siehe freigebenSynthetisch)
 function completeHand(game, hand, ts, players = ['Vera', 'Kalle', 'Petra']) {
   const h = scriptHand({ players: players.map((p) => p), names: players, ns: nsOf(ENV.id), id: `r-g${game}-h${hand}`, ts, button: 0, script: [['raise', 300], ['call'], ['fold'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check']], board: ['Ah', 'Kd', '7c', '2s', '9h'], cards: { 0: 'QsQd', 1: 'JcTc' } });
   h.source = { ...h.source, game, hand, environment: ENV.id, session: 'sess', time: { recordingStart: new Date(ts - 1000).toISOString() } };
@@ -207,6 +210,7 @@ function result(id, chain, { hands = [], partials = [], rejected = [] } = {}) {
 test('HA-A1 Archiv: Übernahme, Doppelimport, Teilhand später durch vollständige Hand ersetzt, Profile ohne Doppelzählung', async () => {
   const dir = tmp(), file = join(dir, 'handarchiv.sqlite');
   const a = await Archive.open(file);
+  await freigebenSynthetisch(a, ENV.id, ['rec1', 'rec2', 'rec3']);
   const t0 = Date.UTC(2026, 11, 7, 12);
   // Aufzeichnung 1: Hand 1 vollständig, Hand 2 nur teilweise
   const chain1 = 'a'.repeat(64);
@@ -264,6 +268,7 @@ test('HA-A1 Archiv: Übernahme, Doppelimport, Teilhand später durch vollständi
 
 test('HA-A2 Zusammenführung nur auf Bestätigung und nur innerhalb einer Umgebung', async () => {
   const a = await Archive.open(join(tmp(), 'h.sqlite'));
+  await freigebenSynthetisch(a, 'e1', ['r0', 'r1']);
   const env = { id: 'e1', identitaet: 'sitzung' };
   const mk = (sess) => ({ key: `${nsOf('e1')}/${identify(env, 'Vera', sess).player}`, name: 'Vera', ...identify(env, 'Vera', sess) });
   for (const [i, sess] of ['s1', 's2'].entries()) {
@@ -285,6 +290,7 @@ test('HA-A3 nach Programmende während der Auswertung: Eintrag „läuft“ wird
   const dir = tmp(), file = join(dir, 'h.sqlite');
   let a = await Archive.open(file);
   const chain = '7'.repeat(64);
+  await freigebenSynthetisch(a, ENV.id, ['rec7']);
   const b1 = await a.beginAnalysis({ id: 'rec7', chain, trainer: 'Test' }, 't');
   await a.close(); // Programmende mitten in der Auswertung: kein failAnalysis, kein ingest
   a = await Archive.open(file);
@@ -326,7 +332,7 @@ test('HA-K1 Offline-Kette: unbekanntes Layout erzeugt keine Daten; bekanntes Lay
   const tableImg = render('A', { hero: ['Ah', 'Kd'], board: [], pot: 150, stacks: [10000, 10000], animation: null }, rng);
   const foreign = { width: 640, height: 400, data: new Uint8ClampedArray(640 * 400 * 4).fill(90) };
   // 1. nur fremde Bilder ⇒ Kalibrierung erforderlich, keine Daten
-  const r0 = await analyzeRecording({ recording: { id: 'x', chain: 'f'.repeat(64), created: null, times: [0, 1000, 2000] }, getFrame: async () => foreign, environments: [env], ocrFactory: null });
+  const r0 = await analyzeRecording({ recording: { id: 'x', chain: 'f'.repeat(64), created: null, times: [0, 1000, 2000] }, getFrame: async () => foreign, environments: [env], freigabe: [env.id], ocrFactory: null });
   assert.equal(r0.status, 'kalibrierung-erforderlich');
   assert.equal(r0.contexts.length, 0);
   // 2. Tischbilder mit sichtbarem Protokoll (Texterkennung simuliert: Zeilenfenster wandert mit)
@@ -341,7 +347,14 @@ test('HA-K1 Offline-Kette: unbekanntes Layout erzeugt keine Daten; bekanntes Lay
   const { toPixels } = await import('../../src/vision/image.js');
   const lp = toPixels(tableImg, env.layout.regions.log);
   const getFrame = async (seq) => { cur = seq; const im = { ...tableImg, data: new Uint8ClampedArray(tableImg.data) }; im.data[((lp.y0 + 1) * im.width + lp.x0 + 1 + Math.max(5, seq)) * 4] ^= 0xff; return im; };
-  const r = await analyzeRecording({ recording: { id: 'y', chain: 'e'.repeat(64), created: '2026-12-07T12:00:00.000Z', times }, getFrame, environments: [env], ocrFactory });
+  // H1: dieselben Bilder ohne Freigabe ⇒ gesperrt, keine Texterkennung, keine Daten
+  const rg = await analyzeRecording({ recording: { id: 'y', chain: 'e'.repeat(64), created: '2026-12-07T12:00:00.000Z', times }, getFrame, environments: [env], freigabe: [], ocrFactory });
+  assert.equal(rg.status, 'quelle-nicht-freigegeben');
+  assert.equal(rg.contexts.length, 1); assert.equal(rg.contexts[0].gesperrt, true);
+  assert.deepEqual([rg.contexts[0].hands.length, rg.contexts[0].partials.length, rg.contexts[0].players.length, rg.contexts[0].rejected.length], [0, 0, 0, 0]);
+  assert.equal(ocrCalls, 0, 'gesperrt ⇒ keine Texterkennung');
+  await assert.rejects(analyzeRecording({ recording: { id: 'y', chain: 'e'.repeat(64), created: null, times }, getFrame, environments: [env], ocrFactory }), /Freigabeliste/);
+  const r = await analyzeRecording({ recording: { id: 'y', chain: 'e'.repeat(64), created: '2026-12-07T12:00:00.000Z', times }, getFrame, environments: [env], freigabe: [env.id], ocrFactory });
   assert.equal(r.status, 'ausgewertet');
   assert.equal(r.contexts.length, 1);
   const c = r.contexts[0];
@@ -356,7 +369,7 @@ test('HA-K1 Offline-Kette: unbekanntes Layout erzeugt keine Daten; bekanntes Lay
   // L-H12: ohne start (älteres Format) Bezug created mit Hinweis; mit start zählen die Bildzeiten ab start
   assert.ok(c.notes.some((x) => /Zeitbezug ungenau/.test(x)));
   assert.equal(c.partials[0].absMs, Date.parse('2026-12-07T12:00:00.000Z') + c.partials[0].tMs);
-  const r2 = await analyzeRecording({ recording: { id: 'y', chain: 'e'.repeat(64), created: '2026-12-07T12:00:00.000Z', start: '2026-12-07T12:00:04.250Z', times }, getFrame, environments: [env], ocrFactory });
+  const r2 = await analyzeRecording({ recording: { id: 'y', chain: 'e'.repeat(64), created: '2026-12-07T12:00:00.000Z', start: '2026-12-07T12:00:04.250Z', times }, getFrame, environments: [env], freigabe: [env.id], ocrFactory });
   const c2 = r2.contexts[0];
   assert.ok(!c2.notes.some((x) => /Zeitbezug/.test(x)));
   assert.equal(c2.partials[0].absMs, Date.parse('2026-12-07T12:00:04.250Z') + c2.partials[0].tMs);

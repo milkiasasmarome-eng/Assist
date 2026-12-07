@@ -17,6 +17,14 @@ const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { Worker } = require('node:worker_threads');
+const nodeCrypto = require('node:crypto');
+/** SHA-256 einer Datei (gestreamt; für den Programmdatei-Nachweis, H1). */
+function sha256File(file) {
+  return new Promise((resolve, reject) => {
+    const h = nodeCrypto.createHash('sha256');
+    fsSync.createReadStream(file).on('error', reject).on('data', (d) => h.update(d)).on('end', () => resolve(h.digest('hex')));
+  });
+}
 
 const APP_NAME = 'Poker-Handarchiv';
 const APP_ID = 'de.pai.handarchiv';
@@ -164,7 +172,11 @@ async function recCall(e, op, a) {
       const src = ['bildschirm', 'bilddateien', 'video'].includes(a.source) ? a.source : 'bildschirm';
       const r = st.create({ trainer: String(a.trainer || ''), source: src, region: a.region || null, fps: Number(a.fps) || null });
       captureBegins(r.id, me, String(a.trainer || ''));
-      return { ok: true, ...r };
+      // H1: Die Aufzeichnung wird beim Start den derzeit freigegebenen Umgebungen zugeordnet; nur für diese wird später ausgewertet
+      let quellen = [];
+      const fr = await archive('freigegebeneUmgebungen', {});
+      if (fr.ok && fr.result.length) { const z = await archive('quellenZuordnen', { id: r.id, umgebungen: fr.result.map((e) => e.id), art: 'aufnahmestart' }); if (z.ok) quellen = fr.result.filter((e) => z.result.includes(e.id)).map((e) => e.name); }
+      return { ok: true, ...r, quellen };
     }
     case 'append': own(id); if (!(a.png instanceof Uint8Array)) return { ok: false, reason: 'Bilddaten fehlen' }; return st.append(id, { t: a.t, png: a.png, w: a.w, h: a.h });
     case 'finish': {
@@ -182,7 +194,10 @@ async function recCall(e, op, a) {
       if (capture.id === id) throw new Error('Aufzeichnung läuft noch');
       if (analysis.job && analysis.job.id === id) throw new Error('Aufzeichnung wird gerade ausgewertet');
       analysis.queue = analysis.queue.filter((q) => q !== id);
-      st.closeReaders(); st.remove(id); pushStatus(); return { ok: true };
+      let chain = null; try { chain = st.info(id).chain; } catch { /* beschädigt */ }
+      st.closeReaders(); st.remove(id);
+      if (chain) await archive('zwischenstandLoeschen', { chain });
+      pushStatus(); return { ok: true };
     }
     // Kalibrierung: Bilder nur aus abgeschlossenen Aufzeichnungen und nur ohne laufende Aufnahme
     case 'times': if (capture.id) throw new Error('Während einer Aufnahme gesperrt'); return { ok: true, times: st.times(id) };
@@ -213,7 +228,7 @@ let archiveWorker = null, archiveSeq = 0;
 const archivePending = new Map();
 function startArchive() {
   archiveWorker = new Worker(path.join(__dirname, 'archiv-dienst.mjs'), {
-    workerData: { root: pathToFileURL(ROOT + path.sep).href, file: dataPath('handarchiv.sqlite'), backups: dataPath('Sicherungen'), flag: recordingFlag },
+    workerData: { root: pathToFileURL(ROOT + path.sep).href, file: dataPath('handarchiv.sqlite'), backups: dataPath('Sicherungen'), cacheFile: dataPath('auswertung-zwischenstand.sqlite'), flag: recordingFlag },
     resourceLimits: { maxOldGenerationSizeMb: 2048 },
   });
   archiveWorker.on('message', (m) => { const p = archivePending.get(m.seq); if (p) { archivePending.delete(m.seq); p(m); } });
@@ -236,6 +251,7 @@ const ARCHIVE_OPS = new Map(Object.entries({
   sitzungen: false, haende: false, hand: false, teilhaende: false, spieler: false, profil: false, profile: false, sitzungsstatistik: false,
   vorschlaege: false, zusammenfuehrungen: false, zusammenfuehren: false, zusammenfuehrungAufheben: false, berichte: false, bericht: false,
   protokoll: true, aufnahmeDatenLoeschen: false, spielerLoeschen: false, pruefen: true, grammatiken: true,
+  freigegebeneUmgebungen: true, nachweise: true, zulaessigFuer: true, eigenerSpieler: true,
 }));
 
 // ---------------------------------------------------------------- Offline-Auswertung (eigener Thread mit Speicher- und Zeitgrenze)
@@ -248,6 +264,7 @@ function enqueue(id, why) {
   pushStatus();
   setTimeout(pump, 100);
 }
+function fehlversuch(id) { attempts.set(id, (attempts.get(id) || 0) + 1); }
 function note(id, text) { analysis.history.push({ ts: new Date().toISOString(), id, text }); if (analysis.history.length > 200) analysis.history.shift(); pushStatus(); }
 function stopJob(reason, requeue) {
   const j = analysis.job;
@@ -259,9 +276,8 @@ function stopJob(reason, requeue) {
 async function pump() {
   if (analysis.job || capture.id || restoring || !analysis.queue.length) return;
   const id = analysis.queue.shift();
-  const n = (attempts.get(id) || 0) + 1;
-  attempts.set(id, n);
-  if (n > ANALYSIS_LIMITS.maxAttempts) { note(id, `nicht ausgewertet: höchstens ${ANALYSIS_LIMITS.maxAttempts} Versuche je Programmstart`); return pump(); }
+  // Fehlversuche zählen nur echte Fehler; Anhalten durch Aufnahme, Pause oder Nutzer zählt nicht (K2, M5/M6/M8)
+  if ((attempts.get(id) || 0) >= ANALYSIS_LIMITS.maxAttempts) { note(id, `nicht ausgewertet: ${ANALYSIS_LIMITS.maxAttempts} fehlgeschlagene Versuche je Programmstart`); return pump(); }
   const job = analysis.job = { id, started: new Date().toISOString(), progress: 'Vorbereitung', phase: 'vorbereitung' };
   pushStatus();
   try { await runJob(job); }
@@ -281,12 +297,20 @@ async function runJob(job) {
   if (!b.ok) { note(job.id, `Archiv: ${b.reason}`); return; }
   if (b.result.duplicate) { note(job.id, b.result.reason || `bereits übernommen (${b.result.id}) – kein Doppelimport`); return; }
   const nr = b.result.nr;
+  // H1: nur Umgebungen, die dieser Aufzeichnung zugeordnet UND nachweislich freigegeben sind
+  const z = await archive('zulaessigFuer', { id: job.id });
+  if (!z.ok) { await archive('failAnalysis', { id: job.id, nr, error: z.reason }); fehlversuch(job.id); note(job.id, z.reason); return; }
+  if (!z.result.umgebungen.length) {
+    await archive('failAnalysis', { id: job.id, nr, error: 'keine freigegebene Trainingsumgebung zugeordnet', status: 'gesperrt' });
+    note(job.id, 'nicht ausgewertet: keine freigegebene Trainingsumgebung zugeordnet (Nachweis in Bereich 4, Zuordnung in Bereich 2) – keine Daten übernommen');
+    return;
+  }
   const envs = await archive('aktiveUmgebungen');
-  if (!envs.ok) { await archive('failAnalysis', { id: job.id, nr, error: envs.reason }); note(job.id, envs.reason); return; }
+  if (!envs.ok) { await archive('failAnalysis', { id: job.id, nr, error: envs.reason }); fehlversuch(job.id); note(job.id, envs.reason); return; }
   job.phase = 'auswertung'; pushStatus();
   const res = await new Promise((resolve) => {
     const w = job.worker = new Worker(path.join(__dirname, 'auswertung.mjs'), {
-      workerData: { root: pathToFileURL(ROOT + path.sep).href, recDir: dataPath('aufzeichnungen'), id: job.id, environments: envs.result, cacheFile: dataPath('auswertung-zwischenstand.sqlite') },
+      workerData: { root: pathToFileURL(ROOT + path.sep).href, recDir: dataPath('aufzeichnungen'), id: job.id, environments: envs.result, freigabe: z.result.umgebungen, cacheFile: dataPath('auswertung-zwischenstand.sqlite') },
       resourceLimits: { maxOldGenerationSizeMb: ANALYSIS_LIMITS.maxOldGenerationSizeMb },
     });
     let done = false;
@@ -302,6 +326,7 @@ async function runJob(job) {
   });
   if (!res.ok) {
     const aborted = !!job.stopped;
+    if (!aborted) fehlversuch(job.id);
     await archive('failAnalysis', { id: job.id, nr, error: res.reason, status: aborted ? 'abgebrochen' : 'fehlgeschlagen' });
     note(job.id, aborted ? job.stopped : `Auswertung fehlgeschlagen: ${res.reason}`);
     return;
@@ -314,8 +339,11 @@ async function runJob(job) {
   }
   job.phase = 'übernahme'; job.progress = 'Übernahme ins Archiv'; pushStatus();
   const ing = await archive('ingest', { res: res.res, nr });
-  if (!ing.ok) { await archive('failAnalysis', { id: job.id, nr, error: ing.reason }); note(job.id, `Übernahme fehlgeschlagen: ${ing.reason}`); return; }
+  if (!ing.ok) { fehlversuch(job.id); await archive('failAnalysis', { id: job.id, nr, error: ing.reason }); note(job.id, `Übernahme fehlgeschlagen: ${ing.reason}`); return; }
   const s = ing.result;
+  // Zwischenstand ist nach der Übernahme überflüssig (abgeleitet); Erkennungsergebnisse nicht länger als nötig aufbewahren (H1-c, M7)
+  await archive('zwischenstandLoeschen', { chain: res.res.chain });
+  if (s.gesperrt) { note(job.id, `keine freigegebene Quelle in der Aufzeichnung erkannt (${s.gesperrt} Kontext(e) gesperrt) – keine Daten übernommen`); return; }
   analysis.last = { id: job.id, status: res.res.status, frames: res.res.frames, unmatched: res.res.unmatchedFrames, runtimeMs: res.res.runtimeMs, summary: s };
   note(job.id, res.res.status === 'kalibrierung-erforderlich' ? 'kein bekanntes Layout erkannt – Kalibrierung erforderlich; keine Daten übernommen'
     : `übernommen: ${s.complete} vollständige Hände, ${s.partial} Teilbeobachtungen, ${s.rejected} verworfen, ${s.duplicates} Dubletten`);
@@ -344,7 +372,8 @@ async function resumePending() {
 }
 
 // ---------------------------------------------------------------- Kanäle der Oberfläche
-const SYSTEM_OPS = new Set(['status', 'exportXlsx', 'exportCsv', 'sicherung', 'wiederherstellen', 'datenordnerOeffnen', 'datenordnerWaehlen', 'datenordnerStandard', 'jsonLaden', 'jsonSpeichern', 'lizenzen', 'auswerten', 'auswertungAbbrechen']);
+const SYSTEM_OPS = new Set(['status', 'exportXlsx', 'exportCsv', 'sicherung', 'wiederherstellen', 'datenordnerOeffnen', 'datenordnerWaehlen', 'datenordnerStandard', 'jsonLaden', 'jsonSpeichern', 'lizenzen', 'auswerten', 'auswertungAbbrechen',
+  'quelleNachweisen', 'nachweisWiderrufen', 'quellenZuordnen']);
 const stamp = () => new Date().toISOString().slice(0, 19).replace('T', '_').replace(/:/g, '-');
 async function systemCall(op, a) {
   switch (op) {
@@ -355,6 +384,33 @@ async function systemCall(op, a) {
       attempts.delete(id);
       enqueue(id, 'manuell');
       return { ok: true };
+    }
+    case 'quelleNachweisen': { // H1: Nachweis = passende Programmdatei (Prüfsumme hier im Hauptprozess) + ausdrückliche Bestätigung
+      if (capture.id) return { ok: false, reason: 'Während einer Aufnahme gesperrt' };
+      const er = await archive('umgebungVoll', { id: String(a.id || '') });
+      if (!er.ok) return er;
+      const e = er.result, q = e.quelle || {};
+      if (!['eigenes-programm'].includes(q.quellklasse)) return { ok: false, reason: `Für diese Umgebung ist kein Nachweis möglich: ${e.freigabeGrund}` };
+      const r = await dialog.showOpenDialog(mainWin, { title: `Programmdatei von ${q.programm || e.name} ${q.version || ''} wählen (Nachweis)`, properties: ['openFile'] });
+      if (r.canceled || !r.filePaths.length) return { ok: false, reason: 'abgebrochen' };
+      const sha = await sha256File(r.filePaths[0]);
+      const ok = await dialog.showMessageBox(mainWin, { type: 'question', title: APP_NAME, message: `Nachweis für „${e.name}“ anlegen?`,
+        detail: `Programmdatei: ${path.basename(r.filePaths[0])}\nSHA-256: ${sha}\n\nBitte bestätigen Sie:\n• Sie spielen in diesem Programm ausschließlich gegen dessen Computergegner.\n• Es geht um kein Echtgeld.\n• Aufzeichnungen dienen nur Ihrem eigenen Training.\n\nPasst die Datei nicht zum mitgelieferten Profil, wird kein Nachweis angelegt.`,
+        buttons: ['Bestätigen und Nachweis anlegen', 'Abbrechen'], cancelId: 1, defaultId: 1 });
+      if (ok.response !== 0) return { ok: false, reason: 'abgebrochen' };
+      return archive('nachweisAnlegen', { id: e.id, sha256: sha, bestaetigt: true, text: `Programmdatei ${path.basename(r.filePaths[0])}` });
+    }
+    case 'nachweisWiderrufen': {
+      if (capture.id) return { ok: false, reason: 'Während einer Aufnahme gesperrt' };
+      return archive('nachweisWiderrufen', { id: String(a.id || ''), grund: String(a.grund || 'vom Nutzer widerrufen').slice(0, 500) });
+    }
+    case 'quellenZuordnen': { // nachträgliche Zuordnung einer Aufzeichnung (Import, Altbestand) zu freigegebenen Umgebungen; danach neu einreihen
+      if (capture.id) return { ok: false, reason: 'Während einer Aufnahme gesperrt' };
+      const id = String(a.id || '');
+      const z = await archive('quellenZuordnen', { id, umgebungen: Array.isArray(a.umgebungen) ? a.umgebungen.map(String) : [], art: 'nachtraeglich' });
+      if (!z.ok) return z;
+      attempts.delete(id); enqueue(id, 'Quellen zugeordnet');
+      return z;
     }
     case 'auswertungAbbrechen': if (analysis.job) stopJob('vom Nutzer abgebrochen (Zwischenstand bleibt erhalten)', false); analysis.queue = []; pushStatus(); return { ok: true };
     case 'exportXlsx': {

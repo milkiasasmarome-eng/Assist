@@ -12,21 +12,29 @@ import { analyzeRecording, CACHE_VERSION } from '../src/pipeline/analyze.js';
 import { FrameCache } from '../src/pipeline/cache.js';
 import { nodeOcrFactory } from '../src/pipeline/ocr-node.js';
 import { loadProfileDir, builtinProfileDirs, environmentsSignature } from '../src/layouts/profiles.js';
+import { pruefeAngebot } from '../src/policy/quelle.js';
+import { createHash } from 'node:crypto';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const opts = (k) => args.flatMap((a, i) => (a === k ? [args[i + 1]] : []));
 const [dir, id] = args;
-if (!dir || !id) { console.error('Aufruf: node tools/auswerten.mjs <aufzeichnungsordner> <aufzeichnungs-id> [--profil <ordner>]… [--cache <datei>] [--ausgabe <datei>] [--referenz-pokerth <ordner>]'); process.exit(2); }
-const settings = { identitaet: opt('--identitaet') === 'stabil' ? 'stabil' : 'sitzung', autorisiert: true };
-const envs = (opts('--profil').length ? opts('--profil') : builtinProfileDirs()).map((d) => loadProfileDir(d, settings));
+if (!dir || !id) { console.error('Aufruf: node tools/auswerten.mjs <aufzeichnungsordner> <aufzeichnungs-id> --programmdatei <datei> --bestaetigt [--profil <ordner>]… [--cache <datei>] [--ausgabe <datei>] [--referenz-pokerth <ordner>]'); process.exit(2); }
+// H1 (K2): keine pauschale Freigabe. Ausgewertet werden nur Profile, deren Herkunft (quelle.json) zulässig ist und deren Programmdatei-Nachweis
+// zur übergebenen Datei passt (SHA-256), und nur mit ausdrücklicher Bestätigung (--bestaetigt: nur Computergegner, kein Echtgeld).
+const programm = opt('--programmdatei');
+const programmSha = programm ? createHash('sha256').update(readFileSync(programm)).digest('hex') : null;
+const base = (opts('--profil').length ? opts('--profil') : builtinProfileDirs()).map((d) => loadProfileDir(d));
+const freigabe = new Set(args.includes('--bestaetigt') ? base.filter((e) => pruefeAngebot(e.quelle, { art: e.quelle.nachweis ? e.quelle.nachweis.art : '', sha256: programmSha }).ok).map((e) => e.id) : []);
+const envs = base.map((e) => ({ ...e, freigegeben: freigabe.has(e.id), eigenerName: opt('--eigener') || null, identitaet: opt('--identitaet') === 'stabil' ? 'stabil' : 'sitzung' }));
+process.stderr.write(`Freigegeben: ${[...freigabe].join(', ') || 'keine (es werden keine Daten erzeugt)'}\n`);
 const store = new RecordingStore(dir);
 const { recording, getFrame } = storeSource(store, id);
-const scope = `${recording.chain}:${await environmentsSignature(envs, CACHE_VERSION)}`;
+const scope = `${recording.chain}:${await environmentsSignature(envs, CACHE_VERSION, freigabe)}`;
 const cache = opt('--cache') ? new FrameCache(opt('--cache'), scope) : null;
 let lastP = 0;
 const res = await analyzeRecording({
-  recording, getFrame, environments: envs, ocrFactory: nodeOcrFactory(), cache,
+  recording, getFrame, environments: envs, freigabe, ocrFactory: nodeOcrFactory(), cache,
   onProgress: (p) => { if (Date.now() - lastP > 5000) { lastP = Date.now(); process.stderr.write(`${p.text}\n`); } },
 });
 if (cache) cache.close();

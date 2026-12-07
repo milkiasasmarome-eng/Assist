@@ -46,6 +46,7 @@
       </div>
       <p id="recIndicator" class="recind" hidden role="status" aria-live="polite"></p>
       <p id="recInfo" class="muted" role="status" aria-live="polite"></p>
+      <p id="recQuellen" class="muted" role="status" aria-live="polite"></p>
     </div>
     <div class="card"><h3>Archiv auf einen Blick</h3><div id="overview" class="muted">–</div></div>
   </section>
@@ -60,6 +61,7 @@
         <button id="bRecRefresh">Aktualisieren</button>
       </div>
       <p id="mgmtInfo" class="muted" role="status" aria-live="polite"></p>
+      <div id="quellenDialog" class="lockbox" hidden></div>
       <div class="tablewrap"><table id="recTable"></table></div>
     </div>
   </section>
@@ -140,10 +142,10 @@
         <label>Version des Trainingsprogramms <input id="envVersion" maxlength="40" size="10"></label>
         <label>Spieleridentität <select id="envIdent"><option value="sitzung">je Sitzung (Vorgabe)</option><option value="stabil">feste Namen über Sitzungen</option></select></label>
         <label><input type="checkbox" id="envGenStable"> auch generische Namen sind feste Identitäten</label>
-        <label><input type="checkbox" id="envAuth"> autorisierte Bot-Trainingsumgebung (Ihre Angabe)</label>
         <button id="bEnvSave" class="primary">Speichern</button>
       </div>
       <p id="envInfo" class="muted" role="status" aria-live="polite"></p>
+      <p class="note">Eigene Kalibrierungen haben keine belegte Herkunft und werden nicht ausgewertet (Quelle „unbekannt“). Ausgewertet werden nur nachweislich zulässige Trainingsquellen (AGENTS.md); siehe Bereich 10.</p>
     </div>
   </section>
 

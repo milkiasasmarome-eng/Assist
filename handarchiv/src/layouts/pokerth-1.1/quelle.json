@@ -1,0 +1,9 @@
+{
+ "format": "pai.quelle/1",
+ "quellklasse": "fremdes-programm",
+ "programm": "PokerTH",
+ "version": "1.1.2",
+ "computergegner": true,
+ "echtgeld": false,
+ "herkunft": "Quelloffenes Programm eines Dritten (lokale Partie gegen Computergegner). Nach AGENTS.md Grundsatz 2 (Bilderkennung nur auf der eigenen Oberfläche oder synthetischen Renderings) derzeit nicht zulässig; Freigabe nur nach ausdrücklicher Regeländerung durch den Eigentümer"
+}

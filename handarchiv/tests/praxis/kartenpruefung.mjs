@@ -9,13 +9,16 @@ import { DatabaseSync } from 'node:sqlite';
 import { RecordingStore } from '../../src/capture/rec-store.js';
 import { storeSource } from '../../src/pipeline/source.js';
 import { loadProfileDir } from '../../src/layouts/profiles.js';
+import { QUELLKLASSEN } from '../../src/policy/quelle.js';
 import { recognizeFrame } from '../../src/vision/recognize.js';
 import { mergeWindows, segmentHands } from '../../src/vision/textlog.js';
 import { readPokerThLog } from '../reference/pokerth-reader.js';
 
 const args = process.argv.slice(2);
 const arg = (k, d = null) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
-const env = loadProfileDir(arg('profil', new URL('../../src/layouts/pokerth-1.1', import.meta.url).pathname), { identitaet: 'sitzung', autorisiert: true });
+const env = loadProfileDir(arg('profil', new URL('../../src/layouts/pokerth-1.1', import.meta.url).pathname), { identitaet: 'sitzung' });
+// H1 (K2): nur Profile mit zulässiger Herkunft (AGENTS.md Grundsatz 2); PokerTH ist ein fremdes Programm und derzeit nicht zulässig
+if (!QUELLKLASSEN[env.quelle.quellklasse] || !QUELLKLASSEN[env.quelle.quellklasse].zulaessig) { console.error(`Abgelehnt: ${env.name} – ${QUELLKLASSEN[env.quelle.quellklasse]?.text || 'Herkunft unbekannt'}`); process.exit(3); }
 const L = env.layout;
 
 // Referenz: Board je Handnummer (PokerTH-Kartencode 0–51: Farbe d/h/s/c je 13, Rang 2…A)

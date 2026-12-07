@@ -152,7 +152,7 @@ const pct = (v) => `${Math.round(v * 100)} %`;
  */
 export async function playerProfile(archive, key, { changes = true } = {}) {
   const merged = archive.merges();
-  const group = [key, ...[...merged].filter(([, z]) => z === key).map(([k]) => k)];
+  const group = [...new Set([key, ...[...merged].filter(([, z]) => z === key).map(([k]) => k)])];
   const rows = group.map((k) => archive.get('SELECT * FROM ha_spieler WHERE key = ?', k)).filter(Boolean);
   const keys = new Set(group);
   const complete = emptyAgg(), partial = emptyAgg();
@@ -234,7 +234,7 @@ export async function allProfiles(archive, o = {}) {
 /** Kennzahlen eines Spielers je Trainingssitzung (für „Veränderungen im Zeitverlauf“): VPIP/PFR/AF je Sitzung mit Nenner. */
 export async function perSessionStats(archive, key) {
   const merged = archive.merges();
-  const group = [key, ...[...merged].filter(([, z]) => z === key).map(([k]) => k)];
+  const group = [...new Set([key, ...[...merged].filter(([, z]) => z === key).map(([k]) => k)])];
   const bySession = new Map();
   const get = (s) => { if (!bySession.has(s)) bySession.set(s, emptyAgg()); return bySession.get(s); };
   for (const k of group) {

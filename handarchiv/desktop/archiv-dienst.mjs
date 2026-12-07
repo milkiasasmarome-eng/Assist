@@ -15,7 +15,8 @@ const { exportXlsx, exportCsv } = await import(R('src/export/workbook.js'));
 
 const flag = workerData.flag;
 const recordingActive = () => Atomics.load(flag, 0) === 1;
-let archive = await Archive.open(workerData.file);
+// Ältere Archivformate werden beim Öffnen migriert – vorher geprüfte Sicherung im Sicherungsordner (AGENTS.md Grundsatz 6)
+let archive = await Archive.open(workerData.file, { sicherungen: workerData.backups });
 await syncBuiltins();
 
 /** Mitgelieferte Profile (src/layouts/<ordner>) eintragen bzw. aktualisieren; Festlegungen des Nutzers bleiben erhalten. */
@@ -24,8 +25,9 @@ async function syncBuiltins() {
   for (const dir of builtinProfileDirs(fileURLToPath(R('src/layouts/')))) {
     try {
       const old = known.get(loadProfileDir(dir).id);
-      const env = loadProfileDir(dir, old ? { identitaet: old.identitaet, generischStabil: old.generischStabil, autorisiert: old.autorisiert, version: old.version } : {});
-      if (!old || JSON.stringify(old.layout) !== JSON.stringify(env.layoutSource) || JSON.stringify(old.grammatik) !== JSON.stringify(env.grammarSource)) await archive.saveEnvironment(env, { mitgeliefert: true });
+      const env = loadProfileDir(dir, old ? { identitaet: old.identitaet, generischStabil: old.generischStabil, version: old.version } : {});
+      const quelleAlt = old ? JSON.stringify(old.quelle) : null, quelleNeu = JSON.stringify(env.quelle);
+      if (!old || JSON.stringify(old.layout) !== JSON.stringify(env.layoutSource) || JSON.stringify(old.grammatik) !== JSON.stringify(env.grammarSource) || quelleAlt !== quelleNeu) await archive.saveEnvironment(env, { mitgeliefert: true });
     } catch (e) { console.error(`Profil ${dir}: ${e.message}`); }
   }
 }
@@ -43,6 +45,9 @@ function overview() {
     haende: byStatus, teilhaende: one('SELECT COUNT(*) AS n FROM ha_teilhaende WHERE ersetzt_durch IS NULL'), teilhaendeErsetzt: one('SELECT COUNT(*) AS n FROM ha_teilhaende WHERE ersetzt_durch IS NOT NULL'),
     spieler: one('SELECT COUNT(*) AS n FROM ha_spieler'), berichte: one('SELECT COUNT(*) AS n FROM ha_berichte'), umgebungen: one('SELECT COUNT(*) AS n FROM ha_umgebungen'),
     zuletzt: (archive.get('SELECT MAX(uebernommen) AS t FROM ha_aufnahmen') || {}).t || null, stilMindestHaende: STYLE_MIN_HANDS,
+    // H1: gespeicherte, aber nicht freigegebene Daten (nur gezählt, nicht angezeigt)
+    gesperrt: { sitzungen: archive.sessions({ gesperrt: true }).length, umgebungen: archive.environments().filter((e) => !e.freigegeben).map((e) => ({ id: e.id, name: e.name, grund: e.freigabeGrund })) },
+    migration: archive.migriert,
   };
 }
 
@@ -60,7 +65,15 @@ const OPS = {
   // Umgebungen
   umgebungen: () => archive.environments().map((e) => ({ ...e, layout: { id: e.layout.id, trainer: e.layout.trainer, seats: (e.layout.regions && e.layout.regions.seats || []).length, logGrammar: e.layout.logGrammar || null, heroSeat: e.layout.heroSeat ?? null }, grammatik: e.grammatik ? { id: e.grammatik.id, label: e.grammatik.label || e.grammatik.id } : null })),
   umgebungVoll: (a) => { const e = archive.environments().find((x) => x.id === str(a.id, 80)); if (!e) throw new Error('Umgebung unbekannt'); return e; },
-  aktiveUmgebungen: () => archive.environments().filter((e) => e.aktiv).map((e) => ({ layout: e.layout, grammar: e.grammatik, settings: { identitaet: e.identitaet, generischStabil: e.generischStabil, autorisiert: e.autorisiert, version: e.version } })),
+  // Für die Auswertung: alle aktiven Umgebungen (Erkennung „gesperrt“) und die Liste, für die diese Aufzeichnung ausgewertet werden darf (H1)
+  aktiveUmgebungen: () => archive.environments().filter((e) => e.aktiv).map((e) => ({ layout: e.layout, grammar: e.grammatik, settings: { identitaet: e.identitaet, generischStabil: e.generischStabil, freigegeben: e.freigegeben, eigenerName: e.eigenerBestaetigt ? e.eigenerName : null, version: e.version } })),
+  zulaessigFuer: (a) => ({ umgebungen: archive.zulaessigFuer(str(a.id, 80)), zugeordnet: archive.zugeordneteQuellen(str(a.id, 80)) }),
+  freigegebeneUmgebungen: () => archive.environments().filter((e) => e.aktiv && e.freigegeben).map((e) => ({ id: e.id, name: e.name })),
+  quellenZuordnen: (a) => archive.quellenZuordnen(str(a.id, 80), Array.isArray(a.umgebungen) ? a.umgebungen.map((u) => str(u, 80)) : [], a.art === 'aufnahmestart' ? 'aufnahmestart' : 'nachtraeglich'),
+  nachweisAnlegen: (a) => archive.nachweisAnlegen(str(a.id, 80), { art: a.art === 'synthetisch' ? 'synthetisch' : 'programmdatei-sha256', sha256: a.sha256 ? str(a.sha256, 64) : null, bestaetigt: a.bestaetigt === true, text: a.text ? str(a.text, 500) : null }),
+  nachweisWiderrufen: (a) => archive.nachweisWiderrufen(str(a.id, 80), str(a.grund || 'vom Nutzer widerrufen', 500)),
+  nachweise: (a) => archive.nachweise(str(a.id, 80)),
+  eigenerSpieler: (a) => archive.setOwnPlayer(str(a.id, 80), a.name == null ? null : str(a.name, 80)),
   grammatiken: () => {
     const seen = new Map();
     for (const e of archive.environments()) if (e.grammatik && !seen.has(e.grammatik.id)) seen.set(e.grammatik.id, e.grammatik);
@@ -69,11 +82,11 @@ const OPS = {
   umgebungSpeichern: async (a) => {
     const grammar = a.grammar ? (typeof a.grammar === 'string' ? JSON.parse(a.grammar) : a.grammar) : null;
     if (grammar) compileGrammar(grammar); // prüft vor dem Speichern
-    const env = buildEnvironment(a.layout, grammar, { identitaet: a.identitaet, generischStabil: !!a.generischStabil, autorisiert: !!a.autorisiert, version: a.version ? str(a.version, 40) : null });
+    const env = buildEnvironment(a.layout, grammar, { identitaet: a.identitaet, generischStabil: !!a.generischStabil, version: a.version ? str(a.version, 40) : null });
     await archive.saveEnvironment(env);
     return { id: env.id, name: env.name };
   },
-  umgebungFestlegung: (a) => archive.setEnvironmentSettings(str(a.id, 80), { identitaet: a.identitaet, generischStabil: a.generischStabil, autorisiert: a.autorisiert, aktiv: a.aktiv, version: a.version }),
+  umgebungFestlegung: (a) => archive.setEnvironmentSettings(str(a.id, 80), { identitaet: a.identitaet, generischStabil: a.generischStabil, aktiv: a.aktiv, version: a.version }),
   umgebungLoeschen: (a) => archive.deleteEnvironment(str(a.id, 80)),
   // Archiv
   sitzungen: () => archive.sessions(),
@@ -85,6 +98,7 @@ const OPS = {
   },
   hand: async (a) => {
     const row = archive.get('SELECT * FROM ha_haende WHERE hand_id = ? ORDER BY nr LIMIT 1', str(a.id, 200));
+    if (!row || !archive.istFreigegeben(row.umgebung)) throw new Error('Hand unbekannt oder Quelle nicht freigegeben');
     const r = await archive.memory.b.getHand(str(a.id, 200));
     const h = r ? JSON.parse(r.json) : null;
     if (h) delete h.oracle; // nie verdeckte Informationen zeigen
@@ -100,14 +114,14 @@ const OPS = {
       return { ...p, zusammengefuehrtIn: merged.get(p.key) || null, haende: pr ? pr.hands : null, sitzungen: pr ? pr.sessions : null, vpip: pr ? pr.basic.vpip : null, pfr: pr ? pr.basic.pfr : null, stil: pr ? pr.style : null };
     });
   },
-  profil: (a) => playerProfile(archive, str(a.key, 200)),
+  profil: (a) => { if (!archive.player(str(a.key, 200))) throw new Error('Spieler unbekannt oder Quelle nicht freigegeben'); return playerProfile(archive, str(a.key, 200)); },
   profile: () => allProfiles(archive, { changes: false }),
-  sitzungsstatistik: (a) => perSessionStats(archive, str(a.key, 200)),
+  sitzungsstatistik: (a) => { if (!archive.player(str(a.key, 200))) throw new Error('Spieler unbekannt oder Quelle nicht freigegeben'); return perSessionStats(archive, str(a.key, 200)); },
   vorschlaege: () => archive.mergeSuggestions(),
   zusammenfuehrungen: () => archive.all('SELECT * FROM ha_zusammenfuehrung ORDER BY bestaetigt'),
   zusammenfuehren: (a) => {
     if (!Array.isArray(a.keys) || a.keys.length < 2 || a.keys.length > 50) throw new Error('mindestens zwei Spieler wählen');
-    return archive.confirmMerge(a.keys.map((k) => str(k, 200)), str(a.ziel, 200), str(a.grund, 200) || 'vom Nutzer bestätigt');
+    return archive.confirmMerge(a.keys.map((k) => str(k, 200)), str(a.ziel, 200), str(a.grund, 200) || 'vom Nutzer bestätigt', { nachweis: a.nachweis ? str(a.nachweis, 500) : null });
   },
   zusammenfuehrungAufheben: (a) => archive.undoMerge(str(a.key, 200)),
   berichte: (a) => archive.reports(a.sitzung ? str(a.sitzung, 120) : null).map((r) => (a.voll ? r : { ...r, haende: r.haende.length })),
@@ -124,7 +138,15 @@ const OPS = {
     if (!existsSync(file)) throw new Error('Sicherungsdatei nicht gefunden');
     await archive.close();
     try { return await restoreArchive(file, workerData.file, workerData.backups); }
-    finally { archive = await Archive.open(workerData.file); await syncBuiltins(); await archive.closeInterruptedAnalyses('Sicherung während einer Auswertung erstellt'); }
+    finally { archive = await Archive.open(workerData.file, { sicherungen: workerData.backups }); await syncBuiltins(); await archive.closeInterruptedAnalyses('Sicherung während einer Auswertung erstellt'); }
+  },
+  // Zwischenstand einer Aufzeichnung löschen (nach Übernahme, Sperre oder Löschung; abgeleitete Daten)
+  zwischenstandLoeschen: async (a) => {
+    if (!workerData.cacheFile || !existsSync(workerData.cacheFile)) return false;
+    const { FrameCache } = await import(R('src/pipeline/cache.js'));
+    const c = new FrameCache(workerData.cacheFile, '');
+    try { c.dropScope(`${str(a.chain, 64)}:`); } finally { c.close(); }
+    return true;
   },
   schliessen: async () => { await archive.close(); archive = null; return true; },
 };

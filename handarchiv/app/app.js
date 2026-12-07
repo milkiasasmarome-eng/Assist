@@ -89,7 +89,11 @@ const R = { recorder: null };
 function sqliteSink(auto) {
   let id = null;
   return {
-    open: async (meta) => { id = (await api('aufnahme', 'create', meta)).id; },
+    open: async (meta) => {
+      const r = await api('aufnahme', 'create', meta); id = r.id;
+      // H1: Auswertbar nur für die beim Start freigegebenen Umgebungen
+      say('recQuellen', r.quellen && r.quellen.length ? `Auswertbar für: ${r.quellen.join(', ')} (nachweislich freigegeben)` : 'Keine freigegebene Trainingsumgebung: Die Aufnahme wird gespeichert, aber erst nach Nachweis (Bereich 10) und Zuordnung (Bereich 2) ausgewertet.', r.quellen && r.quellen.length ? 'ok' : 'err');
+    },
     append: (t, png, w, h) => H.call('aufnahme', 'append', { id, t, png, w, h }),
     finish: async () => ({ kind: 'sqlite', id, info: (await api('aufnahme', 'finish', { id, auswerten: auto })).info }),
     discard: async () => { if (!id) return; await api('aufnahme', 'finish', { id, auswerten: false }); await api('aufnahme', 'remove', { id }); },
@@ -207,12 +211,30 @@ renderers.verwaltung = async () => {
     { h: 'Aktionen', v: (r) => el('span', {}, ...actionsOf(r, busy)) },
   ], rows, { empty: 'Noch keine Aufzeichnungen.' });
 };
+/** H1: Aufzeichnung (Import, Altbestand) ausdrücklich freigegebenen Umgebungen zuordnen; danach wird sie ausgewertet. */
+async function zuordnen(r) {
+  try {
+    const frei = await api('archiv', 'freigegebeneUmgebungen');
+    if (!frei.length) { say('mgmtInfo', 'Keine Trainingsumgebung ist freigegeben. Zuerst in Bereich 10 den Nachweis anlegen (Programmdatei prüfen).', 'err'); return; }
+    const box = $('quellenDialog'); box.textContent = '';
+    box.append(el('p', {}, `Aufzeichnung vom ${dt(r.created)} (${r.trainer || 'ohne Angabe'}) folgenden freigegebenen Umgebungen zuordnen. Nur Bilder dieser Umgebungen werden ausgewertet:`));
+    const checks = frei.map((e) => el('label', {}, el('input', { type: 'checkbox', value: e.id }), ` ${e.name}`));
+    box.append(...checks.map((c) => el('div', {}, c)));
+    box.append(btn('Zuordnen und auswerten', async () => {
+      const ids = checks.map((c) => c.querySelector('input')).filter((i) => i.checked).map((i) => i.value);
+      if (!ids.length) { say('mgmtInfo', 'Keine Umgebung gewählt.', 'err'); return; }
+      try { await api('system', 'quellenZuordnen', { id: r.id, umgebungen: ids }); box.hidden = true; say('mgmtInfo', 'Zugeordnet; die Auswertung ist eingereiht.', 'ok'); show('status'); } catch (e) { fail('mgmtInfo')(e); }
+    }), ' ', btn('Abbrechen', () => { box.hidden = true; }));
+    box.hidden = false;
+  } catch (e) { fail('mgmtInfo')(e); }
+}
 function actionsOf(r, busy) {
   const out = [];
   const closed = ['abgeschlossen', 'wiederhergestellt'].includes(r.status) && !r.open;
   if (r.open) return out;
   out.push(btn('Prüfen', async () => { const v = await api('aufnahme', 'verify', { id: r.id }); say('mgmtInfo', v.ok ? `Prüfkette bestätigt (${v.frames ?? r.frames} Bilder, ${String(v.chain).slice(0, 12)}…)` : `Prüfung fehlgeschlagen: ${v.reason}`, v.ok ? 'ok' : 'err'); }, { disabled: busy }), ' ');
   if (r.status === 'läuft') out.push(btn('Wiederherstellen', async () => { const x = await H.call('aufnahme', 'recover', { id: r.id }); say('mgmtInfo', x.ok ? `Wiederhergestellt: ${x.frames} vollständige Bilder.` : `Wiederherstellung fehlgeschlagen: ${x.reason}`, x.ok ? 'ok' : 'err'); renderers.verwaltung(); }, { disabled: busy }), ' ');
+  if (closed && (!r.archiv || r.archiv.status !== 'übernommen')) out.push(btn('Quellen zuordnen …', () => zuordnen(r), { disabled: busy }), ' ');
   if (closed && !r.archiv) out.push(btn('Auswerten', async () => { await api('system', 'auswerten', { id: r.id }).catch(fail('mgmtInfo')); show('status'); }, { disabled: busy }), ' ');
   if (closed && r.archiv && r.archiv.status !== 'übernommen') out.push(btn('Erneut auswerten', async () => { await api('system', 'auswerten', { id: r.id }).catch(fail('mgmtInfo')); show('status'); }, { disabled: busy }), ' ');
   if (closed && r.archiv && r.archiv.status === 'übernommen') {
@@ -363,7 +385,15 @@ $('bMergeSel').onclick = async () => {
   const keys = [...picked];
   if (keys.length < 2) { say('playerInfo', 'Mindestens zwei Spieler derselben Trainingsumgebung auswählen.'); return; }
   if (!confirm(`${keys.length} Spieler als dieselbe Person zusammenführen? Die Zuordnung lässt sich wieder aufheben.`)) return;
-  try { await api('archiv', 'zusammenfuehren', { keys, ziel: keys[0], grund: 'manuell bestätigt' }); say('playerInfo', 'Zusammengeführt.', 'ok'); renderers.spieler(); } catch (e) { fail('playerInfo')(e); }
+  const merge = (nachweis) => api('archiv', 'zusammenfuehren', { keys, ziel: keys[0], grund: 'manuell bestätigt', nachweis });
+  try { await merge(null); say('playerInfo', 'Zusammengeführt.', 'ok'); renderers.spieler(); }
+  catch (e) {
+    // M2-a: generische Namen nur mit Identitätsnachweis (Beschreibung des Nutzers)
+    if (!/Identitätsnachweis/.test(e.message)) { fail('playerInfo')(e); return; }
+    const nachweis = prompt('Generischer Name: Woran erkennen Sie, dass es dieselbe Identität ist? (Pflichtangabe, mindestens 10 Zeichen)', '');
+    if (nachweis === null) return;
+    try { await merge(nachweis); say('playerInfo', 'Zusammengeführt (mit Nachweis).', 'ok'); renderers.spieler(); } catch (e2) { fail('playerInfo')(e2); }
+  }
 };
 $('bPlayerDel').onclick = async () => {
   const keys = [...picked];
@@ -503,7 +533,11 @@ renderers.einstellungen = async () => {
     { h: 'Programm', v: (e) => `${e.name}${e.version ? ` ${e.version}` : ''}` },
     { h: 'Spieleridentität', v: (e) => el('select', { onchange: (ev) => setEnv(e.id, { identitaet: ev.target.value }) }, el('option', { value: 'sitzung', selected: e.identitaet === 'sitzung' }, 'je Sitzung'), el('option', { value: 'stabil', selected: e.identitaet === 'stabil' }, 'feste Namen über Sitzungen')) },
     { h: 'Generische Namen fest', v: (e) => el('input', { type: 'checkbox', checked: e.generischStabil, onchange: (ev) => setEnv(e.id, { generischStabil: ev.target.checked }), 'aria-label': 'Generische Namen als feste Identitäten' }) },
-    { h: 'Autorisierte Bot-Trainingsumgebung', v: (e) => el('input', { type: 'checkbox', checked: e.autorisiert, onchange: (ev) => setEnv(e.id, { autorisiert: ev.target.checked }), 'aria-label': 'Autorisierte Bot-Trainingsumgebung' }) },
+    { h: 'Quelle', v: (e) => ({ 'eigenes-programm': 'eigenes Programm', synthetisch: 'synthetisch', 'fremdes-programm': 'fremdes Programm', unbekannt: 'unbekannt' })[e.quelle && e.quelle.quellklasse] || 'unbekannt' },
+    { h: 'Freigabe (Nachweis)', v: (e) => el('span', {}, e.freigegeben ? '✔ freigegeben' : `✘ ${e.freigabeGrund}`, ' ',
+      e.quelle && e.quelle.quellklasse === 'eigenes-programm' && !e.freigegeben ? btn('Programmdatei prüfen …', async () => { try { await api('system', 'quelleNachweisen', { id: e.id }); say('envSetInfo', 'Nachweis angelegt – Umgebung freigegeben.', 'ok'); renderers.einstellungen(); } catch (x) { if (x.message !== 'abgebrochen') fail('envSetInfo')(x); } }) : '',
+      e.freigegeben ? btn('Widerrufen', async () => { if (!confirm('Freigabe widerrufen? Daten dieser Umgebung werden danach nicht mehr angezeigt, profiliert oder exportiert (sie bleiben gespeichert).')) return; try { await api('system', 'nachweisWiderrufen', { id: e.id }); renderers.einstellungen(); } catch (x) { fail('envSetInfo')(x); } }, { class: 'danger' }) : '') },
+    { h: 'Eigener Spielername', v: (e) => el('span', {}, e.eigenerBestaetigt ? `${e.eigenerName} (bestätigt)` : 'nicht festgelegt', ' ', btn('Festlegen …', async () => { const n = prompt('Name, unter dem Sie selbst in diesem Programm spielen (wird über alle Sitzungen als „eigener Spieler“ geführt; leer = aufheben):', e.eigenerName || ''); if (n === null) return; try { await api('archiv', 'eigenerSpieler', { id: e.id, name: n.trim() || null }); renderers.einstellungen(); } catch (x) { fail('envSetInfo')(x); } })) },
     { h: 'Aktiv', v: (e) => el('input', { type: 'checkbox', checked: e.aktiv, onchange: (ev) => setEnv(e.id, { aktiv: ev.target.checked }), 'aria-label': 'Aktiv' }) },
     { h: '', v: (e) => (e.mitgeliefert ? '' : btn('Löschen', async () => { if (!confirm('Trainingsumgebung löschen?')) return; await api('archiv', 'umgebungLoeschen', { id: e.id }).then(() => renderers.einstellungen(), fail('envSetInfo')); }, { class: 'danger' })) },
   ], envs);

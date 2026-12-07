@@ -1,0 +1,15 @@
+{
+ "format": "pai.quelle/1",
+ "quellklasse": "eigenes-programm",
+ "programm": "PokerTrainer",
+ "version": "2.1",
+ "computergegner": true,
+ "echtgeld": false,
+ "herkunft": "Eigenes Projekt des Nutzers (Repository milkiasasmarome-eng/pokertrainer), Offline-Einzeldatei dist/PokerTrainer_2.1.html; 100 feste Computergegner, Spielgeld, ohne Netz",
+ "nachweis": {
+  "art": "programmdatei-sha256",
+  "werte": [
+   { "sha256": "8809a4df05b7fd503eda91eede2ddd2406dcdb1f250a968b943f700e1c7948b6", "stand": "dist/PokerTrainer_2.1.html, Commit 270ed7e (27.11.2026)" }
+  ]
+ }
+}

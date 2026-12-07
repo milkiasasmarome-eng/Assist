@@ -9,7 +9,7 @@ export class FrameCache {
   /** @param {string} file SQLite-Datei; @param {string} scope Aufzeichnung (Prüfkette) + Einstellungs-Prüfsumme */
   constructor(file, scope) {
     this.db = new DatabaseSync(file);
-    this.db.exec(`PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;
+    this.db.exec(`PRAGMA busy_timeout = 10000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;
       CREATE TABLE IF NOT EXISTS cache (scope TEXT NOT NULL, art TEXT NOT NULL, seq INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY (scope, art, seq));`);
     this.scope = scope;
     this.sel = this.db.prepare('SELECT v FROM cache WHERE scope = ? AND art = ? AND seq = ?');

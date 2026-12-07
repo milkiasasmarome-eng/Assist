@@ -35,7 +35,7 @@ test('HA-M1 Trainerprofil entfernbar: Kern unverändert lauffähig, keine Umgebu
   for (const m of ['src/pipeline/analyze.js', 'src/archive/archive.js', 'src/stats/profiles.js', 'src/review/retro.js', 'src/export/workbook.js', 'src/capture/rec-store.js']) await import(U(m));
   const { analyzeRecording } = await import(U('src/pipeline/analyze.js'));
   const img = { width: 320, height: 200, data: new Uint8ClampedArray(320 * 200 * 4).fill(120) };
-  const r = await analyzeRecording({ recording: { id: 'z', chain: 'a'.repeat(64), created: null, times: [0, 500, 1000] }, getFrame: async () => img, environments: [], ocrFactory: null });
+  const r = await analyzeRecording({ recording: { id: 'z', chain: 'a'.repeat(64), created: null, times: [0, 500, 1000] }, getFrame: async () => img, environments: [], freigabe: [], ocrFactory: null });
   assert.equal(r.status, 'kalibrierung-erforderlich');
   assert.equal(r.contexts.length, 0);
   const { Archive } = await import(U('src/archive/archive.js'));

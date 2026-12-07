@@ -12,6 +12,11 @@
 //  4. Spieleridentität je Umgebung (src/identity/identity.js), Namensraum der Umgebung.
 //  5. Teilbeobachtungen aus nicht übernommenen Händen (src/observations/partial.js), getrennt gespeichert.
 // Ergebnisse tragen method: 'model' (Bilderkennung/OCR sind Schätzverfahren); Hände gelten erst nach validateHand als vollständig.
+// Freigabe (K2, H1): Ausgewertet werden nur Kontexte von Umgebungen aus o.freigabe (für diese Aufzeichnung zugeordnet UND nachweislich
+// freigegeben, ermittelt vom Archiv). Bilder anderer Umgebungen werden nur als „gesperrt“ gezählt – ohne Bild- und Texterkennung, ohne
+// Zwischenspeicher-Inhalte, ohne Hände, Teilbeobachtungen oder Spieler. Fehlt o.freigabe, wird die Auswertung verweigert.
+// Abdeckung (K2, H3): Für jede erkannte Hand werden die sicher gelesenen anwesenden Spieler und die Situation des eigenen Spielers
+// (fold-preflop | im-pot | unbekannt) mitgeliefert, damit Profile Abdeckung und selektives Fehlen ausweisen können.
 import { recognizeFrame, layoutMatches } from '../vision/recognize.js';
 import { handsFromTextlog } from '../vision/textlog-run.js';
 import { logCrop, sameCrop } from '../vision/ocr-log.js';
@@ -40,7 +45,9 @@ class Abbruch extends Error { constructor(m) { super(m); this.name = 'Abbruch'; 
  * @param {(p:{phase:string, done:number, total:number, text:string})=>void} [o.onProgress]
  * @param {()=>boolean} [o.shouldAbort]
  */
-export async function analyzeRecording({ recording, getFrame, environments, ocrFactory = null, cache = null, onProgress = () => {}, shouldAbort = () => false, now = Date.now }) {
+export async function analyzeRecording({ recording, getFrame, environments, freigabe, ocrFactory = null, cache = null, onProgress = () => {}, shouldAbort = () => false, now = Date.now }) {
+  if (!freigabe || typeof freigabe[Symbol.iterator] !== 'function') throw new Error('Auswertung ohne Freigabeliste verweigert (H1)');
+  const allowed = new Set(freigabe);
   const t0 = now();
   const n = recording.times.length;
   if (n > LIMITS.maxFrames) throw new Error(`Aufzeichnung zu groß (${n} Bilder, höchstens ${LIMITS.maxFrames})`);
@@ -59,7 +66,8 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
       const order = prev ? [prev, ...environments.filter((e) => e !== prev)] : environments;
       let env = null;
       for (const e of order) if (layoutMatches(img, e.layout).ok) { env = e; break; }
-      hit = env ? { env: env.id, res: recognizeFrame(img, env.layout) } : { env: null, res: null, size: [img.width, img.height] };
+      hit = !env ? { env: null, res: null, size: [img.width, img.height] }
+        : allowed.has(env.id) ? { env: env.id, res: recognizeFrame(img, env.layout) } : { env: env.id, res: null, gesperrt: true };
       if (cache) cache.put('erkennung', i, hit);
     }
     perFrame[i] = { t: recording.times[i], env: hit.env, res: hit.res, size: hit.size || null };
@@ -88,6 +96,11 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
       const ctx = { index: ci + 1, sessionId, env: env.id, envName: env.name, firstFrame: c.first, lastFrame: c.last, frames: c.frames.length,
         startMs: perFrame[c.first].t, endMs: perFrame[c.last].t, absStart: Number.isFinite(recStart) ? recStart : null, hands: [], partials: [], rejected: [], players: [], quality: {}, notes: [] };
       out.contexts.push(ctx);
+      if (!allowed.has(env.id)) {
+        ctx.gesperrt = true;
+        ctx.notes.push('Quelle nicht freigegeben oder dieser Aufzeichnung nicht zugeordnet: keine Bild- oder Texterkennung, keine Daten übernommen (Nachweis in Bereich 4, Zuordnung in Bereich 2).');
+        continue;
+      }
       if (startNote) ctx.notes.push(startNote);
       const frames = c.frames.map((i) => ({ t: perFrame[i].t, res: perFrame[i].res, seq: i }));
       const log = env.layout.regions && env.layout.regions.log;
@@ -113,18 +126,31 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
       }
       const tl = handsFromTextlog(frames, { trainer: env.id, recording: recording.chain, grammar: env.grammar, heroSeat: env.layout.heroSeat ?? null, recordingStart: Number.isFinite(recStart) ? recStart : 0 });
       const ns = nsOf(env.id), seen = new Map();
+      // eigener Spieler: ausdrücklich bestätigter Name der Umgebung, sonst der Name auf dem eigenen Platz (Layoutprofil) in vollständigen Händen
+      const selfNames = new Set(env.eigenerName ? [env.eigenerName] : tl.accepted.map((h) => h.seats.find((q) => q.seat === h.hero)?.name).filter(Boolean));
+      // Abdeckung (H3): sicher gelesene Namen (≥ 2 Lesungen) und Situation des eigenen Spielers – auch für nicht übernommene Hände
+      const presence = (rows) => {
+        const names = [...new Set(rows.filter((r) => r.act !== 'ignore' && r.readings >= 2).map((r) => r.name))];
+        const anwesend = names.map((n) => { const r = identify(env, n, sessionId); seen.set(`${ns}/${r.player}`, { key: `${ns}/${r.player}`, name: n, ...r }); return `${ns}/${r.player}`; });
+        const own = rows.filter((r) => selfNames.has(r.name) && ['fold', 'check', 'call', 'put', 'sb', 'bb'].includes(r.act));
+        const situation = !own.length ? 'unbekannt' : own.some((r) => r.act === 'fold' && r.street === 0) ? 'fold-preflop' : 'im-pot';
+        return { anwesend, situation };
+      };
       for (const s of tl.segments) {
         const base = { game: s.seg.game, hand: s.seg.hand, tMs: s.seg.startFrame, absMs: Number.isFinite(recStart) ? recStart + s.seg.startFrame : null };
         if (s.ok) {
           const h = tl.accepted.find((x) => x.id === s.handId);
           const handId = h.source.handId;
           h.id = `${ns}:${handId}`; h.source.ns = ns; h.source.via = 'bildauswertung-textprotokoll'; h.source.environment = env.id; h.source.session = sessionId;
-          for (const r of assignIdentities(h, env, sessionId)) seen.set(r.key, r);
+          const ids = assignIdentities(h, env, sessionId);
+          for (const r of ids) seen.set(r.key, r);
+          const heroFold = h.hero != null && h.actions.some((a) => a.seat === h.hero && a.st === 0 && a.type === 'fold');
+          const cov = { anwesend: ids.map((r) => r.key), situation: h.hero == null ? 'unbekannt' : heroFold ? 'fold-preflop' : 'im-pot' };
           const v = validateHand(h);
-          if (!v.ok) { ctx.rejected.push({ ...base, reasons: v.errors.map((e) => `Regelprüfung nach Identitätszuordnung: ${e}`) }); continue; }
-          ctx.hands.push({ ...base, hand: h });
+          if (!v.ok) { ctx.rejected.push({ ...base, ...cov, reasons: v.errors.map((e) => `Regelprüfung nach Identitätszuordnung: ${e}`) }); continue; }
+          ctx.hands.push({ ...base, ...cov, hand: h });
         } else {
-          const rej = { ...base, reasons: [...s.reasons] }; ctx.rejected.push(rej);
+          const rej = { ...base, ...presence(s.seg.rows || []), reasons: [...s.reasons] }; ctx.rejected.push(rej);
           const p = partialFromSegment(s.seg, rej.reasons);
           if (!p) continue;
           const players = new Map();
@@ -134,15 +160,14 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
             rows: p.rows.map((r) => ({ ...r, player: players.get(r.name) })), allRows: p.allRows, maxStreet: p.maxStreet, reasons: s.reasons });
         }
       }
-      // eigener Spieler: Name auf dem eigenen Platz (Layoutprofil) in vollständigen Händen
-      const selfNames = new Set(ctx.hands.map((x) => x.hand.seats.find((q) => q.seat === x.hand.hero)?.name).filter(Boolean));
-      ctx.players = [...seen.values()].map((p) => ({ ...p, self: selfNames.has(p.name) }));
+      ctx.players = [...seen.values()].map((p) => ({ ...p, self: p.kind === 'eigener' || selfNames.has(p.name) }));
       ctx.quality = { ...imageQuality(frames), handsInLog: tl.handsInLog, logLines: tl.lines, logGaps: tl.gaps, ocr: { runs: ocrRuns, reused: ocrReused, cached: ocrCached }, complete: ctx.hands.length, partial: ctx.partials.length, rejected: ctx.rejected.length };
       // Sitzplatzwechsel: Name je Platz über die Hände (nur vollständige Hände kennen Plätze sicher)
       ctx.seatChanges = seatChanges(ctx.hands.map((x) => x.hand));
     }
   } finally { if (ocr) await ocr.close().catch(() => {}); }
-  out.status = !contexts.length ? 'kalibrierung-erforderlich' : 'ausgewertet';
+  out.gesperrteKontexte = out.contexts.filter((c) => c.gesperrt).length;
+  out.status = !contexts.length ? 'kalibrierung-erforderlich' : out.gesperrteKontexte === out.contexts.length ? 'quelle-nicht-freigegeben' : 'ausgewertet';
   if (!contexts.length) out.notes = [`Kein bekanntes Tischlayout erkannt (${n} Bilder). Bitte für diese Darstellung eine grafische Kalibrierung durchführen; es wurden keine Daten übernommen.`];
   out.runtimeMs = now() - t0;
   return out;
