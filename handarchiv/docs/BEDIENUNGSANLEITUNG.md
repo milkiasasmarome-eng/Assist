@@ -48,6 +48,8 @@ Während einer Aufnahme sind die Bereiche 4–9 gesperrt (grau). Das ist Absicht
    (z. B. `0, 6.6, 100, 86` schneidet Fensterleisten ab).
 4. „Aufnahme starten“ → Windows-Auswahl: **ganzer Bildschirm** oder **ein Fenster**. Ohne Freigabe wird nichts gespeichert.
 5. Während der Aufnahme zeigt die rote Zeile Bildzahl, Dauer und Größe. „Pausieren“/„Fortsetzen“ unterbrechen die Bildübernahme.
+   Erscheint „… Bilder übersprungen“ und wächst die Zahl stetig, kommt der Rechner mit dem Speichern nicht nach: Bildrate senken oder
+   Ausschnitt verkleinern. Übersprungene Bilder fehlen der Auswertung (weniger vollständige Hände), es werden keine erfunden.
 6. „Beenden“ schließt die Aufzeichnung ab. Ist „nach dem Ende automatisch auswerten“ angehakt, beginnt die Offline-Auswertung sofort.
 
 Grenzen je Aufzeichnung: 20.000 Bilder, 4 Stunden, 12 GB; es bleiben immer mindestens 2 GB frei (sonst kontrolliertes Ende).
@@ -66,8 +68,9 @@ Bereich 2 → „Wiederherstellen“.
 ## 5. Offline-Auswertung (Bereich 3)
 
 Die Auswertung läuft im Hintergrund in einem eigenen Arbeitsthread, Bild für Bild: Tischlayout erkennen, Textprotokoll lesen, Hände
-rekonstruieren, regelprüfen, Spieler zuordnen. Dauer: grob 0,3–1 s je Bild. Sie lässt sich abbrechen und setzt beim nächsten Start aus
-dem Zwischenstand fort. Startet eine Aufnahme, wird eine laufende Auswertung angehalten und danach fortgesetzt.
+rekonstruieren, regelprüfen, Spieler zuordnen. Gemessene Dauer auf einem Linux-Testrechner (4 Kerne, 16 GB): PokerTH 0,20 s je Bild
+(15 Minuten Aufnahme = 1.809 Bilder in rund 6 Minuten), PokerTrainer 1,08 s je Bild (1.209 Bilder in 22 Minuten, mit paralleler
+Last); Werte unter Windows liegen noch nicht vor. Sie lässt sich abbrechen und setzt beim nächsten Start aus dem Zwischenstand fort. Startet eine Aufnahme, wird eine laufende Auswertung angehalten und danach fortgesetzt.
 
 Ergebnisse je Aufzeichnung:
 - **vollständig**: Hand vollständig beobachtet und regelgeprüft (Spieler, Plätze, Button, Blinds, alle Aktionen mit Beträgen, Board,
@@ -127,7 +130,7 @@ Trainingsberichte, Datenqualität und Abdeckung). „CSV-Dateien erstellen …�
 ## 11. Prüfsumme kontrollieren (PowerShell)
 
 ```powershell
-Get-FileHash .\Poker-Handarchiv-0.1.0-win32-x64.zip -Algorithm SHA256
+Get-FileHash .\Poker-Handarchiv-0.1.0-rc.1-win32-x64.zip -Algorithm SHA256
 ```
 
 Der Wert muss mit der Zeile in `SHA256SUMS.txt` übereinstimmen.

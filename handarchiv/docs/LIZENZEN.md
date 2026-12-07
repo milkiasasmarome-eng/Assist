@@ -1,6 +1,6 @@
 # Lizenzübersicht
 
-Stand: 07.12.2026, Handarchiv 0.1.0. Kosten aller Bestandteile: 0,00 Euro (keine kostenpflichtigen Bibliotheken, Dienste oder
+Stand: 07.12.2026, Handarchiv 0.1.0-rc.1. Kosten aller Bestandteile: 0,00 Euro (keine kostenpflichtigen Bibliotheken, Dienste oder
 Codesignierung).
 
 ## 1. Eigenes Programm
@@ -50,6 +50,8 @@ Netz.
 | Playwright | 1.63.0 | Apache-2.0 | Steuerung des Browsers mit dem PokerTrainer und der Desktop-Anwendung im Testgerüst |
 | Python openpyxl | 3.1.5 | MIT | unabhängige Gegenprobe der Excel-Datei (optional, `XLSX_PYTHON`) |
 | Xvfb, xdotool | System | MIT/X11 | virtuelle Bildschirme und Tastatur für die Praxisaufnahmen |
+| strace | System (6.x) | LGPL-2.1-or-later | Mitschnitt der Verbindungsaufrufe in der Netzprüfung (K12, `tests/praxis/netzpruefung.mjs`) |
+| Info-ZIP `unzip` | System | Info-ZIP-Lizenz | Inhaltsliste des Pakets in der Paketprüfung (K13) |
 
 ## 5. Hinweise
 

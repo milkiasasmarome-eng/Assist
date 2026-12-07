@@ -155,7 +155,7 @@ export async function sessionReport(archive, sessionId, { now = Date.now, should
     hinweise: [
       'Bewertet werden nur vollständige, regelgeprüfte Hände mit sicher bekanntem eigenem Platz; Teilbeobachtungen fließen nicht ein.',
       'Alle Rechnungen verwenden ausschließlich Informationen, die zum Entscheidungszeitpunkt sichtbar waren.',
-      'Die Auswertung ist kein Nachweis optimalen Spiels und keine Gewinnvorhersage; Kurzfristergebnisse sind stark vom Zufall geprägt.',
+      'Die Auswertung beschreibt Entscheidungen mit vereinfachten Modellen; sie belegt keine Spielstärke und sagt keine Gewinne voraus. Kurzfristergebnisse sind stark vom Zufall geprägt.',
     ],
     haende: reviewed,
   };

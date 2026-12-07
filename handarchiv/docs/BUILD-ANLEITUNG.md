@@ -52,7 +52,7 @@ liegen (eindeutiger Build-Commit).
 | Datei | Inhalt |
 |---|---|
 | `Poker-Handarchiv-win32-x64\Poker-Handarchiv.exe` | Programm (portabel, ohne Installation) |
-| `Poker-Handarchiv-win32-x64\resources\app\` | Programmdateien, Profile, Texterkennung, `LIZENZEN\`, `Dokumentation\`, `BUILD.json` |
+| `Poker-Handarchiv-win32-x64\resources\app\` | Programmdateien, Profile, Texterkennung, `LIZENZEN\`, `Dokumentation\` (Bedienung, Kompatibilität, Lizenzen, Architektur, Build; die Prüfberichte stehen im Quellstand), `BUILD.json` |
 | `Poker-Handarchiv-<Version>-win32-x64.zip` | der Programmordner als ZIP |
 | `SHA256SUMS.txt` | SHA-256 von ZIP, EXE und `BUILD.json` |
 | `BUILD.json` | Produkt, Kennung `de.pai.handarchiv`, Version, Formatversionen, Build-Commit, Ausgangscommit, Electron-/Packager-Version, Node-Version, Zeitpunkt, `signed: false`, Modulzahl, Abhängigkeiten mit Lizenzen, ausgeschlossene Pakete |
@@ -60,7 +60,7 @@ liegen (eindeutiger Build-Commit).
 Prüfsummen kontrollieren:
 
 ```powershell
-Get-FileHash .\dist\Poker-Handarchiv-0.1.0-dev-win32-x64.zip -Algorithm SHA256
+Get-FileHash .\dist\Poker-Handarchiv-0.1.0-rc.1-win32-x64.zip -Algorithm SHA256
 ```
 
 ```powershell

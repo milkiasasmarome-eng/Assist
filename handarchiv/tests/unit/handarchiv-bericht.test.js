@@ -55,8 +55,13 @@ test('HA-X1 Export: neun Blätter in fester Reihenfolge, Excel-taugliche Namen, 
   await a.ingestAnalysis({ recording: 'rec', chain, frames: 30, unmatchedFrames: 2, status: 'ausgewertet', contexts: [{ index: 1, sessionId: 'sitzung-1', env: ENV.id, startMs: 0, endMs: 300000, absStart: t0, frames: 28,
     hands: hands.map((h) => ({ game: 1, hand: h, tMs: h.ts - t0, absMs: h.ts })), partials: [], rejected: [{ game: 1, hand: 4, tMs: 290000, absMs: t0 + 290000, reasons: ['Lücke im Textprotokoll'] }], players,
     quality: { frames: 28, cardCoverage: 0.9, stackCoverage: 0.8, buttonCoverage: 1, handsInLog: 4, logLines: 40, logGaps: 1 }, notes: [], seatChanges: [] }] }, b.nr);
-  await a.saveReport(await sessionReport(a, 'sitzung-1'));
+  const rep = await sessionReport(a, 'sitzung-1');
+  // K11: keine Optimalitäts-, Solver- oder Garantieaussagen – auch nicht verneint – im Sitzungsbericht und in keinem Exportblatt
+  const FORBIDDEN = /GTO|Solver|optimal|garantiert/i;
+  assert.ok(!FORBIDDEN.test(JSON.stringify(rep)), 'Sitzungsbericht');
+  await a.saveReport(rep);
   const sheets = await buildSheets(a);
+  for (const sh of sheets) assert.ok(!FORBIDDEN.test(JSON.stringify(sh.rows)), `Blatt ${sh.name}`);
   assert.deepEqual(sheets.map((s) => s.name), SHEETS);
   assert.ok(sheets.every((s) => s.name.length <= 31));
   const by = Object.fromEntries(sheets.map((s) => [s.name, s.rows]));

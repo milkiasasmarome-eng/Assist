@@ -67,8 +67,14 @@ mkdirSync(LZ, { recursive: true });
 cpSync(join(root, 'desktop', 'licenses'), LZ, { recursive: true });
 for (const l of licenses) if (l.datei) cpSync(join(root, 'node_modules', l.paket, l.datei), join(LZ, `${l.paket.replace('/', '_')}-${l.version}-${l.datei}${l.datei.endsWith('.txt') ? '' : '.txt'}`));
 // Dokumentation
+// Nur Anwenderdokumente: Prüfberichte (Testergebnisse, FAT, Abschlussbericht, Lernprotokoll) beschreiben das fertige Paket und
+// liegen deshalb im Quellstand, nicht im Paket (sonst änderte jeder Bericht die Prüfsummen des geprüften Pakets).
+const PACKAGED_DOCS = ['BEDIENUNGSANLEITUNG.md', 'KOMPATIBILITAET.md', 'LIZENZEN.md', 'ARCHITEKTUR.md', 'BUILD-ANLEITUNG.md'];
 mkdirSync(join(stage, 'Dokumentation'), { recursive: true });
-for (const f of existsSync(join(root, 'docs')) ? readdirSync(join(root, 'docs')).filter((x) => x.endsWith('.md')) : []) cpSync(join(root, 'docs', f), join(stage, 'Dokumentation', f));
+for (const f of PACKAGED_DOCS) {
+  if (!existsSync(join(root, 'docs', f))) throw new Error(`Dokument fehlt: docs/${f}`);
+  cpSync(join(root, 'docs', f), join(stage, 'Dokumentation', f));
+}
 const build = {
   product: PRODUCT, appId: APP_ID, version: VERSION, formats: SCHEMA, commit, dirty, baseline: '6b85b8cba6c0acae34f9d738f0547935cf2db5f4',
   electron: ELECTRON, packager: PACKAGER, platform, arch, node: process.version, built: new Date().toISOString(), signed: false,

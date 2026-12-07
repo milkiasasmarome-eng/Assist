@@ -1,6 +1,6 @@
 # Kompatibilität mit Trainingsprogrammen
 
-Stand: 07.12.2026, Handarchiv 0.1.0. Messwerte der Bewertungsaufnahmen stehen im Testbericht (`docs/TESTERGEBNISSE.md`); hier nur,
+Stand: 07.12.2026, Handarchiv 0.1.0-rc.1. Messwerte der Bewertungsaufnahmen stehen im Testbericht (`docs/TESTERGEBNISSE.md` im Quellstand, nicht im Programmpaket); hier nur,
 was je Programm unterstützt wird, wie es eingerichtet ist und wo die Grenzen liegen.
 
 Das Handarchiv kennt keinen Trainer im Programmcode. Ein Trainer wird ausschließlich durch Daten beschrieben:
@@ -42,6 +42,9 @@ Bildschirmaufnahmen für eigene Trainingszwecke. Ausgeschlossen sind Clients fre
 - Referenz für Messungen: PokerTH protokolliert Lochkarten nur bei gezeigten Händen; eigene Karten sind deshalb nur in Händen mit
   eigenem Showdown gegen die Referenz prüfbar.
 - Grenzen: Partienummern wiederholen sich über Programmstarts; Zuordnung zu Referenzen deshalb je Partie.
+- Bewertung (Einzelheiten `docs/TESTERGEBNISSE.md`): E1′ (Messstand `6cea5f9`, 15 Minuten, 22 Hände in der Referenz) – 20 vollständige
+  Hände, alle richtig; 1 Teilbeobachtung, verträglich (totes Button am Partiebeginn); 1 verworfen (Aufnahme endete vor der Auszahlung).
+  E1 (Stand `9a56fe9`, vor L-H18): 6 vollständige Hände, alle richtig, 15 Teilbeobachtungen verträglich – Mindestzahl 10 verfehlt.
 
 ## PokerTrainer 2.1 (eigenes Programm)
 
@@ -78,6 +81,9 @@ Bildschirmaufnahmen für eigene Trainingszwecke. Ausgeschlossen sind Clients fre
 - Gesamtauswertung der Entwicklungsaufnahme D2b (Abgleich mit der Trainer-Sicherung, nur Entwicklung – keine Abnahmemessung): 40
   vollständige Hände, alle richtig; 8 Teilbeobachtungen, alle verträglich; eigene Karten 38 richtig, 2 fehlend, 0 falsch; 22 Hände
   abgelehnt (häufigste Gründe: Dealer-Marke nicht sicher, nachgewiesene Protokolllücke, Handende fehlt).
+- Bewertung E2 (Messstand `9a56fe9`, Einzelheiten `docs/TESTERGEBNISSE.md`): 55 vollständige Hände, alle richtig; 14 Teilbeobachtungen,
+  alle verträglich; eigene Karten 50 richtig, 0 falsch, 5 fehlend; 12 Hände verworfen (häufigster Grund: Dealer-Marke nicht sicher).
+  E3 (gleicher Trainer in 1100×900, kein Profil): „Kalibrierung erforderlich“, keine Daten übernommen.
 
 ## PyPokerGUI 0.0.6
 

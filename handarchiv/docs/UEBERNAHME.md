@@ -30,7 +30,7 @@ Ob eine Datei im Programm erreicht wird, prüft `tools/deps.mjs` (Regel R7); nic
 
 | Datei | Änderung | Grund |
 |---|---|---|
-| `src/core/version.js` | Produktname, Version `0.1.0-dev`, Kennung `de.pai.handarchiv`, Formatversionen | eigene Anwendungskennung (Auftrag: eindeutige Kennung, eigener Datenbereich) |
+| `src/core/version.js` | Produktname, Version `0.1.0-rc.1` (Freigabekandidat), Kennung `de.pai.handarchiv`, Formatversionen | eigene Anwendungskennung (Auftrag: eindeutige Kennung, eigener Datenbereich) |
 | `src/data/build-hand.js` | optionales Feld `heroCards` (nur bei Muster `AhKd`) | eigene Karten aus dem Bild in die Hand übernehmen, wenn sicher erkannt |
 | `src/vision/textlog-run.js` | eigene Karten nur bei ≥ 2 übereinstimmenden Bildern und ≥ 80 % Übereinstimmung; Rückgabe `segments` | keine erfundenen Karten; Teilbeobachtungen und Datenqualität brauchen jedes Protokollsegment mit Ergebnis |
 | `src/vision/textlog.js` | Lücken und unlesbare Zeilen je Straße; Aktionsart `to` („Raise auf“) → gesetzte Chips; Button aus Handkopf muss zur Dealer-Marke passen; Kommentar ohne Adapterpfad | Teilbeobachtungen nur aus lückenlosen Straßen; Grammatiken anderer Trainer (Gesamteinsatz statt Zuwachs); zusätzliche Widerspruchsprüfung |
