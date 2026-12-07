@@ -56,19 +56,19 @@ aussagekräftig geprüft (PokerTH protokolliert eigene Karten nur bei Showdown).
 | Kriterium | Ergebnis | Nachweis |
 |---|---|---|
 | K6 Doppelimport | ✔ E1 und E2 je zweimal importiert (gleiche Kennung; gleiche Prüfkette unter neuer Kennung): beide abgewiesen, 0 zusätzliche Hände/Spieler/Sitzungen, keine zusätzliche Aufzeichnungsdatei | `tests/praxis/fat-app.mjs` Fall 11 auf Kopien von E1 und E2; Unit-Test HA-A1 |
-| K7 Trennung Aufnahme ↔ Auswertung | ✔ in E1, E2, E3 und E1′: 18 Aufträge während der Aufnahme abgewiesen (Archivanzeigen, Auswertung, Export, Bildzugriff, Import, zweite Aufnahme); Pause hält die Bildzahl (120 → 120), Fortsetzen nimmt weiter auf | `kette-aufnahme.mjs` (Prüfung während der Aufnahme); Architekturprüfung R2/R3 |
-| K8 Excel-Export | ✔ Export des Pakets rc.3 aus E1 und E2: 9 Blätter in fester Reihenfolge, openpyxl 3.1.5 liest beide, ZIP in Ordnung; Zeilen „Handhistorien“ = Hände im Archiv (E1 22 = 22, E2 ⟨K8_E2⟩); 9 CSV-Dateien je Export | Export der Anwendung, unabhängige Gegenprobe `tests/reference/xlsx_check.py` (openpyxl 3.1.5) |
+| K7 Trennung Aufnahme ↔ Auswertung | ✔ in E1, E2, E3, E1′ und mit Paket rc.5 (p5): 18 Aufträge während der Aufnahme abgewiesen (Archivanzeigen, Auswertung, Export, Bildzugriff, Import, zweite Aufnahme); Pause hält die Bildzahl (120 → 120), Fortsetzen nimmt weiter auf; eine laufende Auswertung wird bei Aufnahmebeginn angehalten und erst nach dem Stopp fortgesetzt (FAT 3) | `kette-aufnahme.mjs` (Prüfung während der Aufnahme), `fortsetzung.mjs`; Architekturprüfung R2/R3 |
+| K8 Excel-Export | ✔ Export des Pakets rc.5 aus E1 und E2: 9 Blätter in fester Reihenfolge, openpyxl 3.1.5 liest beide, ZIP in Ordnung; Zeilen „Handhistorien“ = Hände im Archiv (E1 22 = 22, E2 81 = 81); Zeilen je Blatt E1 1/6/375/22/399/3/41/11/2, E2 1/9/633/81/872/10/78/171/2; 9 CSV-Dateien je Export | Export der Anwendung, unabhängige Gegenprobe `tests/reference/xlsx_check.py` (openpyxl 3.1.5) |
 | K9 Sicherung/Wiederherstellung | ✔ E1 und E2: Sicherung → kontrollierte Löschung (Zählwerte ändern sich, Prüfung „ok“) → Wiederherstellung → Zählwerte aller Tabellen gleich, Prüfung „ok“ | FAT 14 |
-| K11 verbotene Aussagen | ✔ Paket rc.3: 0 Treffer für „GTO“, „Solver“, „optimal“, „garantiert“ in Oberfläche, Programmtexten, gespeicherten Berichten (E1, E2 und neu erstellte), Excel und CSV. Weitere Treffer geprüft und zulässig: „keine Empfehlungen“ (verneinender Hinweis, 3×), „empfohlen, eine Sicherung zu erstellen“ (Datensicherung, keine Spielhandlung), „autorisierte Bot-Trainingsumgebung (Ihre Angabe)“ und „feste Bot-Identität (Umgebung)“ (Nutzerangabe, nicht aus dem Bild), Profilname „lokale Bot-Partie“ (nur Beschreibung der Kalibrieraufnahme, wird nicht angezeigt). Funde in rc.1/rc.2: L-H23, L-H24 | Suche in Oberfläche, Programmtexten, Berichten und Export |
-| K12 kein Netzzugriff | ✔ Paket rc.3, zwei Programmstarts mit Besuch aller Bereiche, Aufnahme, Auswertung, Excel- und CSV-Export: 0 externe Anfragen, 0 Verbindungen, 0 Namensauflösungen (Chromium-Netzprotokoll), 0 IP-Verbindungsaufrufe außer Loopback (strace); `fetch` der Oberfläche an eine externe Adresse abgewiesen. In den Ständen bis `06897c3` nicht erfüllt (L-H21) | Architekturprüfung R5; `tests/praxis/netzpruefung.mjs` (Chromium-Netzprotokoll + strace) |
-| K13 Paketinhalt | ✔ Pakete rc.3 (win32-x64, linux-x64): 0 Verstöße, Prüfsummen richtig, 52 Programmmodule wie in `BUILD.json`, nur freigegebene Abhängigkeiten (tesseract.js, Daten, 6 Hilfspakete), kein `app.asar`, keine Tests/Werkzeuge/Aufzeichnungen. Gegenprobe: künstliches Paket mit 7 Verstoßarten vollständig abgelehnt (L-H22) | `tests/praxis/paketpruefung.mjs` |
+| K11 verbotene Aussagen | ✔ Paket rc.5: 0 Treffer für „GTO“, „Solver“, „optimal“, „garantiert“ in Oberfläche, Programmtexten, gespeicherten Berichten (E1, E2, D2b, Fall-7-Aufnahme, p5; alle Fassung `ha-rueckblick/2`), Excel und CSV. Weitere Treffer geprüft und zulässig: „keine Empfehlungen“ (verneinender Hinweis, 3×), „empfohlen, eine Sicherung zu erstellen“ (Datensicherung, keine Spielhandlung), „autorisierte Bot-Trainingsumgebung (Ihre Angabe)“ und „feste Bot-Identität (Umgebung)“ (Nutzerangabe, nicht aus dem Bild; in Excel/CSV je Spieler der PokerTrainer-Umgebung), Profilname „lokale Bot-Partie“ (nur Beschreibung der Kalibrieraufnahme, wird nicht angezeigt). Funde in rc.1/rc.2: L-H23, L-H24 | `tests/praxis/aussagenpruefung.mjs` (Oberfläche, Programmtexte, Berichte, Export) |
+| K12 kein Netzzugriff | ✔ Paket rc.5, zwei Programmstarts mit Besuch aller Bereiche, Aufnahme, Auswertung, Excel- und CSV-Export: 0 externe Anfragen, 0 Verbindungen, 0 Namensauflösungen (Chromium-Netzprotokoll), 0 IP-Verbindungsaufrufe außer Loopback (strace); `fetch` der Oberfläche an eine externe Adresse abgewiesen. In den Ständen bis `06897c3` nicht erfüllt (L-H21) | Architekturprüfung R5; `tests/praxis/netzpruefung.mjs` (Chromium-Netzprotokoll + strace) |
+| K13 Paketinhalt | ✔ Pakete rc.5 (win32-x64, linux-x64): 0 Verstöße, Prüfsummen richtig, 52 Programmmodule wie in `BUILD.json`, nur freigegebene Abhängigkeiten (tesseract.js, Daten, 6 Hilfspakete), kein `app.asar`, keine Tests/Werkzeuge/Aufzeichnungen. Gegenprobe: künstliches Paket mit 7 Verstoßarten vollständig abgelehnt (L-H22) | `tests/praxis/paketpruefung.mjs` |
 | K14 Ausgangsprojekt unverändert | ✔ alle 11 Referenzen des Ausgangs-Repositorys identisch mit `ls-remote.txt` der Sicherung (einzige neue Referenz: Arbeitszweig `claude/dazzling-cori-vevulu`); `main..HEAD`: 0 Dateien außerhalb `handarchiv/`, nur Hinzufügungen; Sicherung laut `SHA256SUMS` unversehrt | `git ls-remote`, `git diff --name-only`, `sha256sum -c` |
 | K15 Windows-Lauf | **nicht durchführbar** (kein Windows in dieser Umgebung) | – |
 
 ## 4. Automatische Tests
 
-`npm run check` am Build-Commit `ed7ab10` (Architekturprüfung `tools/deps.mjs` R1–R7, Herkunftsprüfung: 88 Einträge ohne Abweichung gegenüber `6b85b8c`, dann 128 Tests mit `node:test`): **128 bestanden, 0 fehlgeschlagen, 0 übersprungen**, Testdauer 132 s. Mit `XLSX_PYTHON=python3` läuft die openpyxl-Gegenprobe im Test mit; ohne Python wird sie übersprungen und gilt als nicht geprüft.
-Neu in dieser Abnahme: HA-C1–C3 (Aufnahme ohne Leerlaufabhängigkeit, L-H20), HA-X2 (verbotene Begriffe in Oberfläche und Hauptprozess, L-H23), HA-X3 (veraltete Berichte erneuern, L-H24). Die Referenztests des Ausgangsprojekts (`npm run test:reference`) gehören nicht zum Handarchiv; sie wurden hier nicht ausgeführt.
+`npm run check` am Build-Commit `5ba9c37` mit `XLSX_PYTHON=python3` (Architekturprüfung `tools/deps.mjs` R1–R7, Herkunftsprüfung: 88 Einträge ohne Abweichung gegenüber `6b85b8c`, dann 130 Tests mit `node:test`): **130 bestanden, 0 fehlgeschlagen, 0 übersprungen**, Testdauer 135 s. Ohne Python wird die openpyxl-Gegenprobe übersprungen und gilt als nicht geprüft.
+Neu in dieser Abnahme: HA-C1–C3 (Aufnahme ohne Leerlaufabhängigkeit, L-H20), HA-X2 (verbotene Begriffe in Oberfläche und Hauptprozess, L-H23), HA-X3 (veraltete Berichte erneuern, L-H24), HA-A3 (unterbrochene Auswertung als abgebrochen schließen, L-H25), HA-P2 (Setzrundenprüfung für Teilbeobachtungen, L-H26). Die Referenztests des Ausgangsprojekts (`npm run test:reference`) gehören nicht zum Handarchiv; sie wurden hier nicht ausgeführt.
 
 ## 5. Entwicklungsaufnahmen (Regression, keine Abnahmemessung)
 
@@ -88,5 +88,28 @@ Neu in dieser Abnahme: HA-C1–C3 (Aufnahme ohne Leerlaufabhängigkeit, L-H20), 
 | L-H22 | Paketprüfung meldete erlaubte Dateien der Texterkennung als Verstoß (Regelfehler der Prüfung) | nur Prüfwerkzeug; Regel berichtigt, Gegenprobe mit künstlichem Paket |
 | L-H23 | Oberfläche enthielt „optimal“ in einem verneinenden Satz (rc.1) | K11 in rc.1 nicht erfüllt; behoben in rc.2 |
 | L-H24 | gespeicherter Bericht älterer Fassung blieb sichtbar (rc.2) | K11 in rc.2 nicht erfüllt; behoben in rc.3 (Berichte werden erneuert) |
-| L-H25 | Auswertungseintrag blieb nach Programmende dauerhaft „läuft“ (rc.3, gefunden in FAT 3) | falsche Statusanzeige in Bereich 3, keine Auswirkung auf Hände oder Profile; behoben in rc.4, alle Paketläufe mit rc.4 wiederholt |
+| L-H25 | Auswertungseintrag blieb nach Programmende dauerhaft „läuft“ (rc.3, gefunden in FAT 3) | falsche Statusanzeige in Bereich 3, keine Auswirkung auf Hände oder Profile; behoben in rc.4; die Paketläufe wurden mit rc.5 wiederholt (rc.4 wegen L-H26 überholt) |
 | L-H26 | Teilbeobachtung mit fehlender Flop-Zeile: Flop-Aktionen als Preflop gezählt (Paketaufnahme p4 mit rc.4: 2 von 4 Teilbeobachtungen unverträglich) | betrifft nur p4; alle gespeicherten Teilbeobachtungen von E1, E2, E1′ und den übrigen Archiven bestehen die neue Prüfung (keine Änderung ihrer Messwerte); behoben in rc.5, alle Paketläufe mit rc.5 wiederholt |
+
+## 7. Läufe mit dem Programmpaket 0.1.0-rc.5
+
+Prüfgegenstand: Linux-Paket aus Build-Commit `5ba9c37` (`Poker-Handarchiv-0.1.0-rc.5-linux-x64.zip`). Alle Läufe arbeiten auf Kopien;
+Bewertungsdaten werden nur kopiert gelesen. Befehle: `tests/praxis/*.mjs` (Aufrufe jeweils im Dateikopf).
+
+| Lauf | Inhalt | Ergebnis |
+|---|---|---|
+| p5 (PokerTH 1.1.2, Aufnahme über die Oberfläche) | Aufnahme 308 Bilder (165 s einschließlich Pause), automatische Auswertung 71 s | 2 vollständig, beide richtig; 1 Teilbeobachtung verträglich, 0 unverträglich; 1 verworfen (Handende fehlt); 0 falsche Zuordnungen; 18/18 Sperren |
+| Fensterquelle (Xvfb mit Fenstermanager) | Auswahl „Fenster: Trainingsfenster-Probe“, 10 s | 20 Bilder 604 × 394, eigenes Fenster nicht angeboten, Prüfkette in Ordnung |
+| fat-e1 (Kopie E1) | FAT 10–14 | alle bestanden; Export 22 = 22 |
+| fat-e2 (Kopie E2) | FAT 5/6, 7, 10–14 mit Import D2b (840 Bilder, 986 s) und Fall-7-Aufnahme (729 Bilder, 147 s) | alle bestanden; D2b 40 vollständig / 8 teilweise / 14 verworfen; Fall 7 5 / 4 / 0; Export 81 = 81 |
+| Fortsetzung (Kopie der Fall-7-Daten, Auswertung durch Programmende unterbrochen) | Start, Aufnahme dazwischen, Stopp | Fortsetzung aus Zwischenstand (394 → 597 Bilder), während der Aufnahme keine Auswertung, Ergebnis gleich Fall 7 (9 Hände), unterbrochener Lauf als „abgebrochen“ geschlossen, keiner mehr „läuft“ |
+| Netzprüfung | zwei Starts, alle Bereiche, Aufnahme, Auswertung, Export | 0 Anfragen, 0 Verbindungen, 0 Namensauflösungen, 0 IP-Aufrufe außer Loopback |
+| K13 (beide Pakete) | Inhalt und Prüfsummen | 0 Verstöße, 52 Module |
+
+Auswertungsdauern dieser Läufe entstanden mit parallel laufenden Prüfungen (bis zu zwei gleichzeitig) und sind deshalb obere Werte.
+
+Paketaufnahme p4 (rc.4, 308 Bilder): Messung gegen das PokerTH-Protokoll ergab 0 vollständige Hände, 4 Teilbeobachtungen, davon
+**2 unverträglich** (L-H26). Neuauswertung derselben Aufzeichnung mit dem Stand rc.5: 2 verträglich, 0 unverträglich, die beiden
+Hände verworfen mit „Teilbeobachtung nicht verwertbar: Aktion … nach abgeschlossener Setzrunde“. Die Setzrundenprüfung lehnt von
+79 gespeicherten Teilbeobachtungen der übrigen Arbeitsarchive (46 verschiedene: E1 15, E1′ 1, E2 14, D1b 2, D2b 8, Fall 7 4, p3 2;
+der Rest sind FAT-Kopien) keine ab.
