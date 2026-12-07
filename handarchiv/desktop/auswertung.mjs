@@ -9,7 +9,7 @@ const send = (m) => parentPort.postMessage(m);
 try {
   const { RecordingStore } = await import(R('src/capture/rec-store.js'));
   const { storeSource } = await import(R('src/pipeline/source.js'));
-  const { analyzeRecording, PIPELINE_VERSION } = await import(R('src/pipeline/analyze.js'));
+  const { analyzeRecording, CACHE_VERSION } = await import(R('src/pipeline/analyze.js'));
   const { FrameCache } = await import(R('src/pipeline/cache.js'));
   const { nodeOcrFactory } = await import(R('src/pipeline/ocr-node.js'));
   const { buildEnvironment, environmentsSignature } = await import(R('src/layouts/profiles.js'));
@@ -22,7 +22,7 @@ try {
   const store = new RecordingStore(workerData.recDir);
   send({ type: 'progress', text: 'Prüfkette der Aufzeichnung wird geprüft …' });
   const { recording, getFrame } = storeSource(store, workerData.id);
-  const scope = `${recording.chain}:${await environmentsSignature(envs, PIPELINE_VERSION)}`;
+  const scope = `${recording.chain}:${await environmentsSignature(envs, CACHE_VERSION)}`;
   const cache = new FrameCache(workerData.cacheFile, scope);
   const resumed = cache.count();
   if (Object.keys(resumed).length) send({ type: 'progress', text: `Fortsetzung aus Zwischenstand (${Object.entries(resumed).map(([k, v]) => `${k}: ${v}`).join(', ')})` });

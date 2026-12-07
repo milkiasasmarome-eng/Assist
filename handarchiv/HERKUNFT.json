@@ -5,9 +5,15 @@
  "hinweis": "Übernommene Dateien; „angepasst“ = im Handarchiv verändert, „neu geschrieben“ = gleicher Pfad, Inhalt neu (Gründe: docs/UEBERNAHME.md). Neue Dateien sind nicht aufgeführt.",
  "dateien": [
   {
-   "datei": "docs/ARCHITEKTUR.md",
-   "quelle": "docs/ARCHITEKTUR.md",
-   "quellBlob": "3e4717fd7b824d9ea886f84ab19b79612846f7f9",
+   "datei": "README.md",
+   "quelle": "README.md",
+   "quellBlob": "6696c433c175c315f2df68c73d6dd41192a16e3b",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "docs/LIZENZEN.md",
+   "quelle": "docs/LIZENZEN.md",
+   "quellBlob": "44bd60b4cf1a9996c977f68cfebb348d579a73cf",
    "zustand": "angepasst"
   },
   {
@@ -122,6 +128,12 @@
    "datei": "docs/ABNAHMEKRITERIEN.md",
    "quelle": "docs/ABNAHMEKRITERIEN.md",
    "quellBlob": "aa89d41ee5ba0cfc6dbd05fc5da91b8a527440cf",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "docs/ARCHITEKTUR.md",
+   "quelle": "docs/ARCHITEKTUR.md",
+   "quellBlob": "3e4717fd7b824d9ea886f84ab19b79612846f7f9",
    "zustand": "angepasst"
   },
   {

@@ -8,7 +8,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RecordingStore } from '../src/capture/rec-store.js';
 import { storeSource } from '../src/pipeline/source.js';
-import { analyzeRecording, PIPELINE_VERSION } from '../src/pipeline/analyze.js';
+import { analyzeRecording, CACHE_VERSION } from '../src/pipeline/analyze.js';
 import { FrameCache } from '../src/pipeline/cache.js';
 import { nodeOcrFactory } from '../src/pipeline/ocr-node.js';
 import { loadProfileDir, builtinProfileDirs, environmentsSignature } from '../src/layouts/profiles.js';
@@ -22,7 +22,7 @@ const settings = { identitaet: opt('--identitaet') === 'stabil' ? 'stabil' : 'si
 const envs = (opts('--profil').length ? opts('--profil') : builtinProfileDirs()).map((d) => loadProfileDir(d, settings));
 const store = new RecordingStore(dir);
 const { recording, getFrame } = storeSource(store, id);
-const scope = `${recording.chain}:${await environmentsSignature(envs, PIPELINE_VERSION)}`;
+const scope = `${recording.chain}:${await environmentsSignature(envs, CACHE_VERSION)}`;
 const cache = opt('--cache') ? new FrameCache(opt('--cache'), scope) : null;
 let lastP = 0;
 const res = await analyzeRecording({

@@ -50,10 +50,34 @@ export function faceGlyphVector(img, r, kind, L) {
   }
   const g = { w: p.w, h: p.h, v };
   const th = Math.max(otsu(v), (L.card.faceTol + 10) / 255);
+  trimEdgeInk(g, th);
   const box = inkBox(g, th, false);
   if (!box || box.n < 4) return null;
   const [w, h] = GLYPH[kind];
   return normalize(resize(g, w, h, box));
+}
+
+/**
+ * L-H18: Fremde Tinte am oberen/unteren Rand eines Kartenfeldes entfernen (in place). Zeilen mit Tinte bilden Läufe; ein Lauf, der den
+ * Rand berührt und durch mindestens eine leere Zeile vom tintenreichsten Lauf getrennt ist, gehört zum Nachbarzeichen (z. B. Spitze des
+ * Pik-Symbols unter dem Rang „A“) und verfälschte sonst den Tintenrahmen. Felder mit nur einem Lauf bleiben unverändert.
+ */
+export function trimEdgeInk(g, th) {
+  const rows = new Array(g.h).fill(0);
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (g.v[y * g.w + x] > th) rows[y]++;
+  const runs = [];
+  for (let y = 0, a = -1, n = 0; y <= g.h; y++) {
+    if (y < g.h && rows[y]) { if (a < 0) { a = y; n = 0; } n += rows[y]; } else if (a >= 0) { runs.push({ y0: a, y1: y, n }); a = -1; }
+  }
+  if (runs.length < 2) return 0;
+  const main = runs.reduce((m, r) => (r.n > m.n ? r : m));
+  let cut = 0;
+  for (const r of runs) {
+    if (r === main || (r.y0 !== 0 && r.y1 !== g.h)) continue;
+    for (let y = r.y0; y < r.y1; y++) for (let x = 0; x < g.w; x++) g.v[y * g.w + x] = 0;
+    cut++;
+  }
+  return cut;
 }
 
 /** Inkfarbe (Mittel der Tintenpixel) – trennt rote und schwarze Farben bei gleicher Form. */

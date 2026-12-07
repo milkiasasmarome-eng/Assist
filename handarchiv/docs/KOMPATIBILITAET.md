@@ -36,6 +36,11 @@ Bildschirmaufnahmen für eigene Trainingszwecke. Ausgeschlossen sind Clients fre
 - Button aus der Dealer-Marke (Bild), gegen die Blind-Reihenfolge geprüft. Startstacks aus dem Bild vor dem Handkopf, sonst
   Fortschreibung aus der Vorhand (PokerTH ändert Stacks nur durch Aktionen).
 - Gezeigte Karten werden nicht gelesen (als unbekannt gekennzeichnet).
+- Kartenbild: Die Spitze des Pik-Symbols ragt in das Rangfeld; bis L-H18 waren Pik-Ass und Pik-König deshalb immer „unsicher“ (Hände
+  bis zum River wurden mit „Board zu kurz“ abgelehnt). Seit L-H18 auf allen 664 Bildern der Entwicklungsaufnahme dev1: Board 1862/1862
+  richtig, 0 falsch, 0 unsicher (`tests/praxis/kartenpruefung.mjs`).
+- Referenz für Messungen: PokerTH protokolliert Lochkarten nur bei gezeigten Händen; eigene Karten sind deshalb nur in Händen mit
+  eigenem Showdown gegen die Referenz prüfbar.
 - Grenzen: Partienummern wiederholen sich über Programmstarts; Zuordnung zu Referenzen deshalb je Partie.
 
 ## PokerTrainer 2.1 (eigenes Programm)

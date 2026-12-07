@@ -127,7 +127,11 @@ einer festen Liste mit Sperrvermerk für laufende Aufnahmen eingetragen (`ARCHIV
 
 - Trainer als Daten: Grammatik-Format `pai.grammatik/1` mit Prüfung (`src/layouts/grammar.js`), mitgelieferte Profile, Umgebungen mit
   Festlegungen (Identität, autorisiert).
-- Offline-Auswertung als Thread mit Zwischenspeicher, Unterbrechung/Fortsetzung, Warteschlange, Aufnahmesperre.
+- Offline-Auswertung als Thread mit Zwischenspeicher, Unterbrechung/Fortsetzung, Warteschlange, Aufnahmesperre. Schlüssel des
+  Zwischenspeichers: Prüfkette der Aufzeichnung + Signatur aller Profile/Grammatiken + `CACHE_VERSION` (Ergebnisformat und Stand der
+  Bilderkennung, `RECOGNITION_VERSION`); nach einer Änderung der Erkennung werden keine alten Bildergebnisse wiederverwendet (L-H18).
+- Kartenfelder: Tintenläufe am Feldrand, die durch eine leere Zeile vom Zeichen getrennt sind (Nachbarsymbol), werden vor dem
+  Vorlagenvergleich entfernt (`trimEdgeInk`, L-H18).
 - Teilbeobachtungen mit Sicherheitsstufen und Pot-Prüfsumme (L-H02), Ersetzung durch spätere vollständige Hand.
 - Spieleridentität je Umgebung, generische Namen, Zusammenführung nur auf Bestätigung.
 - Archiv mit Sitzungen, Status je Hand, Berichten, Protokoll, geprüfter Sicherung/Wiederherstellung, kontrollierter Löschung.

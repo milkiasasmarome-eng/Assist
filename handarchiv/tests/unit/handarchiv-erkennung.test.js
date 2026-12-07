@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { boardRow, recognizeBoard } from '../../src/vision/recognize.js';
+import { boardRow, recognizeBoard, recognizeCard, learnCard, trimEdgeInk } from '../../src/vision/recognize.js';
 import { validateLayout, exportLayout } from '../../src/vision/layout.js';
 import { compileGrammar } from '../../src/layouts/grammar.js';
 import { mergeWindows, segmentHands } from '../../src/vision/textlog.js';
@@ -83,6 +83,33 @@ test('HA-B3 Layoutprofil: boardSearch nur mit boardBand, nur true/false; Band ü
   assert.throws(() => validateLayout(notBool), /true\/false/);
   const outside = JSON.parse(JSON.stringify(P)); outside.regions.boardBand = { x: 0.9, y: 0.3, w: 0.3, h: 0.1 };
   assert.throws(() => validateLayout(outside), /boardBand/);
+});
+
+test('HA-B5 Kartenfeld (L-H18): fremde Tinte am Feldrand (Spitze des Pik-Symbols im Rangfeld) verfälscht den Rang nicht', () => {
+  // trimEdgeInk: Lauf am unteren Rand, durch leere Zeile getrennt ⇒ entfernt; einzelner Lauf oder tintenreichster Lauf am Rand bleibt
+  const grid = (rows) => ({ w: rows[0].length, h: rows.length, v: Float32Array.from(rows.join('').split('').map((c) => (c === '#' ? 1 : 0))) });
+  const g = grid(['.###.', '.#.#.', '.###.', '.....', '..#..']);
+  assert.equal(trimEdgeInk(g, 0.5), 1);
+  assert.deepEqual([...g.v.slice(20)], [0, 0, 0, 0, 0]);
+  const one = grid(['.###.', '.#.#.', '.###.']); assert.equal(trimEdgeInk(one, 0.5), 0);
+  const big = grid(['..#..', '.....', '#####', '#####']); assert.equal(trimEdgeInk(big, 0.5), 1); // kleiner Randlauf oben fällt weg
+  assert.deepEqual([...big.v.slice(0, 5)], [0, 0, 0, 0, 0]);
+  // Karte 48×80 px: Rangfeld Zeilen 12–46, Farbfeld ab Zeile 45; Pik reicht mit der Spitze ins Rangfeld, Kreuz nicht
+  const L = { card: { rank: { x: 0.02, y: 0.03, w: 0.4, h: 0.42 }, suit: { x: 0.02, y: 0.44, w: 0.4, h: 0.3 }, face: FACE, faceTol: 45, faceStrip: { x: 0.55, y: 0.07, w: 0.35, h: 0.1 } },
+    templates: { rank: {}, suit: {} }, thresholds: { minScore: 0.72, minMargin: 0.06 } };
+  const r = { x: 10 / W, y: 10 / H, w: 48 / W, h: 80 / H };
+  const card = (rank, suit) => {
+    const img = canvas().fill(10, 10, 48, 80, FACE);
+    if (rank === 'A') img.fill(14, 15, 12, 3, INK).fill(14, 15, 3, 23, INK).fill(23, 15, 3, 23, INK).fill(14, 26, 12, 3, INK);
+    else img.fill(14, 15, 3, 23, INK).fill(17, 24, 4, 4, INK).fill(21, 15, 4, 9, INK).fill(21, 28, 4, 10, INK);
+    if (suit === 's') img.fill(19, 43, 2, 3, INK).fill(16, 46, 8, 12, INK); // Spitze in Zeilen 43–45 (im Rangfeld)
+    else img.fill(15, 49, 10, 12, INK);
+    return img;
+  };
+  learnCard(card('A', 'c'), r, 'Ac', L); learnCard(card('K', 'c'), r, 'Kc', L); learnCard(card('K', 's'), r, 'Ks', L);
+  assert.equal(recognizeCard(card('A', 's'), r, L).card, 'As');
+  assert.equal(recognizeCard(card('K', 's'), r, L).card, 'Ks');
+  assert.equal(recognizeCard(card('A', 'c'), r, L).card, 'Ac');
 });
 
 const PT = JSON.parse(readFileSync(here('../../src/layouts/pokertrainer-2.1/grammatik.json'), 'utf8'));

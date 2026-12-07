@@ -22,6 +22,7 @@ const loadHand = async (id) => { const r = await A.memory.b.getHand(id); return 
 
 // Referenz laden: Liste pai.hand/1 mit Handnummer und Zeitstempel
 let ref = [], refRejected = [], refKind;
+const rawRows = new Map(); // nur PokerTH: Handnummer → Rohzeilen (abgelehnte Referenzhände)
 if (arg('referenz-pokerth')) {
   refKind = 'PokerTH-Protokoll (.pdb)';
   const { readPokerThLog } = await import('../reference/pokerth-reader.js');
@@ -32,6 +33,11 @@ if (arg('referenz-pokerth')) {
   const games = new Set(r.hands.map((h) => h.UniqueGameID));
   if (games.size !== 1) throw new Error(`Referenz enthält ${games.size} Partien – Messung erwartet genau eine`);
   ref = conv.accepted.map((h) => ({ no: h.source.hand, ts: null, h })); refRejected = conv.rejected || [];
+  // Rohzeilen des Protokolls je Hand: Abgleich von Teilbeobachtungen, deren Hand der Referenzumsetzer ablehnt (z. B. totes Button,
+  // Raise-Regel); dieselben Spalten wie der Umsetzer (Name, Straße, Art, Betrag), ohne dessen Regelprüfung
+  const KIND = { 'posts small blind': 'sb', 'posts big blind': 'bb', folds: 'fold', checks: 'check', calls: 'call', bets: 'put', 'is all in with': 'put' };
+  const nm = new Map(r.players.map((p) => [p.Seat, p.Player]));
+  for (const x of refRejected) rawRows.set(x.hand, r.actions.filter((a) => a.HandID === x.hand && KIND[a.Action]).map((a) => ({ name: nm.get(a.Player), st: a.BeRo, type: KIND[a.Action], amount: a.Amount ?? 0 })));
 } else if (arg('referenz-pokertrainer')) {
   refKind = 'PokerTrainer-Sicherung (JSON)';
   const { handsFromBackup } = await import('../reference/pokertrainer-sicherung.js');
@@ -45,7 +51,7 @@ const findRef = (no, absMs) => {
 };
 
 const view = (h) => ({
-  seats: h.seats.map((s) => [s.seat, s.name, s.stack]), button: h.button, blinds: [h.blinds.sb, h.blinds.bb, h.blinds.ante || 0],
+  seats: h.seats.map((s) => [s.seat, s.name, s.stack]), button: h.button, blinds: ((g) => [g.sb, g.bb, g.ante || 0])(h.game || h.blinds || {}), // pai.hand/1: Blinds unter game
   actions: h.actions.map((a) => [a.st, a.seat, a.type, a.amount, a.allIn ? 1 : 0]), board: h.board, collected: h.result.collected,
 });
 const diffFields = (a, b) => Object.keys(a).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
@@ -56,7 +62,7 @@ const shownWrong = (got, ref) => (got.shown || []).filter((s) => !(ref.shown || 
 // K1/K2/K3/K10 – vollständige Hände
 const out = { aufnahme: rec, referenz: refKind, refHaende: ref.length, refAbgelehnt: refRejected.length, haende: { gesamt: rows.length, nachStatus: {} },
   vollstaendig: { korrekt: 0, falsch: 0, ohneReferenz: 0, gezeigteKartenNichtErfasst: 0, beispiele: [] }, zuordnung: { falscheNamen: 0, spielerUmgebungen: null, automatischeZusammenfuehrungen: null },
-  eigeneKarten: { richtig: 0, falsch: 0, fehlend: 0, haendeMitReferenzkarten: 0 }, teil: { vertraeglich: 0, unvertraeglich: 0, nichtPruefbar: 0, ungepruefteBetraege: 0, beispiele: [] } };
+  eigeneKarten: { richtig: 0, falsch: 0, fehlend: 0, haendeMitReferenzkarten: 0 }, teil: { vertraeglich: 0, unvertraeglich: 0, nichtPruefbar: 0, rohAbgleich: 0, ungepruefteBetraege: 0, beispiele: [] } };
 for (const r of rows) out.haende.nachStatus[r.status] = (out.haende.nachStatus[r.status] || 0) + 1;
 for (const r of rows.filter((x) => x.status === 'vollständig')) {
   const got = await loadHand(r.hand_id);
@@ -76,11 +82,12 @@ for (const r of rows.filter((x) => x.status === 'vollständig')) {
 // K4 – Teilbeobachtungen (aktuelle, nicht ersetzte)
 const norm = (t) => (t === 'call' || t === 'bet' || t === 'raise' ? 'put' : t);
 for (const p of A.partials().filter((x) => x.aufnahme === rec)) {
-  const T = findRef(p.hand, p.abs_ms);
-  if (!T) { out.teil.nichtPruefbar++; if (out.teil.beispiele.length < 5) out.teil.beispiele.push({ hand: p.hand, grund: 'nicht in der Referenz' }); continue; }
-  const name = new Map(T.seats.map((s) => [s.seat, s.name]));
+  const T = findRef(p.hand, p.abs_ms), raw = T ? null : rawRows.get(p.hand);
+  if (!T && !raw) { out.teil.nichtPruefbar++; if (out.teil.beispiele.length < 5) out.teil.beispiele.push({ hand: p.hand, grund: 'nicht in der Referenz' }); continue; }
   const streets = new Set(p.zeilen.map((z) => z.street));
-  const refSeq = T.actions.filter((a) => streets.has(a.st) && a.type !== 'ante').map((a) => [name.get(a.seat), a.st, norm(a.type), a.type === 'fold' || a.type === 'check' ? 0 : a.amount]);
+  let refSeq;
+  if (T) { const name = new Map(T.seats.map((s) => [s.seat, s.name])); refSeq = T.actions.filter((a) => streets.has(a.st) && a.type !== 'ante').map((a) => [name.get(a.seat), a.st, norm(a.type), a.type === 'fold' || a.type === 'check' ? 0 : a.amount]); }
+  else { out.teil.rohAbgleich++; refSeq = raw.filter((a) => streets.has(a.st)).map((a) => [a.name, a.st, norm(a.type), a.type === 'fold' || a.type === 'check' ? 0 : a.amount]); }
   const gotSeq = p.zeilen.filter((z) => ['sb', 'bb', 'fold', 'check', 'call', 'put'].includes(z.act)).map((z) => [z.name, z.street, norm(z.act), z.act === 'fold' || z.act === 'check' ? 0 : z.amount, !!z.unchecked]);
   out.teil.ungepruefteBetraege += gotSeq.filter((x) => x[4]).length;
   const cmp = (s, withAmount) => JSON.stringify(s.map((x, i) => [x[0], x[1], x[2], withAmount && !(gotSeq[i] && gotSeq[i][4]) ? x[3] : '?']));

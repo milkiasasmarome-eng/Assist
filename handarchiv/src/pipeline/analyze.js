@@ -21,6 +21,10 @@ import { partialFromSegment } from '../observations/partial.js';
 import { sha256, canonical } from '../core/hash.js';
 
 export const PIPELINE_VERSION = 'ha-auswertung/1';
+// Stand der Bilderkennung: Teil des Zwischenspeicher-Schlüssels (neben Profilen und Grammatiken), damit nach einer Änderung der
+// Erkennung keine alten Bildergebnisse wiederverwendet werden (L-H18). Das Ergebnisformat bleibt PIPELINE_VERSION.
+export const RECOGNITION_VERSION = 'erkennung/2';
+export const CACHE_VERSION = `${PIPELINE_VERSION}+${RECOGNITION_VERSION}`;
 export const LIMITS = Object.freeze({ maxFrames: 20000, maxContextGapMs: 60000, maxRuntimeMs: 6 * 3600 * 1000 });
 
 class Abbruch extends Error { constructor(m) { super(m); this.name = 'Abbruch'; } }

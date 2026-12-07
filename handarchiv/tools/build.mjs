@@ -78,10 +78,14 @@ writeFileSync(join(stage, 'BUILD.json'), JSON.stringify(build, null, 2));
 
 // 3. Verpacken (ohne asar: Threads und Texterkennung laden Dateien direkt)
 const name = PRODUCT;
-run(process.execPath, [npmCli(), 'exec', '--yes', `--package=@electron/packager@${PACKAGER}`, '--', 'electron-packager', stage, name, `--platform=${platform}`, `--arch=${arch}`, `--electron-version=${ELECTRON}`, `--out=${out}`, '--overwrite',
+run(process.execPath, [npmCli(), 'exec', '--yes', `--package=@electron/packager@${PACKAGER}`, '--', 'electron-packager', stage, name, `--platform=${platform}`, `--arch=${arch}`, `--electron-version=${ELECTRON}`, `--out=${out}`, '--overwrite', '--no-asar',
   `--app-version=${VERSION.replace(/-.*$/, '')}`, `--build-version=${VERSION.replace(/-.*$/, '')}`, `--app-bundle-id=${APP_ID}`, `--executable-name=${name}`,
   `--win32metadata.ProductName=${name}`, `--win32metadata.FileDescription=${name} (offline, portabel)`, `--win32metadata.CompanyName=PAI`, `--win32metadata.InternalName=${APP_ID}`, '--app-copyright=PAI'], { stdio: 'inherit' });
 const dir = join(out, `${name}-${platform}-${arch}`);
+// L-H17: @electron/packager ab 18 verpackt standardmäßig als app.asar; Threads (Archivdienst, Auswertung) und die Texterkennung
+// laden ihre Dateien direkt. Ohne diesen Abbruch entstünde ein Paket, dessen Auswertung erst beim Nutzer scheitert.
+const res = join(dir, platform === 'darwin' ? `${name}.app/Contents/Resources` : 'resources');
+if (existsSync(join(res, 'app.asar')) || !existsSync(join(res, 'app', 'main.cjs'))) throw new Error(`Paket ungültig: ${relative(root, res)} muss app/main.cjs enthalten und darf kein app.asar enthalten`);
 cpSync(join(stage, 'BUILD.json'), join(out, 'BUILD.json'));
 
 // 4. ZIP und Prüfsummen
