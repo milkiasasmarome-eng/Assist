@@ -84,7 +84,7 @@ Freigabe durch den Nutzer.
 
 ## Änderungen
 
-Alle Änderungen vor der ersten Bewertungsaufnahme; Grenzwerte und Kriterien K1–K15 unverändert.
+Alle Änderungen außer der letzten vor der ersten Bewertungsaufnahme; Grenzwerte und Kriterien K1–K15 unverändert.
 
 | Datum | Änderung | Grund |
 |---|---|---|
@@ -92,3 +92,4 @@ Alle Änderungen vor der ersten Bewertungsaufnahme; Grenzwerte und Kriterien K1�
 | 07.12.2026 | Referenz für E2: **„Vollständige Sicherung“ des PokerTrainers (JSON)** statt Textexport der Handhistorie; übernommen werden nur am Tisch sichtbare Inhalte (Umsetzer `tests/reference/pokertrainer-sicherung.js`) | Gleicher Inhalt maschinenlesbar mit Zeitstempeln; der Textexport müsste erst mit einem eigenen Leser zurückgewandelt werden (zusätzliche Fehlerquelle) |
 | 07.12.2026 | Zuordnung Archivhand ↔ Referenzhand über Handnummer und Zeitstempel (±3 min); Messung am Archiv der Anwendung mit `tests/praxis/messung.mjs` | Der Trainer nummeriert Hände je Sitzung; die Sicherung enthält alle Sitzungen |
 | 07.12.2026 | FAT-Liste auf die 16 besonders wichtigen Abnahmefälle des Auftrags (§ 28) umgestellt (Nummern 1–16 in dessen Reihenfolge); die bisherigen Prüffälle (Modularität, Kalibrierung über Daten, Rückblick, Paket) werden als Zusatznachweise berichtet | Abgleich mit dem Auftrag: Die Abnahme soll genau dessen 16 Fälle bewerten; Kriterien K1–K15 und Grenzwerte unverändert |
+| 07.12.2026 (nach E1–E3, vor E1′) | K12: Messung zusätzlich zur Laufzeit mit Chromium-Netzprotokoll und strace über einen ganzen Ablauf (`tests/praxis/netzpruefung.mjs`); Grenzwert unverändert (0) | L-H21: eine browserinterne Anfrage (Wörterbuch der Rechtschreibprüfung) lief am Netzfilter vorbei; die bisherige Messung (Programmcode, CSP, Filter des Hauptprozesses) hätte sie nicht erkannt. K12 wird für beide Stände berichtet |

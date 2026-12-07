@@ -5,21 +5,15 @@
  "hinweis": "Übernommene Dateien; „angepasst“ = im Handarchiv verändert, „neu geschrieben“ = gleicher Pfad, Inhalt neu (Gründe: docs/UEBERNAHME.md). Neue Dateien sind nicht aufgeführt.",
  "dateien": [
   {
-   "datei": "README.md",
-   "quelle": "README.md",
-   "quellBlob": "6696c433c175c315f2df68c73d6dd41192a16e3b",
-   "zustand": "angepasst"
-  },
-  {
-   "datei": "docs/LIZENZEN.md",
-   "quelle": "docs/LIZENZEN.md",
-   "quellBlob": "44bd60b4cf1a9996c977f68cfebb348d579a73cf",
-   "zustand": "angepasst"
-  },
-  {
    "datei": ".gitignore",
    "quelle": ".gitignore",
    "quellBlob": "7400cef9582bb10ee846adf466b9f413e4d7bc02",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "README.md",
+   "quelle": "README.md",
+   "quellBlob": "6696c433c175c315f2df68c73d6dd41192a16e3b",
    "zustand": "angepasst"
   },
   {
@@ -143,6 +137,12 @@
    "zustand": "angepasst"
   },
   {
+   "datei": "docs/LIZENZEN.md",
+   "quelle": "docs/LIZENZEN.md",
+   "quellBlob": "44bd60b4cf1a9996c977f68cfebb348d579a73cf",
+   "zustand": "angepasst"
+  },
+  {
    "datei": "package-lock.json",
    "quelle": "package-lock.json",
    "quellBlob": "9955ac5e90ab69a08c929d90755daca2126e94c7",
@@ -164,7 +164,7 @@
    "datei": "src/capture/recorder.js",
    "quelle": "src/capture/recorder.js",
    "quellBlob": "60c7af9c8a309bfd356edfc40c81e6d64ee0834d",
-   "zustand": "unverändert"
+   "zustand": "angepasst"
   },
   {
    "datei": "src/core/cards.js",

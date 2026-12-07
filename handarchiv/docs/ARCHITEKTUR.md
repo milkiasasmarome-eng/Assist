@@ -46,7 +46,7 @@ Stand: 07.12.2026 · Handarchiv 0.1.0 · Ausgangscommit `6b85b8cba6c0acae34f9d73
 
 | Teil | Darf | Darf nicht |
 |---|---|---|
-| Hauptprozess (`desktop/main.cjs`) | Fenster, Bildschirmfreigabe, Aufzeichnungsdateien schreiben, Sperren, Warteschlange | Auswertungsmodule laden (R3), Netz (CSP + Anfragen außerhalb `app://pai/` abgebrochen) |
+| Hauptprozess (`desktop/main.cjs`) | Fenster, Bildschirmfreigabe, Aufzeichnungsdateien schreiben, Sperren, Warteschlange | Auswertungsmodule laden (R3), Netz (CSP + Anfragen außerhalb `app://pai/` abgebrochen; Rechtschreibprüfung samt Wörterbuch-Download beim Anlegen jeder Sitzung abgeschaltet, L-H21; Nachweis zur Laufzeit: `tests/praxis/netzpruefung.mjs`) |
 | Oberfläche (`app/`, Renderer, kontextisoliert) | Bedienung, Anzeige über einen IPC-Kanal `ha:call` mit festen Auftragslisten | Dateisystem, Node, Netz (`connect-src 'self' blob: data:`) |
 | Auswertungs-Thread (`desktop/auswertung.mjs`) | eine abgeschlossene Aufzeichnung lesen und auswerten, Zwischenstand | Archiv schreiben, Aufnahme |
 | Archivdienst-Thread (`desktop/archiv-dienst.mjs`) | Archivdatei besitzen, Übernahme, Profile, Berichte, Export, Sicherung | Bilder lesen |
@@ -60,7 +60,7 @@ Alle Formate sind versioniert; Änderungen nur mit Migration (`src/memory/migrat
 
 ### 4.1 Aufzeichnung `pai.aufzeichnung/2` (`<uuid>.pai-rec.sqlite`)
 
-Eine SQLite-Datei je Aufnahme (WAL, ein Eintrag je Bild): Tabelle `meta (k, v JSON)` und `frames (seq, t, w, h, sha256, chain, png)`.
+Eine SQLite-Datei je Aufnahme (WAL, ein Eintrag je Bild; das Bild wird im Takt der Aufnahme synchron als PNG kodiert, L-H20): Tabelle `meta (k, v JSON)` und `frames (seq, t, w, h, sha256, chain, png)`.
 - `meta`: `format`, `id`, `trainer`, `source` (`bildschirm|bilddateien|video`), `region`, `fps`, `created` (Anlegen der Datei, vor dem
   Freigabedialog), `status` (`läuft|abgeschlossen|wiederhergestellt`), `finished`, `frames`, `bytes`, `chain` (letzter Kettenwert) und
   **`start`** (neu, optional: Eingang des ersten Bildes − dessen `t`; Zeitbezug der Bildzeiten, L-H12).

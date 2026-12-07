@@ -69,6 +69,14 @@ const singleInstance = dataFolderProblem ? false : app.requestSingleInstanceLock
 if (!singleInstance && !dataFolderProblem) app.exit(0);
 app.on('second-instance', () => { if (mainWin && !mainWin.isDestroyed()) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
 app.commandLine.appendSwitch('force-webrtc-ip-handling-policy', 'disable_non_proxied_udp');
+// L-H21: Chromium lädt beim Anlegen einer Sitzung Wörterbücher der Rechtschreibprüfung aus dem Netz (redirector.gvt1.com) – am
+// Netzfilter der Sitzung vorbei, auch mit `spellcheck: false` im Fenster. Deshalb gleich beim Anlegen jeder Sitzung: Prüfung aus,
+// keine Sprachen, Download-Adresse auf die eigene Maschine (Port 9 „discard“, wird nie beantwortet).
+app.on('session-created', (s) => {
+  try { s.setSpellCheckerEnabled(false); } catch (e) { console.error('Rechtschreibprüfung nicht abschaltbar:', e && e.message); }
+  try { s.setSpellCheckerLanguages([]); } catch { /* macOS: Sprachen vom System, kein Download */ }
+  try { s.setSpellCheckerDictionaryDownloadURL('http://127.0.0.1:9/'); } catch { /* ältere Fassungen ohne diese Funktion */ }
+});
 let mainWin = null;
 
 // ---------------------------------------------------------------- Programmdateien

@@ -2,11 +2,29 @@
 // (getDisplayMedia; in der Desktop-Anwendung über einen Auswahldialog des Hauptprozesses). Entzieht der Nutzer die Freigabe, endet
 // die Aufnahme sofort. 0.6.0 (AP5/B4): In der Desktop-Anwendung schreibt ein „sink“ jedes Bild als PNG-Bytes sofort in die
 // Aufzeichnungsdatei (SQLite, Hauptprozess); höchstens 2 Bilder sind unterwegs, sonst wird das Bild sichtbar als übersprungen gezählt.
+// Handarchiv L-H20: PNG-Kodierung synchron (toDataURL) statt canvas.toBlob – toBlob kodiert in Leerlaufphasen der Seite und wartete
+// ohne Leerlauf 0,5–1,8 s je Bild (zwei Drittel der Bilder übersprungen).
 // Ohne sink (Browser-Testbetrieb) bleiben Bilder im Arbeitsspeicher, begrenzt auf 300 MB; jede Grenze beendet die Aufnahme mit Grund.
 // Keine Analyse während der Aufnahme: Diese Datei importiert keine Erkennungs-, Strategie- oder Coach-Module.
 import { newRecording, addFrame, finishRecording, MAX_FRAMES } from '../vision/recording.js';
 
 export const HEARTBEAT_KEY = 'pai-aufnahme-aktiv'; // vom Coach gelesen (keine Echtzeitempfehlungen während einer Aufnahme)
+
+/**
+ * PNG-Bytes eines Canvas, sofort kodiert (L-H20). Nicht canvas.toBlob: Chromium kodiert dort in Leerlaufphasen der Seite; fehlen diese
+ * (gemessen: requestIdleCallback 1,4 s bei 61 Bildern/s der Seite), dauert jedes Bild 0,5–1,8 s statt rund 10 ms.
+ * @param {{ toDataURL(type: string): string }} canvas
+ * @returns {Uint8Array}
+ */
+export function pngBytes(canvas) {
+  const url = canvas.toDataURL('image/png'), head = 'data:image/png;base64,';
+  if (!url.startsWith(head)) throw new Error('kein PNG-Bild (leere Fläche?)');
+  const b64 = url.slice(head.length);
+  if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(b64);
+  const s = atob(b64), b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return b;
+}
 
 export class ScreenRecorder {
   // Befund W-6: Vorgabe = Grenze des Aufzeichnungsformats (20.000 Bilder); die frühere Vorgabe 3600 beendete jede Aufnahme mit
@@ -63,16 +81,15 @@ export class ScreenRecorder {
     const t = Math.round(performance.now() - this.t0);
     if (this.sink) {
       if (this.inflight >= 2) { this.skipped++; this.onState(this.status()); return; }
+      let png;
+      try { png = pngBytes(this.canvas); } catch (e) { this._fail(`Bild konnte nicht als PNG erzeugt werden: ${e.message}`); return; }
       this.inflight++;
-      this.canvas.toBlob((blob) => {
-        if (!blob) { this.inflight--; this._fail('Bild konnte nicht als PNG erzeugt werden'); return; }
-        blob.arrayBuffer().then((buf) => this.sink.append(t, new Uint8Array(buf), sw, sh)).then((r) => {
-          this.inflight--;
-          if (r && r.ok) { this.rec.frames.length = r.frames; this.bytes = r.bytes; this.onState(this.status()); }
-          else if (r && r.stop) this._fail(r.reason);
-          else { this.skipped++; this.onState(this.status()); }
-        }, (e) => { this.inflight--; this._fail(`Schreibfehler: ${e.message}`); });
-      }, 'image/png');
+      Promise.resolve(this.sink.append(t, png, sw, sh)).then((r) => {
+        this.inflight--;
+        if (r && r.ok) { this.rec.frames.length = r.frames; this.bytes = r.bytes; this.onState(this.status()); }
+        else if (r && r.stop) this._fail(r.reason);
+        else { this.skipped++; this.onState(this.status()); }
+      }, (e) => { this.inflight--; this._fail(`Schreibfehler: ${e.message}`); });
       if (this.rec.frames.length + this.inflight >= this.maxFrames) this._fail('Höchstzahl der Bilder erreicht');
       return;
     }
