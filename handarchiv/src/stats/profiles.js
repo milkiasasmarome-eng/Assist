@@ -194,7 +194,7 @@ export async function playerProfile(archive, key, { changes = true } = {}) {
   for (const [k, [x, n]] of Object.entries(raw.stats)) { const [b, pos] = k.split('@'); if (pos && ['vpip', 'pfr', 'threeBet', 'cbetFlop', 'wtsd'].includes(b)) (byPosition[pos] || (byPosition[pos] = {}))[b] = rate(x, n); }
   const view = {
     key, keys: group, version: STATS_VERSION, method: 'model',
-    names: [...new Set(rows.map((r) => r.name))], umgebung: rows[0] ? rows[0].umgebung : null, art: rows[0] ? rows[0].art : null, generisch: rows.some((r) => r.generisch),
+    names: [...new Set(rows.map((r) => r.name))], eigener: rows.some((r) => r.eigener), umgebung: rows[0] ? rows[0].umgebung : null, art: rows[0] ? rows[0].art : null, generisch: rows.some((r) => r.generisch),
     pruefung: rows.map((r) => r.pruefung).filter(Boolean)[0] || null,
     sessions: group.flatMap((k) => archive.playerSessions(k)).length,
     hands: { complete: complete.hands, partial: partial.hands, total: complete.hands + partial.hands },

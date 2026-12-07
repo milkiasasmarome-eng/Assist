@@ -120,7 +120,9 @@ export async function analyzeRecording({ recording, getFrame, environments, ocrF
             rows: p.rows.map((r) => ({ ...r, player: players.get(r.name) })), allRows: p.allRows, maxStreet: p.maxStreet, reasons: s.reasons });
         }
       }
-      ctx.players = [...seen.values()];
+      // eigener Spieler: Name auf dem eigenen Platz (Layoutprofil) in vollständigen Händen
+      const selfNames = new Set(ctx.hands.map((x) => x.hand.seats.find((q) => q.seat === x.hand.hero)?.name).filter(Boolean));
+      ctx.players = [...seen.values()].map((p) => ({ ...p, self: selfNames.has(p.name) }));
       ctx.quality = { ...imageQuality(frames), handsInLog: tl.handsInLog, logLines: tl.lines, logGaps: tl.gaps, complete: ctx.hands.length, partial: ctx.partials.length, rejected: ctx.rejected.length };
       // Sitzplatzwechsel: Name je Platz über die Hände (nur vollständige Hände kennen Plätze sicher)
       ctx.seatChanges = seatChanges(ctx.hands.map((x) => x.hand));

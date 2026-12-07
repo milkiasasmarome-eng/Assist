@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS ha_teilhaende (id TEXT PRIMARY KEY, sitzung TEXT NOT 
   qualitaet TEXT NOT NULL, inhalt TEXT NOT NULL, zeilen TEXT NOT NULL, alle TEXT NOT NULL, max_strasse INTEGER NOT NULL, ersetzt_durch TEXT, angelegt TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ha_teil_suche ON ha_teilhaende (umgebung, spiel, hand);
 CREATE TABLE IF NOT EXISTS ha_spieler (key TEXT PRIMARY KEY, umgebung TEXT NOT NULL, name TEXT NOT NULL, art TEXT NOT NULL, generisch INTEGER NOT NULL, pruefung TEXT,
-  erstmals INTEGER, zuletzt INTEGER);
+  erstmals INTEGER, zuletzt INTEGER, eigener INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS ha_spieler_sitzungen (key TEXT NOT NULL, sitzung TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (key, sitzung));
 CREATE TABLE IF NOT EXISTS ha_zusammenfuehrung (key TEXT PRIMARY KEY, ziel TEXT NOT NULL, bestaetigt TEXT NOT NULL, grund TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ha_berichte (id TEXT PRIMARY KEY, sitzung TEXT NOT NULL, erstellt TEXT NOT NULL, version TEXT NOT NULL, inhalt TEXT NOT NULL);
@@ -201,8 +201,8 @@ export class Archive {
         for (const pl of c.players) {
           const at = absStart == null ? null : absStart + c.startMs;
           const old = this.get('SELECT key FROM ha_spieler WHERE key = ?', pl.key);
-          if (!old) { this.db.prepare('INSERT INTO ha_spieler (key, umgebung, name, art, generisch, pruefung, erstmals, zuletzt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(pl.key, c.env, pl.name, pl.kind, pl.generic ? 1 : 0, pl.review, at, at); out.players++; }
-          else this.db.prepare('UPDATE ha_spieler SET zuletzt = MAX(COALESCE(zuletzt, 0), COALESCE(?, 0)), erstmals = MIN(COALESCE(erstmals, ?), COALESCE(?, erstmals)) WHERE key = ?').run(at, at, at, pl.key);
+          if (!old) { this.db.prepare('INSERT INTO ha_spieler (key, umgebung, name, art, generisch, pruefung, erstmals, zuletzt, eigener) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(pl.key, c.env, pl.name, pl.kind, pl.generic ? 1 : 0, pl.review, at, at, pl.self ? 1 : 0); out.players++; }
+          else this.db.prepare('UPDATE ha_spieler SET zuletzt = MAX(COALESCE(zuletzt, 0), COALESCE(?, 0)), erstmals = MIN(COALESCE(erstmals, ?), COALESCE(?, erstmals)), eigener = MAX(eigener, ?) WHERE key = ?').run(at, at, at, pl.self ? 1 : 0, pl.key);
           this.db.prepare('INSERT OR IGNORE INTO ha_spieler_sitzungen (key, sitzung, name) VALUES (?, ?, ?)').run(pl.key, c.sessionId, pl.name);
         }
       }
