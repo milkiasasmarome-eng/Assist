@@ -16,7 +16,7 @@ Electron 45.2.3. **Kein Windows** – FAT 1 und K15 sind hier nicht durchführba
 | E1 | **Bewertung** | PokerTH 1.1.2 | `d685f60f…` | 1.809 | 1.885,1 MB | `9a56fe9`, genau eine Auswertung |
 | E2 | **Bewertung** | PokerTrainer 2.1 (1280×1120) | `2b26db1a…` | 1.209 | 560,5 MB | `9a56fe9`, genau eine Auswertung |
 | E3 | **Bewertung** | PokerTrainer 2.1 in 1100×900 (kein Profil) | `c9fb672f…` | 248 | 91,2 MB | `9a56fe9`, genau eine Auswertung |
-| E1′ | **Bewertung** (Wiederholung nach K3-Fehlschlag in E1) | PokerTH 1.1.2 | ⟨E1B_ID⟩ | ⟨E1B_BILDER⟩ | ⟨E1B_MB⟩ | `6cea5f9`, genau eine Auswertung |
+| E1′ | **Bewertung** (Wiederholung nach K3-Fehlschlag in E1) | PokerTH 1.1.2 | `a535f998…` | 1.809 | 1.888,5 MB | `6cea5f9`, genau eine Auswertung |
 
 Referenzen dienen nur der Messung: PokerTH-Protokoll (`.pdb`) für dev1/D1b/E1/E1′, „Vollständige Sicherung“ des PokerTrainers
 (JSON) für D2b/E2. Die Auswertung sieht ausschließlich die Bilddateien. Messwerkzeug: `tests/praxis/messung.mjs` (Abgleich jeder
@@ -30,22 +30,26 @@ zurückgelegt (`e1b-abgebrochen-1`, `-2`) und gehen in keine Messung ein.
 
 | Kriterium | Grenzwert | E1 (PokerTH) | E2 (PokerTrainer) | E3 (unbekanntes Layout) | E1′ (PokerTH) |
 |---|---|---|---|---|---|
-| Hände in der Referenz | – | 19 (+2 vom Referenzwandler abgelehnt) | 218 (Sicherung über alle Sitzungen; Zuordnung über Handnummer und Zeit) | – | ⟨E1B_REF⟩ |
-| übernommen: vollständig / teilweise / verworfen | – | 6 / 15 / 1 | 55 / 14 / 12 | 0 / 0 / 0 | ⟨E1B_UEB⟩ |
-| **K1** falsch vollständige Hände | 0 | **0** ✔ | **0** ✔ | – | ⟨E1B_K1⟩ |
-| **K2** falsche Zuordnungen | 0 | **0** ✔ | **0** ✔ | – | ⟨E1B_K2⟩ |
-| **K3** korrekt vollständige Hände | ≥ 10 | **6** ✘ | **55** ✔ | – | ⟨E1B_K3⟩ |
-| **K4** unverträgliche Teilbeobachtungen | 0 | **0** ✔ (15 verträglich, davon 2 über Rohzeilen der Referenz) | **0** ✔ (14 verträglich) | – | ⟨E1B_K4⟩ |
+| Hände in der Referenz | – | 19 (+2 vom Referenzwandler abgelehnt) | 218 (Sicherung über alle Sitzungen; Zuordnung über Handnummer und Zeit) | – | 22 |
+| übernommen: vollständig / teilweise / verworfen | – | 6 / 15 / 1 | 55 / 14 / 12 | 0 / 0 / 0 | 20 / 1 / 1 |
+| **K1** falsch vollständige Hände | 0 | **0** ✔ | **0** ✔ | – | **0** ✔ |
+| **K2** falsche Zuordnungen | 0 | **0** ✔ | **0** ✔ | – | **0** ✔ |
+| **K3** korrekt vollständige Hände | ≥ 10 | **6** ✘ | **55** ✔ | – | **20** ✔ |
+| **K4** unverträgliche Teilbeobachtungen | 0 | **0** ✔ (15 verträglich, davon 2 über Rohzeilen der Referenz) | **0** ✔ (14 verträglich) | – | **0** ✔ (1 verträglich) |
 | **K5** unbekanntes Layout ohne Daten | 0/0/0 | – | – | **0 Hände, 0 Teilbeobachtungen, 0 Spieler** ✔ („kein bekanntes Layout erkannt – Kalibrierung erforderlich“) | – |
-| **K10** falsche eigene Karten | 0 | 0 ✔ – nicht aussagekräftig: 0 Hände mit Referenzkarten | **0** ✔ (50 richtig, 5 fehlend von 55) | – | ⟨E1B_K10⟩ |
-| Auswertungsdauer | – | 6 min 07 s (0,20 s je Bild) | 21 min 46 s (1,08 s je Bild; parallel lief eine Aufnahme) | 7 s | ⟨E1B_DAUER⟩ |
+| **K10** falsche eigene Karten | 0 | 0 ✔ – nicht aussagekräftig: 0 Hände mit Referenzkarten | **0** ✔ (50 richtig, 5 fehlend von 55) | – | 0 ✔ – nicht aussagekräftig: 1 Hand mit Referenzkarten, dort eigene Karten fehlend (nicht falsch) |
+| Auswertungsdauer | – | 6 min 07 s (0,20 s je Bild) | 21 min 46 s (1,08 s je Bild; parallel lief eine Aufnahme) | 7 s | 6 min 05 s (0,20 s je Bild) |
 
 Häufigste Ablehnungsgründe: E1 „Board zu kurz“ (6), „ungültiges Board“ (5) – Ursache Pik-Symbol im Rangfeld (L-H18), behoben im
-Messstand von E1′; E2 „Dealer-Marke nicht sicher“ (12), „Handende fehlt“ (8), „Zeilennummer-Lücke“ (6). Gezeigte Karten anderer
-Spieler liest das Programm nicht (E1: 2, E2: 25 vollständige Hände mit gezeigten Karten in der Referenz, im Archiv als unbekannt).
+Messstand von E1′; E2 „Dealer-Marke nicht sicher“ (12), „Handende fehlt“ (8), „Zeilennummer-Lücke“ (6); E1′ „Handende (Auszahlung) fehlt“ (1, die
+Aufnahme endete in der Hand), teilweise wegen „Button-Platz nicht beteiligt“ (1, Dead Button). Gezeigte Karten anderer Spieler liest
+das Programm nicht (E1: 2, E2: 25, E1′: 10 vollständige Hände mit gezeigten Karten in der Referenz, im Archiv als unbekannt).
 
 **Bewertung E1:** K3 nicht erfüllt (6 < 10). Nach Fehlerbehebung (L-H18) neue Bewertungsaufnahme E1′; beide Ergebnisse stehen hier.
-⟨E1B_BEWERTUNG⟩
+**Bewertung E1′:** K1–K4 erfüllt: 20 vollständige Hände, alle in jedem verglichenen Feld richtig (Plätze, Namen, Startstacks,
+Button, Blinds, Aktionen mit Beträgen und All-in, Board, Auszahlungen); 0 falsche Zuordnungen; 6 Spieler. Damit ist der Praxisnachweis für zwei Trainingsprogramme erbracht
+(PokerTrainer: E2, PokerTH: E1′). E1 bleibt als nicht bestandene Messung stehen; K10 ist für PokerTH mangels Referenzkarten nicht
+aussagekräftig geprüft (PokerTH protokolliert eigene Karten nur bei Showdown).
 
 ## 3. Weitere Kriterien
 

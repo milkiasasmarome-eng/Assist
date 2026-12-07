@@ -1,6 +1,6 @@
 # Lizenzübersicht
 
-Stand: 07.12.2026, Handarchiv 0.1.0-rc.1. Kosten aller Bestandteile: 0,00 Euro (keine kostenpflichtigen Bibliotheken, Dienste oder
+Stand: 07.12.2026, Handarchiv 0.1.0-rc.2. Kosten aller Bestandteile: 0,00 Euro (keine kostenpflichtigen Bibliotheken, Dienste oder
 Codesignierung).
 
 ## 1. Eigenes Programm

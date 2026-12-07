@@ -130,7 +130,7 @@ Trainingsberichte, Datenqualität und Abdeckung). „CSV-Dateien erstellen …�
 ## 11. Prüfsumme kontrollieren (PowerShell)
 
 ```powershell
-Get-FileHash .\Poker-Handarchiv-0.1.0-rc.1-win32-x64.zip -Algorithm SHA256
+Get-FileHash .\Poker-Handarchiv-0.1.0-rc.2-win32-x64.zip -Algorithm SHA256
 ```
 
 Der Wert muss mit der Zeile in `SHA256SUMS.txt` übereinstimmen.

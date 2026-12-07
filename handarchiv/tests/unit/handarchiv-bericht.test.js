@@ -83,3 +83,15 @@ test('HA-X1 Export: neun Blätter in fester Reihenfolge, Excel-taugliche Namen, 
   assert.ok((await a.verify()).ok);
   await a.close();
 });
+
+test('HA-X2 K11 Oberfläche und Hauptprozess: kein „GTO“, „Solver“, „optimal“, „garantiert“ – auch nicht verneint (L-H23)', () => {
+  const FORBIDDEN = /\bGTO\b|Solver|optimal|garantiert/i;
+  const root = join(import.meta.dirname, '..', '..');
+  const files = [...readdirSync(join(root, 'app')).filter((f) => /\.(html|js)$/.test(f)).map((f) => join(root, 'app', f)),
+    ...readdirSync(join(root, 'desktop')).filter((f) => /\.(cjs|mjs)$/.test(f)).map((f) => join(root, 'desktop', f))];
+  assert.ok(files.length >= 7, 'Oberflächen- und Desktopdateien gefunden');
+  for (const f of files) {
+    const m = FORBIDDEN.exec(readFileSync(f, 'utf8'));
+    assert.equal(m, null, `${f}: „${m && m[0]}“`);
+  }
+});

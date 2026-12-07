@@ -25,12 +25,18 @@ const v = (m) => out.verstoesse.push(m);
 // R4 – gleiche Regel wie tools/deps.mjs (Strategie, Coach, Betriebsarten, Live, Solver, Spielsteuerung, ML, Overlay, Echtzeit)
 const EXCLUDED = /(^|\/)(strategy|coach|modes|live|solver|autoplay|bot-control|steuerung|ml|models|overlay|realtime|echtzeit)(\/|\.js$)/i;
 for (const e of entries.filter((x) => x.startsWith(app))) { const r = e.slice(app.length); if (EXCLUDED.test(r)) v(`ausgeschlossenes Modul im Paket: ${r}`); }
-// nie im Paket
-const NEVER = [/\/tests?\//, /\/tools\//, /\.pai-rec\.sqlite$/, /handarchiv\.sqlite/, /\/\.git(\/|$)/, /\/dist\//, /resources\/app\.asar$/, /\.env$/, /Sicherung_/];
-for (const e of entries) for (const re of NEVER) if (re.test(e) && !/node_modules\/[^/]+\/(test|tests)\//.test(e)) v(`gehört nicht ins Paket: ${e}`);
+// nie im Paket – Daten und Quellverwaltung überall; Projektordner (Tests, Werkzeuge, Build-Ausgabe) außerhalb von node_modules
+// (Abhängigkeiten liefern ihren Laufzeitcode teils in eigenen dist/-Ordnern, z. B. wasm-feature-detect für die Texterkennung).
+const NEVER_DATA = [/\.pai-rec\.sqlite$/, /handarchiv\.sqlite/, /\/\.git(\/|$)/, /resources\/app\.asar$/, /\.env$/, /Sicherung_/];
+const NEVER_PROJECT = [/\/tests?\//, /\/tools\//, /\/dist\//];
+for (const e of entries) {
+  for (const re of NEVER_DATA) if (re.test(e)) v(`gehört nicht ins Paket: ${e}`);
+  if (!e.includes('/node_modules/')) for (const re of NEVER_PROJECT) if (re.test(e)) v(`gehört nicht ins Paket: ${e}`);
+}
 if (!entries.includes(`${app}main.cjs`)) v('resources/app/main.cjs fehlt');
 // Abhängigkeiten: nur die in BUILD.json aufgeführten Pakete, keines aus der Ausschlussliste
-const nm = new Set(entries.map((e) => /\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(e)).filter(Boolean).map((m) => m[1]));
+// Paketname aus Dateipfaden; der bloße Ordnereintrag eines Scopes (node_modules/@scope/) ist kein Paket
+const nm = new Set(entries.map((e) => /\/node_modules\/((?:@[^/]+\/)?[^/@][^/]*)\//.exec(e)).filter(Boolean).map((m) => m[1]));
 const allowed = new Set(build.dependencies.map((d) => d.paket));
 for (const p of nm) if (!allowed.has(p)) v(`Paket nicht in BUILD.json freigegeben: ${p}`);
 for (const x of build.excluded) { const p = x.split(' ')[0]; if (!p.includes('/') && nm.has(p)) v(`ausgeschlossenes Paket im ZIP: ${p}`); }

@@ -1,6 +1,6 @@
 # Kompatibilität mit Trainingsprogrammen
 
-Stand: 07.12.2026, Handarchiv 0.1.0-rc.1. Messwerte der Bewertungsaufnahmen stehen im Testbericht (`docs/TESTERGEBNISSE.md` im Quellstand, nicht im Programmpaket); hier nur,
+Stand: 07.12.2026, Handarchiv 0.1.0-rc.2. Messwerte der Bewertungsaufnahmen stehen im Testbericht (`docs/TESTERGEBNISSE.md` im Quellstand, nicht im Programmpaket); hier nur,
 was je Programm unterstützt wird, wie es eingerichtet ist und wo die Grenzen liegen.
 
 Das Handarchiv kennt keinen Trainer im Programmcode. Ein Trainer wird ausschließlich durch Daten beschrieben:
