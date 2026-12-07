@@ -144,7 +144,8 @@ export function createWizard(env) {
     draw: (ctx) => { if (W.img) ctx.putImageData(W.img, 0, 0); },
     selected: () => W.sel,
     select: (k) => { W.sel = k; announceSel(); refreshList(); renderAll(); },
-    activeType: () => (['checks', 'cards', 'numbers', 'names'].includes(step().id) ? $('calType').value || null : null),
+    // Handarchiv: auch im Schritt „Aktionen“ neue Bereiche aufziehen (Textprotokoll, Aktionsfelder, Button)
+    activeType: () => (['checks', 'cards', 'numbers', 'names', 'actions'].includes(step().id) ? $('calType').value || null : null),
     enabled: () => !!(L() && W.img && step().id !== 'control'),
     change: (key, r, o) => { setRegion(L(), key, r); if (o.live) { renderAll(); return; } commit(`${labelOf(L(), key)}: ${describe(r)}`); },
     create: (key, r) => { const k = setRegion(L(), key, r); W.sel = k; const nxt = nextFreeType(L(), kinds(), k); commit(`${labelOf(L(), k)} angelegt: ${describe(r)}${nxt ? `. Nächster Bereich: ${labelOf(L(), nxt)}` : ''}`, nxt); },

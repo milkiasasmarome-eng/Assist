@@ -115,7 +115,7 @@ const randomRange = () => (ALL || (ALL = topPercent(1)));
  * Bericht einer Trainingssitzung aus dem Archiv.
  * @param {import('../archive/archive.js').Archive} archive
  */
-export async function sessionReport(archive, sessionId, { now = Date.now } = {}) {
+export async function sessionReport(archive, sessionId, { now = Date.now, shouldAbort = () => false } = {}) {
   const sess = archive.sessions().find((s) => s.id === sessionId);
   if (!sess) throw new Error('Sitzung unbekannt');
   const ids = archive.handStatus({ sitzung: sessionId }).filter((r) => r.status === 'vollständig' && r.hand_id).map((r) => r.hand_id);
@@ -128,6 +128,8 @@ export async function sessionReport(archive, sessionId, { now = Date.now } = {})
   for (const h of hands) for (const s of h.seats) { const key = `${h.source.ns}/${s.player}`; if (!priorByKey.has(key)) priorByKey.set(key, await priorInfo(archive, key, start)); }
   const reviewed = [];
   for (const h of hands) {
+    // Aufnahme gestartet ⇒ sofort abbrechen (während einer Aufnahme keine Rechnungen); der Bericht wird danach neu erstellt
+    if (shouldAbort()) throw new Error('Berichtserstellung unterbrochen (Aufnahme läuft)');
     const prior = new Map(h.seats.map((s) => [s.seat, priorByKey.get(`${h.source.ns}/${s.player}`)]));
     const r = reviewHand(h, { prior });
     if (r) reviewed.push(r);

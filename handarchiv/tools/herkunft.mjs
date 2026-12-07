@@ -20,6 +20,8 @@ const MAP = (p) => p.startsWith('tests/sim/') ? p.replace('tests/sim/', 'src/sim
   : p === 'src/vision/png.js' ? 'tests/vision/png.js'
   : p;
 
+// Dateien, die am selben Pfad wie im Ausgangsprojekt liegen, aber neu geschrieben wurden (nur einzelne Teile übernommen)
+const NEU_GESCHRIEBEN = new Set(['app/index.html', 'app/app.css', 'desktop/main.cjs', 'desktop/preload.cjs']);
 const tree = new Map(git('ls-tree', '-r', '--full-tree', AUSGANG).split('\n').map((l) => { const [meta, path] = l.split('\t'); return [path, meta.split(' ')[2]]; }));
 if (process.argv.includes('--pruefen')) {
   const h = JSON.parse(readFileSync(join(root, 'HERKUNFT.json'), 'utf8'));
@@ -35,8 +37,8 @@ for (const p of files) {
   const q = MAP(p);
   if (!tree.has(q)) continue; // neue Datei
   const now = existsSync(join(root, p)) ? git('hash-object', p) : null;
-  out.push({ datei: p, quelle: q, quellBlob: tree.get(q), zustand: now === tree.get(q) ? 'unverändert' : 'angepasst' });
+  out.push({ datei: p, quelle: q, quellBlob: tree.get(q), zustand: now === tree.get(q) ? 'unverändert' : NEU_GESCHRIEBEN.has(p) ? 'neu geschrieben' : 'angepasst' });
 }
 writeFileSync(join(root, 'HERKUNFT.json'), JSON.stringify({ format: 'pai.handarchiv.herkunft/1', ausgangscommit: AUSGANG, zweig: 'entwicklung/0.4.0',
-  hinweis: 'Übernommene Dateien; „angepasst“ = im Handarchiv verändert (Gründe: docs/UEBERNAHME.md). Neue Dateien sind nicht aufgeführt.', dateien: out }, null, 1) + '\n');
-console.log(`${out.length} übernommene Dateien (${out.filter((e) => e.zustand === 'angepasst').length} angepasst)`);
+  hinweis: 'Übernommene Dateien; „angepasst“ = im Handarchiv verändert, „neu geschrieben“ = gleicher Pfad, Inhalt neu (Gründe: docs/UEBERNAHME.md). Neue Dateien sind nicht aufgeführt.', dateien: out }, null, 1) + '\n');
+console.log(`${out.length} Einträge: ${['unverändert', 'angepasst', 'neu geschrieben'].map((z) => `${out.filter((e) => e.zustand === z).length} ${z}`).join(', ')}`);

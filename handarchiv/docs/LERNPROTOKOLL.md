@@ -1,0 +1,13 @@
+# Lernprotokoll Poker-Handarchiv
+
+Jeder relevante Entwicklungsfehler mit Ursache, Lösung, Testergebnis und abgeleiteter Arbeitsregel. Die Einträge L-01 … des
+Ausgangsprojekts (dort `docs/LERNPROTOKOLL.md`, Ausgangscommit 6b85b8c) gelten weiter; hier nur Einträge des Handarchivs (L-H…).
+Nur anhängen, nicht umschreiben.
+
+| Nr. | Datum | Fehler | Ursache | Lösung | Testergebnis | Arbeitsregel |
+|---|---|---|---|---|---|---|
+| L-H01 | 07.12.2026 | Offline-Auswertung brach beim Dekodieren des ersten Bildes ab | `decodePng` stammte aus den Tests und erwartete einen Node-`Buffer`; `node:sqlite` liefert BLOBs als `Uint8Array` | `decodePng` nimmt jede `Uint8Array`-Sicht an; zusätzlich Längen-, Größen- und Entpackgrenzen | Auswertung der Entwicklungsaufnahme vollständig; Bestandstests grün | Testhilfen, die zu Laufzeitbausteinen werden, mit den echten Laufzeit-Eingabetypen testen und gegen fremde Eingaben härten. |
+| L-H02 | 07.12.2026 | Eine Teilbeobachtung enthielt einen verlesenen Betrag (4880 statt 4980) | Teilbeobachtungen umgehen die Chip-Bilanz vollständiger Hände; ein einzelner OCR-Fehler fiel nicht auf | Pot-Prüfsumme je lückenloser Straße; Beträge nicht gecallter Einsätze (keine Gegenprobe möglich) werden als „ungeprüft“ gekennzeichnet | alle 6 Teilbeobachtungen der Entwicklungsaufnahme mit der Referenz verträglich | Jede aus OCR übernommene Zahl braucht eine unabhängige Gegenprobe; wo keine möglich ist, wird die Zahl als ungeprüft markiert statt als beobachtet. |
+| L-H03 | 07.12.2026 | Der geforderte Blattname „Datenqualität und Beobachtungsabdeckung“ (38 Zeichen) wäre gekürzt worden | Blattnamen sind in Excel auf 31 Zeichen begrenzt; `xlsx.js` kürzt automatisch | Blatt heißt „Datenqualität und Abdeckung“, der volle Name steht im Namen der CSV-Datei (`FULL_NAMES` in `workbook.js`) | Gegenprobe mit openpyxl: 9 Blätter, Namen wie vorgesehen | Formatgrenzen fremder Programme aus der Spezifikation übernehmen und mit einem unabhängigen Leser prüfen. |
+| L-H04 | 07.12.2026 | Mitgelieferte Profile wären unter Windows nicht gefunden worden | `new URL('.', import.meta.url).pathname` liefert unter Windows `/C:/…` (kein gültiger Pfad) | `fileURLToPath` | Modularitätstest HA-M1 grün (Linux); Windows-Lauf offen | Dateipfade aus URLs nur mit `fileURLToPath` bilden; Plattformunterschiede nicht nur auf Linux prüfen. |
+| L-H05 | 07.12.2026 | Architekturprüfung R7 fand 4 Programmdateien ohne Verwendung (`jsonl.js`, `ipc-api.js`, `ipc-proxy.js`, `ipc-server.js`) | Beim Übernehmen nach Ordnern statt nach Importgraph ausgewählt | Dateien entfernt; R7 prüft die Erreichbarkeit bei jedem `npm run check` | R7 bestanden | Übernahme über den Importgraph steuern und die Erreichbarkeit automatisch prüfen. |

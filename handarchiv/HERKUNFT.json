@@ -2,8 +2,104 @@
  "format": "pai.handarchiv.herkunft/1",
  "ausgangscommit": "6b85b8cba6c0acae34f9d738f0547935cf2db5f4",
  "zweig": "entwicklung/0.4.0",
- "hinweis": "Übernommene Dateien; „angepasst“ = im Handarchiv verändert (Gründe: docs/UEBERNAHME.md). Neue Dateien sind nicht aufgeführt.",
+ "hinweis": "Übernommene Dateien; „angepasst“ = im Handarchiv verändert, „neu geschrieben“ = gleicher Pfad, Inhalt neu (Gründe: docs/UEBERNAHME.md). Neue Dateien sind nicht aufgeführt.",
  "dateien": [
+  {
+   "datei": "app/app.css",
+   "quelle": "app/app.css",
+   "quellBlob": "bb4de8b85a23ab132990e58ed6f56deb99b4d1aa",
+   "zustand": "neu geschrieben"
+  },
+  {
+   "datei": "app/index.html",
+   "quelle": "app/index.html",
+   "quellBlob": "aa7076650d361b20018d01e930335dc634b91e92",
+   "zustand": "neu geschrieben"
+  },
+  {
+   "datei": "desktop/licenses/README.md",
+   "quelle": "desktop/licenses/README.md",
+   "quellBlob": "84713a9ae83927ac56598058edc739092d07a56f",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "desktop/licenses/giflib-COPYING.txt",
+   "quelle": "desktop/licenses/giflib-COPYING.txt",
+   "quellBlob": "b9c0b50126076f30f0f9db7e940eac64e60febd6",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/leptonica-license.txt",
+   "quelle": "desktop/licenses/leptonica-license.txt",
+   "quellBlob": "73d44c601c0746534128804c3fb0b93772897f82",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/libjpeg-README.txt",
+   "quelle": "desktop/licenses/libjpeg-README.txt",
+   "quellBlob": "014ad3017424327607d157a1a33307294d754aeb",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/libpng-LICENSE.txt",
+   "quelle": "desktop/licenses/libpng-LICENSE.txt",
+   "quellBlob": "93fe2348627df3d44f878a141818f148791928e2",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/libtiff-COPYRIGHT.txt",
+   "quelle": "desktop/licenses/libtiff-COPYRIGHT.txt",
+   "quellBlob": "8282186151e224ac83d9990805062ff7b8effa00",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/libwebp-COPYING.txt",
+   "quelle": "desktop/licenses/libwebp-COPYING.txt",
+   "quellBlob": "7a6f99547d4d6b4c5e6d5321acfaeba313e08de3",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/libwebp-PATENTS.txt",
+   "quelle": "desktop/licenses/libwebp-PATENTS.txt",
+   "quellBlob": "caedf607e95ae4c3dc84d057fddcc301cd0e4863",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/openlibm-LICENSE.md",
+   "quelle": "desktop/licenses/openlibm-LICENSE.md",
+   "quellBlob": "d76019ef1d1e038a7d43b3389cdb23789896651d",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/tessdata-LICENSE.txt",
+   "quelle": "desktop/licenses/tessdata-LICENSE.txt",
+   "quellBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/tesseract-LICENSE.txt",
+   "quelle": "desktop/licenses/tesseract-LICENSE.txt",
+   "quellBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/licenses/zlib-README.txt",
+   "quelle": "desktop/licenses/zlib-README.txt",
+   "quellBlob": "024b79d3d8c8b84ceaab461e04a9a7d3c6d46bb9",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "desktop/main.cjs",
+   "quelle": "desktop/main.cjs",
+   "quellBlob": "b7763c98d21f84a13f5d1272888d7ca0f6b4d01a",
+   "zustand": "neu geschrieben"
+  },
+  {
+   "datei": "desktop/preload.cjs",
+   "quelle": "desktop/preload.cjs",
+   "quellBlob": "2ed297ae2605a4b320d14721739bc19881c78eaf",
+   "zustand": "neu geschrieben"
+  },
   {
    "datei": ".gitignore",
    "quelle": ".gitignore",
@@ -14,7 +110,7 @@
    "datei": "app/calibrate-ui.js",
    "quelle": "app/calibrate-ui.js",
    "quellBlob": "e466a97dfcb1c5b23273208b1a07db8b3fd27b0c",
-   "zustand": "unverändert"
+   "zustand": "angepasst"
   },
   {
    "datei": "package-lock.json",
@@ -62,7 +158,7 @@
    "datei": "src/core/version.js",
    "quelle": "src/core/version.js",
    "quellBlob": "475ca603d700b6cf58f193c1f10254489a927492",
-   "zustand": "unverändert"
+   "zustand": "angepasst"
   },
   {
    "datei": "src/data/build-hand.js",
@@ -80,12 +176,6 @@
    "datei": "src/data/identity.js",
    "quelle": "src/data/identity.js",
    "quellBlob": "e0780386331edc9955c0b4616ec5dbf2e666eb00",
-   "zustand": "unverändert"
-  },
-  {
-   "datei": "src/data/jsonl.js",
-   "quelle": "src/data/jsonl.js",
-   "quellBlob": "81365cf3fdc28d9ab8a54341a1906a652ba28a5b",
    "zustand": "unverändert"
   },
   {
@@ -152,24 +242,6 @@
    "datei": "src/memory/backends/fs-retry.js",
    "quelle": "src/memory/backends/fs-retry.js",
    "quellBlob": "765b84a73e9ee38bbb3e1e5a96e5da23f36b8d61",
-   "zustand": "unverändert"
-  },
-  {
-   "datei": "src/memory/backends/ipc-api.js",
-   "quelle": "src/memory/backends/ipc-api.js",
-   "quellBlob": "6becb943d7d548157deb1b770ee847ce4d40dda4",
-   "zustand": "unverändert"
-  },
-  {
-   "datei": "src/memory/backends/ipc-proxy.js",
-   "quelle": "src/memory/backends/ipc-proxy.js",
-   "quellBlob": "543e6c612a1bc8b597eb39e0ecf4f3ca9ad11d66",
-   "zustand": "unverändert"
-  },
-  {
-   "datei": "src/memory/backends/ipc-server.js",
-   "quelle": "src/memory/backends/ipc-server.js",
-   "quellBlob": "1d615085644b0f41c4a2a725f499d59cfa225879",
    "zustand": "unverändert"
   },
   {

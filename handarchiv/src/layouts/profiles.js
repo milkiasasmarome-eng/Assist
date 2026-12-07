@@ -4,6 +4,7 @@
 // aus der Kalibrierung im Nutzerdatenordner. Ein Trainer wird entfernt, indem sein Ordner bzw. seine Profildatei gelöscht wird.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { validateLayout } from '../vision/layout.js';
 import { compileGrammar } from './grammar.js';
 import { environmentId } from '../identity/identity.js';
@@ -47,7 +48,7 @@ export function loadProfileDir(dir, settings = {}) {
 }
 
 /** Alle mitgelieferten Profilordner (src/layouts/<ordner>/profil.json). */
-export function builtinProfileDirs(root = new URL('.', import.meta.url).pathname) {
+export function builtinProfileDirs(root = fileURLToPath(new URL('.', import.meta.url))) { // fileURLToPath: unter Windows kein „/C:/…“
   return readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(root, d.name, 'profil.json'))).map((d) => join(root, d.name));
 }
 

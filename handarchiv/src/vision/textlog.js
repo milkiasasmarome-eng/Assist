@@ -7,8 +7,8 @@
 // Ablauf: Fenster je Bild → zusammengeführte Zeilenfolge (unscharfe Ausrichtung) → Zeilen nach Grammatik → Hände an den Handköpfen
 // → Sitze über Button (Marke im Bild) und Reihenfolge der Blinds/ersten Aktionen → Hand über den neutralen Baustein
 // src/data/build-hand.js (Regel-Engine). 0.6.0 (Befund A1/A2): trainerneutral – die Grammatik (Kopfzeile, Aktionswörter, Zuordnung zu
-// neutralen Aktionsarten, Zeitfenster) liefert ein Adapter (z. B. src/data/adapters/pokerth-textlog.js) als Objekt oder über
-// registerGrammar; dieses Modul kennt keine Trainernamen und keine Tabellenformate.
+// neutralen Aktionsarten, Zeitfenster) kommt als Datenobjekt aus dem Profil der Trainingsumgebung (pai.grammatik/1, übersetzt durch
+// src/layouts/grammar.js); dieses Modul kennt keine Trainernamen und keine Tabellenformate.
 // Unsichere oder fehlende Angaben bleiben unbekannt: Eine Hand wird nur gebildet, wenn Kopf, Blinds, alle Aktionen bis zum Ende,
 // Startstacks aller beteiligten Sitze, sicher gelesene Namen und das Board der erreichten Straße vorliegen. Herkunft: visuell-<trainer>,
 // via 'bildauswertung-textprotokoll'.

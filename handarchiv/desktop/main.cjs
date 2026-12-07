@@ -1,0 +1,520 @@
+// Poker-Handarchiv – Windows-Desktop-Hülle (Electron), Modul 01 (Aufnahme) und 10 (Oberfläche/Betrieb).
+// Abgeleitet aus der Desktop-Hülle der PAI-Baseline (desktop/main.cjs, Stand 6b85b8c): übernommen sind eigenes Protokoll app://pai/,
+// Inhaltssicherheit, Netzsperre, Einzelinstanz, wählbarer Datenordner, Quellwahl der Bildschirmfreigabe im sichtbaren Dialog und die
+// Aufzeichnungsdateien (RecordingStore). Entfernt sind Trainerfenster, Betriebsart B, Coach-Ereignisse, PokerTH-Datenbankleser und der
+// Gegnergedächtnis-Kanal der alten Oberfläche.
+//
+// Trennung von Aufnahme und Auswertung (technisch, nicht nur organisatorisch):
+//  - Solange eine Aufnahme offen ist, startet keine Auswertung; eine laufende Auswertung wird beendet (Thread terminiert) und setzt nach
+//    der Aufnahme aus ihrem Zwischenstand fort. Berichtsrechnungen im Archivdienst brechen über ein gemeinsames Flag ab.
+//  - Archivabfragen mit Spieler-, Profil-, Hand- oder Berichtsinhalt werden während einer Aufnahme vom Hauptprozess abgewiesen.
+//  - Ausgewertet wird nur eine abgeschlossene Aufzeichnung mit bestätigter Prüfkette (Auswertungsthread, storeSource).
+//  - Bilddaten verlassen den Rechner nicht: Netzanfragen außer app:// werden abgewiesen.
+'use strict';
+const { app, BrowserWindow, protocol, session, Menu, shell, desktopCapturer, dialog, ipcMain, webContents: WC } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
+const { pathToFileURL } = require('node:url');
+const { Worker } = require('node:worker_threads');
+
+const APP_NAME = 'Poker-Handarchiv';
+const APP_ID = 'de.pai.handarchiv';
+app.setName(APP_NAME);
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
+
+// ---------------------------------------------------------------- Nutzerdatenbereich (eigener Ordner, getrennt von PAI)
+// Reihenfolge: --user-data-dir > portabler Betrieb (Datei „portabel.txt“ neben der Programmdatei ⇒ Ordner „Daten“ daneben) >
+// Verweis auf einen gewählten Datenordner > Standard %APPDATA%\Poker-Handarchiv.
+const EXE_DIR = path.dirname(process.execPath);
+const PORTABLE = !app.commandLine.hasSwitch('user-data-dir') && fsSync.existsSync(path.join(EXE_DIR, 'portabel.txt'));
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', PORTABLE ? path.join(EXE_DIR, 'Daten') : path.join(app.getPath('appData'), APP_NAME));
+const DEFAULT_DATA = app.getPath('userData');
+const DATA_POINTER = path.join(DEFAULT_DATA, 'handarchiv-datenordner.json');
+const MARKERS = ['handarchiv.sqlite', 'aufzeichnungen', 'Sicherungen', 'Local State', 'Preferences'];
+function checkDataFolder(dir) {
+  try {
+    if (typeof dir !== 'string' || !path.isAbsolute(dir)) return 'kein vollständiger Pfad';
+    if (!fsSync.statSync(dir).isDirectory()) return 'kein Ordner';
+    fsSync.accessSync(dir, fsSync.constants.R_OK | fsSync.constants.W_OK);
+    const entries = fsSync.readdirSync(dir);
+    if (entries.length && !entries.some((e) => MARKERS.includes(e))) return 'Ordner ist nicht leer und kein Datenordner des Handarchivs – bitte einen eigenen, leeren Ordner wählen';
+    return null;
+  } catch (e) { return `nicht erreichbar (${(e && e.code) || 'Fehler'})`; }
+}
+let dataFolderProblem = null;
+if (!app.commandLine.hasSwitch('user-data-dir') && !PORTABLE && fsSync.existsSync(DATA_POINTER)) {
+  let target = null;
+  try { const j = JSON.parse(fsSync.readFileSync(DATA_POINTER, 'utf8')); if (j && j.format === 'handarchiv.datenordner/1') target = j.ordner; } catch { /* unlesbar */ }
+  const why = target ? checkDataFolder(target) : 'Verweis unlesbar';
+  if (why) dataFolderProblem = { target, why }; else app.setPath('userData', target);
+}
+if (dataFolderProblem) {
+  const text = `Der gewählte Datenordner ist nicht nutzbar: ${dataFolderProblem.target || '(unbekannt)'} – ${dataFolderProblem.why}.\n\nDas Programm startet nicht, damit kein leerer Bestand im Standardordner entsteht. Laufwerk anschließen und erneut starten – oder die Datei\n${DATA_POINTER}\nlöschen, um wieder den Standardordner zu verwenden.`;
+  console.error(text);
+  app.whenReady().then(() => { try { dialog.showMessageBoxSync({ type: 'error', title: APP_NAME, message: 'Datenordner nicht erreichbar', detail: text, buttons: ['Beenden'] }); } catch { /* ohne Bildschirm */ } app.exit(3); });
+}
+function setDataFolder(dir) {
+  if (dir === null) { fsSync.rmSync(DATA_POINTER, { force: true }); return { ok: true, folder: DEFAULT_DATA }; }
+  const why = checkDataFolder(dir);
+  if (why) return { ok: false, reason: why };
+  fsSync.mkdirSync(DEFAULT_DATA, { recursive: true });
+  const tmp = `${DATA_POINTER}.${process.pid}.tmp`;
+  fsSync.writeFileSync(tmp, JSON.stringify({ format: 'handarchiv.datenordner/1', ordner: dir }, null, 2));
+  fsSync.renameSync(tmp, DATA_POINTER);
+  return { ok: true, folder: dir };
+}
+
+const singleInstance = dataFolderProblem ? false : app.requestSingleInstanceLock();
+if (!singleInstance && !dataFolderProblem) app.exit(0);
+app.on('second-instance', () => { if (mainWin && !mainWin.isDestroyed()) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
+app.commandLine.appendSwitch('force-webrtc-ip-handling-policy', 'disable_non_proxied_udp');
+let mainWin = null;
+
+// ---------------------------------------------------------------- Programmdateien
+// Paket: <resources>/app/web enthält app/, src/, node_modules/ (nur Texterkennung); Entwicklung: Projektordner handarchiv/
+const ROOT = fsSync.existsSync(path.join(__dirname, 'web')) ? path.join(__dirname, 'web') : path.join(__dirname, '..');
+const PAGE = 'app://pai/app/index.html';
+const SERVED = ['app', 'src']; // nur diese Ordner werden an die Oberfläche ausgeliefert
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
+const APP_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' blob: data:; font-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const pageOf = (f) => (f && typeof f.url === 'string' ? f.url.split('#')[0].split('?')[0] : '');
+const trusted = (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && pageOf(e.senderFrame) === PAGE;
+const modUrl = (rel) => pathToFileURL(path.join(ROOT, rel)).href;
+const dataPath = (...p) => path.join(app.getPath('userData'), ...p);
+const short = (e) => String((e && e.message) || e).slice(0, 400);
+let VERSION = '?';
+let BUILD = null;
+try { BUILD = JSON.parse(fsSync.readFileSync(path.join(__dirname, 'BUILD.json'), 'utf8')); } catch { /* Entwicklung */ }
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false, stream: true } }]);
+function resolveInside(urlStr) {
+  const u = new URL(urlStr);
+  if (u.host !== 'pai') return null;
+  const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+  if (!SERVED.some((d) => rel.startsWith(`${d}/`))) return null;
+  const full = path.normalize(path.join(ROOT, rel));
+  if (!full.startsWith(ROOT + path.sep)) return null;
+  return full;
+}
+
+// ---------------------------------------------------------------- Zustand: Aufnahme und Auswertung
+// SharedArrayBuffer: [0] = 1, solange eine Aufnahme offen ist (vom Archivdienst vor jeder Berichtsrechnung gelesen)
+const recordingFlag = new Int32Array(new SharedArrayBuffer(4));
+const capture = { id: null, owner: null, started: null, trainer: null };
+const analysis = { queue: [], job: null, last: null, history: [] };
+let restoring = false;
+let statusTimer = null;
+function status() {
+  return {
+    version: VERSION, build: BUILD ? { commit: BUILD.commit, built: BUILD.built } : null, data: app.getPath('userData'), portable: PORTABLE,
+    recording: capture.id ? { id: capture.id, trainer: capture.trainer, started: capture.started } : null,
+    analysis: { queue: [...analysis.queue], job: analysis.job ? { id: analysis.job.id, progress: analysis.job.progress, started: analysis.job.started, phase: analysis.job.phase } : null, last: analysis.last, history: analysis.history.slice(-20) },
+    restoring,
+  };
+}
+function pushStatus() {
+  if (statusTimer) return;
+  statusTimer = setTimeout(() => { statusTimer = null; if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('ha:status', status()); }, 250);
+}
+
+// ---------------------------------------------------------------- Aufzeichnungsdateien
+let recStore = null;
+async function recordings() {
+  if (!recStore) { const m = await import(modUrl('src/capture/rec-store.js')); recStore = new m.RecordingStore(dataPath('aufzeichnungen')); }
+  return recStore;
+}
+/** Aufnahme beginnt: Auswertung anhalten, Flag setzen. */
+function captureBegins(id, owner, trainer) {
+  capture.id = id; capture.owner = owner; capture.started = new Date().toISOString(); capture.trainer = trainer;
+  Atomics.store(recordingFlag, 0, 1);
+  if (analysis.job) stopJob('Aufnahme gestartet – Auswertung angehalten, sie wird danach fortgesetzt', true);
+  pushStatus();
+}
+function captureEnds() {
+  capture.id = null; capture.owner = null; capture.started = null; capture.trainer = null;
+  Atomics.store(recordingFlag, 0, 0);
+  pushStatus();
+  setTimeout(pump, 500);
+}
+/** Seite weg (Neuladen, Absturz, Schließen): offene Aufnahme schließen, ohne sie abzuschließen (bleibt wiederherstellbar). */
+function ownerGone(wcId) {
+  if (!capture.id || capture.owner !== wcId || !recStore) return;
+  const r = recStore.open.get(capture.id);
+  if (r) { try { r.db.close(); } catch { /* zu */ } recStore.open.delete(capture.id); }
+  captureEnds();
+}
+const REC_OPS = new Set(['create', 'append', 'finish', 'list', 'info', 'verify', 'recover', 'remove', 'times', 'frame', 'importFile']);
+async function recCall(e, op, a) {
+  const st = await recordings(), me = e.sender.id;
+  const own = (id) => { if (capture.id !== id || capture.owner !== me) throw new Error('nicht die eigene, offene Aufzeichnung'); };
+  const id = a.id == null ? null : String(a.id);
+  switch (op) {
+    case 'create': {
+      if (capture.id) return { ok: false, reason: 'Es läuft bereits eine Aufnahme' };
+      if (restoring) return { ok: false, reason: 'Wiederherstellung läuft' };
+      const src = ['bildschirm', 'bilddateien', 'video'].includes(a.source) ? a.source : 'bildschirm';
+      const r = st.create({ trainer: String(a.trainer || ''), source: src, region: a.region || null, fps: Number(a.fps) || null });
+      captureBegins(r.id, me, String(a.trainer || ''));
+      return { ok: true, ...r };
+    }
+    case 'append': own(id); if (!(a.png instanceof Uint8Array)) return { ok: false, reason: 'Bilddaten fehlen' }; return st.append(id, { t: a.t, png: a.png, w: a.w, h: a.h });
+    case 'finish': {
+      own(id);
+      const info = st.finish(id);
+      captureEnds();
+      if (a.auswerten !== false) enqueue(id, 'nach Aufnahmeende');
+      return { ok: true, info };
+    }
+    case 'list': return { ok: true, list: st.list() };
+    case 'info': return { ok: true, info: st.info(id) };
+    case 'verify': if (capture.id === id) throw new Error('Aufzeichnung läuft noch'); return { ok: true, ...st.verify(id) };
+    case 'recover': if (capture.id === id) throw new Error('Aufzeichnung läuft noch'); return st.recover(id);
+    case 'remove': {
+      if (capture.id === id) throw new Error('Aufzeichnung läuft noch');
+      if (analysis.job && analysis.job.id === id) throw new Error('Aufzeichnung wird gerade ausgewertet');
+      analysis.queue = analysis.queue.filter((q) => q !== id);
+      st.closeReaders(); st.remove(id); pushStatus(); return { ok: true };
+    }
+    // Kalibrierung: Bilder nur aus abgeschlossenen Aufzeichnungen und nur ohne laufende Aufnahme
+    case 'times': if (capture.id) throw new Error('Während einer Aufnahme gesperrt'); return { ok: true, times: st.times(id) };
+    case 'frame': if (capture.id) throw new Error('Während einer Aufnahme gesperrt'); return { ok: true, frame: st.frame(id, Number(a.seq)) };
+    case 'importFile': {
+      if (capture.id) throw new Error('Während einer Aufnahme gesperrt');
+      const r = await dialog.showOpenDialog(mainWin, { title: 'Aufzeichnungsdatei importieren (*.pai-rec.sqlite)', properties: ['openFile'], filters: [{ name: 'Aufzeichnung', extensions: ['sqlite'] }] });
+      if (r.canceled || !r.filePaths.length) return { ok: false, reason: 'abgebrochen' };
+      const src = r.filePaths[0], base = path.basename(src);
+      const m = /^([0-9a-f-]{36})\.pai-rec\.sqlite$/.exec(base);
+      if (!m) return { ok: false, reason: 'Dateiname muss <Kennung>.pai-rec.sqlite lauten' };
+      const target = st.path(m[1]);
+      if (fsSync.existsSync(target)) return { ok: false, reason: 'Diese Aufzeichnung ist bereits vorhanden (gleiche Kennung) – kein Doppelimport' };
+      await fs.copyFile(src, target, fsSync.constants.COPYFILE_EXCL);
+      let info;
+      try { info = st.info(m[1]); } catch (err) { await fs.rm(target, { force: true }); return { ok: false, reason: `keine Aufzeichnungsdatei: ${short(err)}` }; }
+      const dup = (await archive('aufnahmeNachKette', { chain: info.chain })).result;
+      if (dup) { await fs.rm(target, { force: true }); return { ok: false, reason: `Gleiche Aufzeichnung (Prüfkette) bereits im Archiv (${dup.id}) – kein Doppelimport` }; }
+      enqueue(m[1], 'Import');
+      return { ok: true, id: m[1], info };
+    }
+    default: return { ok: false, reason: 'unbekannter Auftrag' };
+  }
+}
+
+// ---------------------------------------------------------------- Archivdienst (eigener Thread, besitzt die Archivdatei)
+let archiveWorker = null, archiveSeq = 0;
+const archivePending = new Map();
+function startArchive() {
+  archiveWorker = new Worker(path.join(__dirname, 'archiv-dienst.mjs'), {
+    workerData: { root: pathToFileURL(ROOT + path.sep).href, file: dataPath('handarchiv.sqlite'), backups: dataPath('Sicherungen'), flag: recordingFlag },
+    resourceLimits: { maxOldGenerationSizeMb: 2048 },
+  });
+  archiveWorker.on('message', (m) => { const p = archivePending.get(m.seq); if (p) { archivePending.delete(m.seq); p(m); } });
+  const fail = (why) => { for (const p of archivePending.values()) p({ ok: false, reason: why }); archivePending.clear(); archiveWorker = null; };
+  archiveWorker.on('error', (e) => { console.error('Archivdienst:', e); fail(`Archivdienst abgestürzt: ${short(e)}`); });
+  archiveWorker.on('exit', (code) => { if (archiveWorker) fail(`Archivdienst beendet (${code})`); });
+}
+function archive(op, args = {}, timeoutMs = 10 * 60000) {
+  if (!archiveWorker) startArchive();
+  const seq = ++archiveSeq;
+  return new Promise((resolve) => {
+    const t = setTimeout(() => { archivePending.delete(seq); resolve({ ok: false, reason: `Zeitgrenze ${Math.round(timeoutMs / 1000)} s überschritten (${op})` }); }, timeoutMs);
+    archivePending.set(seq, (m) => { clearTimeout(t); resolve(m); });
+    archiveWorker.postMessage({ seq, op, args });
+  });
+}
+// Abfragen, die die Oberfläche stellen darf; mit * markierte bleiben während einer Aufnahme erlaubt (keine Spiel- oder Spielerinhalte)
+const ARCHIVE_OPS = new Map(Object.entries({
+  uebersicht: false, aufnahmen: true, auswertungen: true, umgebungen: true, umgebungVoll: false, umgebungSpeichern: true, umgebungFestlegung: true, umgebungLoeschen: true,
+  sitzungen: false, haende: false, hand: false, teilhaende: false, spieler: false, profil: false, profile: false, sitzungsstatistik: false,
+  vorschlaege: false, zusammenfuehrungen: false, zusammenfuehren: false, zusammenfuehrungAufheben: false, berichte: false, bericht: false,
+  protokoll: true, aufnahmeDatenLoeschen: false, spielerLoeschen: false, pruefen: true, grammatiken: true,
+}));
+
+// ---------------------------------------------------------------- Offline-Auswertung (eigener Thread mit Speicher- und Zeitgrenze)
+const ANALYSIS_LIMITS = Object.freeze({ maxRuntimeMs: 6 * 3600000, maxOldGenerationSizeMb: 3072, maxAttempts: 5 });
+const attempts = new Map();
+function enqueue(id, why) {
+  if (!id || analysis.queue.includes(id) || (analysis.job && analysis.job.id === id)) return;
+  analysis.queue.push(id);
+  analysis.history.push({ ts: new Date().toISOString(), id, text: `eingereiht (${why})` });
+  pushStatus();
+  setTimeout(pump, 100);
+}
+function note(id, text) { analysis.history.push({ ts: new Date().toISOString(), id, text }); if (analysis.history.length > 200) analysis.history.shift(); pushStatus(); }
+function stopJob(reason, requeue) {
+  const j = analysis.job;
+  if (!j) return;
+  j.stopped = reason;
+  if (j.worker) j.worker.terminate().catch(() => {});
+  if (requeue && !analysis.queue.includes(j.id)) analysis.queue.unshift(j.id);
+}
+async function pump() {
+  if (analysis.job || capture.id || restoring || !analysis.queue.length) return;
+  const id = analysis.queue.shift();
+  const n = (attempts.get(id) || 0) + 1;
+  attempts.set(id, n);
+  if (n > ANALYSIS_LIMITS.maxAttempts) { note(id, `nicht ausgewertet: höchstens ${ANALYSIS_LIMITS.maxAttempts} Versuche je Programmstart`); return pump(); }
+  const job = analysis.job = { id, started: new Date().toISOString(), progress: 'Vorbereitung', phase: 'vorbereitung' };
+  pushStatus();
+  try { await runJob(job); }
+  catch (e) { note(id, `Fehler: ${short(e)}`); }
+  finally {
+    if (analysis.job === job) analysis.job = null;
+    pushStatus();
+    setTimeout(pump, 200);
+  }
+}
+async function runJob(job) {
+  const st = await recordings();
+  let info;
+  try { info = st.info(job.id); } catch (e) { note(job.id, `Aufzeichnung nicht lesbar: ${short(e)}`); return; }
+  if (!['abgeschlossen', 'wiederhergestellt'].includes(info.status)) { note(job.id, `nicht auswertbar: Status „${info.status}“ (erst abschließen oder wiederherstellen)`); return; }
+  const b = await archive('beginAnalysis', { info: { id: info.id, chain: info.chain, trainer: info.trainer, source: info.source, created: info.created, finished: info.finished, frames: info.frames, bytes: info.fileBytes } });
+  if (!b.ok) { note(job.id, `Archiv: ${b.reason}`); return; }
+  if (b.result.duplicate) { note(job.id, b.result.reason || `bereits übernommen (${b.result.id}) – kein Doppelimport`); return; }
+  const nr = b.result.nr;
+  const envs = await archive('aktiveUmgebungen');
+  if (!envs.ok) { await archive('failAnalysis', { id: job.id, nr, error: envs.reason }); note(job.id, envs.reason); return; }
+  job.phase = 'auswertung'; pushStatus();
+  const res = await new Promise((resolve) => {
+    const w = job.worker = new Worker(path.join(__dirname, 'auswertung.mjs'), {
+      workerData: { root: pathToFileURL(ROOT + path.sep).href, recDir: dataPath('aufzeichnungen'), id: job.id, environments: envs.result, cacheFile: dataPath('auswertung-zwischenstand.sqlite') },
+      resourceLimits: { maxOldGenerationSizeMb: ANALYSIS_LIMITS.maxOldGenerationSizeMb },
+    });
+    let done = false;
+    const finish = (r) => { if (done) return; done = true; clearTimeout(t); job.worker = null; w.terminate().catch(() => {}); resolve(r); };
+    const t = setTimeout(() => finish({ ok: false, reason: `Zeitgrenze ${ANALYSIS_LIMITS.maxRuntimeMs / 3600000} h überschritten` }), ANALYSIS_LIMITS.maxRuntimeMs);
+    w.on('message', (m) => {
+      if (m.type === 'progress') { job.progress = m.text; pushStatus(); }
+      else if (m.type === 'result') finish({ ok: true, res: m.res });
+      else if (m.type === 'error') finish({ ok: false, reason: m.error });
+    });
+    w.once('error', (e) => finish({ ok: false, reason: short(e) }));
+    w.once('exit', (code) => finish({ ok: false, reason: job.stopped || `Auswertungsthread beendet (${code})` }));
+  });
+  if (!res.ok) {
+    const aborted = !!job.stopped;
+    await archive('failAnalysis', { id: job.id, nr, error: res.reason, status: aborted ? 'abgebrochen' : 'fehlgeschlagen' });
+    note(job.id, aborted ? job.stopped : `Auswertung fehlgeschlagen: ${res.reason}`);
+    return;
+  }
+  if (capture.id) { // Aufnahme hat inzwischen begonnen: Übernahme später (Zwischenstand bleibt erhalten)
+    await archive('failAnalysis', { id: job.id, nr, error: 'Aufnahme gestartet', status: 'abgebrochen' });
+    if (!analysis.queue.includes(job.id)) analysis.queue.unshift(job.id);
+    note(job.id, 'Übernahme verschoben (Aufnahme läuft)');
+    return;
+  }
+  job.phase = 'übernahme'; job.progress = 'Übernahme ins Archiv'; pushStatus();
+  const ing = await archive('ingest', { res: res.res, nr });
+  if (!ing.ok) { await archive('failAnalysis', { id: job.id, nr, error: ing.reason }); note(job.id, `Übernahme fehlgeschlagen: ${ing.reason}`); return; }
+  const s = ing.result;
+  analysis.last = { id: job.id, status: res.res.status, frames: res.res.frames, unmatched: res.res.unmatchedFrames, runtimeMs: res.res.runtimeMs, summary: s };
+  note(job.id, res.res.status === 'kalibrierung-erforderlich' ? 'kein bekanntes Layout erkannt – Kalibrierung erforderlich; keine Daten übernommen'
+    : `übernommen: ${s.complete} vollständige Hände, ${s.partial} Teilbeobachtungen, ${s.rejected} verworfen, ${s.duplicates} Dubletten`);
+  job.phase = 'berichte'; job.progress = 'Trainingsberichte'; pushStatus();
+  const rep = await archive('berichteErstellen', {});
+  if (rep.ok && rep.result.erstellt) note(job.id, `${rep.result.erstellt} Trainingsbericht(e) erstellt`);
+  else if (!rep.ok) note(job.id, `Berichte: ${rep.reason}`);
+}
+/** Beim Start: abgeschlossene, noch nicht übernommene Aufzeichnungen (auch unterbrochene Auswertungen) einreihen. */
+async function resumePending() {
+  try {
+    const st = await recordings();
+    const known = await archive('aufnahmen');
+    const byChain = new Map((known.ok ? known.result : []).map((r) => [r.chain, r]));
+    for (const r of st.list()) {
+      if (!['abgeschlossen', 'wiederhergestellt'].includes(r.status)) continue;
+      const k = byChain.get(r.chain);
+      if (!k || k.status === 'in Auswertung' || k.status === 'abgebrochen') enqueue(r.id, k ? 'unterbrochene Auswertung fortsetzen' : 'noch nicht ausgewertet');
+    }
+    const rep = await archive('berichteErstellen', {});
+    if (rep.ok && rep.result.erstellt) note(null, `${rep.result.erstellt} fehlende Trainingsbericht(e) erstellt`);
+  } catch (e) { note(null, `Start: ${short(e)}`); }
+}
+
+// ---------------------------------------------------------------- Kanäle der Oberfläche
+const SYSTEM_OPS = new Set(['status', 'exportXlsx', 'exportCsv', 'sicherung', 'wiederherstellen', 'datenordnerOeffnen', 'datenordnerWaehlen', 'datenordnerStandard', 'jsonLaden', 'jsonSpeichern', 'lizenzen', 'auswerten', 'auswertungAbbrechen']);
+const stamp = () => new Date().toISOString().slice(0, 19).replace('T', '_').replace(/:/g, '-');
+async function systemCall(op, a) {
+  switch (op) {
+    case 'status': return { ok: true, result: status() };
+    case 'auswerten': {
+      if (capture.id) return { ok: false, reason: 'Während einer Aufnahme wird nicht ausgewertet' };
+      const id = String(a.id || '');
+      attempts.delete(id);
+      enqueue(id, 'manuell');
+      return { ok: true };
+    }
+    case 'auswertungAbbrechen': if (analysis.job) stopJob('vom Nutzer abgebrochen (Zwischenstand bleibt erhalten)', false); analysis.queue = []; pushStatus(); return { ok: true };
+    case 'exportXlsx': {
+      if (capture.id) return { ok: false, reason: 'Während einer Aufnahme gesperrt' };
+      const r = await dialog.showSaveDialog(mainWin, { title: 'Excel-Export speichern', defaultPath: path.join(app.getPath('documents'), `Handarchiv_${stamp()}.xlsx`), filters: [{ name: 'Excel-Arbeitsmappe', extensions: ['xlsx'] }] });
+      if (r.canceled || !r.filePath) return { ok: false, reason: 'abgebrochen' };
+      return archive('exportXlsx', { file: r.filePath });
+    }
+    case 'exportCsv': {
+      if (capture.id) return { ok: false, reason: 'Während einer Aufnahme gesperrt' };
+      const r = await dialog.showOpenDialog(mainWin, { title: 'Ordner für den CSV-Export wählen', properties: ['openDirectory', 'createDirectory'], defaultPath: app.getPath('documents') });
+      if (r.canceled || !r.filePaths.length) return { ok: false, reason: 'abgebrochen' };
+      return archive('exportCsv', { dir: path.join(r.filePaths[0], `Handarchiv_CSV_${stamp()}`) });
+    }
+    case 'sicherung': return archive('sicherung', { inhalt: String(a.inhalt || 'Vollsicherung').replace(/[^\wÄÖÜäöüß-]+/g, '-').slice(0, 40) });
+    case 'wiederherstellen': {
+      if (capture.id || analysis.job) return { ok: false, reason: 'Nur ohne laufende Aufnahme und Auswertung möglich' };
+      const r = await dialog.showOpenDialog(mainWin, { title: 'Sicherung wählen', defaultPath: dataPath('Sicherungen'), properties: ['openFile'], filters: [{ name: 'Sicherung', extensions: ['sqlite'] }] });
+      if (r.canceled || !r.filePaths.length) return { ok: false, reason: 'abgebrochen' };
+      const ok = await dialog.showMessageBox(mainWin, { type: 'warning', title: APP_NAME, message: 'Archiv aus der Sicherung wiederherstellen?', detail: `${r.filePaths[0]}\n\nDer aktuelle Stand wird vorher als Sicherung abgelegt (Sicherung_Handarchiv_…_vor-Wiederherstellung).`, buttons: ['Wiederherstellen', 'Abbrechen'], cancelId: 1, defaultId: 1 });
+      if (ok.response !== 0) return { ok: false, reason: 'abgebrochen' };
+      restoring = true; pushStatus();
+      try { return await archive('wiederherstellen', { file: r.filePaths[0] }); } finally { restoring = false; pushStatus(); }
+    }
+    case 'datenordnerOeffnen': await shell.openPath(app.getPath('userData')); return { ok: true };
+    case 'datenordnerWaehlen': {
+      if (PORTABLE) return { ok: false, reason: 'Im portablen Betrieb liegt der Datenordner fest neben dem Programm (Ordner „Daten“).' };
+      const r = await dialog.showOpenDialog(mainWin, { title: 'Datenordner wählen (eigener, leerer Ordner oder vorhandener Datenordner des Handarchivs)', properties: ['openDirectory', 'createDirectory'] });
+      if (r.canceled || !r.filePaths.length) return { ok: false, reason: 'abgebrochen' };
+      const res = setDataFolder(r.filePaths[0]);
+      return res.ok ? { ok: true, result: { folder: res.folder, hinweis: 'Wirkt nach dem nächsten Start; vorhandene Daten werden nicht verschoben.' } } : res;
+    }
+    case 'datenordnerStandard': setDataFolder(null); return { ok: true, result: { folder: DEFAULT_DATA, hinweis: 'Wirkt nach dem nächsten Start.' } };
+    case 'jsonLaden': {
+      const r = await dialog.showOpenDialog(mainWin, { title: String(a.titel || 'JSON-Datei laden').slice(0, 80), properties: ['openFile'], filters: [{ name: 'JSON', extensions: ['json'] }] });
+      if (r.canceled || !r.filePaths.length) return { ok: false, reason: 'abgebrochen' };
+      const st = await fs.stat(r.filePaths[0]);
+      if (st.size > 2 * 1048576) return { ok: false, reason: 'Datei größer als 2 MB' };
+      return { ok: true, result: { name: path.basename(r.filePaths[0]), text: await fs.readFile(r.filePaths[0], 'utf8') } };
+    }
+    case 'jsonSpeichern': {
+      const text = String(a.text || '');
+      if (text.length > 2 * 1048576) return { ok: false, reason: 'Inhalt größer als 2 MB' };
+      const r = await dialog.showSaveDialog(mainWin, { title: 'Speichern', defaultPath: path.join(app.getPath('documents'), String(a.name || 'profil.json').replace(/[^\w.-]+/g, '-').slice(0, 80)), filters: [{ name: 'JSON', extensions: ['json'] }] });
+      if (r.canceled || !r.filePath) return { ok: false, reason: 'abgebrochen' };
+      await fs.writeFile(r.filePath, text);
+      return { ok: true, result: { file: r.filePath } };
+    }
+    case 'lizenzen': {
+      const dir = path.join(__dirname, 'LIZENZEN');
+      if (!fsSync.existsSync(dir)) return { ok: true, result: { ordner: null, hinweis: 'Lizenztexte liegen im Paket im Ordner LIZENZEN (Entwicklungsbetrieb: desktop/licenses).' } };
+      await shell.openPath(dir);
+      return { ok: true, result: { ordner: dir } };
+    }
+    default: return { ok: false, reason: 'unbekannter Auftrag' };
+  }
+}
+ipcMain.handle('ha:call', async (e, area, op, args) => {
+  if (!trusted(e)) return { ok: false, reason: 'Absender nicht zugelassen' };
+  const a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+  try {
+    if (area === 'aufnahme' && REC_OPS.has(op)) return await recCall(e, op, a);
+    if (area === 'system' && SYSTEM_OPS.has(op)) return await systemCall(op, a);
+    if (area === 'archiv' && ARCHIVE_OPS.has(op)) {
+      if (capture.id && !ARCHIVE_OPS.get(op)) return { ok: false, gesperrt: true, reason: 'Während einer laufenden Aufnahme gesperrt: keine Spieler-, Profil-, Hand- oder Berichtsanzeige' };
+      if (restoring) return { ok: false, reason: 'Wiederherstellung läuft' };
+      return await archive(op, a);
+    }
+    return { ok: false, reason: 'Auftrag nicht zugelassen' };
+  } catch (err) { return { ok: false, reason: short(err) }; }
+});
+
+// ---------------------------------------------------------------- Bildschirmfreigabe
+const MAX_CAPTURE_SOURCES = 9;
+const screenLabel = (name) => (/^(entire screen|gesamter bildschirm)$/i.test(name) ? 'Ganzer Bildschirm' : /^(screen|bildschirm) (\d+)$/i.test(name) ? `Bildschirm ${name.match(/\d+/)[0]}` : /bildschirm/i.test(name) ? name : `Bildschirm: ${name}`);
+async function captureSources() {
+  const get = (type) => Promise.race([
+    desktopCapturer.getSources({ types: [type], thumbnailSize: { width: 0, height: 0 } }).catch(() => []),
+    new Promise((resolve) => setTimeout(() => resolve([]), 5000)),
+  ]);
+  const screens = await get('screen');
+  const windows = await get('window');
+  const own = new Set(BrowserWindow.getAllWindows().map((w) => { try { return w.getMediaSourceId(); } catch { return ''; } }));
+  const list = [...screens.map((s) => ({ source: s, label: screenLabel(String(s.name)) })), ...windows.filter((s) => !own.has(s.id)).map((s) => ({ source: s, label: `Fenster: ${s.name}` }))];
+  return { list: list.slice(0, MAX_CAPTURE_SOURCES), omitted: Math.max(0, list.length - MAX_CAPTURE_SOURCES) };
+}
+const captureAllowed = (wc) => !!wc && !wc.isDestroyed() && !!capture.id && capture.owner === wc.id;
+async function chooseCaptureSource(req) {
+  const wc = req.frame && WC.fromFrame(req.frame);
+  if (!req.frame || pageOf(req.frame) !== PAGE || !wc || req.frame !== wc.mainFrame || !captureAllowed(wc)) return null;
+  if (process.env.HA_TEST_QUELLE) { // nur automatisierte Rauchtests: erste Bildschirmquelle ohne Dialog
+    const { list } = await captureSources();
+    return list.length ? { video: list[0].source } : null;
+  }
+  const { list, omitted } = await captureSources();
+  const title = 'Bildschirmfreigabe für eine Trainingsaufzeichnung';
+  if (!list.length) { await dialog.showMessageBox(mainWin, { type: 'warning', title, message: 'Keine Quelle für die Aufnahme gefunden.', detail: 'Es wurde nichts aufgezeichnet.', buttons: ['Schließen'] }); return null; }
+  const WIN = process.platform === 'win32';
+  const r = await dialog.showMessageBox(mainWin, {
+    type: 'question', title, message: 'Welche Quelle soll aufgezeichnet werden?',
+    detail: `Nur für autorisierte Trainingsumgebungen ohne Echtgeld. Die Aufnahme bleibt lokal und wird erst nach ihrem Ende ausgewertet. Während der Aufnahme gibt es keine Auswertung, keine Profile und keine Empfehlungen.${omitted ? ` Nicht aufgeführt: ${omitted} weitere Fenster – das gewünschte Fenster vorher in den Vordergrund holen oder den Bildschirm wählen.` : ''}`,
+    buttons: [...list.map((x) => (WIN ? x.label.replace(/&/g, '&&') : x.label).slice(0, 70)), 'Abbrechen'], cancelId: list.length, defaultId: list.length, noLink: !WIN,
+  });
+  if (!(r.response >= 0 && r.response < list.length) || !captureAllowed(wc)) return null;
+  return { video: list[r.response].source };
+}
+
+// ---------------------------------------------------------------- Fenster und Start
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1400, height: 900, title: APP_NAME,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, webviewTag: false, backgroundThrottling: false, preload: path.join(__dirname, 'preload.cjs') },
+  });
+  mainWin = win;
+  win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+  const wcId = win.webContents.id;
+  win.webContents.on('did-start-navigation', (ev) => { if (ev && ev.isMainFrame && !ev.isSameDocument) ownerGone(wcId); });
+  win.webContents.on('render-process-gone', () => ownerGone(wcId));
+  win.webContents.on('destroyed', () => { ownerGone(wcId); if (mainWin === win) mainWin = null; });
+  win.webContents.on('will-frame-navigate', (e) => { if (!e.isMainFrame) e.preventDefault(); });
+  win.webContents.on('will-navigate', (e, url) => { if (url.split('#')[0] !== PAGE) e.preventDefault(); });
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.loadURL(PAGE);
+  return win;
+}
+
+app.whenReady().then(async () => {
+  if (!singleInstance) return;
+  try { VERSION = (await import(modUrl('src/core/version.js'))).VERSION; } catch { /* bleibt „?“ */ }
+  protocol.handle('app', async (req) => {
+    const file = resolveInside(req.url);
+    if (!file) return new Response('Nicht gefunden', { status: 404 });
+    try {
+      const body = await fs.readFile(file);
+      const ext = path.extname(file).toLowerCase();
+      const headers = { 'content-type': MIME[ext] || 'application/octet-stream', 'x-content-type-options': 'nosniff' };
+      if (ext === '.html') Object.assign(headers, { 'content-security-policy': APP_CSP, 'x-frame-options': 'DENY' });
+      return new Response(body, { status: 200, headers });
+    } catch { return new Response('Nicht gefunden', { status: 404 }); }
+  });
+  const ses = session.defaultSession;
+  // Offline: nur app://, devtools://, blob: und data: (lokale Inhalte); alles andere wird abgewiesen
+  ses.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !(d.url.startsWith('app://pai/') || d.url.startsWith('devtools://') || d.url.startsWith('blob:') || d.url.startsWith('data:')) }));
+  const captureOk = (wc, details) => !!wc && typeof (details && details.requestingUrl) === 'string' && details.requestingUrl.split('#')[0] === PAGE && details.isMainFrame !== false && captureAllowed(wc);
+  ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'display-capture' && captureOk(wc, details)));
+  ses.setPermissionCheckHandler((wc, perm, _o, details) => perm === 'display-capture' && captureOk(wc, details));
+  ses.setDisplayMediaRequestHandler((req, cb) => {
+    let answered = false;
+    const answer = (streams) => { if (answered) return; answered = true; try { cb(streams); } catch (e) { console.error('Bildschirmfreigabe nicht übergeben:', e && e.message); } };
+    chooseCaptureSource(req).then(answer, () => answer(null));
+  });
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { label: 'Datei', submenu: [{ role: 'reload', label: 'Neu laden' }, { type: 'separator' }, { role: 'quit', label: 'Beenden' }] },
+    { label: 'Ansicht', submenu: [{ role: 'zoomIn', label: 'Vergrößern' }, { role: 'zoomOut', label: 'Verkleinern' }, { role: 'resetZoom', label: 'Originalgröße' }, { role: 'togglefullscreen', label: 'Vollbild' }, { role: 'toggleDevTools', label: 'Diagnose (Entwicklerwerkzeuge)' }] },
+    { label: 'Hilfe', submenu: [{ label: `Datenordner: ${app.getPath('userData')}`, click: () => shell.openPath(app.getPath('userData')) }] },
+  ]));
+  startArchive();
+  createWindow();
+  resumePending();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+let quitting = false;
+app.on('will-quit', (e) => {
+  if (recStore) recStore.closeAll();
+  if (analysis.job) stopJob('Programm beendet', false);
+  if (archiveWorker && !quitting) {
+    quitting = true; e.preventDefault();
+    const w = archiveWorker;
+    Promise.race([archive('schliessen', {}, 10000), new Promise((r) => setTimeout(r, 10000))]).finally(() => { archiveWorker = null; w.terminate().finally(() => app.quit()); });
+  }
+});
+// Für Rauchtests (Playwright): Zustand lesbar, ohne die Oberfläche zu umgehen
+app.haStatus = () => status();

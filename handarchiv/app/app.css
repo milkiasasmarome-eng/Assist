@@ -1,0 +1,59 @@
+/* Poker-Handarchiv – Oberfläche. Systemschrift, hoher Kontrast, Fokus sichtbar, keine externen Ressourcen. */
+:root { --bg: #f6f7f9; --fg: #1b1f24; --muted: #57606a; --card: #fff; --line: #d0d7de; --accent: #0b5cad; --warn: #9a6700; --bad: #b42318; --ok: #1a7f37; --rec: #c62828; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--fg); background: var(--bg); display: grid; grid-template-columns: 230px 1fr; grid-template-rows: auto 1fr; min-height: 100vh; }
+header { grid-column: 1 / 3; display: flex; align-items: center; gap: 1rem; padding: .55rem 1rem; background: #1f2933; color: #fff; }
+header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+header .ver { color: #c9d1d9; font-size: .85rem; }
+#statusPill { margin-left: auto; padding: .2rem .7rem; border-radius: 999px; background: #2d3b48; font-size: .85rem; }
+#statusPill.rec { background: var(--rec); }
+#statusPill.busy { background: #6b4e00; }
+nav { background: #fff; border-right: 1px solid var(--line); padding: .5rem; }
+nav button { display: block; width: 100%; text-align: left; margin: 2px 0; padding: .45rem .6rem; border: 0; border-radius: 6px; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+nav button[aria-current="page"] { background: #e7f0fa; color: var(--accent); font-weight: 600; }
+nav button:disabled { color: #9aa4ae; cursor: not-allowed; }
+nav button .lock { float: right; font-size: .8rem; }
+main { padding: 1rem 1.4rem 3rem; overflow: auto; }
+section { display: none; }
+section.active { display: block; }
+h2 { font-size: 1.25rem; margin: .2rem 0 .8rem; }
+h3 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; margin: 0 0 1rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin: .4rem 0; }
+label { display: inline-flex; gap: .35rem; align-items: center; }
+input, select, textarea { font: inherit; padding: .25rem .4rem; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+button { font: inherit; padding: .3rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: #f3f4f6; cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 1px; }
+.muted { color: var(--muted); }
+.note { background: #fff8e1; border: 1px solid #f0d58c; border-radius: 6px; padding: .5rem .7rem; }
+.info { background: #eef6ff; border: 1px solid #b6d4fe; border-radius: 6px; padding: .5rem .7rem; }
+.err { color: var(--bad); }
+.ok { color: var(--ok); }
+.lockbox { background: #fdecea; border: 1px solid #f5c2c0; color: #7a1c16; border-radius: 8px; padding: 1rem; }
+.recind { background: var(--rec); color: #fff; padding: .5rem .8rem; border-radius: 6px; font-weight: 600; }
+.tablewrap { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { border-bottom: 1px solid #eaeef2; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; position: sticky; top: 0; z-index: 1; font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.sel td { background: #fff4d6; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: #f3f8ff; }
+.badge { display: inline-block; padding: 0 .45rem; border-radius: 999px; font-size: .8rem; background: #eaeef2; }
+.b-vollständig { background: #dafbe1; } .b-teilweise { background: #fff1c2; } .b-verworfen { background: #ffe0dd; } .b-Dublette, .b-zur\ Prüfung { background: #e8e1ff; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1rem; }
+pre { white-space: pre-wrap; font-size: .85rem; }
+/* Kalibrierung (aus der Baseline übernommen) */
+canvas#preview { max-width: 100%; border: 1px solid var(--line); background: #222; }
+canvas#zoom { border: 1px solid var(--line); background: #222; }
+.steps { display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; list-style: none; }
+.steps li button { font-size: .85rem; }
+.steps li button[aria-current="step"] { background: var(--accent); color: #fff; }
+.regions { columns: 2; }
+.st-erkannt { background: #dafbe1; } .st-unsicher { background: #fff1c2; } .st-leer { background: #eaeef2; } .st-unpassend { background: #ffe0dd; }
+.legend .st { padding: 0 .4rem; border-radius: 4px; }

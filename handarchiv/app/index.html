@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker-Handarchiv</title>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>Poker-Handarchiv</h1><span class="ver">Version <span id="ver">–</span></span>
+  <span id="statusPill" role="status" aria-live="polite">Start …</span>
+</header>
+<nav aria-label="Bereiche">
+  <button data-area="aufnahme">1 · Aufnahme</button>
+  <button data-area="verwaltung">2 · Aufnahmeverwaltung</button>
+  <button data-area="status">3 · Offline-Auswertungsstatus</button>
+  <button data-area="kalibrierung" data-lock>4 · Layoutkalibrierung</button>
+  <button data-area="haende" data-lock>5 · Handarchiv</button>
+  <button data-area="spieler" data-lock>6 · Spielerarchiv</button>
+  <button data-area="profile" data-lock>7 · Profile</button>
+  <button data-area="training" data-lock>8 · Trainingsanalyse</button>
+  <button data-area="export" data-lock>9 · Excel-Export</button>
+  <button data-area="einstellungen">10 · Einstellungen &amp; Datensicherung</button>
+</nav>
+<main>
+  <p id="nobridge" class="lockbox" hidden>Diese Seite läuft nur in der Desktop-Anwendung „Poker-Handarchiv“.</p>
+
+  <section id="s-aufnahme" aria-labelledby="h1-aufnahme">
+    <h2 id="h1-aufnahme">Aufnahme</h2>
+    <p class="note">Nur für <strong>autorisierte Trainingsumgebungen</strong> (eigene Trainingsprogramme, Bot-Simulationen, kein Echtgeld). Während einer Aufnahme werden ausschließlich Bilder lokal gespeichert: keine Auswertung, keine Profile, keine Empfehlungen. Ausgewertet wird erst nach dem Ende der Aufnahme.</p>
+    <div class="card">
+      <div class="row">
+        <label>Trainingsprogramm <input id="recTrainer" list="recTrainerList" maxlength="80" placeholder="z. B. PokerTH 1.1.2"></label>
+        <datalist id="recTrainerList"></datalist>
+        <label>Bilder je Sekunde <select id="recFps"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+        <label>Ausschnitt in % (x, y, Breite, Höhe; leer = alles) <input id="recRegion" size="16" placeholder="0, 0, 100, 100"></label>
+        <label><input type="checkbox" id="recAuto" checked> nach dem Ende automatisch auswerten</label>
+      </div>
+      <div class="row">
+        <button id="bRecStart" class="primary">Aufnahme starten</button>
+        <button id="bRecPause" disabled>Pausieren</button>
+        <button id="bRecResume" disabled>Fortsetzen</button>
+        <button id="bRecStop" disabled>Beenden</button>
+      </div>
+      <p id="recIndicator" class="recind" hidden role="status" aria-live="polite"></p>
+      <p id="recInfo" class="muted" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card"><h3>Archiv auf einen Blick</h3><div id="overview" class="muted">–</div></div>
+  </section>
+
+  <section id="s-verwaltung" aria-labelledby="h1-verwaltung">
+    <h2 id="h1-verwaltung">Aufnahmeverwaltung</h2>
+    <div class="card">
+      <div class="row">
+        <button id="bImpRec">Aufzeichnungsdatei importieren …</button>
+        <label>Bilddateien importieren <input type="file" id="fImgs" accept="image/png,image/jpeg" multiple></label>
+        <label>Video importieren <input type="file" id="fVideo" accept="video/*"></label>
+        <button id="bRecRefresh">Aktualisieren</button>
+      </div>
+      <p id="mgmtInfo" class="muted" role="status" aria-live="polite"></p>
+      <div class="tablewrap"><table id="recTable"></table></div>
+    </div>
+  </section>
+
+  <section id="s-status" aria-labelledby="h1-status">
+    <h2 id="h1-status">Offline-Auswertungsstatus</h2>
+    <div class="card">
+      <div id="jobInfo" role="status" aria-live="polite">–</div>
+      <div class="row"><button id="bJobStop">Auswertung abbrechen</button> <span class="muted">Abgebrochene Auswertungen setzen beim nächsten Start aus ihrem Zwischenstand fort.</span></div>
+      <h3>Verlauf dieser Programmsitzung</h3>
+      <div class="tablewrap"><table id="jobHistory"></table></div>
+    </div>
+    <div class="card"><h3>Auswertungen im Archiv</h3><div class="tablewrap"><table id="anaTable"></table></div></div>
+  </section>
+
+  <section id="s-kalibrierung" aria-labelledby="h1-kal">
+    <h2 id="h1-kal">Layoutkalibrierung</h2>
+    <div class="card">
+      <h3>Trainingsumgebungen</h3>
+      <p class="muted">Eine Trainingsumgebung = Layoutprofil (Bildbereiche) + Grammatik des Textprotokolls + Festlegungen. Unbekannte Darstellungen erzeugen keine Daten, sondern den Status „Kalibrierung erforderlich“.</p>
+      <div class="tablewrap"><table id="envTable"></table></div>
+    </div>
+    <div class="card">
+      <h3>Profil bearbeiten</h3>
+      <div class="row">
+        <label>Aufzeichnung <select id="calRec"></select></label> <button id="bCalLoad">Bilder laden</button>
+      </div>
+      <div class="row">
+        <label>Profil-ID <input id="lId" value="eigenes-layout" maxlength="60"></label> <label>Trainer <input id="lTrainer" maxlength="80"></label>
+        <label>Sitze <input id="lSeats" type="number" min="0" max="10" value="0" style="width:4em"></label>
+        <button id="bLNew">Neues Profil</button> <button id="bLLoad">Profil laden …</button> <button id="bLFromEnv">Profil der gewählten Umgebung übernehmen</button> <button id="bLExport">Profil exportieren …</button>
+      </div>
+      <p id="layoutInfo" class="muted" role="status" aria-live="polite"></p>
+      <div id="wizard" role="group" aria-labelledby="h-wiz">
+        <h4 id="h-wiz">Kalibrierungsassistent</h4>
+        <div class="row"><label for="wizProgress">Fortschritt</label> <progress id="wizProgress" max="8" value="0"></progress> <span id="wizProgressTxt" class="muted"></span></div>
+        <nav aria-label="Schritte des Assistenten"><ol id="wizSteps" class="steps"></ol></nav>
+        <h4 id="wizTitle" tabindex="-1"></h4>
+        <p id="wizHint"></p>
+        <p id="wizMissing" class="note"></p>
+        <div class="row"><label>Bild <input type="range" id="frameIdx" min="0" max="0" value="0"></label> <span id="frameLbl" class="muted"></span></div>
+        <div class="row" data-steps="checks cards numbers names actions">
+          <label>Neuer Bereich <select id="calType"></select></label>
+          <button id="bAddRect">Rechteck in der Bildmitte anlegen</button>
+          <button id="bAddSeat" data-steps="numbers names">Sitz hinzufügen</button>
+        </div>
+        <p id="kbdHelp" class="muted">Maus: Rechteck aufziehen; ausgewähltes Rechteck verschieben oder an Ecken und Kanten ändern. Tastatur (Bild fokussiert): Pfeiltasten verschieben, Strg + Pfeile ändern die Größe, Umschalt = 10er-Schritte, Eingabe = neues Rechteck, Entf = löschen.</p>
+        <p id="calStatus" class="muted" role="status" aria-live="polite"></p>
+        <canvas id="preview" hidden width="800" height="500" tabindex="0" role="application" aria-roledescription="Bereichseditor" aria-label="Vorschau des gewählten Bildes mit Bereichen" aria-describedby="kbdHelp calStatus"></canvas>
+        <div class="row" data-steps="checks"><button id="bLearnChecks">Prüfpunkte lernen</button></div>
+        <div data-steps="face">
+          <div class="row"><button id="bLearnFace">Kartenvorderseite lernen</button> <label>Feld in der Karte <select id="zoomType"><option value="card.rank">Rangfeld</option><option value="card.suit">Farbfeld</option></select></label></div>
+          <canvas id="zoom" hidden width="240" height="340" tabindex="0" role="application" aria-roledescription="Bereichseditor" aria-label="Vergrößerte Karte" aria-describedby="kbdHelp calStatus"></canvas>
+        </div>
+        <div class="row" data-steps="learn numbers names actions">
+          <label>Beschriftung <input id="calLabel" placeholder="Ah, 12,450 oder Spieler_7"></label>
+          <button id="bLearnCard" data-steps="learn">Karte lernen</button> <button id="bLearnNum" data-steps="numbers">Zahl lernen</button> <button id="bLearnName" data-steps="names">Namen lernen</button>
+          <label data-steps="actions">Aktionstyp <select id="calActType"><option value="fold">Fold</option><option value="check">Check</option><option value="call">Call</option><option value="bet">Bet</option><option value="raise">Raise</option><option value="sb">Small Blind</option><option value="bb">Big Blind</option></select></label>
+          <button id="bLearnAction" data-steps="actions">Aktion lernen</button> <button id="bLearnButton" data-steps="actions">Button lernen</button>
+          <label data-steps="actions">Eigener Platz <select id="calHeroSeat"><option value="">–</option></select></label>
+          <label data-steps="actions">Grammatik des Textprotokolls <select id="calLogGrammar"><option value="">– kein Protokoll –</option></select></label>
+          <button id="bGrammarLoad" data-steps="actions">Grammatik laden …</button>
+        </div>
+        <div data-steps="checks cards face learn numbers names actions">
+          <h4 id="h-regions">Bereiche in diesem Schritt</h4>
+          <ul id="regionList" class="regions" aria-labelledby="h-regions"></ul>
+        </div>
+        <div data-steps="control">
+          <div class="row"><button id="bCheckFrames">Mehrere Bilder prüfen</button> <span class="legend"><span class="st st-erkannt">erkannt</span> <span class="st st-unsicher">unsicher</span> <span class="st st-leer">leer</span></span></div>
+          <p id="checkInfo" class="muted" role="status" aria-live="polite"></p>
+          <div class="tablewrap"><table id="checkTable"></table></div>
+        </div>
+        <pre id="frameResult" class="muted"></pre>
+        <div class="row"><button id="bWizBack">Zurück</button> <button id="bWizNext" class="primary">Weiter</button></div>
+      </div>
+      <h3>Als Trainingsumgebung speichern</h3>
+      <div class="row">
+        <label>Version des Trainingsprogramms <input id="envVersion" maxlength="40" size="10"></label>
+        <label>Spieleridentität <select id="envIdent"><option value="sitzung">je Sitzung (Vorgabe)</option><option value="stabil">feste Namen über Sitzungen</option></select></label>
+        <label><input type="checkbox" id="envGenStable"> auch generische Namen sind feste Identitäten</label>
+        <label><input type="checkbox" id="envAuth"> autorisierte Bot-Trainingsumgebung (Ihre Angabe)</label>
+        <button id="bEnvSave" class="primary">Speichern</button>
+      </div>
+      <p id="envInfo" class="muted" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="s-haende" aria-labelledby="h1-haende">
+    <h2 id="h1-haende">Handarchiv</h2>
+    <div class="card"><h3>Trainingssitzungen</h3><div class="tablewrap"><table id="sessTable"></table></div></div>
+    <div class="card" id="handCard" hidden>
+      <h3 id="handTitle">Hände</h3>
+      <div class="row"><label>Status <select id="handFilter"><option value="">alle</option><option>vollständig</option><option>teilweise</option><option>verworfen</option><option>Dublette</option><option>zur Prüfung</option></select></label></div>
+      <div class="tablewrap"><table id="handTable"></table></div>
+      <div id="handDetail"></div>
+      <h3>Teilbeobachtungen dieser Sitzung</h3>
+      <div class="tablewrap"><table id="partTable"></table></div>
+    </div>
+  </section>
+
+  <section id="s-spieler" aria-labelledby="h1-spieler">
+    <h2 id="h1-spieler">Spielerarchiv</h2>
+    <p class="muted">Spieler werden nur innerhalb derselben Trainingsumgebung wiedererkannt. Generische Namen (z. B. „Player 1“) werden ohne Ihre Bestätigung nie über Sitzungen zusammengeführt; gleiche Namen in verschiedenen Programmen bleiben getrennt.</p>
+    <div class="card"><div class="tablewrap"><table id="playerTable"></table></div>
+      <div class="row"><button id="bMergeSel">Ausgewählte zusammenführen …</button> <button id="bPlayerDel" class="danger">Ausgewählten Spieler löschen …</button></div>
+      <p id="playerInfo" class="muted" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card"><h3>Vorschläge zur Zusammenführung (nur nach Bestätigung)</h3><div id="mergeSugg"></div></div>
+    <div class="card"><h3>Bestätigte Zusammenführungen</h3><div class="tablewrap"><table id="mergeTable"></table></div></div>
+  </section>
+
+  <section id="s-profile" aria-labelledby="h1-profile">
+    <h2 id="h1-profile">Profile</h2>
+    <div class="row"><label>Spieler <select id="profSel"></select></label></div>
+    <div id="profView"></div>
+  </section>
+
+  <section id="s-training" aria-labelledby="h1-training">
+    <h2 id="h1-training">Trainingsanalyse (rückblickend)</h2>
+    <p class="note">Rückblickende Auswertung abgeschlossener Sitzungen: nur Informationen, die zum Entscheidungszeitpunkt sichtbar waren. Getrennt werden beobachtetes Ergebnis, mathematische Bewertung, hypothetische Alternative und unsichere Annahmen. Keine Aussage über optimales Spiel, keine Garantie.</p>
+    <div class="card"><div class="tablewrap"><table id="repTable"></table></div></div>
+    <div id="repDetail"></div>
+  </section>
+
+  <section id="s-export" aria-labelledby="h1-export">
+    <h2 id="h1-export">Excel-Export</h2>
+    <div class="card">
+      <p>Arbeitsmappe mit neun Blättern: Trainingssitzungen · Spielerübersicht · Individuelle Spielerstatistiken · Handhistorien · Beobachtete Spielhandlungen · Verhaltensmuster · Veränderungen im Zeitverlauf · Retrospektive Trainingsberichte · Datenqualität und Beobachtungsabdeckung (in Excel gekürzt auf „Datenqualität und Abdeckung“, Blattnamen sind auf 31 Zeichen begrenzt).</p>
+      <div class="row"><button id="bXlsx" class="primary">Excel-Datei erstellen …</button> <button id="bCsv">CSV-Dateien erstellen …</button></div>
+      <p id="expInfo" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="s-einstellungen" aria-labelledby="h1-einst">
+    <h2 id="h1-einst">Einstellungen &amp; Datensicherung</h2>
+    <div class="card"><h3>Programm und Datenordner</h3><dl class="kv" id="sysInfo"></dl>
+      <div class="row"><button id="bDataOpen">Datenordner öffnen</button> <button id="bDataChoose">Anderen Datenordner wählen …</button> <button id="bDataStd">Standard-Datenordner</button> <button id="bLic">Lizenzen</button></div>
+      <p id="dataInfo" class="muted" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card"><h3>Festlegungen je Trainingsumgebung</h3><div class="tablewrap"><table id="envSetTable"></table></div><p id="envSetInfo" class="muted" role="status" aria-live="polite"></p></div>
+    <div class="card"><h3>Datensicherung</h3>
+      <div class="row"><label>Inhalt <input id="bakName" value="Vollsicherung" maxlength="40"></label> <button id="bBackup" class="primary">Sicherung erstellen</button> <button id="bRestore">Aus Sicherung wiederherstellen …</button> <button id="bVerify">Archiv prüfen</button></div>
+      <p id="bakInfo" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card"><h3>Änderungsprotokoll des Archivs</h3><div class="tablewrap"><table id="logTable"></table></div></div>
+  </section>
+</main>
+</body>
+</html>
