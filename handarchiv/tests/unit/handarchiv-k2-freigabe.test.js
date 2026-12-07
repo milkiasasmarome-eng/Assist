@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
-import { Archive, checkCopy, ARCHIVE_FORMAT } from '../../src/archive/archive.js';
+import { Archive, checkCopy, restoreArchive, ARCHIVE_FORMAT } from '../../src/archive/archive.js';
 import { loadProfileDir, builtinProfileDirs } from '../../src/layouts/profiles.js';
 import { normalizeQuelle, pruefeAngebot, freigabe, QUELLKLASSEN } from '../../src/policy/quelle.js';
 import { identify, assignIdentities, isGenericName, nsOf, EIGENER } from '../../src/identity/identity.js';
@@ -113,6 +113,12 @@ test('HA-AU3 Übernahme: Daten einer nicht freigegebenen oder nicht zugeordneten
   // gesperrter Kontext mit Daten ⇒ abgelehnt
   const r3 = structuredClone(result(env, 'recA', chain)); r3.contexts[0].gesperrt = true;
   await assert.rejects(a.ingestAnalysis({ ...r3, recording: 'recB', chain: chain2 }, b.nr), /nicht freigegeben/);
+  // Archivprüfung erkennt Sitzungen ohne registrierte Umgebung (Gegenprüfung H1)
+  assert.equal((await a.verify()).ok, true);
+  const sess = a.get('SELECT * FROM ha_sitzungen LIMIT 1');
+  a.db.prepare('UPDATE ha_sitzungen SET umgebung = ? WHERE id = ?').run('nicht-registriert', sess.id);
+  const v = await a.verify();
+  assert.equal(v.ok, false); assert.equal(v.archive.sessionsWithoutEnvironment, 1);
   await a.close();
 });
 
@@ -164,6 +170,18 @@ test('HA-AU5 Migration pai.handarchiv/1 → /2: ohne Sicherungsordner verweigert
   assert.equal(a.sessions().length, 0);
   assert.ok(a.log(20).some((r) => r.art === 'migration'));
   assert.ok((await a.verify()).ok);
+  const alt = a.migriert.sicherung;
+  await a.close();
+  // Wiederherstellung einer Sicherung im alten Format /1: angenommen und dabei erneut mit eigener Sicherung migriert
+  // (gleiche Bezeichnung in derselben Sekunde ⇒ Zählsuffix statt Abbruch „existiert bereits“)
+  const r = await restoreArchive(alt, file, join(dir, 'sich'));
+  assert.equal(r.ok, true);
+  assert.equal(readdirSync(join(dir, 'sich')).filter((f) => /vor-Migration-2(_\d+)?\.sqlite$/.test(f)).length, 2);
+  assert.ok(readdirSync(join(dir, 'sich')).some((f) => /vor-Wiederherstellung/.test(f)));
+  a = await Archive.open(file, { sicherungen: join(dir, 'sich') });
+  assert.equal(a.migriert, null, 'bereits bei der Wiederherstellung migriert');
+  assert.equal(Number(a.get('SELECT COUNT(*) AS n FROM hands').n), vorher);
+  assert.equal(JSON.parse(a.get("SELECT v FROM ha_meta WHERE k = 'format'").v), ARCHIVE_FORMAT);
   await a.close();
 });
 
@@ -239,4 +257,17 @@ test('HA-AU6 AGENTS.md Grundsatz 3: verdeckte Karten (oracle) werden bei der Üb
   assert.deepEqual(f.sheets.map((s) => [s.name, s.rows.length]), [['Handhistorien', 3], ['Handhistorien (2)', 3], ['Handhistorien (3)', 1]]);
   assert.match(f.sheets[0].rows[0].a, /\[gekürzt\]$/);
   assert.equal(f.hinweise.length, 2);
+});
+
+test('HA-AU7 H1-c: Zwischenspeicher behält beim Start nur noch auszuwertende Aufzeichnungen (Reste älterer Stände entfernt)', async () => {
+  const { FrameCache } = await import('../../src/pipeline/cache.js');
+  const f = join(tmp(), 'zw.sqlite');
+  const put = (scope, n) => { const c = new FrameCache(f, scope); for (let i = 0; i < n; i++) c.put('ocr', i, ['Hanna checks.']); c.close(); };
+  put(`${'a'.repeat(64)}:sig1`, 3); put(`${'a'.repeat(64)}:sig2`, 2); put(`${'b'.repeat(64)}:sig1`, 4); put(`${'c'.repeat(64)}:sig1`, 1); put('ohne-kette', 1);
+  const c = new FrameCache(f, '');
+  assert.equal(c.dropExcept(new Set(['b'.repeat(64)])), 7, 'a (zwei Einstellungsstände), c und Eintrag ohne Kette entfernt');
+  assert.deepEqual(c.db.prepare('SELECT DISTINCT scope FROM cache').all().map((r) => r.scope), [`${'b'.repeat(64)}:sig1`]);
+  assert.equal(c.dropExcept(new Set()), 4);
+  assert.equal(Number(c.db.prepare('SELECT COUNT(*) AS n FROM cache').get().n), 0);
+  c.close();
 });

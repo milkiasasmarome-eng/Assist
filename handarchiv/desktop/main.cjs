@@ -380,11 +380,15 @@ async function resumePending() {
     const st = await recordings();
     const known = await archive('aufnahmen');
     const byChain = new Map((known.ok ? known.result : []).map((r) => [r.chain, r]));
+    const behalten = [];
     for (const r of st.list()) {
       if (!['abgeschlossen', 'wiederhergestellt'].includes(r.status)) continue;
       const k = byChain.get(r.chain);
-      if (!k || ['in Auswertung', 'abgebrochen', 'unterbrochen'].includes(k.status)) enqueue(r.id, k ? 'unterbrochene Auswertung fortsetzen' : 'noch nicht ausgewertet');
+      if (!k || ['in Auswertung', 'abgebrochen', 'unterbrochen'].includes(k.status)) { enqueue(r.id, k ? 'unterbrochene Auswertung fortsetzen' : 'noch nicht ausgewertet'); behalten.push(r.chain); }
     }
+    // Zwischenstand nur für noch auszuwertende Aufzeichnungen behalten (H1-c; entfernt auch Reste älterer Programmstände)
+    const cl = await archive('zwischenstandBereinigen', { behalten });
+    if (cl.ok && cl.result) note(null, `Zwischenstand bereinigt: ${cl.result} Einträge abgeschlossener, gesperrter oder gelöschter Aufzeichnungen entfernt`);
     const rep = await archive('berichteErstellen', {});
     if (rep.ok && (rep.result.erstellt || rep.result.erneuert)) note(null, `${rep.result.erstellt} fehlende Trainingsbericht(e) erstellt, ${rep.result.erneuert} veraltete erneuert`);
   } catch (e) { note(null, `Start: ${short(e)}`); }
@@ -530,7 +534,7 @@ async function chooseCaptureSource(req) {
   const WIN = process.platform === 'win32';
   const r = await dialog.showMessageBox(mainWin, {
     type: 'question', title, message: 'Welche Quelle soll aufgezeichnet werden?',
-    detail: `Nur für autorisierte Trainingsumgebungen ohne Echtgeld. Die Aufnahme bleibt lokal und wird erst nach ihrem Ende ausgewertet. Während der Aufnahme gibt es keine Auswertung, keine Profile und keine Empfehlungen.${omitted ? ` Nicht aufgeführt: ${omitted} weitere Fenster – das gewünschte Fenster vorher in den Vordergrund holen oder den Bildschirm wählen.` : ''}`,
+    detail: `Nur für eigene Trainingsprogramme ohne Echtgeld. Ausgewertet werden nur nachweislich freigegebene Trainingsumgebungen (Bereich 10). Die Aufnahme bleibt lokal und wird erst nach ihrem Ende ausgewertet. Während der Aufnahme gibt es keine Auswertung, keine Profile und keine Empfehlungen.${omitted ? ` Nicht aufgeführt: ${omitted} weitere Fenster – das gewünschte Fenster vorher in den Vordergrund holen oder den Bildschirm wählen.` : ''}`,
     buttons: [...list.map((x) => (WIN ? x.label.replace(/&/g, '&&') : x.label).slice(0, 70)), 'Abbrechen'], cancelId: list.length, defaultId: list.length, noLink: !WIN,
   });
   if (!(r.response >= 0 && r.response < list.length) || !captureAllowed(wc)) return null;

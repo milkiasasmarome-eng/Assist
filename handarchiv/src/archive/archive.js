@@ -8,7 +8,7 @@
 // jederzeit neu berechenbar: Profile, Statistiken, Muster, Berichte, Excel-Dateien.
 // Schreibzugriffe auf ha_* laufen unter derselben Dateisperre wie das Gedächtnis (BEGIN IMMEDIATE, eine Warteschlange je Datei).
 import { existsSync, openSync, fsyncSync, closeSync, renameSync, rmSync, copyFileSync, mkdirSync, statSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { OpponentMemory } from '../memory/memory.js';
 import { SqliteBackend } from '../memory/backends/sqlite.js';
@@ -510,8 +510,10 @@ export class Archive {
       handsWithoutMemory: one("SELECT COUNT(*) AS n FROM ha_haende WHERE status = 'vollständig' AND hand_id NOT IN (SELECT id FROM hands)"),
       partialsWithoutSession: one('SELECT COUNT(*) AS n FROM ha_teilhaende WHERE sitzung NOT IN (SELECT id FROM ha_sitzungen)'),
       sessionsWithoutRecording: one('SELECT COUNT(*) AS n FROM ha_sitzungen WHERE aufnahme NOT IN (SELECT id FROM ha_aufnahmen)'),
+      // H1 (Gegenprüfung): jede Sitzung gehört zu einer registrierten Umgebung (sonst wäre ihre Freigabe nicht prüfbar)
+      sessionsWithoutEnvironment: one('SELECT COUNT(*) AS n FROM ha_sitzungen WHERE umgebung NOT IN (SELECT id FROM ha_umgebungen)'),
     };
-    return { ok: mem.ok && integ.ok && !ha.handsWithoutMemory && !ha.partialsWithoutSession && !ha.sessionsWithoutRecording, memory: { ok: mem.ok, errors: (mem.errors || []).slice(0, 20) }, integrity: integ, archive: ha };
+    return { ok: mem.ok && integ.ok && !ha.handsWithoutMemory && !ha.partialsWithoutSession && !ha.sessionsWithoutRecording && !ha.sessionsWithoutEnvironment, memory: { ok: mem.ok, errors: (mem.errors || []).slice(0, 20) }, integrity: integ, archive: ha };
   }
 
   /**
@@ -521,10 +523,13 @@ export class Archive {
   async backup(dir, inhalt = 'Vollsicherung', { format = ARCHIVE_FORMAT } = {}) {
     mkdirSync(dir, { recursive: true });
     const stamp = new Date(this.now()).toISOString().replace(/[:]/g, '-').replace(/\..*$/, '').replace('T', '_');
-    const name = `Sicherung_Handarchiv_${stamp}_${String(inhalt).replace(/[^A-Za-z0-9ÄÖÜäöüß-]+/g, '-').slice(0, 40)}.sqlite`;
-    const target = join(dir, name);
-    if (existsSync(target)) throw new Error('Sicherungsdatei existiert bereits');
+    const base = `Sicherung_Handarchiv_${stamp}_${String(inhalt).replace(/[^A-Za-z0-9ÄÖÜäöüß-]+/g, '-').slice(0, 40)}`;
+    // Nie überschreiben: gleiche Bezeichnung in derselben Sekunde (z. B. Migration direkt nach einer Wiederherstellung) ⇒ Zählsuffix
     return this.write(() => {
+      // Zielname erst unter der Schreibsperre wählen: zwei gleichzeitige Sicherungen bekommen nie denselben Namen
+      let target = join(dir, `${base}.sqlite`);
+      for (let i = 2; existsSync(target); i++) { if (i > 99) throw new Error('Sicherungsdatei existiert bereits'); target = join(dir, `${base}_${i}.sqlite`); }
+      const name = basename(target);
       const tmp = `${target}.${process.pid}.tmp`;
       try {
         const src = new DatabaseSync(this.file);

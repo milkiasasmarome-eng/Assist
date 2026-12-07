@@ -1,6 +1,6 @@
 # Kompatibilität mit Trainingsprogrammen
 
-Stand: 07.12.2026, Handarchiv 0.1.0-rc.5. Messwerte der Bewertungsaufnahmen stehen im Testbericht (`docs/TESTERGEBNISSE.md` im Quellstand, nicht im Programmpaket); hier nur,
+Stand: 07.12.2026, Handarchiv 0.2.0-rc.1 (Korrekturrahmen K2; Messwerte der Programme stammen aus 0.1.0-rc.5). Messwerte der Bewertungsaufnahmen stehen im Testbericht (`docs/TESTERGEBNISSE.md` im Quellstand, nicht im Programmpaket); hier nur,
 was je Programm unterstützt wird, wie es eingerichtet ist und wo die Grenzen liegen.
 
 Das Handarchiv kennt keinen Trainer im Programmcode. Ein Trainer wird ausschließlich durch Daten beschrieben:
@@ -12,24 +12,46 @@ Das Handarchiv kennt keinen Trainer im Programmcode. Ein Trainer wird ausschlie�
 
 Ein Ordner entfernt ⇒ Trainer entfernt (Test HA-M1). Neue Trainer: Kalibrierassistent der Oberfläche (Layoutkalibrierung) und eine
 Grammatik als JSON-Datei.
+Seit 0.2.0 gehört zu jedem mitgelieferten Profil eine Quellangabe `quelle.json` (Quellklasse nach `AGENTS.md`, Nachweisart).
+Selbst kalibrierte Profile haben die Quellklasse „unbekannt“ und werden nicht ausgewertet (siehe Bedienungsanleitung, Freigabe).
 
-## Übersicht
+## Übersicht (Stand 0.2.0-rc.1, Korrekturrahmen K2)
 
-| Programm | Version | Status | Profil | Hände | Teilbeobachtungen | Eigene Karten | Board | Belegt durch |
-|---|---|---|---|---|---|---|---|---|
-| PokerTH | 1.1.2 (lokales Spiel, 6 Spieler) | **unterstützt** | `pokerth-1.1` (Fenster 1280×800) | ja | ja | ja | ja | Entwicklungsaufnahmen D1/D1b, Bewertungsaufnahme E1 |
-| PokerTrainer (eigenes Programm) | 2.1.0 (Offline-Einzeldatei, Browser) | **unterstützt** | `pokertrainer-2.1` (Seite 1280×1120) | ja | ja | ja | ja | Entwicklungsaufnahme D2b, Bewertungsaufnahme E2 |
-| PokerTrainer in anderer Fenstergröße | 2.1.0 | **Kalibrierung erforderlich** (gewollt) | – | nein | nein | nein | nein | Bewertungsaufnahme E3 |
-| PyPokerGUI | 0.0.6 (MIT, lokaler Server mit Beispiel-KI) | **eingeschränkt** | – | nein | nein | nur nach eigener Kalibrierung | nur nach eigener Kalibrierung | Erkundung (kein Textprotokoll im Bild) |
-| Programm 4 | – | [OFFEN: Programm auswählen] | – | – | – | – | – | – |
-| Programm 5 | – | [OFFEN: Programm auswählen] | – | – | – | – | – | – |
+Fünf Kategorien (Korrekturauftrag K2 § 12). Gezählt wird nur, was mit einer Messung am echten Programm belegt ist. Ein erkanntes
+Layout allein ist keine Unterstützung, und ein Import zählt nicht als Bildschirmanalyse.
 
-Langfristiges Ziel sind mindestens fünf Programme. Nachgewiesen sind zwei (PokerTH, PokerTrainer) sowie ein unbekanntes Layout (E3).
-Voraussetzungen für ein weiteres Programm: lokal und ohne Echtgeld, Gegner sind Bots, ein **sichtbarer Handverlauf als Text** (ohne
-ihn sind Aktionen nicht zuverlässig beobachtbar, das Handarchiv übernimmt dann nur Bildangaben und keine Hände), Lizenz erlaubt
-Bildschirmaufnahmen für eigene Trainingszwecke. Ausgeschlossen sind Clients fremder Pokerplattformen (Grundsatz 1 in `AGENTS.md`).
+| Kategorie | Bedeutung |
+|---|---|
+| **ohne Kalibrierung unterstützt** | mitgeliefertes Profil, Quelle nach `AGENTS.md` zulässig, mit Nachweis freigegeben, Messung gegen eine unabhängige Referenz |
+| **nach grafischer Kalibrierung unterstützt** | Nutzer kalibriert ein unbekanntes Layout über die Oberfläche, danach Messung gegen eine Referenz |
+| **nur historischer Import** | keine Bildschirmanalyse, nur Übernahme vorhandener Handverläufe |
+| **nicht unterstützt** | technisch nicht auswertbar (z. B. kein sichtbares Textprotokoll) |
+| **nach Regeln nicht zulässig** | technisch auswertbar, aber nach `AGENTS.md` keine zulässige Quelle; Daten werden weder ausgewertet noch angezeigt noch exportiert |
+
+| Programm | Version | Kategorie | Profil | Belegt durch | Hinweis |
+|---|---|---|---|---|---|
+| PokerTrainer (eigenes Programm) | 2.1.0 (Offline-Einzeldatei, Browser, 1280×1120) | **ohne Kalibrierung unterstützt** | `pokertrainer-2.1` mit `quelle.json` (eigenes Programm, Nachweis: SHA-256 der Programmdatei) | D2b (Entwicklung), E2 (Bewertung, verbraucht), Paketprüfung A1 (Freigabe) | Freigabe erst nach Nachweis der Programmdatei `PokerTrainer_2.1.html` (SHA-256 `8809a4df…48b6`) und Bestätigung. Nur unter Linux gemessen; Windows (A8) offen |
+| PokerTrainer in anderer Fenstergröße | 2.1.0 | **nach Regeln nicht zulässig** (vorläufig) | – | E3 | Ein neu kalibriertes Profil hat die Quellklasse „unbekannt“ und wird nicht freigegeben. Ein Weg, ein kalibriertes Profil des eigenen Programms nachzuweisen, fehlt: **Entscheidung nötig** (siehe H6-c) |
+| PokerTH | 1.1.2 (lokales Spiel) | **nach Regeln nicht zulässig** | `pokerth-1.1` (Quellklasse „fremdes Programm“) | D1/D1b, E1, E1′ (alle verbraucht, nur noch Negativtests) | Fremdes Programm: Bildauswertung nach `AGENTS.md` Grundsatz 2 nicht zulässig. Technisch wäre es auswertbar (E1′: 20 vollständige Hände, alle richtig). Gespeicherte Altdaten bleiben unverändert und gesperrt. **Entscheidung des Eigentümers nötig** |
+| PyPokerGUI | 0.0.6 (MIT) | **nicht unterstützt** (und nach Regeln nicht zulässig) | – | Erkundung | Kein sichtbares Textprotokoll ⇒ keine Hände (Status „ohne Handübernahme“). Zudem fremdes Programm |
+| Programm 4 | – | – | – | – | nicht ausgewählt |
+| Programm 5 | – | – | – | – | nicht ausgewählt |
+| Historischer Import (alle Programme) | – | **nur historischer Import**: nicht vorhanden | – | – | Modul 08 nicht übernommen; optional nach § 11 (**Entscheidung**: Pflicht oder später) |
+
+**Ergebnis:** Eine Bildschirmanalyse ist für 1 Programm nachgewiesen (PokerTrainer, nur Linux). Das Ziel von mindestens fünf
+Programmen ist unter der geltenden `AGENTS.md` nicht erreichbar, weil nur die eigene Oberfläche als Quelle zulässig ist. Für weitere
+Programme braucht es eine Regeländerung durch den Eigentümer. Unabhängig davon setzt jedes weitere Programm technisch voraus:
+lokal und ohne Echtgeld, Bots als Gegner, ein **sichtbarer Handverlauf als Text** und eine Lizenz, die Bildschirmaufnahmen für
+eigene Trainingszwecke erlaubt. Clients fremder Pokerplattformen bleiben ausgeschlossen (Grundsatz 1).
+
+**Abhängigkeit vom Textprotokoll (H6-b):** Hände und Aktionen entstehen nur aus dem sichtbaren Textprotokoll. Das Bild liefert
+Karten, Stacks und Button. Ohne Protokoll endet die Auswertung mit „ohne Handübernahme“ (früher irreführend „ausgewertet“).
 
 ## PokerTH 1.1.2
+
+**Nach Regeln nicht zulässig** (fremdes Programm, `AGENTS.md` Grundsatz 2). Dieser Abschnitt beschreibt nur den technischen
+Stand aus 0.1.0-rc.5 für den Fall, dass der Eigentümer die Regel ändert. Seit 0.2.0 werden PokerTH-Daten weder ausgewertet noch
+angezeigt noch exportiert.
 
 - Aufnahme: Fenster 1280×800, Aufnahmebereich ganzes Fenster; Textprotokoll rechts unten („Log“).
 - Grammatik: englische Zeilen („Player 3 posts small blind ($20)“, „## Game: 1 | Hand: 7 ##“), Beträge in ganzen Chips.
@@ -69,10 +91,16 @@ Bildschirmaufnahmen für eigene Trainingszwecke. Ausgeschlossen sind Clients fre
   erst mit dem neuen Handkopf. Keine Fortschreibung zwischen Händen (`tisch.nachkaufZwischenHaenden: true`).
 - **Stacks im Bild**: Die Sitzboxen ändern ihre Höhe (Zeilenumbruch, Spieler am Zug hervorgehoben); gelesen wird nur eine vollständig
   im Bereich liegende Zeile der Form „…,NN“ (L-H10), die graue BB-Angabe dahinter wird abgetrennt (L-H09).
-- **Verhalten des Trainers mit Folgen für die Abdeckung**: Hat der eigene Spieler gefoldet, spielt der Trainer die Hand ohne sichtbare
-  Zwischenschritte zu Ende; das Protokoll springt zur nächsten Hand. Solche Hände haben kein sichtbares Handende und werden nur als
-  Teilbeobachtung (bis zum letzten sichtbaren Schritt) übernommen. Vollständige Hände entstehen, wenn der eigene Spieler bis zum Ende
-  beteiligt ist oder alle anderen vor ihm aufgeben.
+- **Verhalten des Trainers mit Folgen für die Abdeckung** (korrigiert in K2; die frühere Beschreibung „nur als Teilbeobachtung“ war
+  falsch): Hat der eigene Spieler gefoldet, spielt der Trainer den Rest der Hand in einem Schritt ohne Zwischenbilder. Danach bleiben
+  die letzten Zeilen samt Handende sichtbar. Kurze Reste werden deshalb vollständig gelesen; lange Reste fehlen im Bild, und die Hand
+  wird verworfen („Lücke im Textprotokoll“). Als Teilbeobachtung landen solche Hände kaum. Gemessen (gegen die Trainer-Sicherung):
+  E2, eigener Fold preflop: 20 von 32 vollständig, 1 teilweise, 11 verworfen; sonst 35 von 49 vollständig, 1 verworfen (Fisher
+  p = 9·10⁻⁵). Nach Zahl der Aktionen nach dem eigenen Fold: 0–4 → 15 von 17 vollständig, 5–8 → 5 von 11, ≥ 9 → 0 von 4.
+  **Folge**: Die übernommenen Hände sind keine Zufallsstichprobe. Hände mit vielen Gegneraktionen nach eigenem Fold fehlen, und in
+  ihnen setzen Gegner häufiger freiwillig (E2: Gegner-VPIP 36,7 % in verworfenen gegen 21,4 % in vollständigen Händen). Seit 0.2.0
+  speichert die Auswertung je Hand die anwesenden Spieler und die Situation des eigenen Spielers; Profile zeigen die Abdeckung und
+  eine Selektionsprüfung und erklären Kennzahlen bei selektiver Abdeckung nie für „belastbar“ (H3, siehe Bedienungsanleitung).
 - Gegnertausch alle 30 Hände: Die erste Hand mit dem neuen Namen bleibt zurückgestellt, die Folgehand bestätigt den Wechsel (L-H07).
 - Gezeigte Karten werden nicht gelesen.
 - Profil erzeugt mit `tests/praxis/kalibrierung-pokertrainer.mjs` aus der Entwicklungsaufnahme D2b (Geometrie

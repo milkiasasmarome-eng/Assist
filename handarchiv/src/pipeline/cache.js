@@ -20,5 +20,17 @@ export class FrameCache {
   count() { return this.db.prepare('SELECT art, COUNT(*) AS n FROM cache WHERE scope = ? GROUP BY art').all(this.scope).reduce((o, r) => ({ ...o, [r.art]: r.n }), {}); }
   /** Einträge einer Aufzeichnung entfernen (nach erfolgreicher Übernahme oder beim Löschen der Aufzeichnung). */
   dropScope(prefix) { this.db.prepare("DELETE FROM cache WHERE scope LIKE ? ESCAPE '\\'").run(prefix.replace(/[\\%_]/g, '\\$&') + '%'); }
+  /**
+   * Alle Einträge entfernen, deren Aufzeichnung (Prüfkette vor dem ersten „:“) nicht in `keep` steht – beim Start: nur der Zwischenstand
+   * noch ausstehender Auswertungen bleibt (H1-c: keine Erkennungsergebnisse übernommener, gesperrter oder gelöschter Aufzeichnungen,
+   * auch nicht aus älteren Programmständen). Liefert die Zahl entfernter Einträge.
+   * @param {Set<string>} keep
+   */
+  dropExcept(keep) {
+    const del = this.db.prepare('DELETE FROM cache WHERE scope = ?');
+    let n = 0;
+    for (const { scope } of this.db.prepare('SELECT DISTINCT scope FROM cache').all()) if (!keep.has(String(scope).split(':')[0])) n += Number(del.run(scope).changes);
+    return n;
+  }
   close() { this.db.close(); }
 }

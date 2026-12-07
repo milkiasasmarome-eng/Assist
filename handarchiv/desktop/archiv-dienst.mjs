@@ -140,6 +140,14 @@ const OPS = {
     try { return await restoreArchive(file, workerData.file, workerData.backups); }
     finally { archive = await Archive.open(workerData.file, { sicherungen: workerData.backups }); await syncBuiltins(); await archive.closeInterruptedAnalyses('Sicherung stammt aus einer laufenden Auswertung'); }
   },
+  // Beim Start: Zwischenstand aller Aufzeichnungen außer den noch auszuwertenden entfernen (auch Reste älterer Programmstände, H1-c)
+  zwischenstandBereinigen: async (a) => {
+    if (!workerData.cacheFile || !existsSync(workerData.cacheFile)) return 0;
+    const keep = new Set((Array.isArray(a.behalten) ? a.behalten : []).map((c) => str(c, 64)));
+    const { FrameCache } = await import(R('src/pipeline/cache.js'));
+    const c = new FrameCache(workerData.cacheFile, '');
+    try { return c.dropExcept(keep); } finally { c.close(); }
+  },
   // Zwischenstand einer Aufzeichnung löschen (nach Übernahme, Sperre oder Löschung; abgeleitete Daten)
   zwischenstandLoeschen: async (a) => {
     if (!workerData.cacheFile || !existsSync(workerData.cacheFile)) return false;
