@@ -1,0 +1,23 @@
+{
+ "format": "pai.grammatik/1",
+ "id": "pokerth-1.1",
+ "label": "PokerTH 1.1 – Textprotokoll (englisch)",
+ "herkunft": "Übersetzung der Code-Grammatik src/data/adapters/pokerth-textlog.js des Ausgangsprojekts (6b85b8c), gleiche Muster",
+ "zahl": { "tausender": ",", "dezimal": "." },
+ "strasse": { "muster": "^(?:[^A-Za-z#]|\\b\\w{1,2}\\b)*\\s*(Flop|Turn|Tur|Tun|Tum|River|Rive)\\b[^$]*\\[", "gruppe": 1, "zuordnung": { "F": 1, "T": 2, "R": 3 } },
+ "strasseErsatz": "^[^\\[]{0,14}\\[[^\\]$]{2,}\\]?\\s*$",
+ "keineStrasse": { "muster": "\\$|\\b(shows|has|wins|posts|calls|bets|checks|folds)\\b", "grossKlein": false },
+ "aktionswoerter": { "muster": "\\b(posts|calls|bets|checks|folds|all in|wins|raises)\\b", "grossKlein": false },
+ "regeln": [
+  { "art": "hand", "muster": "^## Game: (\\d+) \\| Hand: (\\d+) ##$", "spiel": 1, "hand": 2 },
+  { "art": "act", "muster": "^(.+?) posts (s\\w{3,4}|[bhk][il1]g) blind \\(\\$([\\d,]+)\\)$", "name": 1, "aktion": { "gruppe": 2, "anfang": { "s": "sb" }, "sonst": "bb" }, "betrag": 3 },
+  { "art": "act", "muster": "^(.+?) (checks|folds)\\.$", "name": 1, "aktion": { "gruppe": 2, "werte": { "checks": "check", "folds": "fold" } }, "text": 2 },
+  { "art": "act", "muster": "^(.+?) (calls|bets) \\$([\\d,]+)\\.$", "name": 1, "aktion": { "gruppe": 2, "werte": { "calls": "call", "bets": "put" } }, "betrag": 3, "text": 2 },
+  { "art": "act", "muster": "^(.+?) is all in with \\$([\\d,]+)\\.$", "name": 1, "act": "put", "betrag": 2, "bezeichnung": "is all in with" },
+  { "art": "act", "muster": "^(.+?) wins \\$([\\d,]+)( \\(side pot\\))?$", "name": 1, "act": "win", "betrag": 2, "bezeichnung": "wins" },
+  { "art": "act", "muster": "^(.+?) shows ", "name": 1, "act": "show", "bezeichnung": "shows" },
+  { "art": "act", "muster": "^(.+?) sits out", "name": 1, "act": "ignore", "bezeichnung": "sits out" },
+  { "art": "info", "muster": "^(.+?) has \\[", "name": 1 }
+ ],
+ "zeitfenster": { "stackWindowMs": 3000, "dealerFrames": 6 }
+}

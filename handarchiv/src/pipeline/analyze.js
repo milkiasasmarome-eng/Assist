@@ -1,0 +1,161 @@
+// Modul 02/04 – Offline-Auswertung einer ABGESCHLOSSENEN Aufzeichnung (nie während einer laufenden Aufnahme; die Desktop-Hülle startet
+// sie erst nach Abschluss und geprüfter Prüfkette, siehe desktop/main.cjs). Rein: Bildquelle, Texterkennung und Zwischenspeicher werden
+// übergeben, damit dieselbe Kette in Node-Tests, Werkzeugen und der Anwendung läuft.
+//
+// Ablauf:
+//  1. Tisch- und Layoutzuordnung je Bild: jedes bekannte Layoutprofil (Umgebung) wird über seine Prüfpunkte getestet. Bilder ohne passendes
+//     Profil bleiben unausgewertet („unbekannte Darstellung“); daraus werden nie Daten erzeugt.
+//  2. Trainingskontexte: zusammenhängende Bildfolgen derselben Umgebung (wechselnde Trainer in einer Aufnahme ⇒ getrennte Kontexte;
+//     Unterbrechungen > 60 s ohne passendes Bild ⇒ neuer Kontext).
+//  3. Je Kontext: Bilderkennung (Karten, Stacks, Dealer-Marke) und – falls das Profil ein Textprotokoll mit Grammatik beschreibt – OCR des
+//     Protokollbereichs; Hände über das Textprotokoll und die Regel-Engine (nur vollständig und regelkonform ⇒ „vollständig“).
+//  4. Spieleridentität je Umgebung (src/identity/identity.js), Namensraum der Umgebung.
+//  5. Teilbeobachtungen aus nicht übernommenen Händen (src/observations/partial.js), getrennt gespeichert.
+// Ergebnisse tragen method: 'model' (Bilderkennung/OCR sind Schätzverfahren); Hände gelten erst nach validateHand als vollständig.
+import { recognizeFrame, layoutMatches } from '../vision/recognize.js';
+import { handsFromTextlog } from '../vision/textlog-run.js';
+import { validateHand } from '../data/hand.js';
+import { assignIdentities, identify, nsOf } from '../identity/identity.js';
+import { partialFromSegment } from '../observations/partial.js';
+import { sha256, canonical } from '../core/hash.js';
+
+export const PIPELINE_VERSION = 'ha-auswertung/1';
+export const LIMITS = Object.freeze({ maxFrames: 20000, maxContextGapMs: 60000, maxRuntimeMs: 6 * 3600 * 1000 });
+
+class Abbruch extends Error { constructor(m) { super(m); this.name = 'Abbruch'; } }
+
+/**
+ * @param {object} o
+ * @param {{id:string, chain:string, created:string|null, times:number[]}} o.recording abgeschlossene Aufzeichnung (Zeit je Bild in ms)
+ * @param {(seq:number)=>Promise<{width:number,height:number,data:Uint8ClampedArray}>} o.getFrame
+ * @param {{id:string, name:string, layout:object, grammar:object|null, identitaet?:string, generischStabil?:boolean}[]} o.environments
+ * @param {(()=>Promise<{read:(img:object, rect:object)=>Promise<string[]>, close:()=>Promise<void>}>)|null} o.ocrFactory
+ * @param {{get:(art:string, seq:number)=>any, put:(art:string, seq:number, v:any)=>void}} [o.cache]
+ * @param {(p:{phase:string, done:number, total:number, text:string})=>void} [o.onProgress]
+ * @param {()=>boolean} [o.shouldAbort]
+ */
+export async function analyzeRecording({ recording, getFrame, environments, ocrFactory = null, cache = null, onProgress = () => {}, shouldAbort = () => false, now = Date.now }) {
+  const t0 = now();
+  const n = recording.times.length;
+  if (n > LIMITS.maxFrames) throw new Error(`Aufzeichnung zu groß (${n} Bilder, höchstens ${LIMITS.maxFrames})`);
+  const check = () => { if (shouldAbort()) throw new Abbruch('Auswertung abgebrochen'); if (now() - t0 > LIMITS.maxRuntimeMs) throw new Abbruch('Zeitgrenze der Auswertung überschritten'); };
+  const recStart = recording.created ? Date.parse(recording.created) : NaN;
+
+  // 1. Layoutzuordnung und Erkennung je Bild (eine Umgebung je Bild; zuerst die des Vorbilds)
+  const perFrame = new Array(n);
+  let prev = null;
+  for (let i = 0; i < n; i++) {
+    check();
+    let hit = cache && cache.get('erkennung', i);
+    if (!hit) {
+      const img = await getFrame(i);
+      const order = prev ? [prev, ...environments.filter((e) => e !== prev)] : environments;
+      let env = null;
+      for (const e of order) if (layoutMatches(img, e.layout).ok) { env = e; break; }
+      hit = env ? { env: env.id, res: recognizeFrame(img, env.layout) } : { env: null, res: null, size: [img.width, img.height] };
+      if (cache) cache.put('erkennung', i, hit);
+    }
+    perFrame[i] = { t: recording.times[i], env: hit.env, res: hit.res, size: hit.size || null };
+    prev = environments.find((e) => e.id === hit.env) || prev;
+    if (i % 25 === 0) onProgress({ phase: 'erkennung', done: i + 1, total: n, text: `Bilderkennung: Bild ${i + 1} von ${n}` });
+  }
+
+  // 2. Trainingskontexte
+  const contexts = [];
+  let cur = null, lastHit = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const f = perFrame[i];
+    if (!f.env) continue;
+    if (!cur || cur.env !== f.env || f.t - lastHit > LIMITS.maxContextGapMs) { cur = { env: f.env, first: i, last: i, frames: [] }; contexts.push(cur); }
+    cur.last = i; cur.frames.push(i); lastHit = f.t;
+  }
+  const unmatched = perFrame.filter((f) => !f.env).length;
+
+  // 3.–5. je Kontext
+  const out = { version: PIPELINE_VERSION, recording: recording.id, chain: recording.chain, frames: n, unmatchedFrames: unmatched, contexts: [], method: 'model' };
+  let ocr = null;
+  try {
+    for (const [ci, c] of contexts.entries()) {
+      const env = environments.find((e) => e.id === c.env);
+      const sessionId = `${recording.chain.slice(0, 16)}-k${ci + 1}`;
+      const ctx = { index: ci + 1, sessionId, env: env.id, envName: env.name, firstFrame: c.first, lastFrame: c.last, frames: c.frames.length,
+        startMs: perFrame[c.first].t, endMs: perFrame[c.last].t, absStart: Number.isFinite(recStart) ? recStart : null, hands: [], partials: [], rejected: [], players: [], quality: {}, notes: [] };
+      out.contexts.push(ctx);
+      const frames = c.frames.map((i) => ({ t: perFrame[i].t, res: perFrame[i].res, seq: i }));
+      const log = env.layout.regions && env.layout.regions.log;
+      if (!(env.grammar && log)) {
+        ctx.notes.push('Layoutprofil ohne Textprotokoll-Bereich oder Grammatik: Aktionen sind nicht zuverlässig beobachtbar, es werden keine Hände übernommen (nur Bildangaben).');
+        ctx.quality = imageQuality(frames);
+        continue;
+      }
+      if (!ocr && ocrFactory) ocr = await ocrFactory();
+      if (!ocr) { ctx.notes.push('Texterkennung nicht verfügbar – keine Aktionen auswertbar.'); ctx.quality = imageQuality(frames); continue; }
+      for (const [k, f] of frames.entries()) {
+        check();
+        let lines = cache && cache.get('ocr', f.seq);
+        if (!lines) { lines = await ocr.read(await getFrame(f.seq), log); if (cache) cache.put('ocr', f.seq, lines); }
+        f.lines = lines;
+        if (k % 10 === 0) onProgress({ phase: 'textprotokoll', done: k + 1, total: frames.length, text: `Kontext ${ci + 1}: Textprotokoll Bild ${k + 1} von ${frames.length}` });
+      }
+      const tl = handsFromTextlog(frames, { trainer: env.id, recording: recording.chain, grammar: env.grammar, heroSeat: env.layout.heroSeat ?? null, recordingStart: Number.isFinite(recStart) ? recStart : 0 });
+      const ns = nsOf(env.id), seen = new Map();
+      for (const s of tl.segments) {
+        const base = { game: s.seg.game, hand: s.seg.hand, tMs: s.seg.startFrame, absMs: Number.isFinite(recStart) ? recStart + s.seg.startFrame : null };
+        if (s.ok) {
+          const h = tl.accepted.find((x) => x.id === s.handId);
+          const handId = h.source.handId;
+          h.id = `${ns}:${handId}`; h.source.ns = ns; h.source.via = 'bildauswertung-textprotokoll'; h.source.environment = env.id; h.source.session = sessionId;
+          for (const r of assignIdentities(h, env, sessionId)) seen.set(r.key, r);
+          const v = validateHand(h);
+          if (!v.ok) { ctx.rejected.push({ ...base, reasons: v.errors.map((e) => `Regelprüfung nach Identitätszuordnung: ${e}`) }); continue; }
+          ctx.hands.push({ ...base, hand: h });
+        } else {
+          ctx.rejected.push({ ...base, reasons: s.reasons });
+          const p = partialFromSegment(s.seg);
+          if (!p) continue;
+          const players = new Map();
+          for (const name of new Set(p.rows.map((r) => r.name))) { const r = identify(env, name, sessionId); const key = `${ns}/${r.player}`; players.set(name, key); seen.set(key, { key, name, ...r }); }
+          const content = (await sha256(canonical({ e: env.id, g: s.seg.game, h: s.seg.hand, r: p.rows }))).slice(0, 32);
+          ctx.partials.push({ ...base, id: `${ns}:${recording.chain.slice(0, 12)}-g${s.seg.game}-h${s.seg.hand}`, quality: p.quality, content,
+            rows: p.rows.map((r) => ({ ...r, player: players.get(r.name) })), allRows: p.allRows, maxStreet: p.maxStreet, reasons: s.reasons });
+        }
+      }
+      ctx.players = [...seen.values()];
+      ctx.quality = { ...imageQuality(frames), handsInLog: tl.handsInLog, logLines: tl.lines, logGaps: tl.gaps, complete: ctx.hands.length, partial: ctx.partials.length, rejected: ctx.rejected.length };
+      // Sitzplatzwechsel: Name je Platz über die Hände (nur vollständige Hände kennen Plätze sicher)
+      ctx.seatChanges = seatChanges(ctx.hands.map((x) => x.hand));
+    }
+  } finally { if (ocr) await ocr.close().catch(() => {}); }
+  out.status = !contexts.length ? 'kalibrierung-erforderlich' : 'ausgewertet';
+  if (!contexts.length) out.notes = [`Kein bekanntes Tischlayout erkannt (${n} Bilder). Bitte für diese Darstellung eine grafische Kalibrierung durchführen; es wurden keine Daten übernommen.`];
+  out.runtimeMs = now() - t0;
+  return out;
+}
+
+/** Bildbezogene Abdeckung (Anteil sicher erkannter Angaben) eines Kontexts. */
+function imageQuality(frames) {
+  let cards = 0, cardsOk = 0, stacks = 0, stacksOk = 0, btn = 0;
+  for (const f of frames) {
+    if (!f.res || f.res.layout !== 'passend') continue;
+    for (const c of [...f.res.board, ...f.res.hero]) { if (c && c.state !== 'leer') { cards++; if (c.state === 'erkannt') cardsOk++; } }
+    for (const s of f.res.stacks) { if (s && s.state !== 'leer') { stacks++; if (s.state === 'erkannt') stacksOk++; } }
+    if (f.res.button != null) btn++;
+  }
+  const r = (a, b) => (b ? Math.round((a / b) * 1000) / 1000 : null);
+  return { frames: frames.length, cardCoverage: r(cardsOk, cards), stackCoverage: r(stacksOk, stacks), buttonCoverage: r(btn, frames.length) };
+}
+
+/** Wechsel der Besetzung je Platz zwischen aufeinanderfolgenden vollständigen Händen (Spieler verlässt/kommt hinzu). */
+function seatChanges(hands) {
+  const out = []; let prev = null;
+  for (const h of hands) {
+    const now = new Map(h.seats.map((s) => [s.seat, s.name]));
+    if (prev) {
+      for (const [seat, name] of now) if (prev.has(seat) && prev.get(seat) !== name) out.push({ hand: h.source.hand, seat, from: prev.get(seat), to: name, art: 'Wechsel' });
+      for (const [seat, name] of now) if (!prev.has(seat)) out.push({ hand: h.source.hand, seat, from: null, to: name, art: 'hinzugekommen (oder vorher nicht beteiligt)' });
+      for (const [seat, name] of prev) if (!now.has(seat)) out.push({ hand: h.source.hand, seat, from: name, to: null, art: 'nicht mehr beteiligt' });
+    }
+    prev = now;
+  }
+  return out;
+}

@@ -1,0 +1,434 @@
+{
+ "format": "pai.handarchiv.herkunft/1",
+ "ausgangscommit": "6b85b8cba6c0acae34f9d738f0547935cf2db5f4",
+ "zweig": "entwicklung/0.4.0",
+ "hinweis": "Übernommene Dateien; „angepasst“ = im Handarchiv verändert (Gründe: docs/UEBERNAHME.md). Neue Dateien sind nicht aufgeführt.",
+ "dateien": [
+  {
+   "datei": ".gitignore",
+   "quelle": ".gitignore",
+   "quellBlob": "7400cef9582bb10ee846adf466b9f413e4d7bc02",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "app/calibrate-ui.js",
+   "quelle": "app/calibrate-ui.js",
+   "quellBlob": "e466a97dfcb1c5b23273208b1a07db8b3fd27b0c",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "package-lock.json",
+   "quelle": "package-lock.json",
+   "quellBlob": "9955ac5e90ab69a08c929d90755daca2126e94c7",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "package.json",
+   "quelle": "package.json",
+   "quellBlob": "16e3b83863f1a18c2e37a3d57bbc4a149e5935a3",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "src/capture/rec-store.js",
+   "quelle": "src/capture/rec-store.js",
+   "quellBlob": "4cfbcecc67088abcad04b2e05e2a667f00cc0bfb",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/capture/recorder.js",
+   "quelle": "src/capture/recorder.js",
+   "quellBlob": "60c7af9c8a309bfd356edfc40c81e6d64ee0834d",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/core/cards.js",
+   "quelle": "src/core/cards.js",
+   "quellBlob": "16c52d4cc23068d9c51f719e6553b6300e05d6e9",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/core/hash.js",
+   "quelle": "src/core/hash.js",
+   "quellBlob": "5e54a8cced02a6e7dc234b2aa714882bfb759d0c",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/core/rng.js",
+   "quelle": "src/core/rng.js",
+   "quellBlob": "dbc15b6bee89ec564044e40779ef94bc56fb0e0e",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/core/version.js",
+   "quelle": "src/core/version.js",
+   "quellBlob": "475ca603d700b6cf58f193c1f10254489a927492",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/data/build-hand.js",
+   "quelle": "src/data/build-hand.js",
+   "quellBlob": "ef86101d2ed9d559760f61f1fdd75e30302974fc",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "src/data/hand.js",
+   "quelle": "src/data/hand.js",
+   "quellBlob": "75e38039a44eb2b6672d25707168a4d97f46c6fc",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/data/identity.js",
+   "quelle": "src/data/identity.js",
+   "quellBlob": "e0780386331edc9955c0b4616ec5dbf2e666eb00",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/data/jsonl.js",
+   "quelle": "src/data/jsonl.js",
+   "quellBlob": "81365cf3fdc28d9ab8a54341a1906a652ba28a5b",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/data/state.js",
+   "quelle": "src/data/state.js",
+   "quellBlob": "42d10d0d670f82f0f7228d473392eb1fc33086f7",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/layouts/pokerth-1.1/profil.json",
+   "quelle": "tests/fixtures/pokerth/profil-pokerth-1.1.2.json",
+   "quellBlob": "7ce08c87962d67ccefa8ac71e5a1f4091063fcc9",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/math/board.js",
+   "quelle": "src/math/board.js",
+   "quellBlob": "ae94d72338ccfd11e3cfe1278907e8402ff00508",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/math/data/preflop.js",
+   "quelle": "src/math/data/preflop.js",
+   "quellBlob": "66d69af85daaeff390d7dccaded6eda18a1b3a9f",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/math/equity.js",
+   "quelle": "src/math/equity.js",
+   "quellBlob": "89489951edae7bd1d113eeed99334c2127835ccf",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/math/evaluator.js",
+   "quelle": "src/math/evaluator.js",
+   "quellBlob": "e4412915efea5918fa2b42295cc0cce2861666c0",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/math/odds.js",
+   "quelle": "src/math/odds.js",
+   "quellBlob": "0a468ad1b24b3ac94e10284173167fcc446ee1f1",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/math/ranges.js",
+   "quelle": "src/math/ranges.js",
+   "quellBlob": "b891a8f695331cdf74afc6f8e2ac23fbf2eb4147",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/math/statistics.js",
+   "quelle": "src/math/statistics.js",
+   "quellBlob": "79ddd80e9ec0873a050076515d4077c654683fb3",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/backends/dict-v1.js",
+   "quelle": "src/memory/backends/dict-v1.js",
+   "quellBlob": "a7504bc2755981c47246f09a9d4548234d956239",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/backends/fs-retry.js",
+   "quelle": "src/memory/backends/fs-retry.js",
+   "quellBlob": "765b84a73e9ee38bbb3e1e5a96e5da23f36b8d61",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/backends/ipc-api.js",
+   "quelle": "src/memory/backends/ipc-api.js",
+   "quellBlob": "6becb943d7d548157deb1b770ee847ce4d40dda4",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/backends/ipc-proxy.js",
+   "quelle": "src/memory/backends/ipc-proxy.js",
+   "quellBlob": "543e6c612a1bc8b597eb39e0ecf4f3ca9ad11d66",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/backends/ipc-server.js",
+   "quelle": "src/memory/backends/ipc-server.js",
+   "quellBlob": "1d615085644b0f41c4a2a725f499d59cfa225879",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/backends/memory.js",
+   "quelle": "src/memory/backends/memory.js",
+   "quellBlob": "ddd7a53c9af6ea5c0501b0a992dd3ee52f864e95",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/backends/sqlite.js",
+   "quelle": "src/memory/backends/sqlite.js",
+   "quellBlob": "c54d0f882a3775db4c2e36f09c56890cbf523430",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "src/memory/dedup.js",
+   "quelle": "src/memory/dedup.js",
+   "quellBlob": "3d88ba6730707a2640c4a1af6e1e1613ce2b56ef",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "src/memory/extract.js",
+   "quelle": "src/memory/extract.js",
+   "quellBlob": "1ae7c91ea77ea403a49cacf7b65df9871b5bc125",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/memory.js",
+   "quelle": "src/memory/memory.js",
+   "quellBlob": "e9f7de0e29f5f4c2d6a7d04c52ac893325c78505",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "src/memory/migrate.js",
+   "quelle": "src/memory/migrate.js",
+   "quellBlob": "2b61f6391fbf378b9e91465f85c783b56eaf7004",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/memory/profile.js",
+   "quelle": "src/memory/profile.js",
+   "quellBlob": "be6d13a9ae0deddc345e6433ca16bc14e7bb0293",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/patterns/change.js",
+   "quelle": "src/patterns/change.js",
+   "quellBlob": "030d1c3ddbd21637cdedf42323c4be5ca099d659",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/patterns/data/selection.js",
+   "quelle": "src/patterns/data/selection.js",
+   "quellBlob": "3ca8920a7c154b3cdd58a9b9f8698aba28bb35c9",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/patterns/targeted.js",
+   "quelle": "src/patterns/targeted.js",
+   "quellBlob": "77020d808fb3e3b182c58c3860073c09b9eabe83",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/vision/image.js",
+   "quelle": "src/vision/image.js",
+   "quellBlob": "ae5a821f491ccb6d371c13a451c2622f205dccd2",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/vision/layout.js",
+   "quelle": "src/vision/layout.js",
+   "quellBlob": "c9218fa7510b51c35d3a848886e8f0357f8e0a47",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/vision/ocr-log.js",
+   "quelle": "src/vision/ocr-log.js",
+   "quellBlob": "ba9aae23eada8234be18ead5e4d1b050a21399a4",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/vision/png.js",
+   "quelle": "tests/vision/png.js",
+   "quellBlob": "1ea1995dc8d814d5d18785556160b0e18fb3f119",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "src/vision/recognize.js",
+   "quelle": "src/vision/recognize.js",
+   "quellBlob": "ae4ec8854756f67e4bf02fa39ba8cbe801b9450c",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/vision/reconstruct.js",
+   "quelle": "src/vision/reconstruct.js",
+   "quellBlob": "a91387cfddd448ca6d2f0702fd13d069f4a86f7f",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/vision/recording.js",
+   "quelle": "src/vision/recording.js",
+   "quellBlob": "f07bc5d06cac01c9f432871a12891f560de646b3",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/vision/regions.js",
+   "quelle": "src/vision/regions.js",
+   "quellBlob": "160ba793fe7e7242a0fbe664eb89e84093881c51",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "src/vision/textlog-run.js",
+   "quelle": "src/vision/textlog-run.js",
+   "quellBlob": "0c3b0d60a7ae7a9f6072b4af364b1811b6f5200c",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "src/vision/textlog.js",
+   "quelle": "src/vision/textlog.js",
+   "quellBlob": "9407c829cc89254aab7c21dcf14ce5e01eaf0689",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "src/vision/to-memory.js",
+   "quelle": "src/vision/to-memory.js",
+   "quellBlob": "612719d8b75c79e725585a02f9982142f2a8830d",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/fixtures/grammatik-code-pokerth.js",
+   "quelle": "src/data/adapters/pokerth-textlog.js",
+   "quellBlob": "b756e9a0f1fae3b8d9a19e9e6a3d4226de6210a4",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/fixtures/store-0.2.0-layout1.json.gz",
+   "quelle": "tests/fixtures/store-0.2.0-layout1.json.gz",
+   "quellBlob": "fd27cdf253acee3558e71c582b66fdfe48bafb2b",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/helpers.js",
+   "quelle": "tests/helpers.js",
+   "quellBlob": "9755736e60309538c4c4ec8df4bb856cb811cc35",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/reference/pokerth-log.js",
+   "quelle": "src/data/adapters/pokerth-log.js",
+   "quellBlob": "6a63e63715ab3edb58e4bc21d5539586be0e22cb",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/reference/pokerth-reader.js",
+   "quelle": "src/data/adapters/pokerth-reader.js",
+   "quellBlob": "72ddbbe540c03820a487a4f1d4277cc7613c2ab3",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/sim/generate.js",
+   "quelle": "src/sim/generate.js",
+   "quellBlob": "6ef8468eec5e100509e00549b195270f40f1c3be",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/sim/players.js",
+   "quelle": "src/sim/players.js",
+   "quellBlob": "80fa13ba7fac015f3d2fec8abc33bdd96193e757",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/sim/table.js",
+   "quelle": "src/sim/table.js",
+   "quellBlob": "a951e7d5ac7a0996882b2c52ad6af93fffafbe37",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/unit/bestand-math.test.js",
+   "quelle": "tests/unit/math.test.js",
+   "quellBlob": "ca5f6dce8453495649b8449768d78d25f76fa9b3",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/unit/bestand-v04-db.test.js",
+   "quelle": "tests/unit/v04-db.test.js",
+   "quellBlob": "7682c4dd2f0bc93f0dd423b4ec7290ed7f16f405",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/unit/bestand-v05-change.test.js",
+   "quelle": "tests/unit/v05-change.test.js",
+   "quellBlob": "d2b54b815f9f4ed292065eb3cf5cefe3c17e574c",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/unit/bestand-v05-e2e-offline.test.js",
+   "quelle": "tests/unit/v05-e2e-offline.test.js",
+   "quellBlob": "af3a2aae11afa58dc6ea2cfec985dc652825f33a",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/unit/bestand-v05-regions.test.js",
+   "quelle": "tests/unit/v05-regions.test.js",
+   "quellBlob": "9d01f6e73ca4b1fec173fca76358965c55f0ed42",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/unit/bestand-v05-textlog.test.js",
+   "quelle": "tests/unit/v05-textlog.test.js",
+   "quellBlob": "d782ee95dd1f99dc2329648cfea0ef025cf076fd",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/unit/bestand-v05-vision-names.test.js",
+   "quelle": "tests/unit/v05-vision-names.test.js",
+   "quellBlob": "527eba9628e3bcaa1a85e2f22886c0f436975168",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/unit/bestand-v05-vision.test.js",
+   "quelle": "tests/unit/v05-vision.test.js",
+   "quellBlob": "48407432bd44fedaa689d3b7ba2f090010667b48",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/unit/bestand-v05-visual-memory.test.js",
+   "quelle": "tests/unit/v05-visual-memory.test.js",
+   "quellBlob": "5ecd5ec93b9ecfd79bf6b7e55951dd2f2f468afe",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/unit/bestand-v05-words.test.js",
+   "quelle": "tests/unit/v05-words.test.js",
+   "quellBlob": "9c2ff18a8a2e71312b77dd39fd7163e991130199",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/unit/bestand-v06-aufzeichnung.test.js",
+   "quelle": "tests/unit/v06-aufzeichnung.test.js",
+   "quellBlob": "fdf1e646b1e6dc048c9e01c4b90367e3aa45b122",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/unit/bestand-v06-validierung.test.js",
+   "quelle": "tests/unit/v06-validierung.test.js",
+   "quellBlob": "81be586741d4228b373ec38977185fb6a2aaad3f",
+   "zustand": "unverändert"
+  },
+  {
+   "datei": "tests/vision/synth-hand.js",
+   "quelle": "tests/vision/synth-hand.js",
+   "quellBlob": "cf8e51b491118714d63303141f231b3c62976f64",
+   "zustand": "angepasst"
+  },
+  {
+   "datei": "tests/vision/synth.js",
+   "quelle": "tests/vision/synth.js",
+   "quellBlob": "ed93cc18ee0f2f5572bd6e4a20a315bcc2209f8b",
+   "zustand": "unverändert"
+  }
+ ]
+}

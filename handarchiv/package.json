@@ -1,0 +1,21 @@
+{
+  "name": "pai-handarchiv",
+  "productName": "Poker-Handarchiv",
+  "version": "0.1.0-dev",
+  "description": "Programmunabhängiges Poker-Handarchiv: Aufzeichnung autorisierter Bot-Trainingssitzungen, nachträgliche Offline-Auswertung, Spielerarchiv und retrospektive Trainingsanalyse",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --no-warnings --test --test-reporter=spec tests/unit/*.test.js",
+    "check": "node tools/deps.mjs && node tools/herkunft.mjs --pruefen && npm test",
+    "auswerten": "node --no-warnings tools/auswerten.mjs",
+    "build:windows": "node tools/build.mjs win32 x64",
+    "build:linux": "node tools/build.mjs linux x64"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "tesseract.js": "7.0.0",
+    "@tesseract.js-data/eng": "1.0.0"
+  }
+}
