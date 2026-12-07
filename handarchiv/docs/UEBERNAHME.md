@@ -24,7 +24,7 @@ Ob eine Datei im Programm erreicht wird, prüft `tools/deps.mjs` (Regel R7); nic
 | Muster/Wechsel | `src/patterns/change.js`, `targeted.js` | Wechselerkennung (GLR); `targeted.js` (e-CUSUM) nur in Bestandstests |
 | Bilderkennung | `src/vision/reconstruct.js`, `regions.js`, `image.js`, `to-memory.js`, `recording.js` | Bildbereiche, Rekonstruktion, Aufzeichnungsformat im Speicher |
 | Lizenztexte | `desktop/licenses/*` | Drittanbieter-Lizenzen der Texterkennung |
-| Referenzen/Testdaten | `tests/reference/*`, `tests/fixtures/*`, `tests/vision/*` | Unabhängige Gegenproben, Bestandstests |
+| Referenzen/Testdaten | `tests/reference/*` (nur Teile, teils angepasst), `tests/fixtures/*`, `tests/vision/*` | Bestandstests. **Berichtigt in K2 (Gegenprüfung):** Die Python-Gegenproben des Ausgangscommits (`cross_check.py`, `sir_check.py`, `system_c_cross.py`) wurden **nicht** übernommen; `pokerth-log.js` und `pokerth-reader.js` sind angepasste Adapter. Programm und Messreferenz nutzen dieselbe Handbildung (`src/data/build-hand.js`) – siehe Abnahmekriterien 0.2.0 (Unabhängigkeit der Referenz) |
 
 ## Angepasst (mit Grund)
 

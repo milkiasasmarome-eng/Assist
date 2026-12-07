@@ -162,6 +162,12 @@ function captureEnds() {
   Atomics.store(recordingFlag, 0, 0);
   pushStatus();
   setTimeout(pump, 500);
+  // Gegenprüfung K2 (Windows): Berichte, die der Aufnahmebeginn abgebrochen hat, sofort nachholen (nicht erst bei der nächsten Übernahme)
+  setTimeout(async () => {
+    if (capture.id) return;
+    const rep = await archive('berichteErstellen', {});
+    if (rep.ok && rep.result && (rep.result.erstellt || rep.result.erneuert)) note(null, `nach der Aufnahme nachgeholt: ${rep.result.erstellt} Trainingsbericht(e) erstellt, ${rep.result.erneuert} erneuert`);
+  }, 1000);
 }
 /** Seite weg (Neuladen, Absturz, Schließen): offene Aufnahme schließen, ohne sie abzuschließen (bleibt wiederherstellbar). */
 function ownerGone(wcId) {

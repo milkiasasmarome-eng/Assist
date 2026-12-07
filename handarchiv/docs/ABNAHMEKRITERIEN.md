@@ -136,6 +136,20 @@ sitzungsrobust (Bootstrap über Sitzungen) berichtet.
 | A14 | Wiederherstellbarkeit | aus der Sicherung: Quellstand (Git-Bündel) → `npm ci` → `npm run check` grün → Build; Archiv (auch älteres Format, mit Migration und Sicherung) → gleiche Zählwerte | HA-AU5; Wiederherstellungstest |
 | A15 | Ausgangsprojekt unverändert | alle Referenzen außer dem Arbeitszweig gleich der Referenzliste der K2-Sicherung; Änderungen nur unter `handarchiv/`; PokerTrainer-Projekt und test6 unberührt | `git ls-remote`, `git diff`, `git status` |
 
+### Ergänzungen nach der Gegenprüfung (07.12.2026, vor jeder neuen Bewertungsaufnahme; nur strenger)
+
+- **Unabhängigkeit der Referenz (A3–A5):** Programm und Messreferenz bauen Hände derzeit mit demselben Baustein
+  (`src/data/build-hand.js`, Regelwerk). Für A3–A5 zählt nur ein Abgleich, der die Rohangaben der Referenz (Trainer-Sicherung bzw.
+  -Protokoll) feldweise **ohne** diesen gemeinsamen Baustein vergleicht, oder zusätzlich zur bisherigen Messung eine unabhängige
+  Umsetzung. Bis dahin sind gemessene „0 Fehler“ nur gegen gleichartige Fehler im gemeinsamen Baustein blind.
+- **Messung am freigegebenen Stand:** A3–A7 gelten nur für Messungen mit dem Build-Commit des Freigabekandidaten. Messungen älterer
+  Stände sind Regressionshinweise.
+- **Wiederholungen:** Jede Bewertungsaufnahme eines Stands wird berichtet und zählt. Scheitert sie, wird der Fehler behoben und mit
+  **neuen** Daten am neuen Stand gemessen; die alte Aufnahme wird Regressionsdatum. „Messen bis bestanden“ an demselben Stand ist
+  ausgeschlossen.
+- **Testdaten-Sicherung (A13):** Zur Sicherung gehören auch die Messergebnisse (`*-messung.json`) und Referenzen jeder Bewertungs- und
+  Entwicklungsaufnahme.
+
 ## 3. Gesamtbewertung
 
 Abgenommen ist 0.2.0 erst, wenn A1–A15 sowie K6–K9 und K11–K13 erfüllt sind, die Windows-Teile (A8, A9, A11, FAT 1) **unter Windows**

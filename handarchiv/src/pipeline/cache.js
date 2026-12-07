@@ -32,5 +32,7 @@ export class FrameCache {
     for (const { scope } of this.db.prepare('SELECT DISTINCT scope FROM cache').all()) if (!keep.has(String(scope).split(':')[0])) n += Number(del.run(scope).changes);
     return n;
   }
+  /** Datei verdichten (nur aufrufen, wenn keine Auswertung den Zwischenspeicher benutzt). */
+  compact() { this.db.exec('PRAGMA wal_checkpoint(TRUNCATE); VACUUM;'); }
   close() { this.db.close(); }
 }

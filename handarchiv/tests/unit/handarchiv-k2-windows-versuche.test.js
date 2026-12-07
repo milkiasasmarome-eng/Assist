@@ -49,11 +49,24 @@ test('W-V2 Aufnahme beginnt während der Vorbereitung: kein Auswertungsthread be
   const B = await record(); await finish(B, true);
   await until(() => st().analysis.job && st().analysis.job.id === B && st().analysis.job.phase === 'vorbereitung', 5000, 'Vorbereitung B');
   const R = await record();
-  await sleep(1000);
-  assert.ok(!fake.created.some((x) => x.id === B && x.recordingOpen), 'Auswertungsthread während offener Aufnahme gestartet');
-  await finish(R, false);
+  try {
+    await sleep(1000);
+    assert.ok(!fake.created.some((x) => x.id === B && x.recordingOpen), 'Auswertungsthread während offener Aufnahme gestartet');
+  } finally { await finish(R, false); } // Gegenprüfung: Aufnahme auch bei Fehlschlag schließen (sonst scheitern Folgetests)
   await until(() => starts(B) === 1, 5000, 'B nach der Aufnahme gestartet');
   await idle();
+});
+
+test('W-V4 Nutzerabbruch in der Vorbereitung: kein Auswertungsthread, Lauf „abgebrochen“ (Gegenprüfung Windows)', async () => {
+  fake.mode = 'hang';
+  const D = await record(); await finish(D, true);
+  await until(() => st().analysis.job && st().analysis.job.id === D && st().analysis.job.phase === 'vorbereitung', 5000, 'Vorbereitung D');
+  await h.call('system', 'auswertungAbbrechen');
+  await until(() => !st().analysis.job, 5000, 'Job beendet');
+  await sleep(800);
+  assert.equal(starts(D), 0, 'kein Thread nach Nutzerabbruch');
+  const rows = (await h.call('archiv', 'auswertungen', { id: D })).result;
+  assert.ok(rows.some((r) => r.status === 'abgebrochen'), JSON.stringify(rows.map((r) => r.status)));
 });
 
 test('W-V3 echter Fehler bleibt ein Fehler: Status „fehlgeschlagen“ mit Fehlertext, keine stille Wiederholung', async () => {

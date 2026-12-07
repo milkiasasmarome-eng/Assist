@@ -154,7 +154,7 @@ const OPS = {
     const keep = new Set((Array.isArray(a.behalten) ? a.behalten : []).map((c) => str(c, 64)));
     const { FrameCache } = await import(R('src/pipeline/cache.js'));
     const c = new FrameCache(workerData.cacheFile, '');
-    try { return c.dropExcept(keep); } finally { c.close(); }
+    try { const n = c.dropExcept(keep); if (!keep.size) c.compact(); return n; } finally { c.close(); } // ohne ausstehende Auswertung: kein gleichzeitiger Zugriff
   },
   // Zwischenstand einer Aufzeichnung löschen (nach Übernahme, Sperre oder Löschung; abgeleitete Daten)
   zwischenstandLoeschen: async (a) => {

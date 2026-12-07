@@ -61,6 +61,11 @@ Stand: 07.12.2026 · Handarchiv 0.2.0 (Korrekturrahmen K2) · Ausgangscommit `6b
 Betriebsgrenzen: Auswertungsthread höchstens 3.072 MB Heap und 6 Stunden je Aufzeichnung, höchstens 5 Versuche; Archivabfragen
 höchstens 1.000 Zeilen je Seite.
 
+**Berichtigt in K2 (Gegenprüfung Windows):** Die Heap-Grenze (`resourceLimits.maxOldGenerationSizeMb`) wirkt unter Electron 45 nicht
+(gemessen: ein Thread mit Grenze 512 MB wuchs auf ≈ 3,9 GB, dann beendete ein Speicherüberlauf die ganze Anwendung). Sie ist damit
+keine wirksame Schranke. Abhilfe wäre die Auswertung in einem eigenen Prozess (`utilityProcess`) statt in einem Thread – eine
+Architekturänderung, die vor der Umsetzung abzustimmen ist.
+
 ## 4. Datenformate (Schnittstellen)
 
 Alle Formate sind versioniert; Änderungen nur mit Migration (`src/memory/migrate.js`) und vorheriger Sicherung.

@@ -276,5 +276,7 @@ test('HA-AU7 H1-c: Zwischenspeicher behält beim Start nur noch auszuwertende Au
   assert.deepEqual(c.db.prepare('SELECT DISTINCT scope FROM cache').all().map((r) => r.scope), [`${'b'.repeat(64)}:sig1`]);
   assert.equal(c.dropExcept(new Set()), 4);
   assert.equal(Number(c.db.prepare('SELECT COUNT(*) AS n FROM cache').get().n), 0);
+  c.compact();
+  assert.equal(Number(c.db.prepare('PRAGMA freelist_count').get().freelist_count), 0, 'Datei verdichtet');
   c.close();
 });

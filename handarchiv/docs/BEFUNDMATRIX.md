@@ -92,7 +92,19 @@ Die Zuordnung der Teilbefunde MN-a bis MN-e zu M4, N1 oder N2 ist ohne Prüfberi
 
 ## Speicher (M7)
 
-Siehe Abschnitt „M7“ im Testbericht K2. Zum Zeitpunkt dieses Stands läuft die Messung von Vorher und Nachher an Entwicklungsdaten noch.
+| Befund | Reproduktion (R) | Status | Ursache | Korrektur | Regressionstest | Ergebnis | Verbleibende Einschränkung |
+|---|---|---|---|---|---|---|---|
+| M7 3,3–7,3 GiB je Aufnahmestunde | Größe ÷ Dauer aller Aufzeichnungen (PokerTH 6,9–7,4; PokerTrainer 3,2–3,3 GiB/h) | bestätigt | jedes Bild als Chromium-PNG (RGBA, schwache Kompression), keine Deduplizierung | siehe M7-a bis M7-h | HA-SP1–SP5 | D4: −42 % je Bild | Messung nur unter Linux |
+| M7-a Kodierung | verlustfreie Neukodierung spart 38–42 % (alle Bilder pixelgleich) | bestätigt | RGBA mit Alpha überall 255, schnelle Kompression | `src/capture/png-rgb.js` (RGB, Filter 0, Deflate) beim Erfassen, ohne Formatänderung; Anhängen in Bildreihenfolge; Rückfall sichtbar gezählt; ebenso beim Bildimport | HA-SP1, HA-SP2, HA-C1/C2 | besteht. Vorher/Nachher an D2b und dev1: pixelgleich, Auswertung identisch. D4 (Entwicklung) 280 statt 486 KB je Bild, 0 übersprungen; D5 mit Paket rc.2: 281 KB, 0 übersprungen, 14/14 richtig | Kodierzeit unter Windows nicht gemessen |
+| M7-b, M7-d Gleiche bzw. fast gleiche Folgebilder | 2,5–22 % identische Folgebilder; Kacheldifferenz bis −94 % | bestätigt | jedes Bild vollständig gespeichert | **nicht umgesetzt** (Formatänderung `pai.aufzeichnung/3`) | – | – | **Entscheidung nötig** |
+| M7-c WebP | verlustfrei möglich, aber nicht besser als M7-a und ohne Node-Dekoder | bestätigt | – | nicht einführen; verlustbehaftete Formate ausgeschlossen | – | – | – |
+| M7-e Fenster/Bereich | vorhanden | widerlegt | – | – | – | – | – |
+| M7-f Zwischenspeicher wächst unbegrenzt | Einträge übernommener und gelöschter Aufzeichnungen bleiben | bestätigt | `dropScope` nie aufgerufen | nach Übernahme/Löschen und beim Start bereinigt, ohne ausstehende Auswertung verdichtet | HA-AU7 | besteht; Paket: 0 Einträge nach Übernahme | – |
+| M7-g Nebendateien abgewiesener Importe | `-wal`/`-shm` bleiben | bestätigt | nur Hauptdatei gelöscht | vollständiges Entfernen; verwaiste Nebendateien beim Start | HA-SP3 | besteht | – |
+| M7-h Keine Aufbewahrung, keine Speicherübersicht | – | bestätigt | nicht umgesetzt | Frist (Vorgabe nie), Vorschläge nur für vollständig übernommene Aufzeichnungen, Löschen nur nach Bestätigung, Protokoll; Speicherzeile; Warnung beim Löschen nicht übernommener Aufzeichnungen | HA-SP4; Paketprüfung `speicher-paket` | besteht | Frist-Vorgabe ist Produktentscheidung (hier „nie“) |
+| M7-i Puffer der Aufnahme | WAL ≤ 4,4 MiB, ≤ 2 Bilder unterwegs | widerlegt | – | – | – | – | – |
+| M7-Q Qualitätsnachweis | Verfahren mit Pixelvergleich und Vergleich der Auswertung | bestätigt | – | als Pflicht für jedes Speicherverfahren festgelegt | – | durchgeführt (siehe M7-a) | – |
+| M7 NEU-1 Wirksame Höchstdauer < 4 h | PokerTH-Datei voll nach ≈ 1,65 h; Bildgrenze bei 2 Bildern/s nach 2 h 46 min | bestätigt | drei unabhängige Grenzen | Grenzen an einer Stelle (`src/capture/grenzen.js`), Restdauer in der Aufnahmezeile, Doku nennt die erste Grenze | HA-SP5 | besteht; Paket zeigt „noch etwa 2 h 46 min“ | – |
 
 ## Abnahme, Kompatibilität, Import (H5, H6, M10, M11, N3)
 
@@ -117,3 +129,23 @@ Siehe Abschnitt „M7“ im Testbericht K2. Zum Zeitpunkt dieses Stands läuft d
 |---|---|---|---|---|---|---|---|
 | L-H27 Neue Aufträge im Preload nicht zugelassen | Paketprüfung A1: „Auftrag nicht zugelassen: system/quelleNachweisen“ | bestätigt | zwei Zulassungslisten, nur eine ergänzt | Preload ergänzt | HA-K2-OP1 (schlägt mit altem Preload fehl) | besteht; Paketprüfung A1 bestanden | – |
 | L-H28 Sicherung gleicher Bezeichnung in derselben Sekunde scheitert | Wiederherstellung einer /1-Sicherung: „Sicherungsdatei existiert bereits“ | bestätigt | Name nur aus Sekunde und Bezeichnung, vor der Sperre gewählt | Name unter der Schreibsperre, Zählsuffix | HA-AU5 (schlägt mit altem Stand fehl) | besteht | – |
+
+## Gegenprüfung der Korrekturen (unabhängige zweite Prüfung je Gruppe)
+
+| Befund | Reproduktion | Status | Ursache | Korrektur | Regressionstest | Ergebnis | Verbleibende Einschränkung |
+|---|---|---|---|---|---|---|---|
+| L-H29 Kurzer BB: ungecallter Rest als gewinnbarer Pot | 210 statt 170; Break-even 47,62 % statt 35,29 % | bestätigt | eigener Einsatz nicht auf den höchsten Beitrag der anderen begrenzt | wirksamer Call, Rückgabe ausgewiesen | HA-RM3 | besteht | – |
+| L-H30 Equity hing von der Rechenzeit ab | „langsame Uhr“ ⇒ anderes Ergebnis | bestätigt | Zeitabbruch 250 ms | Abbruch nur nach Genauigkeit oder Durchgängen; mitgespeichert | HA-RM7 (schlägt mit altem Stand fehl) | besteht | Berichte rechnen länger |
+| L-H31 Antes als Straßeneinsatz | Raise auf 3 BB ⇒ 3,1 BB | bestätigt | Ante im Straßeneinsatz | Ante nur im Pot | HA-RM7 | besteht | – |
+| Gegenprüfung Statistik: Abdeckung je Kennzahl | Gelegenheiten 3-Bet 64 %, WTSD 54 % gegen VPIP 85 % | teilweise umgesetzt | – | Abdeckung je Basis (alle Beobachtungen / nur vollständige Hände) | HA-ST1 | besteht | nicht je einzelner Gelegenheit |
+| L-H32 Blind als eigene Entscheidung | Fold in der Lücke ⇒ „im Pot“ | bestätigt | Blinds mitgezählt | nur echte Entscheidungen | HA-ST4 | besteht | Situation oft „unbekannt“ |
+| L-H33 „belastbar“ ohne prüfbare Selektion | – | bestätigt | nur nachgewiesene Selektion sperrte | „unsicher (Selektion nicht prüfbar)“ | HA-ST2 | besteht | – |
+| L-H35 Zusammenführung trotz gemeinsamer Hand | „Du“ + „Udo“: 106 statt 95 Hände | bestätigt | stärkster Gegenbeleg nicht geprüft | Ablehnung; `verify()` meldet Kreise | HA-ID2 | besteht | – |
+| Gegenprüfung Identität: Regelwechsel wirkt nicht rückwirkend; neue generische Muster brechen bestehende stabile Schlüssel | Skripte der Gegenprüfung | bestätigt | Identität in den Rohhänden festgeschrieben | keine (dokumentiert) | – | – | betrifft nur Archive mit solchen Namen (PokerTrainer-Daten nicht) |
+| L-H36 (1) Unterbrochene Berichte nicht nachgeholt | Code | bestätigt | – | nach jedem Aufnahmeende nachgeholt | – (nur Code) | – | ohne eigenen Test |
+| L-H36 (2) Heap-Grenze des Auswertungsthreads wirkungslos (Electron) | Messung der Gegenprüfung: 512-MB-Grenze, Wachstum bis ≈ 3,9 GB, Abbruch der ganzen Anwendung | bestätigt (Gegenprüfung, Log liegt vor) | `resourceLimits` in Electron nicht durchgesetzt | **nicht korrigiert** – Vorschlag: eigener Prozess (`utilityProcess`) | – | – | **Architekturänderung, Abstimmung nötig**; Spitzen-RAM unter Windows (A9) offen |
+| L-H36 (3) Schwache Regressionstests | W-V2 ohne `finally`, W-S3 ohne Prüfung | bestätigt | – | Tests verschärft, W-V4 neu | W-V2, W-V4, W-S3 | besteht | – |
+| Gegenprüfung Abnahme: gemeinsamer Baustein von Programm und Messreferenz | `build-hand.js` in beiden | bestätigt | – | Abnahmekriterium „Unabhängigkeit der Referenz“ ergänzt | – | festgelegt | Messwerkzeug noch nicht unabhängig |
+| Gegenprüfung Abnahme: FAT 2 rc.5 nannte PokerTH „autorisiert“ | Archiv p5 | bestätigt | Feld nie geprüft (H1) | durch H1 behoben; FAT 0.2.0 neu | – | – | – |
+| Gegenprüfung Abnahme: Freigabekandidat rc.5 nie an E2/E1′ gemessen; keine Wiederholungsregel | Commits | bestätigt | – | Kriterien „Messung am freigegebenen Stand“ und „Wiederholung nur mit neuen Daten“ | – | festgelegt | – |
+| Gegenprüfung Abnahme: `UEBERNAHME.md` behauptete unveränderte Referenzprüfungen | `git ls-tree 6b85b8c` | bestätigt | – | Doku berichtigt | – | – | Python-Gegenproben fehlen weiter |
