@@ -10,7 +10,7 @@ const { Archive, restoreArchive } = await import(R('src/archive/archive.js'));
 const { buildEnvironment, loadProfileDir, builtinProfileDirs } = await import(R('src/layouts/profiles.js'));
 const { compileGrammar } = await import(R('src/layouts/grammar.js'));
 const { playerProfile, allProfiles, perSessionStats, STYLE_MIN_HANDS } = await import(R('src/stats/profiles.js'));
-const { sessionReport } = await import(R('src/review/retro.js'));
+const { refreshReports } = await import(R('src/review/retro.js'));
 const { exportXlsx, exportCsv } = await import(R('src/export/workbook.js'));
 
 const flag = workerData.flag;
@@ -32,21 +32,8 @@ async function syncBuiltins() {
 const str = (v, n = 200) => String(v ?? '').slice(0, n);
 const int = (v, lo, hi, d) => { const x = Number(v); return Number.isInteger(x) ? Math.min(hi, Math.max(lo, x)) : d; };
 
-/** Berichte für Sitzungen ohne Bericht (mit eigenem Platz) erstellen; bricht bei Aufnahmebeginn ab. */
-async function missingReports() {
-  const have = new Set(archive.all('SELECT sitzung FROM ha_berichte').map((r) => r.sitzung));
-  const todo = archive.sessions().filter((s) => !have.has(s.id));
-  let erstellt = 0, ohneEigenenPlatz = 0;
-  for (const s of todo) {
-    if (recordingActive()) return { erstellt, ohneEigenenPlatz, unterbrochen: true };
-    try {
-      const r = await sessionReport(archive, s.id, { shouldAbort: recordingActive });
-      if (!r.haende.length && !r.datengrundlage.vollstaendig) { ohneEigenenPlatz++; continue; }
-      await archive.saveReport(r); erstellt++;
-    } catch (e) { if (recordingActive()) return { erstellt, ohneEigenenPlatz, unterbrochen: true }; throw e; }
-  }
-  return { erstellt, ohneEigenenPlatz };
-}
+/** Fehlende und veraltete Berichte erstellen (src/review/retro.js refreshReports); bricht bei Aufnahmebeginn ab. */
+const missingReports = () => refreshReports(archive, { shouldAbort: recordingActive });
 
 function overview() {
   const one = (sql, ...p) => Number(archive.get(sql, ...p).n);

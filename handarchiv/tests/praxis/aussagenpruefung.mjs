@@ -17,7 +17,7 @@ const all = (k) => args.flatMap((a, i) => (a === `--${k}` ? [args[i + 1]] : []))
 const FORBIDDEN = /\bGTO\b|solver|optimal|garantiert/i;
 const ADVICE = /empfehl|empfohlen|solltest|sollten sie|sollte man|besser wäre|setzen sie|callen sie|folden sie|erhöhen sie/i;
 const BOT = /\bbots?\b|bot-/i;
-const hits = [];
+const hits = [], berichte = [];
 const scan = (quelle, ort, text) => {
   for (const [gruppe, re] of [['verboten', FORBIDDEN], ['empfehlung', ADVICE], ['bot', BOT]]) {
     const g = new RegExp(re.source, 'gi');
@@ -36,7 +36,7 @@ const strings = (src) => {
 for (const f of all('archiv')) {
   const tmp = mkdtempSync(join(tmpdir(), 'k11-')); const c = join(tmp, 'a.sqlite'); copyFileSync(f, c);
   const db = new DatabaseSync(c, { readOnly: true });
-  for (const r of db.prepare('SELECT id, inhalt FROM ha_berichte').all()) scan('bericht', r.id, r.inhalt);
+  for (const r of db.prepare('SELECT id, version, erstellt, inhalt FROM ha_berichte').all()) { berichte.push({ id: r.id, version: r.version, erstellt: r.erstellt }); scan('bericht', `${r.id} (Version ${r.version}, erstellt ${r.erstellt})`, r.inhalt); }
   db.close(); rmSync(tmp, { recursive: true, force: true });
 }
 for (const f of all('xlsx')) {
@@ -60,6 +60,7 @@ const count = (pred) => hits.filter(pred).length;
 const out = {
   quellen: { archiv: all('archiv'), xlsx: all('xlsx'), csv: all('csv'), app: all('app') },
   zaehlung: Object.fromEntries(['verboten', 'empfehlung', 'bot'].map((g) => [g, Object.fromEntries(['bericht', 'xlsx', 'csv', 'oberflaeche', 'programmtext'].map((q) => [q, count((h) => h.gruppe === g && h.quelle === q)]))])),
+  berichte,
   verbotenInAusgaben: count((h) => h.gruppe === 'verboten' && ['bericht', 'xlsx', 'csv'].includes(h.quelle)),
   treffer: hits,
 };

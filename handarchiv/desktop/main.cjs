@@ -321,7 +321,7 @@ async function runJob(job) {
     : `übernommen: ${s.complete} vollständige Hände, ${s.partial} Teilbeobachtungen, ${s.rejected} verworfen, ${s.duplicates} Dubletten`);
   job.phase = 'berichte'; job.progress = 'Trainingsberichte'; pushStatus();
   const rep = await archive('berichteErstellen', {});
-  if (rep.ok && rep.result.erstellt) note(job.id, `${rep.result.erstellt} Trainingsbericht(e) erstellt`);
+  if (rep.ok && (rep.result.erstellt || rep.result.erneuert)) note(job.id, `${rep.result.erstellt} Trainingsbericht(e) erstellt${rep.result.erneuert ? `, ${rep.result.erneuert} veraltete erneuert` : ''}`);
   else if (!rep.ok) note(job.id, `Berichte: ${rep.reason}`);
 }
 /** Beim Start: abgeschlossene, noch nicht übernommene Aufzeichnungen (auch unterbrochene Auswertungen) einreihen. */
@@ -336,7 +336,7 @@ async function resumePending() {
       if (!k || k.status === 'in Auswertung' || k.status === 'abgebrochen') enqueue(r.id, k ? 'unterbrochene Auswertung fortsetzen' : 'noch nicht ausgewertet');
     }
     const rep = await archive('berichteErstellen', {});
-    if (rep.ok && rep.result.erstellt) note(null, `${rep.result.erstellt} fehlende Trainingsbericht(e) erstellt`);
+    if (rep.ok && (rep.result.erstellt || rep.result.erneuert)) note(null, `${rep.result.erstellt} fehlende Trainingsbericht(e) erstellt, ${rep.result.erneuert} veraltete erneuert`);
   } catch (e) { note(null, `Start: ${short(e)}`); }
 }
 

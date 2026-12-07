@@ -182,12 +182,13 @@ if (arg('zweite-sitzung')) {
     const oldPer = perBefore.get(p.key) || [];
     const oldUnchanged = oldPer.every((o) => { const n = per.find((x) => x.sitzung === o.sitzung); return n && n.hands === o.hands && JSON.stringify(n.vpip) === JSON.stringify(o.vpip); });
     checks.push({ key: p.key, name: p.names.join('/'), umgebung: p.umgebung, generisch: p.generisch, sitzungenVorher: old ? old.sessions : 0, sitzungenNachher: p.sessions,
-      haendeVorher: old ? old.hands.total : 0, haendeNachher: p.hands.total, summeJeSitzung: sumHands, alteSitzungUnveraendert: oldUnchanged, zuletztVorher: old ? old.lastSeen : null, zuletztNachher: p.lastSeen });
+      haendeVorher: old ? old.hands.total : 0, haendeNachher: p.hands.total, summeJeSitzung: sumHands, alteSitzungUnveraendert: oldUnchanged, zuletztVorher: old ? old.lastSeen : null, zuletztNachher: p.lastSeen,
+      erstmalsVorher: old ? old.firstSeen : null, erstmalsNachher: p.firstSeen }); // Beobachtungszeitraum: Erstmals = frühester, Zuletzt = spätester Zeitpunkt
   }
   const extended = checks.filter((c) => c.sitzungenVorher >= 1 && c.sitzungenNachher > c.sitzungenVorher);
   const keysByEnv = new Map(); for (const c of checks) { const ns = c.key.split('/')[0]; if (!keysByEnv.has(c.key)) keysByEnv.set(c.key, new Set()); keysByEnv.get(c.key).add(c.umgebung); }
   out.faelle['5/6'] = { import: imp, umgebungen: envs.map((e) => ({ id: e.id, identitaet: e.identitaet, autorisiert: e.autorisiert })), erweitert: extended, alle: checks,
-    bestanden: !!imp.ok && extended.length > 0 && extended.every((c) => c.haendeNachher === c.summeJeSitzung && c.alteSitzungUnveraendert && c.haendeNachher > c.haendeVorher && (c.zuletztNachher ?? 0) >= (c.zuletztVorher ?? 0))
+    bestanden: !!imp.ok && extended.length > 0 && extended.every((c) => c.haendeNachher === c.summeJeSitzung && c.alteSitzungUnveraendert && c.haendeNachher > c.haendeVorher && (c.zuletztNachher ?? 0) >= (c.zuletztVorher ?? 0) && (c.erstmalsNachher ?? Infinity) <= (c.erstmalsVorher ?? Infinity))
       && checks.every((c) => c.haendeNachher === c.summeJeSitzung) && [...keysByEnv.values()].every((s) => s.size === 1) && checks.filter((c) => c.generisch).every((c) => c.sitzungenNachher <= 1) };
   log('5/6 zweite Sitzung:', out.faelle['5/6'].bestanden, `${extended.length} Profile erweitert`);
 }

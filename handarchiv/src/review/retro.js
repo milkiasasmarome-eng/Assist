@@ -14,7 +14,9 @@ import { positions } from '../data/hand.js';
 import { topPercent } from '../math/ranges.js';
 import { wilson } from '../math/statistics.js';
 
-export const REVIEW_VERSION = 'ha-rueckblick/1';
+// Version des Berichtsteils. Jede Änderung an Inhalt oder Texten eines Berichts erhöht sie; gespeicherte Berichte älterer Version
+// sind abgeleitete Daten und werden von refreshReports neu erstellt. /2: Hinweistext ohne Optimalitätsbegriff (L-H24).
+export const REVIEW_VERSION = 'ha-rueckblick/2';
 const STREET = ['Preflop', 'Flop', 'Turn', 'River'];
 const BOARD_N = [0, 3, 4, 5];
 const EQ_OPTS = { maxMs: 250, maxSims: 30000, minSims: 2000, precision: 0.01 };
@@ -163,3 +165,27 @@ export async function sessionReport(archive, sessionId, { now = Date.now, should
 
 const round = (v, d) => (v == null || !Number.isFinite(v) ? v : Math.round(v * 10 ** d) / 10 ** d);
 const pct = (v) => `${Math.round(v * 1000) / 10} %`;
+
+/**
+ * Fehlende und veraltete Trainingsberichte (andere Version als REVIEW_VERSION) neu erstellen. Berichte sind abgeleitete Daten: ein
+ * veralteter Bericht wird ersetzt, Hände und Beobachtungen bleiben unberührt. Sitzungen ohne eigenen Platz erhalten keinen neuen
+ * Bericht; ein veralteter Bericht einer solchen Sitzung wird trotzdem ersetzt, damit kein Text einer älteren Fassung stehen bleibt.
+ * @param {object} archive  Archiv (sessions, all, saveReport)
+ * @param {{shouldAbort?:()=>boolean}} [o]  bricht zwischen zwei Berichten ab (Aufnahmebeginn)
+ * @returns {Promise<{erstellt:number, erneuert:number, ohneEigenenPlatz:number, unterbrochen?:boolean}>}
+ */
+export async function refreshReports(archive, { shouldAbort = () => false } = {}) {
+  const have = new Map(archive.all('SELECT sitzung, version FROM ha_berichte').map((r) => [r.sitzung, r.version]));
+  const todo = archive.sessions().filter((s) => have.get(s.id) !== REVIEW_VERSION);
+  let erstellt = 0, erneuert = 0, ohneEigenenPlatz = 0;
+  for (const s of todo) {
+    if (shouldAbort()) return { erstellt, erneuert, ohneEigenenPlatz, unterbrochen: true };
+    let r;
+    try { r = await sessionReport(archive, s.id, { shouldAbort }); } catch (e) { if (shouldAbort()) return { erstellt, erneuert, ohneEigenenPlatz, unterbrochen: true }; throw e; }
+    const old = have.has(s.id);
+    if (!old && !r.haende.length && !r.datengrundlage.vollstaendig) { ohneEigenenPlatz++; continue; }
+    await archive.saveReport(r);
+    if (old) erneuert++; else erstellt++;
+  }
+  return { erstellt, erneuert, ohneEigenenPlatz };
+}

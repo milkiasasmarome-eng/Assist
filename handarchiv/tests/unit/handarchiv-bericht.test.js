@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { reviewHand, sessionReport } from '../../src/review/retro.js';
+import { reviewHand, sessionReport, refreshReports, REVIEW_VERSION } from '../../src/review/retro.js';
 import { Archive } from '../../src/archive/archive.js';
 import { buildSheets, exportXlsx, exportCsv, SHEETS } from '../../src/export/workbook.js';
 import { assignIdentities, nsOf } from '../../src/identity/identity.js';
@@ -94,4 +94,33 @@ test('HA-X2 K11 Oberfläche und Hauptprozess: kein „GTO“, „Solver“, „o
     const m = FORBIDDEN.exec(readFileSync(f, 'utf8'));
     assert.equal(m, null, `${f}: „${m && m[0]}“`);
   }
+});
+
+test('HA-X3 veraltete Berichte (ältere Berichtsversion) werden beim Erneuern ersetzt, fehlende erstellt, aktuelle bleiben (L-H24)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ha-erneuern-'));
+  const a = await Archive.open(join(dir, 'h.sqlite'));
+  const t0 = Date.UTC(2026, 11, 7, 12), chain = 'e'.repeat(64);
+  const hands = [1, 2].map((i) => heroHand(i, t0 + i * 60000, [['raise', 300], ['call'], ['fold'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check'], ['next'], ['check'], ['check']]));
+  const players = ['Du', 'Vera', 'Kalle'].map((n, i) => ({ key: `${nsOf(ENV.id)}/${n}`, name: n, player: n, kind: 'stabil', generic: false, review: null, self: i === 0 }));
+  const b = await a.beginAnalysis({ id: 'rec', chain }, 't');
+  await a.ingestAnalysis({ recording: 'rec', chain, frames: 20, unmatchedFrames: 0, status: 'ausgewertet', contexts: [{ index: 1, sessionId: 'sitzung-1', env: ENV.id, startMs: 0, endMs: 200000, absStart: t0, frames: 20,
+    hands: hands.map((h) => ({ game: 1, hand: h, tMs: h.ts - t0, absMs: h.ts })), partials: [], rejected: [], players,
+    quality: { frames: 20, cardCoverage: 1, stackCoverage: 1, buttonCoverage: 1, handsInLog: 2, logLines: 20, logGaps: 0 }, notes: [], seatChanges: [] }] }, b.nr);
+  // fehlender Bericht ⇒ erstellt
+  assert.deepEqual(await refreshReports(a), { erstellt: 1, erneuert: 0, ohneEigenenPlatz: 0 });
+  // Bericht einer älteren Fassung (alter, verneinter Hinweistext) ⇒ ersetzt
+  const cur = JSON.parse(a.all('SELECT inhalt FROM ha_berichte')[0].inhalt);
+  await a.saveReport({ ...cur, version: 'ha-rueckblick/1', hinweise: ['Die Auswertung ist kein Nachweis optimalen Spiels und keine Gewinnvorhersage.'] });
+  assert.equal(a.all('SELECT version FROM ha_berichte')[0].version, 'ha-rueckblick/1');
+  assert.deepEqual(await refreshReports(a), { erstellt: 0, erneuert: 1, ohneEigenenPlatz: 0 });
+  const rows = a.all('SELECT version, inhalt FROM ha_berichte');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].version, REVIEW_VERSION);
+  assert.ok(!/GTO|Solver|optimal|garantiert/i.test(rows[0].inhalt));
+  // aktueller Bericht ⇒ nichts zu tun; Hände unverändert
+  assert.deepEqual(await refreshReports(a), { erstellt: 0, erneuert: 0, ohneEigenenPlatz: 0 });
+  assert.equal(a.all('SELECT COUNT(*) AS n FROM ha_haende')[0].n, 2);
+  // Abbruch bei Aufnahmebeginn
+  await a.saveReport({ ...cur, version: 'ha-rueckblick/1' });
+  assert.deepEqual(await refreshReports(a, { shouldAbort: () => true }), { erstellt: 0, erneuert: 0, ohneEigenenPlatz: 0, unterbrochen: true });
 });

@@ -109,7 +109,8 @@ nie aus dem Bild, dass Gegner Bots sind.
 Für jede abgeschlossene Sitzung mit eigenem Platz entsteht automatisch ein rückblickender Bericht: je Entscheidung nur die
 Informationen, die zu diesem Zeitpunkt sichtbar waren, getrennt in beobachtetes Ergebnis, mathematische Bewertung (Equity gegen
 Bereiche, `method: monte-carlo` oder `exact`), hypothetische Alternative und Unsicherheit. Die Berichte enthalten **keine
-Optimalitätsaussagen** und sind kein Solver-Ergebnis.
+Optimalitätsaussagen** und sind kein Solver-Ergebnis. Berichte sind abgeleitete Daten: Nach einer Programmaktualisierung mit
+geänderter Berichtsfassung werden vorhandene Berichte beim Start automatisch neu erstellt (Hände und Beobachtungen bleiben unverändert).
 
 ## 9. Export (Bereich 9)
 
@@ -130,7 +131,7 @@ Trainingsberichte, Datenqualität und Abdeckung). „CSV-Dateien erstellen …�
 ## 11. Prüfsumme kontrollieren (PowerShell)
 
 ```powershell
-Get-FileHash .\Poker-Handarchiv-0.1.0-rc.2-win32-x64.zip -Algorithm SHA256
+Get-FileHash .\Poker-Handarchiv-0.1.0-rc.3-win32-x64.zip -Algorithm SHA256
 ```
 
 Der Wert muss mit der Zeile in `SHA256SUMS.txt` übereinstimmen.

@@ -1,6 +1,6 @@
 # Architektur und Schnittstellen
 
-Stand: 07.12.2026 · Handarchiv 0.1.0-rc.2 · Ausgangscommit `6b85b8cba6c0acae34f9d738f0547935cf2db5f4` (PAI 0.6.0-dev), Herkunft je Datei in
+Stand: 07.12.2026 · Handarchiv 0.1.0-rc.3 · Ausgangscommit `6b85b8cba6c0acae34f9d738f0547935cf2db5f4` (PAI 0.6.0-dev), Herkunft je Datei in
 `HERKUNFT.json` und `docs/UEBERNAHME.md`.
 
 ## 1. Grundprinzip
@@ -108,7 +108,9 @@ Das Feld `oracle` (verdeckte Karten synthetischer Hände) wird bei der Übernahm
 Gedächtnistabellen (`meta`, `hands`, `players`, `hand_players`, `profiles`, `hypotheses`, `log`) und Archivtabellen `ha_*`: Umgebungen,
 Aufnahmen (Prüfkette eindeutig ⇒ kein Doppelimport), Auswertungen, Sitzungen, Hände mit Status und Gründen, Teilbeobachtungen,
 Spieler, Spieler je Sitzung, Zusammenführungen (nur bestätigt, umkehrbar), Berichte, Protokoll. Rohbeobachtungen werden angehängt;
-Profile, Statistiken, Berichte und Exporte sind abgeleitet und jederzeit neu berechenbar.
+Profile, Statistiken, Berichte und Exporte sind abgeleitet und jederzeit neu berechenbar. Gespeicherte Trainingsberichte tragen die
+Version des Berichtsteils (`REVIEW_VERSION`, derzeit `ha-rueckblick/2`); nach jeder Auswertung und beim Programmstart erstellt
+`refreshReports` fehlende Berichte und ersetzt solche älterer Version (L-H24) – Hände und Beobachtungen bleiben dabei unberührt.
 
 ### 4.6 Auswertungsergebnis `ha-auswertung/1` (Thread → Archivdienst)
 
