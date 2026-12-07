@@ -16,7 +16,7 @@ import { STAT_DEFS } from '../memory/extract.js';
 import { outcomeSequences, detectChanges } from '../patterns/change.js';
 import { analyzeRows } from '../observations/partial.js';
 
-export const STATS_VERSION = 'ha-statistik/1';
+export const STATS_VERSION = 'ha-statistik/2'; // K2: Einsatzgrößen (MN-c/MN-d), Abdeckung und Beurteilung (H3, M2, M3, N1)
 export const STYLE_MIN_HANDS = 50; // Gelegenheiten für VPIP, ab denen eine Stilkategorie überhaupt geprüft wird
 const STREETS = ['Preflop', 'Flop', 'Turn', 'River'];
 const TYPES = ['fold', 'check', 'call', 'bet', 'raise'];
@@ -36,20 +36,25 @@ export function rate(x, n) {
 }
 
 /**
- * Einheitlicher Aktionsstrom: [{street, who, type, amount}] → mit potBefore, toCall und der Größe des Einsatzes, dem die Aktion
- * gegenübersteht (Anteil am Pot vor diesem Einsatz). Zwangseinsätze (sb/bb/ante) zählen zum Pot, sind aber keine Entscheidungen.
+ * Einheitlicher Aktionsstrom: [{street, who, type, amount}] → mit potBefore, toCall, to (Gesamteinsatz der Straße danach) und der Größe
+ * des Einsatzes, dem die Aktion gegenübersteht. Zwangseinsätze (sb/bb/ante) zählen zum Pot, sind aber keine Entscheidungen.
+ * Einsatzgröße (K2, MN-d), einheitlich für Bets und Raises: Zuwachs über den bisher höchsten Einsatz geteilt durch den Pot, nachdem der
+ * Setzende gecallt hätte: (to − level) / (potBefore + (level − mine)). Für einen Bet B in den Pot P ergibt das B/P; ein Raise auf 3× über
+ * einen 1/3-Pot-Bet ergibt 0,40 (nicht 0,75 wie früher mit amount/potBefore).
  */
 export function walk(actions) {
   const out = []; let street = -1, pot = 0, level = 0, facing = null; const commit = new Map();
   for (const a of actions) {
     if (a.street !== street) { street = a.street; commit.clear(); level = 0; facing = null; }
     const mine = commit.get(a.who) || 0, toCall = Math.max(0, level - mine), potBefore = pot;
-    const amount = a.amount || 0;
-    if (!['sb', 'bb', 'ante'].includes(a.type)) out.push({ street, who: a.who, type: a.type, amount, potBefore, toCall, facing: toCall > 0 ? facing : null, ...(a.unchecked ? { unchecked: true } : {}) });
-    commit.set(a.who, mine + amount); pot += amount;
-    if (mine + amount > level) {
-      level = mine + amount;
-      if (a.type === 'bet' || a.type === 'raise') facing = potBefore > 0 && !a.unchecked ? amount / potBefore : null;
+    const amount = a.amount || 0, to = mine + amount;
+    const aggressive = (a.type === 'bet' || a.type === 'raise') && to > level;
+    const size = aggressive && !a.unchecked && potBefore + toCall > 0 ? (to - level) / (potBefore + toCall) : null;
+    if (!['sb', 'bb', 'ante'].includes(a.type)) out.push({ street, who: a.who, type: a.type, amount, to, potBefore, toCall, size, facing: toCall > 0 ? facing : null, ...(a.unchecked ? { unchecked: true } : {}) });
+    commit.set(a.who, to); pot += amount;
+    if (to > level) {
+      level = to;
+      if (aggressive) facing = size;
       else if (a.type === 'bb') facing = null; // Preflop: Big Blind ist kein freiwilliger Einsatz
     }
   }
@@ -93,8 +98,8 @@ function addStream(agg, stream, who, { streets = [0, 1, 2, 3], bb = null, sizes 
       else if (x.type === 'fold') agg.afq[1]++;
     }
     if (!sizes || x.unchecked) continue; // Beträge ohne Prüfsumme (Teilhand nur Preflop, nicht gecallter Rest) ⇒ nur Aktionsart
-    if ((x.type === 'bet' || x.type === 'raise') && x.potBefore > 0) agg.sizes[x.street].push(x.amount / x.potBefore);
-    if (x.street === 0 && x.type === 'raise' && bb) agg.preRaiseBB.push(x.amount / bb);
+    if ((x.type === 'bet' || x.type === 'raise') && x.size != null) agg.sizes[x.street].push(x.size);
+    if (x.street === 0 && x.type === 'raise' && bb) agg.preRaiseBB.push(x.to / bb); // MN-c: „Raise auf … BB“ (Gesamteinsatz), nicht die zugesetzten Chips
     if (x.street > 0 && x.facing != null && ['fold', 'call', 'raise'].includes(x.type)) { const r = agg.reaction[bucketOf(x.facing)]; r[x.type]++; r.n++; }
   }
   return true;

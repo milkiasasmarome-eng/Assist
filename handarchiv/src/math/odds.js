@@ -78,3 +78,27 @@ export function outsProbability(outs, unseen, cards) {
 export function ruleOf2and4(outs, cards) {
   return Math.min(1, (cards === 2 ? 4 : 2) * outs / 100);
 }
+
+/**
+ * Gewinnbare Töpfe eines Calls (K2, H2): Nur Chips bis zum eigenen Gesamteinsatz sind gewinnbar; Seitentöpfe haben eigene Berechtigte.
+ * contrib: Map Platz → bisheriger Gesamteinsatz in der Hand (alle Straßen, auch gefoldeter Spieler); hero: eigener Platz;
+ * call: zusätzlicher Betrag des Calls (bereits auf den Reststack begrenzt); live: lebende (nicht gefoldete) Gegner.
+ * Schicht ℓ zwischen den Stufen L(ℓ−1) und L(ℓ) enthält von jedem Spieler max(0, min(Beitrag, L(ℓ)) − L(ℓ−1)); berechtigt sind die
+ * lebenden Gegner mit Beitrag ≥ L(ℓ). EV(Call) − EV(Fold) = Σ e(k_ℓ)·A_ℓ − call (e(0) = 1).
+ * @returns {{schichten:{bis:number, betrag:number, gegner:number}[], gewinnbar:number, nichtGewinnbar:number, gesamt:number, call:number}}
+ */
+export function winnablePots(contrib, hero, call, live) {
+  const T = (contrib.get(hero) || 0) + call;
+  const c = new Map(contrib); c.set(hero, T);
+  const levels = [...new Set([...live].map((s) => Math.min(c.get(s) || 0, T)).filter((v) => v > 0).concat([T]))].sort((a, b) => a - b);
+  const schichten = []; let prev = 0;
+  for (const L of levels) {
+    let betrag = 0;
+    for (const v of c.values()) betrag += Math.max(0, Math.min(v, L) - prev);
+    if (betrag > 0) schichten.push({ bis: L, betrag, gegner: [...live].filter((s) => (c.get(s) || 0) >= L).length });
+    prev = L;
+  }
+  const gesamt = [...c.values()].reduce((q, v) => q + v, 0);
+  const gewinnbar = schichten.reduce((q, s) => q + s.betrag, 0);
+  return { schichten, gewinnbar, nichtGewinnbar: gesamt - gewinnbar, gesamt, call };
+}

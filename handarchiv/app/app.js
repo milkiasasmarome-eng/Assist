@@ -436,7 +436,7 @@ async function showProfile(key) {
     { l: 'PFR', v: rateTxt(b.pfr), q: `${b.pfr.quellen.vollstaendig.join('/')} · ${b.pfr.quellen.teilweise.join('/')}` },
     { l: b.af.label, v: b.af.value == null ? 'keine Gelegenheit' : `${b.af.value === Infinity ? '∞' : nf(b.af.value, 2)} (${b.af.bets} Bets/Raises, ${b.af.calls} Calls)`, q: '' },
     { l: b.afq.label, v: rateTxt(b.afq), q: '' },
-    { l: 'Preflop-Raise in BB (Median)', v: b.preflopRaiseBB && b.preflopRaiseBB.n ? `${nf(b.preflopRaiseBB.median, 1)} BB (n = ${b.preflopRaiseBB.n})` : '–', q: '' },
+    { l: 'Preflop-Raise auf … BB (Median)', v: b.preflopRaiseBB && b.preflopRaiseBB.n ? `${nf(b.preflopRaiseBB.median, 1)} BB (n = ${b.preflopRaiseBB.n})` : '–', q: '' },
   ]);
   g.append(el('div', { class: 'card' }, el('h3', {}, 'Grundkennzahlen (vollständige Hände + geprüfte Teilbeobachtungen)'), basic));
   const adv = el('table');
@@ -493,7 +493,7 @@ async function openReport(sitzung) {
   box.append(el('div', { class: 'card' }, el('h3', {}, `Bericht ${dt(r.start)} · ${r.umgebungName || r.umgebung}`),
     el('dl', { class: 'kv' },
       el('dt', {}, 'Datengrundlage'), el('dd', {}, `${r.datengrundlage.haendeErkannt} erkannte Hände: ${r.datengrundlage.vollstaendig} vollständig, ${r.datengrundlage.teilweise} teilweise, ${r.datengrundlage.verworfen} verworfen, ${r.datengrundlage.dubletten} Dubletten; bewertet: ${r.datengrundlage.mitEigenemPlatz} mit eigenem Platz (${r.datengrundlage.mitEigenenKarten} mit eigenen Karten)`),
-      el('dt', {}, 'Beobachtetes Ergebnis'), el('dd', {}, `${nf(r.beobachtet.nettoChips)} Chips (${nf(r.beobachtet.nettoBB, 2)} BB) – stark vom Zufall geprägt`),
+      el('dt', {}, 'Beobachtetes Ergebnis'), el('dd', {}, `${nf(r.beobachtet.nettoChips)} Chips (${nf(r.beobachtet.nettoBB, 2)} BB) – stark vom Zufall geprägt; ${r.beobachtet.basis || ''}${r.beobachtet.vorbehalt ? ` – ${r.beobachtet.vorbehalt}` : ''}`),
       el('dt', {}, 'Mathematische Bewertung'), el('dd', {}, `${r.mathematisch.entscheidungenGegenEinsatz} Entscheidungen gegen einen Einsatz; ${r.mathematisch.callsUnterBreakEvenGegenZufall} Calls lagen selbst gegen zufällige Hände unter der Break-even-Equity. ${r.mathematisch.hinweis}`),
       el('dt', {}, 'Methode'), el('dd', {}, `${r.method} · ${r.version}`)),
     el('ul', {}, r.hinweise.map((h) => el('li', {}, h)))));
@@ -502,11 +502,11 @@ async function openReport(sitzung) {
   table(t, [
     { h: 'Hand', num: true, v: (d) => d.hand }, { h: 'Straße', v: (d) => d.street }, { h: 'Position', v: (d) => d.position }, { h: 'Karten', v: (d) => d.heroCards }, { h: 'Board', v: (d) => d.board },
     { h: 'Beobachtet', v: (d) => `${d.beobachtet.aktion}${d.beobachtet.betrag ? ` ${nf(d.beobachtet.betrag)}` : ''}` },
-    { h: 'Pot / zu zahlen', num: true, v: (d) => `${nf(d.mathematisch.pot)} / ${nf(d.mathematisch.zuZahlen)}` },
+    { h: 'Pot / zu zahlen / gewinnbar', num: true, v: (d) => `${nf(d.mathematisch.pot)} / ${nf(d.mathematisch.zuZahlen)}${d.mathematisch.gewinnbarerPot != null ? ` / ${nf(d.mathematisch.gewinnbarerPot)}` : ''}` },
     { h: 'Break-even', num: true, v: (d) => (d.mathematisch.potOdds ? pct(d.mathematisch.potOdds.breakEven) : '–') },
     { h: 'Equity gg. Zufallshände', num: true, v: (d) => (d.mathematisch.equityZufall ? `${pct(d.mathematisch.equityZufall.wert)}${d.mathematisch.equityZufall.ci95 ? ` ± ${pct(d.mathematisch.equityZufall.ci95)}` : ''} (${d.mathematisch.equityZufall.method})` : '–') },
     { h: 'Equity gg. Vorwissen', num: true, v: (d) => (d.mathematisch.equityVorwissen ? `${pct(d.mathematisch.equityVorwissen.wert)} (${d.mathematisch.equityVorwissen.method})` : '–') },
-    { h: 'Hypothetische Alternative', v: (d) => (d.hypothetisch ? `${d.hypothetisch.vergleich}: ${d.hypothetisch.rechnung} (${d.hypothetisch.method})` : '–') },
+    { h: 'Hypothetische Alternative', v: (d) => (d.hypothetisch ? `${d.hypothetisch.vergleich}: ${d.hypothetisch.rechnung} – ${d.hypothetisch.hinweis} (${d.hypothetisch.method})` : '–') },
     { h: 'Unsichere Annahmen', v: (d) => (d.annahmen || []).join('; ') },
   ], rows, { empty: 'Keine eigenen Entscheidungen.' });
   box.append(el('div', { class: 'card' }, el('h3', {}, 'Entscheidungen'), el('div', { class: 'tablewrap' }, t)));
