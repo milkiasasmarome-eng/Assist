@@ -8,8 +8,9 @@ const OPS = Object.freeze({
   aufnahme: ['create', 'append', 'finish', 'list', 'info', 'verify', 'recover', 'remove', 'times', 'frame', 'importFile'],
   archiv: ['uebersicht', 'aufnahmen', 'auswertungen', 'umgebungen', 'umgebungVoll', 'umgebungSpeichern', 'umgebungFestlegung', 'umgebungLoeschen', 'sitzungen', 'haende', 'hand', 'teilhaende',
     'spieler', 'profil', 'profile', 'sitzungsstatistik', 'vorschlaege', 'zusammenfuehrungen', 'zusammenfuehren', 'zusammenfuehrungAufheben', 'berichte', 'bericht', 'protokoll',
-    'aufnahmeDatenLoeschen', 'spielerLoeschen', 'pruefen', 'grammatiken'],
-  system: ['status', 'exportXlsx', 'exportCsv', 'sicherung', 'wiederherstellen', 'datenordnerOeffnen', 'datenordnerWaehlen', 'datenordnerStandard', 'jsonLaden', 'jsonSpeichern', 'lizenzen', 'auswerten', 'auswertungAbbrechen'],
+    'aufnahmeDatenLoeschen', 'spielerLoeschen', 'pruefen', 'grammatiken', 'freigegebeneUmgebungen', 'nachweise', 'zulaessigFuer', 'eigenerSpieler'],
+  system: ['status', 'exportXlsx', 'exportCsv', 'sicherung', 'wiederherstellen', 'datenordnerOeffnen', 'datenordnerWaehlen', 'datenordnerStandard', 'jsonLaden', 'jsonSpeichern', 'lizenzen', 'auswerten', 'auswertungAbbrechen',
+    'quelleNachweisen', 'nachweisWiderrufen', 'quellenZuordnen'], // K2 (H1): Nachweis, Widerruf, Zuordnung – Prüfung im Hauptprozess und Archiv
 });
 const ALLOWED = new Map(Object.entries(OPS).map(([k, v]) => [k, new Set(v)]));
 
