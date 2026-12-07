@@ -6,6 +6,7 @@
 // Bestanden: keine Anfrage außer app://, devtools://, blob:, data:; keine DNS-Abfrage; keine IP-Verbindung außer Loopback (Loopback zum
 // Port eines eingestellten Proxys zählt als Verbindung nach außen).
 // Aufruf: DISPLAY=:98 node tests/praxis/netzpruefung.mjs --electron <electron> --arbeit <neuer ordner> [--ergebnis <datei.json>] [--ohne-strace]
+//         oder mit --paket <ausführbare Datei des gebauten Pakets> statt --electron (Paket startet seine eigene main.cjs)
 import { mkdirSync, existsSync, readFileSync, writeFileSync, chmodSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +23,8 @@ const work = resolve(arg('arbeit'));
 if (existsSync(work)) throw new Error('Arbeitsordner existiert bereits (wird nie überschrieben)');
 const data = join(work, 'daten'), files = join(work, 'dateien');
 mkdirSync(files, { recursive: true });
-const electron = resolve(arg('electron'));
+const paket = arg('paket') ? resolve(arg('paket')) : null;
+const electron = paket || resolve(arg('electron'));
 const useStrace = !process.argv.includes('--ohne-strace');
 if (useStrace) execFileSync('strace', ['-V']);
 
@@ -34,7 +36,7 @@ async function launch(n) {
     writeFileSync(exe, `#!/bin/sh\nexec strace -f -qq -e trace=connect,sendto,sendmsg -o '${join(work, `strace-${n}.txt`)}' '${electron}' "$@"\n`);
     chmodSync(exe, 0o755);
   }
-  const app = await pw._electron.launch({ executablePath: exe, args: [join(ROOT, 'desktop', 'main.cjs'), '--no-sandbox', `--user-data-dir=${data}`, `--log-net-log=${join(work, `netlog-${n}.json`)}`, '--net-log-capture-mode=Default'],
+  const app = await pw._electron.launch({ executablePath: exe, args: [...(paket ? [] : [join(ROOT, 'desktop', 'main.cjs')]), '--no-sandbox', `--user-data-dir=${data}`, `--log-net-log=${join(work, `netlog-${n}.json`)}`, '--net-log-capture-mode=Default'],
     env: { ...process.env, NODE_OPTIONS: '', HA_TEST_QUELLE: '1' } });
   const win = await app.firstWindow();
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, width: 1280, height: 900 }));
@@ -96,7 +98,7 @@ function strace(n) {
   const fremd = lines.filter((l) => viaProxy(l) || !/sin_addr=inet_addr\("127\.|inet_pton\(AF_INET6, "::1"|sin6_addr=::1|inet_pton\(AF_INET6, "::ffff:127\./.test(l));
   return { ipAufrufe: lines.length, proxyPorts: PROXY_PORTS, nichtLoopback: fremd.slice(0, 20), nichtLoopbackAnzahl: fremd.length };
 }
-const out = { ablauf, laeufe: [1, 2].map((n) => ({ lauf: n, netzprotokoll: netlog(n), strace: strace(n) })) };
+const out = { programm: paket ? `Paket ${paket}` : `Entwicklungsstand ${ROOT}`, ablauf, laeufe: [1, 2].map((n) => ({ lauf: n, netzprotokoll: netlog(n), strace: strace(n) })) };
 out.bestanden = out.laeufe.every((l) => !l.netzprotokoll.extern.length && !l.netzprotokoll.dns.length && !l.netzprotokoll.verbindungen.length && (!l.strace || !l.strace.nichtLoopbackAnzahl))
   && ablauf.some((a) => /fetch https:\/\/example\.org\/: abgewiesen/.test(a));
 out.dateien = readdirSync(work);

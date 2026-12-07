@@ -4,7 +4,8 @@ Stand: 07.12.2026 · Ausgangscommit `6b85b8cba6c0acae34f9d738f0547935cf2db5f4` (
 Maschinenlesbarer Nachweis je Datei: `HERKUNFT.json` (Quelle, Git-Blob der Quelle, Zustand). Prüfung: `node tools/herkunft.mjs --pruefen`
 (Teil von `npm run check`) – jede verzeichnete Quelle muss im Ausgangscommit mit genau dieser Blob-Kennung existieren.
 
-Zählung (aus `HERKUNFT.json`): 83 übernommene Dateien – 55 unverändert, 24 angepasst, 4 am gleichen Pfad neu geschrieben.
+Zählung (aus `HERKUNFT.json`, Stand Messcommit E1′): 88 übernommene Dateien – 50 unverändert, 34 angepasst, 4 am gleichen Pfad neu
+geschrieben (angepasst zählt auch Dokumente und Bestandstests mit geänderten Importpfaden).
 Von 1.683 Dateien des Ausgangscommits wurden damit rund 5 % übernommen; alles Übrige blieb im Ausgangsprojekt und wurde dort nicht verändert.
 
 ## Grundsatz
@@ -21,9 +22,7 @@ Ob eine Datei im Programm erreicht wird, prüft `tools/deps.mjs` (Regel R7); nic
 | Mathematik | `src/math/evaluator.js`, `equity.js`, `odds.js`, `ranges.js`, `board.js`, `statistics.js` | Equity und Wilson-Intervalle für Rückblick und Profile (`method`-Kennzeichnung bleibt) |
 | Gegnergedächtnis | `src/memory/extract.js`, `profile.js`, `migrate.js`, Backends `dict-v1.js`, `fs-retry.js`, `memory.js` | Kennzahlen mit Gelegenheiten, Migration mit Sicherung |
 | Muster/Wechsel | `src/patterns/change.js`, `targeted.js` | Wechselerkennung (GLR); `targeted.js` (e-CUSUM) nur in Bestandstests |
-| Bilderkennung | `src/vision/layout.js`, `recognize.js`, `reconstruct.js`, `regions.js`, `image.js`, `ocr-log.js`, `to-memory.js`, `recording.js` | Layoutprofil, Karten/Zahlen/Namen, Bildbereiche, Textprotokoll-OCR |
-| Aufnahme | `src/capture/recorder.js`, `rec-store.js` | Aufzeichnungsformat `pai.aufzeichnung/2` (nur lokales Speichern) |
-| Kalibrierung | `app/calibrate-ui.js` (eine Zeile geändert, s. u.) | Kalibrierungsassistent |
+| Bilderkennung | `src/vision/reconstruct.js`, `regions.js`, `image.js`, `to-memory.js`, `recording.js` | Bildbereiche, Rekonstruktion, Aufzeichnungsformat im Speicher |
 | Lizenztexte | `desktop/licenses/*` | Drittanbieter-Lizenzen der Texterkennung |
 | Referenzen/Testdaten | `tests/reference/*`, `tests/fixtures/*`, `tests/vision/*` | Unabhängige Gegenproben, Bestandstests |
 
@@ -40,6 +39,11 @@ Ob eine Datei im Programm erreicht wird, prüft `tools/deps.mjs` (Regel R7); nic
 | `src/memory/dedup.js` | Hände mit absolutem Aufnahmebeginn und > 10 min Abstand sind verschieden | Trainer zählen Handnummern bei jedem Start neu; ohne diese Regel würden gleich verlaufende Hände zweier Sitzungen fälschlich als Dublette verworfen |
 | `src/vision/png.js` (aus `tests/vision/png.js`) | wird Laufzeitbaustein; nimmt `Uint8Array` an; Längen- und Größenprüfung, begrenztes Entpacken | Bilder der Aufzeichnungsdatei kommen als `Uint8Array` aus `node:sqlite` (L-H01); Eingaben aus Importen sind nicht vertrauenswürdig |
 | `app/calibrate-ui.js` | Bereiche auch im Schritt „Aktionen“ aufziehen | Protokollbereich wird dort eingerahmt |
+| `src/vision/recognize.js`, `layout.js` | Zahlen mit Lücken und Zeilensuche (L-H09, L-H10), Board als Kartenreihe in einem Band (L-H16), fremde Randtinte im Kartenfeld entfernen (L-H18); zugehörige, optionale Profilfelder mit Prüfung | Karten und Beträge der Trainer PokerTH und PokerTrainer sicher lesen; ohne die Felder verhält sich die Erkennung wie im Ausgangsprojekt |
+| `src/vision/ocr-log.js` | Ausschnitt-Vergleich `logCrop`/`sameCrop` (L-H14) | unveränderter Protokollbereich wird nicht erneut gelesen (Auswertungsdauer) |
+| `src/capture/rec-store.js` | Kopfwert `start` = Wanduhrzeit des ersten Bildes (L-H12) | Zeitbezug der Bilder unabhängig von der Dauer des Freigabedialogs |
+| `src/capture/recorder.js` | PNG synchron mit `toDataURL` statt `toBlob` (L-H20) | `toBlob` wartet auf Leerlaufphasen der Seite; ohne sie wurden zwei Drittel der Bilder übersprungen |
+| `docs/ARCHITEKTUR.md`, `LERNPROTOKOLL.md`, `ABNAHMEKRITERIEN.md`, `LIZENZEN.md`, `README.md` | neu für das Handarchiv geschrieben; `HERKUNFT.json` führt sie, weil das Ausgangsprojekt Dateien gleichen Namens hat | eigene Dokumentation |
 | `package.json`, `package-lock.json`, `.gitignore` | eigener Name, nur zwei Laufzeitabhängigkeiten (`tesseract.js`, `@tesseract.js-data/eng`), keine Entwicklungsabhängigkeiten | Auftrag: keine ausgeschlossenen Funktionen als Laufzeitabhängigkeit |
 | `desktop/licenses/README.md` | Node-Pfad statt Browser-Bündel; buffer/ieee754/base64-js entfallen | Lizenzübersicht muss dem ausgelieferten Inhalt entsprechen |
 | `tests/sim/*` (aus `src/sim/*`), `tests/reference/pokerth-*.js` (aus `src/data/adapters/*`), `tests/unit/bestand-*` | nur Importpfade | Simulation und Trainer-Adapter sind im Handarchiv **Testwerkzeuge**, kein Programmcode |

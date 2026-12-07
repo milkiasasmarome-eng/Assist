@@ -7,6 +7,8 @@
 //      Programmabbruch während der Aufnahme ⇒ Wiederherstellung)
 //   13 Excel- und CSV-Export (Gegenprobe openpyxl getrennt: tests/reference/xlsx_check.py)
 //   14 Sicherung → kontrollierte Löschung → Wiederherstellung → Vergleich
+//   7   (mit --anderer-trainer <x.pai-rec.sqlite>) Aufzeichnung eines anderen Trainers mit denselben sichtbaren Namen: getrennte Schlüssel,
+//       bisherige Profile unverändert, keine umgebungsübergreifenden Vorschläge, Zusammenführung über Trainer hinweg abgelehnt
 //   5/6 (mit --zweite-sitzung <x.pai-rec.sqlite>) weitere Sitzung derselben Spieler: Profile erweitert, Summe je Sitzung, alte Sitzung unverändert,
 //      generische Namen nicht über Sitzungen zusammengeführt
 // Aufruf: DISPLAY=:98 node tests/praxis/fat-app.mjs --electron <electron> --quelle <datenordner> --arbeit <neuer ordner> --ergebnis <datei.json>
@@ -28,11 +30,12 @@ const work = resolve(arg('arbeit')), data = join(work, 'daten'), files = join(wo
 if (existsSync(work)) throw new Error('Arbeitsordner existiert bereits (wird nie überschrieben)');
 mkdirSync(files, { recursive: true });
 cpSync(resolve(arg('quelle')), data, { recursive: true });
-const out = { quelle: resolve(arg('quelle')), arbeit: work, faelle: {} };
+const out = { programm: arg('paket') ? `Paket ${resolve(arg('paket'))}` : `Entwicklungsstand ${ROOT}`, quelle: resolve(arg('quelle')), arbeit: work, faelle: {} };
 
 let app, win;
 async function launch(extraEnv = {}) {
-  app = await pw._electron.launch({ executablePath: arg('electron'), args: [join(ROOT, 'desktop', 'main.cjs'), '--no-sandbox', `--user-data-dir=${data}`],
+  // --paket <ausführbare Datei>: gebautes Paket (startet seine eigene main.cjs) statt Entwicklungsstand mit --electron
+  app = await pw._electron.launch({ executablePath: arg('paket') || arg('electron'), args: [...(arg('paket') ? [] : [join(ROOT, 'desktop', 'main.cjs')]), '--no-sandbox', `--user-data-dir=${data}`],
     env: { ...process.env, NODE_OPTIONS: '', ...extraEnv } });
   win = await app.firstWindow();
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 1215, width: 1280, height: 85 }));
@@ -187,6 +190,33 @@ if (arg('zweite-sitzung')) {
     bestanden: !!imp.ok && extended.length > 0 && extended.every((c) => c.haendeNachher === c.summeJeSitzung && c.alteSitzungUnveraendert && c.haendeNachher > c.haendeVorher && (c.zuletztNachher ?? 0) >= (c.zuletztVorher ?? 0))
       && checks.every((c) => c.haendeNachher === c.summeJeSitzung) && [...keysByEnv.values()].every((s) => s.size === 1) && checks.filter((c) => c.generisch).every((c) => c.sitzungenNachher <= 1) };
   log('5/6 zweite Sitzung:', out.faelle['5/6'].bestanden, `${extended.length} Profile erweitert`);
+}
+
+// ---- 7 Gleichnamige Spieler verschiedener Trainer (optional): Aufzeichnung eines ANDEREN Trainers mit denselben sichtbaren Namen
+if (arg('anderer-trainer')) {
+  const profBefore = new Map(((await call('archiv', 'profile')).result || []).map((p) => [p.key, p]));
+  const src = resolve(arg('anderer-trainer')), d = join(files, 'anderer-trainer'); mkdirSync(d);
+  const name = src.split(/[\\/]/).pop(); cpSync(src, join(d, name));
+  await stubOpen(join(d, name));
+  const imp = await call('aufnahme', 'importFile');
+  await sleep(3000); await idle();
+  const after = (await call('archiv', 'profile')).result || [];
+  const byName = new Map();
+  for (const p of after) for (const n of p.names) { if (!byName.has(n)) byName.set(n, []); byName.get(n).push({ key: p.key, umgebung: p.umgebung, haende: p.hands.total, generisch: p.generisch }); }
+  const shared = [...byName].filter(([, ps]) => new Set(ps.map((x) => x.umgebung)).size > 1).map(([n, ps]) => ({ name: n, spieler: ps }));
+  const keysDistinct = shared.every((s) => new Set(s.spieler.map((x) => x.key)).size === s.spieler.length);
+  const oneEnvPerKey = after.every((p) => after.filter((q) => q.key === p.key).length === 1);
+  const oldUnchanged = [...profBefore.values()].every((o) => { const n = after.find((p) => p.key === o.key); return n && n.hands.total === o.hands.total && n.sessions === o.sessions; });
+  const sug = (await call('archiv', 'vorschlaege')).result || [];
+  const sugCross = sug.filter((s) => new Set(s.keys.map((k) => (after.find((p) => p.key === k) || {}).umgebung)).size > 1);
+  // ausdrücklicher Versuch, zwei gleichnamige Spieler verschiedener Trainer zusammenzuführen ⇒ muss abgelehnt werden
+  const probe = shared.find((s) => s.spieler.length >= 2);
+  const mergeTry = probe ? await call('archiv', 'zusammenfuehren', { keys: probe.spieler.slice(0, 2).map((x) => x.key), ziel: probe.spieler[0].key, grund: 'FAT 7: Gegenprobe' }) : null;
+  const afterTry = (await call('archiv', 'zusammenfuehrungen')).result || [];
+  out.faelle[7] = { import: imp, gleicheNamenInMehrerenUmgebungen: shared, schluesselGetrennt: keysDistinct, jederSchluesselEineUmgebung: oneEnvPerKey, bisherigeProfileUnveraendert: oldUnchanged,
+    vorschlaegeUmgebungsuebergreifend: sugCross.length, zusammenfuehrungsversuch: mergeTry, zusammenfuehrungenDanach: afterTry.length,
+    bestanden: !!imp.ok && shared.length > 0 && keysDistinct && oneEnvPerKey && oldUnchanged && sugCross.length === 0 && !!mergeTry && mergeTry.ok === false && afterTry.length === 0 };
+  log('7 gleichnamige Spieler verschiedener Trainer:', out.faelle[7].bestanden, `${shared.length} Namen in mehreren Umgebungen`, mergeTry && mergeTry.reason);
 }
 
 await app.close();
