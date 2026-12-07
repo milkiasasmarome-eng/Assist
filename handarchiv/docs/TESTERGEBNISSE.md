@@ -85,3 +85,7 @@ Neu in dieser Abnahme: HA-C1–C3 (Aufnahme ohne Leerlaufabhängigkeit, L-H20), 
 | L-H19 | Messwerkzeug las Blinds aus falschem Feld | nur Messwerkzeug; keine Auswirkung auf das Ergebnis |
 | L-H20 | `canvas.toBlob` wartete auf Leerlaufphasen – zeitweise nur 0,55 Bilder/s | zwei E1′-Versuche abgebrochen; E1/E2/E3 nicht betroffen (2 Bilder/s, nichts übersprungen) |
 | L-H21 | Wörterbuch-Download der Rechtschreibprüfung (redirector.gvt1.com) bei jedem Start, am Netzfilter vorbei | K12 war in den Ständen bis `06897c3` zur Laufzeit **nicht** erfüllt (in dieser Umgebung vom Proxy abgewiesen, gesendet wurde nur die Anfrage selbst); behoben in `6cea5f9` |
+| L-H22 | Paketprüfung meldete erlaubte Dateien der Texterkennung als Verstoß (Regelfehler der Prüfung) | nur Prüfwerkzeug; Regel berichtigt, Gegenprobe mit künstlichem Paket |
+| L-H23 | Oberfläche enthielt „optimal“ in einem verneinenden Satz (rc.1) | K11 in rc.1 nicht erfüllt; behoben in rc.2 |
+| L-H24 | gespeicherter Bericht älterer Fassung blieb sichtbar (rc.2) | K11 in rc.2 nicht erfüllt; behoben in rc.3 (Berichte werden erneuert) |
+| L-H25 | Auswertungseintrag blieb nach Programmende dauerhaft „läuft“ (rc.3, gefunden in FAT 3) | falsche Statusanzeige in Bereich 3, keine Auswirkung auf Hände oder Profile; behoben in rc.4, alle Paketläufe mit rc.4 wiederholt |
