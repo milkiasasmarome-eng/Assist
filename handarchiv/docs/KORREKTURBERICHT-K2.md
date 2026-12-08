@@ -85,7 +85,7 @@ Einzelheiten: `docs/TESTERGEBNISSE.md`, Abschnitt 8.
 | A11 Excel-Grenzen | Aufteilung und Kürzung getestet; Öffnen in Microsoft Excel offen |
 | A12 Kompatibilität | eingestuft; Ziel ≥ 5 Programme nach geltender `AGENTS.md` nicht erreichbar |
 | A13 Dauerhafte Testdaten | **offen – kein genehmigter dauerhafter Speicher** |
-| A14 Wiederherstellbarkeit | Quellstand aus Bündel wiederhergestellt und geprüft (K2-Beginn); Archivmigration und Wiederherstellung `/1` getestet |
+| A14 Wiederherstellbarkeit | **unter Linux erfüllt.** Zu Beginn wurde der Ausgangsstand aus dem Bündel wiederhergestellt. Am Ende wurde das Bündel `Sicherung_Handarchiv_K2_2026-12-08_alle-Staende.bundle` in einen frischen Ordner zurückgespielt: alle 11 Referenzen gleich GitHub, `git fsck` fehlerfrei, `npm ci`, `npm run check` 165/165 (mit Herkunftsprüfung gegen `6b85b8c`), Build und K13 bestanden. Archivmigration und Wiederherstellung `/1` sind getestet |
 | A15 Ausgangsprojekt | **erfüllt** (Abschnitt 2) |
 
 ## 6. Entscheidungen des Eigentümers (nicht delegierbar)
@@ -135,5 +135,18 @@ Einzelheiten: `docs/TESTERGEBNISSE.md`, Abschnitt 8.
 
 ## 9. Lieferumfang
 
-Siehe `docs/TESTERGEBNISSE.md`, Abschnitt 8, und die Abschlussnachricht: Pakete, Prüfsummen, Quellarchiv, Sicherungsbündel und
-Berichte mit ihren SHA-256-Werten. Build-Commit und Bericht-Commit stehen im Testbericht.
+Build-Commit `613fe10`, Bericht-Commits ab `aaa5391` auf dem Arbeitszweig `claude/dazzling-cori-vevulu`. Lieferordner
+`lieferung-0.2.0-rc.4` (an den Nutzer übergeben, Prüfsummen in `SHA256SUMS.txt`):
+
+| Datei | Inhalt |
+|---|---|
+| `Poker-Handarchiv-0.2.0-rc.4-win32-x64.zip` | portables Windows-Paket mit Laufzeit (EXE, nicht signiert) |
+| `Poker-Handarchiv-0.2.0-rc.4-linux-x64.zip` | Linux-Paket (Prüfgegenstand der Paketläufe) |
+| `BUILD-win32.json`, `BUILD-linux.json` | Build-Metadaten |
+| `Poker-Handarchiv-0.2.0-rc.4-quelle.zip` | Quellstand `handarchiv/` am Build-Commit |
+| `Sicherung_Handarchiv_K2_2026-12-08_alle-Staende.bundle` | Git-Bündel aller Referenzen, vollständige Historie (Wiederherstellung siehe A14) |
+| `Pruefergebnisse-K2-0.2.0-rc.4.zip` | Messungen und Referenzen D4–D6, Paketprüfungen rc.2–rc.4, Befundergebnisse, Referenzlisten |
+| Berichte (`*.md`) | Korrekturbericht, Befundmatrix, Testergebnisse, FAT, Kompatibilität, Bedienungsanleitung, Build-Anleitung (PowerShell), Lernprotokoll, Abnahmekriterien, Architektur |
+
+Nicht im Lieferordner (zu groß, nur in der Arbeitsumgebung): die Aufzeichnungen selbst (D4 135 MB, D5 104 MB, D6 51 MB sowie die
+älteren). Für A13 fehlt weiterhin ein dauerhafter, genehmigter Speicherort.
