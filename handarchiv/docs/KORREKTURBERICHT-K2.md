@@ -55,14 +55,16 @@ inhaltlich unbekannt.
 
 Einzelheiten: `docs/TESTERGEBNISSE.md`, Abschnitt 8.
 
-- **Automatische Tests:** `npm run check` (Architektur, Herkunft, Unit/Integration) am Build-Commit: 163 bestanden, 0 fehlgeschlagen,
-  1 übersprungen (Excel-Gegenprobe mit openpyxl ohne gesetzte Variable; mit gesetzter Variable siehe Testbericht).
-- **Pakete 0.2.0-rc.2:** K13 für Windows und Linux bestanden (Prüfsummen, 56 Module, keine verbotenen Inhalte, nicht signiert).
-  Freigabeprüfung A1 am Linux-Paket bestanden. Aufnahme mit Auswertung (D5) am Linux-Paket: siehe Testbericht.
+- **Automatische Tests:** `npm run check` (Architektur, Herkunft, Unit/Integration, Excel-Gegenprobe mit openpyxl) am Build-Commit
+  `613fe10`: 165 bestanden, 0 fehlgeschlagen, 0 übersprungen.
+- **Pakete 0.2.0-rc.4:** K13 für Windows und Linux bestanden (Prüfsummen, 56 Module, keine verbotenen Inhalte, nicht signiert).
+  Freigabeprüfung A1 sowie Speicher und Aufbewahrung am Linux-Paket bestanden. Aufnahmen mit Auswertung am Paket: D5 (rc.2, 14/14
+  vollständige Hände richtig, 9/9 Teilbeobachtungen, alle Aufträge während der Aufnahme gesperrt), D6 (rc.3, 10/10, 1/1).
+  Zwischenstände rc.2 und rc.3 sind nicht freigegeben und werden nicht ausgeliefert.
 - **Speicher vorher/nachher an Entwicklungsdaten:** D2b und dev1 umkodiert, pixelgleich, Auswertung identisch. D4: 0 übersprungene
   Bilder, −42 % je Bild, 27/27 vollständige Hände richtig.
-- **Gegenprüfung:** Jede Befundgruppe wurde unabhängig gegengeprüft. Die Einwände sind eingearbeitet (L-H29–L-H35); verworfen wurde
-  keiner ohne Begründung.
+- **Gegenprüfung:** Jede Befundgruppe wurde unabhängig gegengeprüft. Die Einwände sind eingearbeitet (L-H29–L-H37) oder als offen
+  begründet (Heap-Grenze, Formatänderung, Abdeckung je einzelner Gelegenheit, rückwirkende Identitätsregel).
 - **Nicht ausgeführt** (gilt als nicht geprüft): alles unter Windows (FAT 1, A8, A9, A11 mit Excel), Lasttest A10 (100.000 Hände),
   neue Bewertungsaufnahmen für A3–A7, Python-Referenztests der Equity (`eval7` u. a. hier nicht installiert), Netzprüfung zur
   Laufzeit mit 0.2.0 (statische Regel R5 bestanden; letzter Laufzeitnachweis rc.5).
@@ -110,11 +112,14 @@ Einzelheiten: `docs/TESTERGEBNISSE.md`, Abschnitt 8.
 ## 7. Ressourcen und Kosten (§ 15)
 
 - **Zusatzkosten: 0,00 €.** Keine Käufe, keine kostenpflichtigen Dienste oder APIs, keine Codesignierung.
-- **Kontingent:** Verbrauch, Rest und Prognose sind aus der Sitzung nicht abrufbar. Ich nenne deshalb keine Werte. Eine Warnung bei
-  75 % bzw. ein Stopp bei 80 % kann ich nur auslösen, wenn das System eine Grenze meldet; bisher kam keine solche Meldung.
-- **Agenten:** höchstens 2 gleichzeitig (Reproduktion und Gegenprüfung je Befundgruppe).
-- **Fehlversuche:** je Schritt höchstens 2 (z. B. Paketprüfung A1: 1 Fehlschlag durch L-H27, danach bestanden). Keine unveränderte
-  Wiederholung.
+- **Kontingent:** Der prozentuale Verbrauch des Kontingents, der Rest und eine Prognose sind aus der Sitzung nicht abrufbar. Ich
+  nenne deshalb keine Prozentwerte. Eine Warnung bei 75 % bzw. ein Stopp bei 80 % kann ich nur auslösen, wenn das System eine Grenze
+  meldet; bisher kam keine solche Meldung. Vom System gemeldet ist nur der Verbrauch des Prüf-Workflows: 14 Agenten,
+  4.014.549 Tokens, 1.042 Werkzeugaufrufe, 2 h 10 min.
+- **Agenten:** höchstens 2 gleichzeitig (7 Reproduktionen, 7 Gegenprüfungen).
+- **Fehlversuche:** je Schritt höchstens 2 (z. B. Paketprüfung A1: 1 Fehlschlag durch L-H27, danach bestanden; Test HA-AU5: 1 Fehlschlag
+  durch L-H28). Keine unveränderte Wiederholung. Freigabekandidaten in K2: rc.1 (nur Linux gebaut), rc.2, rc.3, rc.4 – jeder Neubau
+  folgte auf einen in der Prüfung gefundenen Fehler oder Einwand.
 - **Korrekturrahmen K2:** eigener Rahmen, getrennt von der früheren Abnahmeschleife. Deren 4 von 5 Korrekturrunden sind verbraucht und
   wurden nicht zurückgesetzt.
 

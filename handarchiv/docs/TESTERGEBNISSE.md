@@ -154,11 +154,11 @@ Abgleich.
 
 ### 8.4 Pakete und Paketprüfungen
 
-| Prüfung | rc.2 (`f78cebb`) | rc.3 (`81f974f`) | rc.4 ([RC4-COMMIT]) |
+| Prüfung | rc.2 (`f78cebb`) | rc.3 (`81f974f`) | rc.4 (`613fe10`) |
 |---|---|---|---|
-| K13 Paketprüfung win32 / linux | bestanden / bestanden | bestanden / bestanden | [RC4-K13] |
-| A1 Freigabe im Paket (`tests/praxis/k2-freigabe-paket.mjs`, Kopie des FAT-Archivs rc.5, Format /1) | bestanden | bestanden | [RC4-A1] |
-| Speicher und Aufbewahrung im Paket | bestanden (Aufträge erreichbar, Vorgabe nie, ungültige Frist abgelehnt, nichts fällig) | bestanden; Zwischenspeicher beim Start verdichtet (181 → 3 Seiten) | [RC4-SP] |
+| K13 Paketprüfung win32 / linux | bestanden / bestanden | bestanden / bestanden | bestanden / bestanden |
+| A1 Freigabe im Paket (`tests/praxis/k2-freigabe-paket.mjs`, Kopie des FAT-Archivs rc.5, Format /1) | bestanden | bestanden | bestanden |
+| Speicher und Aufbewahrung im Paket | bestanden (Aufträge erreichbar, Vorgabe nie, ungültige Frist abgelehnt, nichts fällig) | bestanden; Zwischenspeicher beim Start verdichtet (181 → 3 Seiten) | bestanden (Vorgabe nie, ungültige Frist abgelehnt, nichts fällig, Zwischenspeicher 12 KB) |
 | Aufnahme mit Auswertung | D5 (siehe 8.2): alle Aufträge während der Aufnahme gesperrt, Pause hält die Bildzahl (120 → 120), Restdauer angezeigt | D6 (siehe 8.2) | nicht erneut (Änderung rc.4 betrifft nur Aufbewahrung und Anzeige) |
 
 A1 im Einzelnen (rc.2 und rc.3 gleich):
@@ -170,7 +170,7 @@ A1 im Einzelnen (rc.2 und rc.3 gleich):
 
 ### 8.5 Automatische Tests
 
-`npm run check` am Build-Commit von rc.4 mit `XLSX_PYTHON=python3` (Excel-Gegenprobe mit openpyxl): [RC4-TESTS]. Neue Testdateien:
+`npm run check` am Build-Commit von rc.4 mit `XLSX_PYTHON=python3` (Excel-Gegenprobe mit openpyxl): 165 bestanden, 0 fehlgeschlagen, 0 übersprungen. Neue Testdateien:
 - `handarchiv-k2-freigabe` (HA-AU1–AU7, HA-ID1/ID2);
 - `-mathematik` (HA-RM1–RM7);
 - `-statistik` (HA-ST1–ST4);
@@ -185,3 +185,18 @@ A1 im Einzelnen (rc.2 und rc.3 gleich):
 - Neue Bewertungsaufnahmen für A3–A7 (Mindeststichproben).
 - Python-Referenztests der Equity (`eval7`, `treys`, `phevaluator` hier nicht installiert).
 - Netzprüfung zur Laufzeit mit 0.2.0. Statische Regel R5 ist bestanden; der letzte Laufzeitnachweis stammt von rc.5.
+
+### 8.7 Prüfsummen 0.2.0-rc.4 (Build-Commit `613fe10`)
+
+| Datei | SHA-256 |
+|---|---|
+| `Poker-Handarchiv-0.2.0-rc.4-win32-x64.zip` (190.030.345 Bytes) | `b38c4553663faf6f792dec1f3ea20d05db84a47dce679a2bba0a52d66a84166d` |
+| `Poker-Handarchiv-win32-x64/Poker-Handarchiv.exe` | `a2c981c426714798076e06f07fb77c2058c94958cff804fd1d78dbdfdb298e62` |
+| `BUILD.json` (win32) | `c9eda1bcf51687da18f2348a458caf6557396155a835db20825a7b48ffcb2b1d` |
+| `Poker-Handarchiv-0.2.0-rc.4-linux-x64.zip` (156.091.435 Bytes) | `3ca23b3c09443b287edc7b48c13e2d576d483ad62f8629a3746af35e90820191` |
+| `Poker-Handarchiv-linux-x64/Poker-Handarchiv` | `63c681d208685f80f19cda46764d9f123a788fd8dccdb8ab7970dd7a2935b82f` |
+| `BUILD.json` (linux) | `e61bb0957c20ea37494cda23daed42cf085d1697f2e7fe329583f1481f5f5454` |
+
+Die EXE und das Linux-Programm sind die unveränderten Electron-Startprogramme (gleiche Prüfsumme in allen Ständen); der
+Programminhalt steht in `resources/app/` und ist über ZIP und `BUILD.json` abgesichert.
+
