@@ -76,14 +76,14 @@ test('HA-SP4 M7-h: Aufbewahrung – Vorgabe nie; nur vollständig übernommene, 
   const { loeschKandidaten, normalizeTage, AUFBEWAHRUNG_STANDARD } = await import('../../src/archive/retention.js');
   const T = Date.UTC(2026, 11, 7), tag = 86400000, iso = (d) => new Date(T - d * tag).toISOString();
   const f = (id, status = 'abgeschlossen', extra = {}) => ({ id, chain: `k-${id}`, status, fileBytes: 1000, trainer: 'PokerTrainer 2.1', ...extra });
-  const dateien = [f('alt'), f('neu'), f('gesperrt'), f('teilgesperrt'), f('kal'), f('fehl'), f('unterbrochen'), f('offen', 'abgeschlossen', { open: true }), f('kaputt', 'läuft'), f('wart'), f('ohne-archiv'), f('wh', 'wiederhergestellt')];
+  const dateien = [f('alt'), f('neu'), f('gesperrt'), f('teilgesperrt'), f('kal'), f('fehl'), f('unterbrochen'), f('offen', 'abgeschlossen', { open: true }), f('kaputt', 'läuft'), f('wart'), f('ohne-archiv'), f('wh', 'wiederhergestellt'), f('ohne')];
   const archiv = [
-    { chain: 'k-alt', status: 'übernommen', uebernommen: iso(40) }, { chain: 'k-neu', status: 'übernommen', uebernommen: iso(5) },
-    { chain: 'k-gesperrt', status: 'Quelle nicht freigegeben', uebernommen: null }, { chain: 'k-teilgesperrt', status: 'übernommen', uebernommen: iso(40), gesperrt: 1 },
-    { chain: 'k-kal', status: 'kalibrierung-erforderlich', uebernommen: iso(40) }, { chain: 'k-fehl', status: 'Auswertung fehlgeschlagen', uebernommen: null },
-    { chain: 'k-unterbrochen', status: 'unterbrochen', uebernommen: null }, { chain: 'k-offen', status: 'übernommen', uebernommen: iso(40) },
-    { chain: 'k-kaputt', status: 'übernommen', uebernommen: iso(40) }, { chain: 'k-wart', status: 'übernommen', uebernommen: iso(40) },
-    { chain: 'k-wh', status: 'übernommen', uebernommen: iso(30) },
+    { chain: 'k-alt', status: 'übernommen', ergebnis: 'ausgewertet', uebernommen: iso(40) }, { chain: 'k-neu', status: 'übernommen', ergebnis: 'ausgewertet', uebernommen: iso(5) },
+    { chain: 'k-gesperrt', status: 'Quelle nicht freigegeben', uebernommen: null }, { chain: 'k-teilgesperrt', status: 'übernommen', ergebnis: 'ausgewertet', uebernommen: iso(40), gesperrt: 1 },
+    { chain: 'k-kal', status: 'übernommen', ergebnis: 'kalibrierung-erforderlich', uebernommen: iso(40) }, // so im Archiv (Gegenprüfung K2) { chain: 'k-fehl', status: 'Auswertung fehlgeschlagen', uebernommen: null },
+    { chain: 'k-unterbrochen', status: 'unterbrochen', uebernommen: null }, { chain: 'k-offen', status: 'übernommen', ergebnis: 'ausgewertet', uebernommen: iso(40) },
+    { chain: 'k-kaputt', status: 'übernommen', ergebnis: 'ausgewertet', uebernommen: iso(40) }, { chain: 'k-wart', status: 'übernommen', ergebnis: 'ausgewertet', uebernommen: iso(40) },
+    { chain: 'k-wh', status: 'übernommen', ergebnis: 'ausgewertet', uebernommen: iso(30) }, { chain: 'k-ohne', status: 'übernommen', ergebnis: 'ohne-handuebernahme', uebernommen: iso(40) },
   ];
   assert.equal(AUFBEWAHRUNG_STANDARD, null);
   assert.deepEqual(loeschKandidaten(dateien, archiv, { tage: null, jetzt: T }), [], 'Vorgabe: nichts vorschlagen');
@@ -102,6 +102,14 @@ test('HA-SP4 M7-h: Aufbewahrung – Vorgabe nie; nur vollständig übernommene, 
   assert.equal(a.aufbewahrung(), 30);
   assert.ok(a.log(5).some((r) => r.art === 'aufbewahrung'));
   assert.equal(await a.setAufbewahrung(null), null);
+  // Gegenprüfung: „Kalibrierung erforderlich“ steht im Archiv als „übernommen“ – der Stand nennt das Ergebnis, die Aufzeichnung wird nie vorgeschlagen
+  const b = await a.beginAnalysis({ id: 'kal', chain: 'c'.repeat(64) }, 't');
+  await a.ingestAnalysis({ recording: 'kal', chain: 'c'.repeat(64), frames: 3, unmatchedFrames: 3, status: 'kalibrierung-erforderlich', contexts: [] }, b.nr);
+  const stand = a.aufbewahrungsStand().find((x) => x.id === 'kal');
+  assert.deepEqual([stand.status, stand.ergebnis], ['übernommen', 'kalibrierung-erforderlich']);
+  assert.equal(a.recordings().find((x) => x.id === 'kal').ergebnis_status, 'kalibrierung-erforderlich');
+  a.db.prepare('UPDATE ha_aufnahmen SET uebernommen = ? WHERE id = ?').run(iso(400), 'kal');
+  assert.deepEqual(loeschKandidaten([{ id: 'kal', chain: 'c'.repeat(64), status: 'abgeschlossen', fileBytes: 5 }], a.aufbewahrungsStand(), { tage: 1, jetzt: T }), []);
   await a.dateiGeloescht({ datei: 'x', kette: 'k', bytes: 1, grund: 'Test' });
   assert.ok(a.log(5).some((r) => r.art === 'aufzeichnung-datei-geloescht'));
   await a.close();

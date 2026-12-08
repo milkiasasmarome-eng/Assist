@@ -229,7 +229,7 @@ renderers.verwaltung = async () => {
     { h: 'Beginn', v: (r) => dt(r.created) }, { h: 'Programm', v: (r) => r.trainer }, { h: 'Quelle', v: (r) => r.source },
     { h: 'Bilder', num: true, v: (r) => nf(r.frames) }, { h: 'Größe', num: true, v: (r) => mb(r.fileBytes) },
     { h: 'Datei', v: (r) => (r.open ? 'Aufnahme läuft' : r.status === 'läuft' ? 'unvollständig (Abbruch)' : r.status) },
-    { h: 'Archiv', v: (r) => (r.archiv ? r.archiv.status : 'nicht ausgewertet') },
+    { h: 'Archiv', v: (r) => (r.archiv ? (r.archiv.status === 'übernommen' && r.archiv.ergebnis_status && r.archiv.ergebnis_status !== 'ausgewertet' ? `übernommen ohne Daten (${{ 'kalibrierung-erforderlich': 'Kalibrierung erforderlich', 'ohne-handuebernahme': 'ohne Handübernahme' }[r.archiv.ergebnis_status] || r.archiv.ergebnis_status})` : r.archiv.status) : 'nicht ausgewertet') },
     { h: 'Aktionen', v: (r) => el('span', {}, ...actionsOf(r, busy)) },
   ], rows, { empty: 'Noch keine Aufzeichnungen.' });
 };
@@ -270,7 +270,7 @@ function actionsOf(r, busy) {
     try { const x = await api('archiv', 'aufnahmeDatenLoeschen', { id: r.archiv.id }); say('mgmtInfo', `Entfernt: ${x.hands} Hände, ${x.sessions} Sitzungen.`, 'ok'); renderers.verwaltung(); } catch (e) { fail('mgmtInfo')(e); }
   }, { class: 'danger', disabled: busy }), ' ');
   out.push(btn('Datei löschen …', async () => {
-    const fertig = r.archiv && r.archiv.status === 'übernommen';
+    const fertig = r.archiv && r.archiv.status === 'übernommen' && r.archiv.ergebnis_status === 'ausgewertet'; // „übernommen“ auch bei Kalibrierung erforderlich
     // K2 (M7-h): deutliche Warnung, wenn aus der Aufzeichnung noch nichts (vollständig) ins Archiv übernommen wurde
     if (!confirm(fertig ? 'Aufzeichnungsdatei endgültig löschen? Die übernommenen Archivdaten bleiben erhalten; eine Neuauswertung ist danach nicht mehr möglich.'
       : `ACHTUNG: Diese Aufzeichnung ist noch nicht ausgewertet bzw. nicht übernommen (${r.archiv ? r.archiv.status : 'nicht ausgewertet'}). Beim Löschen gehen ihre Daten endgültig verloren. Trotzdem löschen?`)) return;

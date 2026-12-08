@@ -231,10 +231,11 @@ export class Archive {
 
   // ---------- Aufzeichnungen und Übernahme ----------
   recordingByChain(chain) { const r = this.get('SELECT * FROM ha_aufnahmen WHERE chain = ?', chain); return r ? { ...r, ergebnis: P(r.ergebnis) } : null; }
-  recordings() { return this.all('SELECT id, chain, trainer, quelle, erstellt, beendet, bilder, bytes, status, uebernommen FROM ha_aufnahmen ORDER BY erstellt DESC'); }
+  // Gegenprüfung K2 (Speicher): „übernommen“ steht auch bei „kalibrierung-erforderlich“ (keine Daten) – Ergebnisstatus mitliefern
+  recordings() { return this.all("SELECT id, chain, trainer, quelle, erstellt, beendet, bilder, bytes, status, uebernommen, json_extract(ergebnis, '$.status') AS ergebnis_status FROM ha_aufnahmen ORDER BY erstellt DESC"); }
   /** K2 (M7-h): Stand je Aufzeichnung für die Aufbewahrung (gesperrte Kontexte zählen: solche Dateien werden nie zur Löschung vorgeschlagen). */
   aufbewahrungsStand() {
-    return this.all('SELECT id, chain, status, uebernommen, ergebnis FROM ha_aufnahmen').map((r) => { const e = P(r.ergebnis); return { id: r.id, chain: r.chain, status: r.status, uebernommen: r.uebernommen, gesperrt: Number((e && e.summary && e.summary.gesperrt) || 0) }; });
+    return this.all('SELECT id, chain, status, uebernommen, ergebnis FROM ha_aufnahmen').map((r) => { const e = P(r.ergebnis); return { id: r.id, chain: r.chain, status: r.status, uebernommen: r.uebernommen, ergebnis: (e && e.status) || null, gesperrt: Number((e && e.summary && e.summary.gesperrt) || 0) }; });
   }
   /** Aufbewahrungsfrist in Tagen (null = nie löschen, Vorgabe). */
   aufbewahrung() { const r = this.get("SELECT v FROM ha_meta WHERE k = 'aufbewahrungTage'"); return r ? JSON.parse(r.v) : null; }

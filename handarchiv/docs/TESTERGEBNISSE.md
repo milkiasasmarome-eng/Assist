@@ -113,3 +113,75 @@ Paketaufnahme p4 (rc.4, 308 Bilder): Messung gegen das PokerTH-Protokoll ergab 0
 Hände verworfen mit „Teilbeobachtung nicht verwertbar: Aktion … nach abgeschlossener Setzrunde“. Die Setzrundenprüfung lehnt von
 79 gespeicherten Teilbeobachtungen der übrigen Arbeitsarchive (46 verschiedene: E1 15, E1′ 1, E2 14, D1b 2, D2b 8, Fall 7 4, p3 2;
 der Rest sind FAT-Kopien) keine ab.
+
+## 8. Korrekturrahmen K2 (0.2.0)
+
+Stand 08.12.2026. Kriterien: `docs/ABNAHMEKRITERIEN.md`, Abschnitt „Abnahmekriterien 0.2.0“. Befunde: `docs/BEFUNDMATRIX.md`.
+Bericht: `docs/KORREKTURBERICHT-K2.md`. Umgebung wie oben (Linux-Container, Xvfb, Node.js 22, Electron 45.2.3). **Kein Windows.**
+
+### 8.1 Messstände und neue Daten
+
+| Kennung | Art | Trainer | Bilder | Größe je Bild | Programmstand |
+|---|---|---|---|---|---|
+| D4 | Entwicklung (Kodierung, Freigabe) | PokerTrainer 2.1 (1280×1120, Ausschnitt 100 × 86 %) | 480 (240 s, 2/s) | 280 KB (alle RGB) | Entwicklungsstand nach `4b9963b` (Quellbaum, Electron) |
+| D5 | Entwicklung (Paketlauf, FAT 2/15) | wie D4 | 368 (180 s + Pause) | 281 KB (alle RGB) | Paket 0.2.0-rc.2 (`f78cebb`) |
+| D6 | Entwicklung (Paketlauf nach rc.3-Änderungen) | wie D4 | 180 (90 s, 2/s) | 280 KB (alle RGB) | Paket 0.2.0-rc.3 (`81f974f`) |
+
+D4–D6 sind **Entwicklungsdaten**, keine Bewertungsaufnahmen: Sie belegen, dass Aufnahme, Freigabe, Auswertung und Übernahme mit dem
+neuen Stand funktionieren, aber nicht die Mindeststichproben A3–A7. Zum Vergleich: D2b (gleiche Einstellungen, 0.1.x) hatte
+486 KB je Bild.
+
+### 8.2 Messung gegen die Trainer-Sicherung (`tests/praxis/messung.mjs`)
+
+| Lauf | Referenzhände | vollständig richtig / falsch | Teilbeobachtungen verträglich / unverträglich | eigene Karten richtig / falsch / fehlend | falsche Namen | übersprungene Bilder |
+|---|---|---|---|---|---|---|
+| D4 | 39 | 27 / 0 | 4 / 0 | 24 / 0 / 3 | 0 | 0 |
+| D5 | 36 | 14 / 0 | 9 / 0 | 14 / 0 / 0 | 0 | 0 |
+| D6 | 21 | 10 / 0 | 1 / 0 | 8 / 0 / 2 | 0 | 0 |
+
+Einschränkung (Gegenprüfung Abnahme): Programm und Messreferenz bauen Hände mit demselben Baustein (`src/data/build-hand.js`).
+„0 falsch“ ist deshalb gegen Fehler in diesem Baustein blind; die Abnahmekriterien verlangen dafür künftig einen unabhängigen
+Abgleich.
+
+### 8.3 Speicher vorher/nachher (M7, nur Entwicklungsdaten)
+
+| Prüfung | Ergebnis |
+|---|---|
+| D2b (840 Bilder) verlustfrei umkodiert | Datei 409,4 → 237,5 MB (−42,0 %), jedes Bild pixelgleich (Pixel-Hash), Auswertung nach Normalisierung identisch: 72 Referenzhände, 40 richtig, 0 falsch, eigene Karten 38/0 (2 fehlend), 8/8 Teilbeobachtungen |
+| dev1 (664 Bilder) verlustfrei umkodiert | −21,1 %, pixelgleich, Auswertung identisch: 16/17 richtig, 0 falsch, 1/1 Teilbeobachtung |
+| Echte Aufnahme mit neuem Kodierer (D4, D5) | 0 übersprungene Bilder, 0 Rückfälle auf den alten Kodierer, −42 % je Bild |
+| Speicherbedarf PokerTrainer (2 Bilder/s) | ≈ 1,9 GiB je Stunde (vorher 3,3) |
+
+### 8.4 Pakete und Paketprüfungen
+
+| Prüfung | rc.2 (`f78cebb`) | rc.3 (`81f974f`) | rc.4 ([RC4-COMMIT]) |
+|---|---|---|---|
+| K13 Paketprüfung win32 / linux | bestanden / bestanden | bestanden / bestanden | [RC4-K13] |
+| A1 Freigabe im Paket (`tests/praxis/k2-freigabe-paket.mjs`, Kopie des FAT-Archivs rc.5, Format /1) | bestanden | bestanden | [RC4-A1] |
+| Speicher und Aufbewahrung im Paket | bestanden (Aufträge erreichbar, Vorgabe nie, ungültige Frist abgelehnt, nichts fällig) | bestanden; Zwischenspeicher beim Start verdichtet (181 → 3 Seiten) | [RC4-SP] |
+| Aufnahme mit Auswertung | D5 (siehe 8.2): alle Aufträge während der Aufnahme gesperrt, Pause hält die Bildzahl (120 → 120), Restdauer angezeigt | D6 (siehe 8.2) | nicht erneut (Änderung rc.4 betrifft nur Aufbewahrung und Anzeige) |
+
+A1 im Einzelnen (rc.2 und rc.3 gleich):
+- **Migration:** von /1 auf /2 mit Sicherung `…_vor-Migration-2.sqlite`; Rohdaten unverändert (100 Gedächtnishände, 152 Archivhände, 26 Teilbeobachtungen).
+- **Ohne Nachweis:** 0 Spieler, 0 Sitzungen, 0 Berichte; Export ohne Spielerdaten.
+- **Abgelehnt:** falsche Datei, fehlende Bestätigung und PokerTH (fremdes Programm).
+- **Mit Nachweis:** 12 Spieler, nur `pokertrainer-2-1`; Profil mit „Abdeckung unbekannt“ (Altdaten ohne Anwesenheitsangaben), deshalb keine Stileinordnung; Export ohne PokerTH-Zeichenfolge.
+- **Widerruf:** 0 Spieler.
+
+### 8.5 Automatische Tests
+
+`npm run check` am Build-Commit von rc.4 mit `XLSX_PYTHON=python3` (Excel-Gegenprobe mit openpyxl): [RC4-TESTS]. Neue Testdateien:
+- `handarchiv-k2-freigabe` (HA-AU1–AU7, HA-ID1/ID2);
+- `-mathematik` (HA-RM1–RM7);
+- `-statistik` (HA-ST1–ST4);
+- `-speicher` (HA-SP1–SP5);
+- `-auftraege` (HA-K2-OP1);
+- `-windows-sperren`, `-windows-bereich` und `-windows-versuche` (W-S1–S4, W-B1, W-V1–V4).
+
+### 8.6 Nicht ausgeführt (gilt als nicht geprüft)
+
+- Alles unter Windows: FAT 1, A8, A9 (RAM, Dauer), A11 in Microsoft Excel, echte Dateisperren, Skalierung.
+- Lasttest A10 (100.000 Hände).
+- Neue Bewertungsaufnahmen für A3–A7 (Mindeststichproben).
+- Python-Referenztests der Equity (`eval7`, `treys`, `phevaluator` hier nicht installiert).
+- Netzprüfung zur Laufzeit mit 0.2.0. Statische Regel R5 ist bestanden; der letzte Laufzeitnachweis stammt von rc.5.

@@ -1,3 +1,32 @@
+# Werksabnahme (FAT) Poker-Handarchiv 0.2.0-rc.4 (Korrekturrahmen K2)
+
+**Status:** technisch geprüft unter Linux, Windows-Abnahme offen – **keine Freigabe**. Kriterien: `docs/ABNAHMEKRITERIEN.md`
+(Abschnitt 0.2.0, A1–A15); Messwerte: `docs/TESTERGEBNISSE.md`, Abschnitt 8. Geprüft mit den gebauten Linux-Paketen 0.2.0-rc.2 bis
+rc.4; die Windows-Pakete sind gebaut und inhaltlich geprüft (K13), aber nicht gestartet.
+
+| Fall | 0.2.0 | Nachweis |
+|---|---|---|
+| 1 Start unter Windows | **nicht durchführbar** (kein Windows-Rechner verbunden) | – |
+| 2 Trainingsaufzeichnung starten und beenden | bestanden (Linux, ganzer Bildschirm). Vorher Nachweis der Programmdatei über die Oberfläche; die Aufnahme zeigt „Auswertbar für: PokerTrainer 2.1 (nachweislich freigegeben)“. Fensterquelle nicht erneut geprüft | D5 (rc.2), D6 (rc.3) |
+| 3 Automatische nachträgliche Auswertung | bestanden (Auswertung nach Aufnahmeende ohne Eingriff). Fortsetzung nach Programmende im Paket nicht erneut geprüft (Unit-Tests W-V1–V4, HA-A3) | D5, D6 |
+| 4 Profile aus validierten Beobachtungen | bestanden: Profil mit Abdeckung und Beurteilung; Altdaten „Abdeckung unbekannt“, deshalb keine Stileinordnung | A1 im Paket, HA-ST1–ST4 |
+| 5/6 Erneute Sitzung, Profil erweitern | im Paket nicht erneut; Unit-Test über zwei Sitzungen | HA-ST3 |
+| 7 Gleichnamige Spieler verschiedener Trainer | mit dem Paket **nicht durchführbar**: nur ein zulässiges Programm. Unit-Tests bestanden | HA-ID1 |
+| 8 Unterschiedliches Trainingsprogramm | **geändert:** PokerTH ist nach `AGENTS.md` nicht zulässig. Die Sperre ist bestanden: Nachweis abgelehnt, 0 PokerTH-Daten in Anzeige und Export | A1 im Paket |
+| 9 Unbekanntes Layout | im Paket nicht erneut; unverändert „Kalibrierung erforderlich“. Neu: Solche Aufzeichnungen werden nie zum Löschen vorgeschlagen | HA-SP4 |
+| 10 Neustart ohne Datenverlust | bestanden: Datenordner von D5 mit neuem Paket geöffnet, Aufzeichnung und Archiv vollständig | Speicherprüfung im Paket |
+| 11 Erneuter Import ohne Verdopplung | im Paket nicht erneut; Unit-Tests | HA-A1, HA-SP3 |
+| 12 Fehlerhafte Aufzeichnung | im Paket nicht erneut; Nebendateien abgewiesener Importe werden jetzt entfernt | HA-SP3 |
+| 13 Excel-Export | bestanden (Export mit und ohne Freigabe; Gegenprobe mit openpyxl im Testlauf) | A1 im Paket, HA-X1, HA-AU6 |
+| 14 Sichern und Wiederherstellen | Migrationssicherung im Paket bestanden; Wiederherstellung (auch Format /1) im Unit-Test | A1, HA-AU5, W-S1–S3 |
+| 15 Keine Analyse während der Aufnahme | bestanden: alle 18 Aufträge während der Aufnahme abgewiesen, Pause hält die Bildzahl | D5 |
+| 16 Ausgangsstand unverändert | bestanden: nur der Arbeitszweig geändert, alle Änderungen unter `handarchiv/` | `git ls-remote`, `git diff` |
+
+Für die Abnahme fehlen: Windows-Lauf (Fall 1, A8, A9, A11), neue Bewertungsaufnahmen (A3–A7), Lasttest (A10), dauerhafte Sicherung
+(A13) und die ausdrückliche Freigabe durch den Nutzer.
+
+---
+
 # Werksabnahme (FAT) Poker-Handarchiv 0.1.0-rc.5
 
 **Status:** Freigabekandidat 0.1.0-rc.5 (Build-Commit `5ba9c37`) unter Linux mit dem gebauten Programmpaket geprüft.

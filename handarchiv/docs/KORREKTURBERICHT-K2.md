@@ -1,4 +1,4 @@
-# Korrekturbericht K2 – Poker-Handarchiv 0.2.0-rc.3
+# Korrekturbericht K2 – Poker-Handarchiv 0.2.0-rc.4
 
 Stand 07.12.2026. Grundlage: Korrekturauftrag K2 (§ 1–17) und Master-Entwicklungsauftrag. **Der unabhängige Prüfbericht zu
 0.1.0-rc.5 lag nicht vor.** Weder die Nachricht noch das Repository, Artefakte, OneDrive, Outlook, das Gedächtnis oder die

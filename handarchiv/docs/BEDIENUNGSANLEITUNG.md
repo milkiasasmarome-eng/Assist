@@ -85,7 +85,7 @@ Grenzen je Aufzeichnung: 20.000 Bilder, 4 Stunden, 12 GiB – **es gilt die erst
 Bildzahl nach rund 2 h 46 min, nicht die Dauer von 4 h. Die rote Zeile zeigt während der Aufnahme, wie lange noch aufgenommen werden
 kann. Es bleiben immer mindestens 2 GiB frei (sonst kontrolliertes Ende).
 
-**Speicherbedarf** (seit 0.2.0 verlustfrei kompakter kodiert, jedes Bild pixelgleich): PokerTrainer (Seite 1280×1120, Ausschnitt 100 × 86 %, 2 Bilder/s) rund 1,9 GiB je Stunde, vorher 3,3 GiB (gemessen unter Linux; Windows offen). Damit begrenzt bei 2 Bildern/s die Bildzahl, nicht die Dateigröße. Ein kleinerer
+**Speicherbedarf** (seit 0.2.0 verlustfrei kompakter kodiert, jedes Bild pixelgleich): PokerTrainer (Seite 1280×1120, Ausschnitt 100 × 86 %, 2 Bilder/s) rund 1,9 GiB je Stunde, vorher 3,3 GiB (gemessen unter Linux; Windows offen). Damit begrenzt bei 2 Bildern/s die Bildzahl, nicht die Dateigröße. Unter Windows mit Anzeigeskalierung über 100 % nimmt die Aufnahme physische Pixel auf; der Bedarf kann dann deutlich höher sein (noch nicht gemessen) – die Restdauer in der Aufnahmezeile berücksichtigt den tatsächlichen Verbrauch. Ein kleinerer
 Ausschnitt oder ein einzelnes Fenster statt des ganzen Bildschirms spart zusätzlich Platz.
 Bricht das Programm während einer Aufnahme ab (Absturz, Stromausfall), bleiben alle vollständig geschriebenen Bilder erhalten:
 Bereich 2 → „Wiederherstellen“.
@@ -214,7 +214,7 @@ dem Export. Ist die Zieldatei in Excel geöffnet, erscheint eine Meldung; es ble
 ## 11. Prüfsumme kontrollieren (PowerShell)
 
 ```powershell
-Get-FileHash .\Poker-Handarchiv-0.2.0-rc.3-win32-x64.zip -Algorithm SHA256
+Get-FileHash .\Poker-Handarchiv-0.2.0-rc.4-win32-x64.zip -Algorithm SHA256
 ```
 
 Der Wert muss mit der Zeile in `SHA256SUMS.txt` übereinstimmen.

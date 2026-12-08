@@ -60,7 +60,7 @@ liegen (eindeutiger Build-Commit).
 Prüfsummen kontrollieren:
 
 ```powershell
-Get-FileHash .\dist\Poker-Handarchiv-0.2.0-rc.3-win32-x64.zip -Algorithm SHA256
+Get-FileHash .\dist\Poker-Handarchiv-0.2.0-rc.4-win32-x64.zip -Algorithm SHA256
 ```
 
 ```powershell

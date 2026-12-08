@@ -18,7 +18,7 @@ export function normalizeTage(v) {
 
 /**
  * @param {Array<{id:string, chain:string, status:string, open?:boolean, fileBytes?:number, trainer?:string, created?:string}>} dateien Aufzeichnungsdateien
- * @param {Array<{chain:string, status:string, uebernommen?:string|null, gesperrt?:number}>} archiv Archivstand je Aufzeichnung
+ * @param {Array<{chain:string, status:string, ergebnis?:string|null, uebernommen?:string|null, gesperrt?:number}>} archiv Archivstand je Aufzeichnung
  * @param {{ tage: number|null, jetzt: number, belegt?: Set<string> }} o belegt = offen, eingereiht oder in Auswertung (ids)
  */
 export function loeschKandidaten(dateien, archiv, { tage, jetzt, belegt = new Set() }) {
@@ -28,7 +28,9 @@ export function loeschKandidaten(dateien, archiv, { tage, jetzt, belegt = new Se
   for (const f of dateien) {
     if (f.open || belegt.has(f.id) || !['abgeschlossen', 'wiederhergestellt'].includes(f.status)) continue;
     const a = byChain.get(f.chain);
-    if (!a || a.status !== 'übernommen' || !a.uebernommen || (a.gesperrt || 0) > 0) continue;
+    // nur mit Ergebnis „ausgewertet“: „übernommen“ steht auch bei „kalibrierung-erforderlich“ und „ohne-handuebernahme“ (keine Daten;
+    // die Datei wird nach einer Kalibrierung noch gebraucht – Gegenprüfung K2)
+    if (!a || a.status !== 'übernommen' || a.ergebnis !== 'ausgewertet' || !a.uebernommen || (a.gesperrt || 0) > 0) continue;
     const t = Date.parse(a.uebernommen);
     if (!Number.isFinite(t) || t > grenze) continue;
     out.push({ id: f.id, chain: f.chain, trainer: f.trainer || '', created: f.created || null, uebernommen: a.uebernommen, bytes: f.fileBytes || 0 });
